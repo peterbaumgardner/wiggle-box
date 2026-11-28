@@ -102,7 +102,7 @@ Score each 0-3 in the game's README (the scheme used by [the 2022 app-coding stu
 | Rainbow Piano | 2+ | ● | ○ | ○ | ◐ | ◐ | ◐ |
 | Letter Trace | 2+ | ● | ● | ○ | ◐ | ○ | ○ |
 | Splash Lab | 2+ | ◐ | ○ | ○ | ○ | ● | ◐ |
-| Hungry Monster | 3+ | ● | ○ | ○ | ◐ | ● | ◐ |
+| Hungry Monster | 3+ | ● | ◐ | ◐ | ● | ● | ◐ |
 | Physics Lab | 3+ | ◐ | ○ | ○ | ◐ | ● | ● |
 | Element Box | 3+ | ◐ | ○ | ○ | ○ | ● | ◐ |
 | Space Orbits | 4+ | ◐ | ◐ | ○ | ◐ | ◐ | ◐ |
@@ -151,7 +151,7 @@ Every game can call these. All data stays in this browser's storage on this devi
 The grown-ups view opens with a **two-second press on the ⭐ counter** on the home screen. It shows practice in each
 area, a voice switch, a "Talk about it" switch, export (a JSON file) and reset.
 
-Already wired in: Bubble Pop (letters, counting, animal words), Word Builder (spelling, with adaptive word length and
+Already wired in: Hungry Monster (counting, adding, colour and letter wishes that adapt), Bubble Pop (letters, counting, animal words), Word Builder (spelling, with adaptive word length and
 decoys), Shape Sorter (shapes, with adaptive number of shapes) and Magic Paint (colour words, mixing, describing,
 making). Every game's existing narration (`say()`) speaks when the voice switch is on.
 

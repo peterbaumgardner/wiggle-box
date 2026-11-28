@@ -1,25 +1,43 @@
-/* Hungry Monster: an always-open shared toy. No players, turns, or round locks. */
+/* Hungry Monster: an always-open shared toy. No players, turns or round locks: every finger can feed, mix and plant at
+   the same time, and every food is always accepted.
+
+   Learning (docs/LEARNING_FRAMEWORK.md): Munch has WISHES in a thought bubble, "I want 3 🍓", "something red", "something
+   that starts with B", or for older children "2 🍎 + 3 🍎". The dots fill as the children count the food in, and the
+   count is said and shown ("3 strawberries!"). Wishes are invitations, never locks: Munch eats everything, and any child
+   can help. How big a wish is follows the children (learn.level('math.count')). Food names show (and are spoken, when
+   a grown-up switched voice on) whenever a food is picked up.
+
+   Coordinates: everything is measured from the top-left of the stage, and food is drawn in a layer that covers the
+   whole stage, so a dragged food is always exactly where the finger is (lifted a little above a fingertip so the child
+   can see it), and drops are judged where the food is. */
 defineGame('feed',{
 init(stage, g) {
+    /* name, plural, colour word, first letter: the learning content of each food */
     const INGREDIENTS = [
-      { id:'apple', icon:'🍎', name:'Apple', color:'#FF5965', effect:'crunch' },
-      { id:'banana', icon:'🍌', name:'Banana', color:'#FFD65E', effect:'bounce' },
-      { id:'berry', icon:'🍓', name:'Berry', color:'#F94E8B', effect:'giggle' },
-      { id:'lemon', icon:'🍋', name:'Lemon', color:'#FFF06D', effect:'sour' },
-      { id:'carrot', icon:'🥕', name:'Carrot', color:'#FF964D', effect:'crunch' },
-      { id:'grape', icon:'🍇', name:'Grapes', color:'#A274FF', effect:'bubble' },
-      { id:'melon', icon:'🍉', name:'Watermelon', color:'#62D48C', effect:'bounce' },
-      { id:'cookie', icon:'🍪', name:'Cookie', color:'#D8A46D', effect:'giggle' },
-      { id:'cherry', icon:'🍒', name:'Cherries', color:'#E45378', effect:'bubble' },
-      { id:'orange', icon:'🍊', name:'Orange', color:'#FFAD53', effect:'sour' },
-      { id:'corn', icon:'🌽', name:'Corn', color:'#F2DB68', effect:'crunch' },
-      { id:'cake', icon:'🧁', name:'Cupcake', color:'#D69CF9', effect:'giggle' }
+      { id:'apple', icon:'🍎', name:'Apple', many:'apples', colour:'red', color:'#FF5965', effect:'crunch' },
+      { id:'banana', icon:'🍌', name:'Banana', many:'bananas', colour:'yellow', color:'#FFD65E', effect:'bounce' },
+      { id:'berry', icon:'🍓', name:'Strawberry', many:'strawberries', colour:'red', color:'#F94E8B', effect:'giggle' },
+      { id:'lemon', icon:'🍋', name:'Lemon', many:'lemons', colour:'yellow', color:'#FFF06D', effect:'sour' },
+      { id:'carrot', icon:'🥕', name:'Carrot', many:'carrots', colour:'orange', color:'#FF964D', effect:'crunch' },
+      { id:'grape', icon:'🍇', name:'Grapes', many:'bunches of grapes', colour:'purple', color:'#A274FF', effect:'bubble' },
+      { id:'melon', icon:'🍉', name:'Watermelon', many:'watermelons', colour:'green', color:'#62D48C', effect:'bounce' },
+      { id:'cookie', icon:'🍪', name:'Cookie', many:'cookies', colour:'brown', color:'#D8A46D', effect:'giggle' },
+      { id:'cherry', icon:'🍒', name:'Cherries', many:'pairs of cherries', colour:'red', color:'#E45378', effect:'bubble' },
+      { id:'orange', icon:'🍊', name:'Orange', many:'oranges', colour:'orange', color:'#FFAD53', effect:'sour' },
+      { id:'corn', icon:'🌽', name:'Corn', many:'corn cobs', colour:'yellow', color:'#F2DB68', effect:'crunch' },
+      { id:'cake', icon:'🧁', name:'Cupcake', many:'cupcakes', colour:'pink', color:'#D69CF9', effect:'giggle' }
     ];
     const BY_ID = new Map(INGREDIENTS.map(food => [food.id, food]));
+    const COUNTABLE = INGREDIENTS.filter(f => !/ of /.test(f.many) && f.id!=='corn');
+    const COLOURS = { red:'#FF4F5E', yellow:'#FFD233', orange:'#FF8A2B', green:'#3CC46F', purple:'#9A5BFF', pink:'#FF7FC8', brown:'#A8703E' };
+    const word = n => n<=10 ? NUMW[n] : String(n);
+    const nameOf = (f,n) => n===1 ? f.name.toLowerCase() : f.many;
+
     stage.innerHTML = '<div class="feed feed-v2">' +
-      '<div class="feed-head"><div class="feed-name">Meet Munch!</div><div class="feed-caption" id="feed-caption" aria-live="polite">What should Munch try?</div></div>' +
+      '<div class="feed-head"><div class="feed-name">Meet Munch!</div><div class="feed-caption" id="feed-caption" aria-live="polite">Give Munch a snack!</div></div>' +
       '<div class="feed-world" id="feed-world">' +
         '<div class="feed-sky" aria-hidden="true"><span class="feed-cloud">☁️</span><span class="feed-sun">☀️</span></div>' +
+        '<div class="feed-wish" id="feed-wish" aria-live="polite" hidden><div class="feed-wish-text" id="feed-wish-text"></div><div class="feed-wish-dots" id="feed-wish-dots"></div></div>' +
         '<div class="feed-monster-area"><div class="monster" id="mon" role="button" tabindex="0" aria-label="Tickle Munch">' +
           '<div class="horn l"></div><div class="horn r"></div><div class="mbody"></div>' +
           '<div class="eye l"><div class="pupil"></div></div><div class="eye r"><div class="pupil"></div></div>' +
@@ -29,331 +47,378 @@ init(stage, g) {
           '<span class="feed-station-label">MIX</span><span class="feed-bowl-icon">🥣</span><span id="feed-bowl-count" class="feed-count"></span></div>' +
         '<div class="feed-station feed-garden" id="feed-garden" role="button" tabindex="0" aria-label="Garden, tap to grow">' +
           '<span class="feed-station-label">GROW</span><span class="feed-garden-icon">🌱</span><span class="feed-garden-count" id="feed-garden-count"></span></div></div>' +
-        '<div class="feed-items" id="feed-items" aria-label="Food in play"></div>' +
-        '<div class="feed-sparks" id="feed-sparks" aria-hidden="true"></div>' +
       '</div>' +
       '<div class="feed-shelf" aria-label="Pick food to feed or combine">' +
-        INGREDIENTS.map(food => '<button type="button" class="feed-source" data-ingredient="' + food.id + '" aria-label="Pick ' + food.name + '" title="' + food.name + '">' + food.icon + '</button>').join('') +
+        INGREDIENTS.map(food => '<button type="button" class="feed-source" data-ingredient="' + food.id + '" aria-label="' + food.name + '" title="' + food.name + '">' + food.icon + '</button>').join('') +
       '</div><div class="feed-foot"><span id="feed-discoveries" aria-live="polite">Try mixing two foods!</span><span id="feed-total" aria-label="Foods eaten">🍽️ 0</span></div>' +
+      /* food and sparkles float above everything, so a food can be dragged from the shelf to anywhere */
+      '<div class="feed-items" id="feed-items" aria-label="Food in play"></div>' +
+      '<div class="feed-sparks" id="feed-sparks" aria-hidden="true"></div>' +
     '</div>';
 
-    const mon = stage.querySelector('#mon');
-    const mouth = mon.querySelector('.mouth');
-    const eyes = [...mon.querySelectorAll('.eye')];
-    const world = stage.querySelector('#feed-world');
-    const bowl = stage.querySelector('#feed-bowl');
-    const garden = stage.querySelector('#feed-garden');
-    const itemsRoot = stage.querySelector('#feed-items');
-    const sparks = stage.querySelector('#feed-sparks');
-    const caption = stage.querySelector('#feed-caption');
-    const discoveryLabel = stage.querySelector('#feed-discoveries');
-    const totalLabel = stage.querySelector('#feed-total');
-    const bowlCount = stage.querySelector('#feed-bowl-count');
-    const gardenCount = stage.querySelector('#feed-garden-count');
-    const pointerActions = new Map();
-    const items = new Map();
-    const heldItems = new Set();
-    const discoveries = new Set();
-    const bowlContents = [];
-    const stats = { fed:0, mixed:0, planted:0, pats:0, simultaneous:0 };
-    let serial = 0, sprouts = 0, monsterMood = 'happy', reactionSerial = 0;
-    let lastAttention = 0;
-    const maxLooseItems = 22;
+    const $ = q => stage.querySelector(q);
+    const mon = $('#mon'), eyes = [...mon.querySelectorAll('.eye')], world = $('#feed-world'), bowl = $('#feed-bowl'), garden = $('#feed-garden');
+    const itemsRoot = $('#feed-items'), sparks = $('#feed-sparks'), caption = $('#feed-caption'), discoveryLabel = $('#feed-discoveries');
+    const totalLabel = $('#feed-total'), bowlCount = $('#feed-bowl-count'), gardenCount = $('#feed-garden-count');
+    const wishEl = $('#feed-wish'), wishText = $('#feed-wish-text'), wishDots = $('#feed-wish-dots');
+    const pointerActions = new Map(), items = new Map(), heldItems = new Set(), discoveries = new Set(), bowlContents = [];
+    const stats = { fed:0, mixed:0, planted:0, pats:0, simultaneous:0, wishes:0 };
+    let serial = 0, sprouts = 0, monsterMood = 'happy', reactionSerial = 0, lastAttention = 0;
+    const maxLooseItems = 22, LIFT = 34;
+
+    /* ---------- where things are (all relative to the stage's top-left) ---------- */
     const bounds = () => stage.getBoundingClientRect();
     const local = e => { const r = bounds(); return { x:e.clientX-r.left, y:e.clientY-r.top }; };
-    const clampToStage = p => {
-      const r = bounds();
-      return { x:clamp(p.x,25,Math.max(25,r.width-25)), y:clamp(p.y,25,Math.max(25,r.height-25)) };
-    };
-    const setCaption = (message) => { caption.textContent=message; };
+    const rectOf = el => { const r = el.getBoundingClientRect(), s = bounds(); return { l:r.left-s.left, t:r.top-s.top, r:r.right-s.left, b:r.bottom-s.top, w:r.width, h:r.height }; };
+    const centreOf = el => { const q = rectOf(el); return { x:q.l+q.w/2, y:q.t+q.h/2 }; };
+    const inside = (p, el, pad=0) => { const q = rectOf(el); return p.x>=q.l-pad && p.x<=q.r+pad && p.y>=q.t-pad && p.y<=q.b+pad; };
+    const clampToStage = p => { const r = bounds(); return { x:clamp(p.x,20,Math.max(20,r.width-20)), y:clamp(p.y,20,Math.max(20,r.height-20)) }; };
+    /* a food that is let go of rests inside the play world, never on the shelf or the caption */
+    const restInWorld = p => { const w = rectOf(world); return { x:clamp(p.x,w.l+30,Math.max(w.l+30,w.r-30)), y:clamp(p.y,w.t+30,Math.max(w.t+30,w.b-30)) }; };
+    const monsterCenter = () => centreOf(mon);
+    const mouthCenter = () => centreOf(mon.querySelector('.mouth'));
+    const setCaption = message => { caption.innerHTML = message; };
     const pause = (fn,ms) => g.later(fn,ms);
 
     function look(x,y) {
       const now = performance.now();
       if (now-lastAttention<16) return;
-      lastAttention=now;
+      lastAttention = now;
       eyes.forEach(eye => {
-        const c=center(eye), dx=x-c.x, dy=y-c.y, d=Math.hypot(dx,dy)||1;
-        const m=Math.min(d/12,eye.clientWidth*.18);
-        eye.firstElementChild.style.transform='translate('+(dx/d*m)+'px,'+(dy/d*m)+'px)';
+        const c = center(eye), dx = x-c.x, dy = y-c.y, d = Math.hypot(dx,dy)||1;
+        const m = Math.min(d/12, eye.clientWidth*.18);
+        eye.firstElementChild.style.transform = 'translate('+(dx/d*m)+'px,'+(dy/d*m)+'px)';
       });
     }
     function setMood(mood, duration=650) {
-      const id=++reactionSerial;
-      monsterMood=mood;
-      mon.dataset.mood=mood;
-      mon.classList.add('feed-reacting');
-      pause(() => {
-        if (id!==reactionSerial) return;
-        monsterMood='happy';
-        mon.dataset.mood='happy';
-        mon.classList.remove('feed-reacting','hungry','chomp');
-      },duration);
+      const id = ++reactionSerial;
+      monsterMood = mood; mon.dataset.mood = mood; mon.classList.add('feed-reacting');
+      pause(() => { if (id!==reactionSerial) return; monsterMood = 'happy'; mon.dataset.mood = 'happy'; mon.classList.remove('feed-reacting','chomp'); }, duration);
     }
-    function sparkle(symbol,origin,count=4) {
-      const r=bounds();
-      const p={x:clamp(origin.x,24,r.width-24),y:clamp(origin.y,24,r.height-24)};
-      for(let i=0;i<count;i++){
-        const s=document.createElement('span');
-        s.className='feed-spark';s.textContent=symbol;
-        s.style.left=p.x+'px';s.style.top=p.y+'px';
-        s.style.setProperty('--sx',((i-(count-1)/2)*30)+'px');
-        s.style.setProperty('--sy',(-45-(i%3)*15)+'px');
-        sparks.appendChild(s);pause(()=>s.remove(),780);
+    function sparkle(symbol, origin, count=4) {
+      const r = bounds(), p = { x:clamp(origin.x,24,r.width-24), y:clamp(origin.y,24,r.height-24) };
+      for (let i=0;i<count;i++) {
+        const s = document.createElement('span');
+        s.className = 'feed-spark'; s.textContent = symbol;
+        s.style.left = p.x+'px'; s.style.top = p.y+'px';
+        s.style.setProperty('--sx', ((i-(count-1)/2)*30)+'px');
+        s.style.setProperty('--sy', (-45-(i%3)*15)+'px');
+        sparks.appendChild(s); pause(() => s.remove(), 780);
       }
     }
-    function monsterCenter() { const r=center(mon),s=bounds();return {x:r.x-s.left,y:r.y-s.top}; }
-    function reaction(item) {
-      const moods={
-        crunch:['crunch','CRUNCH!','✨',220],
-        bounce:['bounce','BOING!','⭐',390],
-        giggle:['giggle','HEE HEE!','💗',540],
-        sour:['sour','OOOH! SOUR!','⚡',510],
-        bubble:['bubble','BUBBLES!','🫧',620],
-        magic:['magic','RAINBOW BURP!','🌈',760]
-      };
-      const [mood,label,symbol,freq]=moods[item.effect]||moods.magic;
-      setMood(mood,850);
-      setCaption(label);
-      mon.classList.remove('chomp');void mon.offsetWidth;mon.classList.add('chomp');
-      sparkle(symbol,monsterCenter(),4);
-      tone(freq,.14,'triangle',.15);
-      tone(freq*1.5,.16,'sine',.08,.07);
-      pause(()=>mon.classList.remove('chomp'),360);
+
+    /* ---------- Munch's wishes: counting, colours, first letters, adding ---------- */
+    let wish = null, wishT = 0;
+    /* which wishes fit this level (0 = youngest). Counting wishes grow from 1-3 up to 5-10 items. */
+    function pickWish() {
+      const lv = learn.level('math.count', 4), kinds = ['count','count'];
+      if (lv<=1) kinds.push('colour');
+      if (lv>=1 && lv<=3) kinds.push('letter');
+      if (lv>=4) kinds.push('add','add');
+      const kind = pick(kinds), last = wish && wish.food;
+      const food = pick(COUNTABLE.filter(f => f!==last));
+      if (kind==='count') {
+        const [lo,hi] = [[1,3],[2,5],[4,7],[5,10],[5,10]][lv];
+        return { kind, food, need:rint(lo,hi), skill:'math.count' };
+      }
+      if (kind==='add') { const a = rint(1,5), b = rint(1,5); return { kind, food, a, b, need:a+b, skill:'math.add' }; }
+      if (kind==='colour') { const colour = pick(['red','yellow','orange','green','purple']); return { kind, colour, need:lv===0?1:2, skill:'talk.vocab' }; }
+      const letters = [...new Set(INGREDIENTS.map(f => f.name[0]))];
+      return { kind, letter:pick(letters), need:1, skill:'reading.letters' };
     }
-    function position(item,p) {
-      const v=clampToStage(p);item.x=v.x;item.y=v.y;
-      item.el.style.left=v.x+'px';item.el.style.top=v.y+'px';
+    const fits = f => wish && (wish.kind==='count'||wish.kind==='add' ? f.id===wish.food.id : wish.kind==='colour' ? f.colour===wish.colour : f.name[0]===wish.letter);
+    function wishWords(w) {
+      if (w.kind==='count') return `I want <b>${w.need}</b> ${w.food.icon}`;
+      if (w.kind==='add') return `I want <b>${w.a}</b> ${w.food.icon} + <b>${w.b}</b> ${w.food.icon}`;
+      if (w.kind==='colour') return `I want something <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour.toUpperCase()}</b>`;
+      return `I want something that starts with <b class="feed-letter">${w.letter}</b>`;
+    }
+    function wishSpoken(w) {
+      if (w.kind==='count') return `I want ${word(w.need)} ${nameOf(w.food,w.need)}!`;
+      if (w.kind==='add') return `I want ${word(w.a)} ${nameOf(w.food,w.a)} plus ${word(w.b)} more!`;
+      if (w.kind==='colour') return `I want something ${w.colour}!`;
+      return `I want something that starts with ${w.letter}!`;
+    }
+    function drawWish() {
+      if (!wish) { wishEl.hidden = true; return; }
+      wishEl.hidden = false;
+      wishText.innerHTML = wishWords(wish);
+      /* the dots are the number as a set you can see; adding shows the two groups in two colours */
+      const dot = i => `<i class="${i<wish.got?'f':''}${wish.kind==='add'&&i>=wish.a?' b':''}"></i>`;
+      wishDots.innerHTML = wish.kind==='add'
+        ? Array.from({length:wish.a},(_,i)=>dot(i)).join('')+'<span class="feed-plus">+</span>'+Array.from({length:wish.b},(_,i)=>dot(wish.a+i)).join('')
+        : Array.from({length:wish.need},(_,i)=>dot(i)).join('');
+      wishDots.classList.toggle('five', wish.need>5);
+    }
+    function newWish(delay) {
+      clearTimeout(wishT);
+      wishT = pause(() => {
+        wish = { ...pickWish(), got:0, misses:0 };
+        drawWish(); wishEl.classList.remove('feed-pop'); void wishEl.offsetWidth; wishEl.classList.add('feed-pop');
+        say(wishSpoken(wish)); learn.saw('feed', wish.skill, wishText.textContent);
+        tone(660,.12,'sine',.1); tone(880,.14,'sine',.08,.1);
+      }, delay);
+    }
+    /* every food Munch eats is checked against the wish; returns the caption for this bite */
+    function wishBite(f) {
+      if (!wish) return null;
+      if (!fits(f)) {
+        wish.misses++;
+        /* a wish nobody is going for quietly changes (and counts as "too hard" for the level) */
+        if (wish.misses>=8) { learn.tried('feed', wish.skill, false, wishText.textContent); wish = null; drawWish(); newWish(1500); return null; }
+        const left = wish.need-wish.got;
+        if (wish.kind==='count'||wish.kind==='add') return `Yum, ${f.name.toLowerCase()}! I still want <b>${left}</b> ${wish.food.icon}`;
+        return null;
+      }
+      wish.got++; drawWish();
+      const w = wish, n = w.got;
+      learn.saw('feed', w.kind==='colour' ? 'talk.vocab' : w.kind==='letter' ? 'reading.letters' : 'math.count', f.name);
+      if (w.got>=w.need) { wish = null; pause(() => wishDone(w), 450); }
+      if (w.kind==='count'||w.kind==='add') { say(word(n)); return `<span class="feed-big">${n}</span> ${nameOf(f,n)}!`; }
+      if (w.kind==='colour') { say(`${f.name} is ${w.colour}!`); return `${f.icon} <b>${f.name}</b> is <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour}</b>!${w.got<w.need?` <b>${w.need-w.got}</b> more!`:''}`; }
+      say(`${f.name[0]} is for ${f.name}!`); return `<b class="feed-letter">${f.name[0]}</b> is for ${f.name}!`;
+    }
+    function wishDone(w) {
+      stats.wishes++;
+      learn.tried('feed', w.skill, w.misses<=Math.max(2,w.need), wishText.textContent);
+      const said = w.kind==='count' ? `${w.need} ${nameOf(w.food,w.need)}! Yum yum!`
+        : w.kind==='add' ? `${w.a} + ${w.b} = ${w.need}! Yum yum!`
+        : w.kind==='colour' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)}! Thank you!` : `${w.letter} is for… yum!`;
+      setCaption(w.kind==='add' ? `<b>${w.a} + ${w.b} = ${w.need}</b> ${w.food.icon} Yum yum!` : said);
+      say(w.kind==='add' ? `${word(w.a)} plus ${word(w.b)} is ${word(w.need)}! Yum yum!` : said);
+      wishEl.hidden = true;
+      const c = monsterCenter(); burst(c.x+bounds().left, c.y+bounds().top, 40); cheer(); setMood('giggle',900);
+      /* a surprise star now and then, not a price for every wish (docs/LEARNING_FRAMEWORK.md rule 10) */
+      if (stats.wishes===1 || stats.wishes%3===0) addStar();
+      if (stats.wishes%2===1) pause(() => learn.talk('feed', pick(['Which food do you think Munch likes best? Why?',
+        'How many fingers do you need to show '+w.need+'?','What colour food would you give Munch next?','Can you think of a food that starts with the same letter as your name?']), {at:'top'}), 1800);
+      newWish(2600);
+    }
+
+    /* ---------- food ---------- */
+    function position(item, p, rest) {
+      const v = rest ? restInWorld(p) : clampToStage(p);
+      item.x = v.x; item.y = v.y;
+      item.el.style.left = v.x+'px'; item.el.style.top = v.y+'px';
     }
     function retireOverflow() {
-      if(items.size<maxLooseItems)return;
-      const old=[...items.values()].find(item=>item.state==='ready'&&!heldItems.has(item.id));
-      if(old)removeItem(old);
+      if (items.size<maxLooseItems) return;
+      const old = [...items.values()].find(item => item.state==='ready' && !heldItems.has(item.id));
+      if (old) removeItem(old);
     }
-    function createItem(spec,p) {
+    function createItem(spec, p) {
       retireOverflow();
-      const id=++serial;
-      const el=document.createElement('button');
-      el.type='button';el.className='feed-food';
-      el.textContent=spec.icon;el.setAttribute('aria-label','Feed or move '+spec.name);
-      el.dataset.foodId=String(id);
+      const id = ++serial, el = document.createElement('button');
+      el.type = 'button'; el.className = 'feed-food';
+      el.innerHTML = spec.icon+'<span class="feed-tag" aria-hidden="true"><b>'+spec.name[0]+'</b>'+spec.name.slice(1)+'</span>';
+      el.setAttribute('aria-label','Feed or move '+spec.name);
+      el.dataset.foodId = String(id);
       itemsRoot.appendChild(el);
-      const item={id,el,name:spec.name,icon:spec.icon,effect:spec.effect,color:spec.color,state:'ready',x:0,y:0,owner:null};
-      items.set(id,item);position(item,p);return item;
+      const item = { id, el, spec, name:spec.name, icon:spec.icon, effect:spec.effect, color:spec.color, state:'ready', x:0, y:0, owner:null };
+      items.set(id, item); position(item, p); return item;
     }
     function removeItem(item) {
-      if(item.state==='consumed')return false;
-      item.state='consumed';heldItems.delete(item.id);
-      items.delete(item.id);item.el.remove();return true;
+      if (item.state==='consumed') return false;
+      item.state = 'consumed'; heldItems.delete(item.id);
+      items.delete(item.id); item.el.remove(); return true;
+    }
+    /* a quick little flight into Munch's mouth, so a tap is visibly a feed */
+    function flyToMouth(icon, from) {
+      const m = mouthCenter(), s = document.createElement('span');
+      s.className = 'feed-fly'; s.textContent = icon; s.style.left = from.x+'px'; s.style.top = from.y+'px';
+      itemsRoot.appendChild(s);
+      try { s.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${m.x-from.x}px),calc(-50% + ${m.y-from.y}px)) scale(.35)`}],{duration:300,easing:'ease-in',fill:'forwards'}); } catch (e) {}
+      pause(() => s.remove(), 320);
+    }
+    function reaction(item) {
+      const moods = { crunch:['crunch','CRUNCH!','✨',220], bounce:['bounce','BOING!','⭐',390], giggle:['giggle','HEE HEE!','💗',540],
+        sour:['sour','OOOH! SOUR!','⚡',510], bubble:['bubble','BUBBLES!','🫧',620], magic:['magic','RAINBOW BURP!','🌈',760] };
+      const [mood,label,symbol,freq] = moods[item.effect]||moods.magic;
+      setMood(mood,850);
+      mon.classList.remove('chomp'); void mon.offsetWidth; mon.classList.add('chomp');
+      sparkle(symbol, monsterCenter(), 4);
+      tone(freq,.14,'triangle',.15); tone(freq*1.5,.16,'sine',.08,.07);
+      pause(() => mon.classList.remove('chomp'), 360);
+      return label;
     }
     function feed(item) {
-      if(!item || !removeItem(item))return false;
+      if (!item || !removeItem(item)) return false;
       stats.fed++;
-      totalLabel.textContent='🍽️ '+stats.fed;
-      totalLabel.setAttribute('aria-label',stats.fed+' foods eaten');
-      reaction(item);
-      if(stats.fed%6===0) {
-        const mc=monsterCenter();sparkle('🎉',mc,7);
-        addStar();
-      }
+      totalLabel.textContent = '🍽️ '+stats.fed;
+      totalLabel.setAttribute('aria-label', stats.fed+' foods eaten');
+      const label = reaction(item);
+      const line = item.spec.colour ? wishBite(item.spec) : null;
+      setCaption(line || (item.spec.colour ? `${label} <small>${item.spec.colour} ${item.name.toLowerCase()}</small>` : label));
       return true;
     }
     function mixFood(item) {
-      if(!item || !removeItem(item))return false;
+      if (!item || !removeItem(item)) return false;
       bowlContents.push(item);
       bowl.classList.add('feed-active');
-      bowlCount.textContent=bowlContents.length+' inside';
-      setCaption('Stir the bowl!');
+      bowlCount.textContent = bowlContents.length+' inside';
+      setCaption(bowlContents.length===1 ? `<b>1</b> in the bowl. Add <b>1</b> more!` : 'Stir the bowl!');
       tone(490,.12,'triangle',.1);
-      if(bowlContents.length>=2)makeRecipe();
+      if (bowlContents.length>=2) makeRecipe();
       return true;
     }
     function makeRecipe() {
-      if(bowlContents.length<2)return;
-      const a=bowlContents.shift(),b=bowlContents.shift();
-      const sorted=[a.name,b.name].sort();
-      const key=sorted.join('+');
-      const colorA=a.color, colorB=b.color;
-      const name=sorted.join(' + ')+' surprise';
-      const isNew=!discoveries.has(key);
-      discoveries.add(key);
-      stats.mixed++;
-      const y=bounds().height*.56;
-      const bp=center(bowl), sr=bounds();
-      const item=createItem({name,icon: a.icon===b.icon?'🍡':'🍧',effect:'magic',color:colorA||colorB||'#FF4F7B'},
-        {x:bp.x-sr.left,y:Math.max(80,y)});
-      item.el.classList.add('feed-recipe');
-      item.el.style.setProperty('--recipe-color',colorB||colorA);
-      bowlCount.textContent=bowlContents.length?bowlContents.length+' inside':'';
+      if (bowlContents.length<2) return;
+      const a = bowlContents.shift(), b = bowlContents.shift();
+      const sorted = [a.name,b.name].sort(), key = sorted.join('+');
+      const name = sorted.join(' + ')+' surprise', isNew = !discoveries.has(key);
+      discoveries.add(key); stats.mixed++;
+      const bp = centreOf(bowl), w = rectOf(world);
+      const item = createItem({ name, icon:a.icon===b.icon?'🍡':'🍧', effect:'magic', color:a.color||b.color||'#FF4F7B' }, { x:bp.x+70, y:Math.max(w.t+60, bp.y-60) });
+      position(item, { x:item.x, y:item.y }, true);
+      item.el.classList.add('feed-recipe'); item.el.style.setProperty('--recipe-color', b.color||a.color);
+      bowlCount.textContent = bowlContents.length ? bowlContents.length+' inside' : '';
       bowl.classList.remove('feed-active');
-      setCaption(isNew?'A NEW RECIPE!':'YOU MADE IT AGAIN!');
-      discoveryLabel.textContent=discoveries.size+' silly recipes found';
-      sparkle('✨',{x:item.x,y:item.y},6);
-      tone(523,.15,'sine',.14);tone(784,.2,'sine',.1,.12);
-      if(isNew) saveDiscoveries();
+      setCaption(`${a.icon} + ${b.icon} = ${item.icon} ${isNew?'A NEW RECIPE!':'You made it again!'}`);
+      discoveryLabel.textContent = discoveries.size+' silly recipes found';
+      sparkle('✨', { x:item.x, y:item.y }, 6);
+      tone(523,.15,'sine',.14); tone(784,.2,'sine',.1,.12);
+      learn.saw('feed','create.remix',key);
+      if (isNew) saveDiscoveries();
     }
     function plantFood(item) {
-      if(!item || !removeItem(item))return false;
-      sprouts++;stats.planted++;
-      gardenCount.textContent=String(sprouts);
-      garden.classList.remove('feed-grow');
-      void garden.offsetWidth;garden.classList.add('feed-grow');
-      setCaption('LOOK! IT GREW!');
-      const r=center(garden),b=bounds();
-      sparkle('🌸',{x:r.x-b.left,y:r.y-b.top},4);
-      tone(550,.2,'sine',.12);
-      if(sprouts%3===0){
-        const f=INGREDIENTS[(sprouts/3-1)%INGREDIENTS.length];
-        const p={x:r.x-b.left-55,y:r.y-b.top-65};
-        createItem(f,p);
-        setCaption('A SNACK GREW!');
-      }
+      if (!item || !removeItem(item)) return false;
+      sprouts++; stats.planted++;
+      const k = (sprouts-1)%3+1;
+      gardenCount.textContent = k+' of 3';
+      garden.classList.remove('feed-grow'); void garden.offsetWidth; garden.classList.add('feed-grow');
+      setCaption(k<3 ? `<b>${k}</b> planted. <b>${3-k}</b> more to grow a snack!` : 'LOOK! A SNACK GREW!');
+      const r = centreOf(garden);
+      sparkle('🌸', r, 4); tone(550,.2,'sine',.12);
+      learn.saw('feed','think.cause','plant');
+      if (k===3) { const f = INGREDIENTS[(sprouts/3-1)%INGREDIENTS.length]; const it = createItem(f, { x:r.x, y:r.y-80 }); position(it, { x:it.x, y:it.y }, true); }
       return true;
     }
-    function pat(e) {
+    function pat(p, client) {
       stats.pats++;
-      const p=local(e);
-      const localR=bounds();
-      sparkle(stats.pats%2?'💗':'✨',{x:p.x,y:p.y},3);
+      sparkle(stats.pats%2?'💗':'✨', p, 3);
       setMood(stats.pats%3===0?'giggle':'bounce',600);
-      setCaption(stats.pats%3===0?'MUNCH IS TICKLISH!':'HELLO, MUNCH!');
+      setCaption(stats.pats%3===0 ? 'MUNCH IS TICKLISH!' : wish ? wishWords(wish).replace('I want','Munch wants') : 'HELLO, MUNCH!');
       tone(460+(stats.pats%4)*70,.11,'sine',.08);
-      look(e.clientX,e.clientY);
+      look(client.x, client.y);
     }
     function stir() {
-      bowl.classList.remove('feed-stirring');void bowl.offsetWidth;
-      bowl.classList.add('feed-stirring');
-      pause(()=>bowl.classList.remove('feed-stirring'),480);
-      if(bowlContents.length>=2){makeRecipe();return}
-      setCaption(bowlContents.length?'ADD ONE MORE TREAT!':'DROP TWO TREATS HERE!');
+      bowl.classList.remove('feed-stirring'); void bowl.offsetWidth; bowl.classList.add('feed-stirring');
+      pause(() => bowl.classList.remove('feed-stirring'),480);
+      if (bowlContents.length>=2) { makeRecipe(); return; }
+      setCaption(bowlContents.length ? 'ADD ONE MORE TREAT!' : 'DRAG TWO TREATS INTO THE BOWL!');
       tone(390,.1,'triangle',.09);
     }
     function grow() {
-      const r=center(garden),s=bounds();
-      garden.classList.remove('feed-grow');void garden.offsetWidth;garden.classList.add('feed-grow');
-      sparkle('🌱',{x:r.x-s.left,y:r.y-s.top},3);
-      setCaption('PLANT A SNACK HERE!');
+      garden.classList.remove('feed-grow'); void garden.offsetWidth; garden.classList.add('feed-grow');
+      sparkle('🌱', centreOf(garden), 3);
+      setCaption('DRAG A SNACK HERE TO PLANT IT!');
       tone(340,.1,'sine',.08);
     }
     function saveDiscoveries() {
-      try {localStorage.setItem('wb-feed-recipes-v2',JSON.stringify([...discoveries].slice(0,200)))}catch(err){console.warn('Hungry Monster: cannot save discoveries',err)}
+      try { localStorage.setItem('wb-feed-recipes-v2', JSON.stringify([...discoveries].slice(0,200))); } catch (err) {}
     }
     try {
-      const prior=JSON.parse(localStorage.getItem('wb-feed-recipes-v2')||'[]');
-      if(Array.isArray(prior))prior.filter(x=>typeof x==='string'&&x.length<120).slice(0,200).forEach(x=>discoveries.add(x));
-    } catch(err){console.warn('Hungry Monster: invalid saved discoveries',err)}
-    if(discoveries.size)discoveryLabel.textContent=discoveries.size+' silly recipes found';
+      const prior = JSON.parse(localStorage.getItem('wb-feed-recipes-v2')||'[]');
+      if (Array.isArray(prior)) prior.filter(x => typeof x==='string' && x.length<120).slice(0,200).forEach(x => discoveries.add(x));
+    } catch (err) {}
+    if (discoveries.size) discoveryLabel.textContent = discoveries.size+' silly recipes found';
 
-    function startDrag(e,item,fromSource) {
-      if(!item||item.state!=='ready'||item.owner!==null)return;
+    /* ---------- touch: every finger carries its own food ---------- */
+    function startDrag(e, item, fromSource) {
+      if (!item || item.state!=='ready' || item.owner!==null) return;
       e.preventDefault();
-      const point=local(e);
-      item.owner=e.pointerId;item.state='held';heldItems.add(item.id);
+      const point = local(e);
+      /* on a touch screen the food rides just above the fingertip, so the child can see what they are carrying */
+      const lift = e.pointerType==='touch' || e.pointerType==='pen' ? LIFT : 0;
+      const offset = fromSource ? { x:0, y:-lift } : { x:item.x-point.x, y:item.y-point.y-lift };
+      item.owner = e.pointerId; item.state = 'held'; heldItems.add(item.id);
       item.el.classList.add('feed-held');
-      const offset=fromSource?{x:0,y:0}:{x:item.x-point.x,y:item.y-point.y};
-      const gesture={id:e.pointerId,item,start:point,last:point,offset,moved:false};
-      pointerActions.set(e.pointerId,gesture);
-      if(pointerActions.size>stats.simultaneous)stats.simultaneous=pointerActions.size;
-      try {stage.setPointerCapture(e.pointerId)} catch(err){console.warn('Hungry Monster: pointer capture failed',err)}
-      look(e.clientX,e.clientY);
-      mon.classList.add('hungry');
+      pointerActions.set(e.pointerId, { id:e.pointerId, item, start:point, last:point, offset, moved:false, home:{ x:item.x, y:item.y }, fromSource, near:false });
+      position(item, { x:point.x+offset.x, y:point.y+offset.y });
+      if (pointerActions.size>stats.simultaneous) stats.simultaneous = pointerActions.size;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      look(e.clientX, e.clientY);
+      say(item.name); learn.saw('feed','talk.vocab',item.name);
     }
-    function finishDrag(e,cancelled) {
-      const action=pointerActions.get(e.pointerId);
-      if(!action)return;
+    function updateHungry() { mon.classList.toggle('hungry', [...pointerActions.values()].some(a => a.near)); }
+    function finishDrag(e, cancelled) {
+      const action = pointerActions.get(e.pointerId);
+      if (!action) return;
       pointerActions.delete(e.pointerId);
-      const item=action.item;
-      if(item.state!=='held'||item.owner!==e.pointerId)return;
-      item.owner=null;item.el.classList.remove('feed-held');
-      heldItems.delete(item.id);
-      const p=action.last;
-      item.state='ready';
-      if(cancelled){position(item,action.start);return}
-      if(!action.moved){feed(item);return}
-      const r=bounds(),abs={x:p.x+r.left,y:p.y+r.top};
-      if(inRect(abs.x,abs.y,bowl,8)){mixFood(item);return}
-      if(inRect(abs.x,abs.y,garden,8)){plantFood(item);return}
-      if(inRect(abs.x,abs.y,mon,16)){feed(item);return}
-      position(item,p);
+      const item = action.item;
+      updateHungry();
+      if (item.state!=='held' || item.owner!==e.pointerId) return;
+      item.owner = null; item.el.classList.remove('feed-held'); heldItems.delete(item.id); item.state = 'ready';
+      if (cancelled) { if (action.fromSource) removeItem(item); else position(item, action.home, true); return; }
+      /* a tap: the food flies into Munch's mouth */
+      if (!action.moved) { flyToMouth(item.icon, { x:item.x, y:item.y }); feed(item); return; }
+      const p = { x:item.x, y:item.y };                 /* judged where the food is, which is what the child sees */
+      if (inside(p, bowl, 14)) { mixFood(item); return; }
+      if (inside(p, garden, 14)) { plantFood(item); return; }
+      if (inside(p, mon, 24)) { feed(item); return; }
+      position(item, p, true);
       tone(370,.1,'sine',.07);
-      setCaption('TOSS IT TO MUNCH OR MIX IT!');
-      if(!pointerActions.size)mon.classList.remove('hungry');
+      setCaption(`${item.icon} Drag it to Munch, or into the bowl!`);
     }
-    g.listen(stage,'pointerdown',e=>{
-      if(e.button!==undefined&&e.button!==0)return;
-      const source=e.target.closest('.feed-source');
-      if(source){
-        const spec=BY_ID.get(source.dataset.ingredient);
-        if(!spec)return;
-        const r=center(source),s=bounds();
-        const item=createItem(spec,{x:r.x-s.left,y:r.y-s.top});
-        startDrag(e,item,true);
+    g.listen(stage,'pointerdown',e => {
+      if (e.button!==undefined && e.button!==0) return;
+      const source = e.target.closest('.feed-source');
+      if (source) {
+        const spec = BY_ID.get(source.dataset.ingredient); if (!spec) return;
+        startDrag(e, createItem(spec, local(e)), true);
         return;
       }
-      const food=e.target.closest('.feed-food');
-      if(food){
-        const item=items.get(Number(food.dataset.foodId));
-        if(item)startDrag(e,item,false);
-        return;
-      }
-      if(e.target.closest('#mon')){e.preventDefault();pat(e);return}
-      if(e.target.closest('#feed-bowl')){e.preventDefault();stir();return}
-      if(e.target.closest('#feed-garden')){e.preventDefault();grow()}
+      const food = e.target.closest('.feed-food');
+      if (food) { const item = items.get(Number(food.dataset.foodId)); if (item) startDrag(e, item, false); return; }
+      if (e.target.closest('#mon')) { e.preventDefault(); pat(local(e), { x:e.clientX, y:e.clientY }); return; }
+      if (e.target.closest('#feed-bowl')) { e.preventDefault(); stir(); return; }
+      if (e.target.closest('#feed-garden')) { e.preventDefault(); grow(); }
     });
-    g.listen(stage,'pointermove',e=>{
-      const a=pointerActions.get(e.pointerId);
-      if(!a)return;
-      const p=local(e);
-      if(Math.hypot(p.x-a.start.x,p.y-a.start.y)>9)a.moved=true;
-      a.last=p;
-      const at={x:p.x+a.offset.x,y:p.y+a.offset.y};
-      position(a.item,at);
-      look(e.clientX,e.clientY);
+    g.listen(stage,'pointermove',e => {
+      const a = pointerActions.get(e.pointerId);
+      if (!a) { if (!pointerActions.size && e.target.closest('#feed-world')) look(e.clientX, e.clientY); return; }
+      const p = local(e);
+      if (Math.hypot(p.x-a.start.x, p.y-a.start.y)>10) a.moved = true;
+      a.last = p;
+      position(a.item, { x:p.x+a.offset.x, y:p.y+a.offset.y });
+      /* Munch opens wide when a food comes close */
+      const near = inside({ x:a.item.x, y:a.item.y }, mon, 60);
+      if (near!==a.near) { a.near = near; updateHungry(); }
+      look(e.clientX, e.clientY);
     });
-    g.listen(stage,'pointerup',e=>finishDrag(e,false));
-    g.listen(stage,'pointercancel',e=>finishDrag(e,true));
-    g.listen(stage,'lostpointercapture',e=>finishDrag(e,true));
-    g.listen(stage,'click',e=>{
-      if(e.detail!==0)return;
-      const source=e.target.closest('.feed-source');
-      if(source){
-        const spec=BY_ID.get(source.dataset.ingredient);
-        if(spec)feed(createItem(spec,monsterCenter()));
-      } else if(e.target.closest('.feed-food')){
-        const item=items.get(Number(e.target.closest('.feed-food').dataset.foodId));
-        if(item)feed(item);
-      } else if(e.target.closest('#mon')){pat({clientX:center(mon).x,clientY:center(mon).y})}
-      else if(e.target.closest('#feed-bowl'))stir();
-      else if(e.target.closest('#feed-garden'))grow();
+    g.listen(stage,'pointerup',e => finishDrag(e,false));
+    g.listen(stage,'pointercancel',e => finishDrag(e,true));
+    g.listen(stage,'lostpointercapture',e => finishDrag(e,true));
+    /* keyboard and switch access: Enter/Space on a shelf food or a loose food feeds it */
+    g.listen(stage,'click',e => {
+      if (e.detail!==0) return;
+      const source = e.target.closest('.feed-source');
+      if (source) { const spec = BY_ID.get(source.dataset.ingredient); if (spec) { const it = createItem(spec, centreOf(source)); flyToMouth(spec.icon, centreOf(source)); feed(it); } }
+      else if (e.target.closest('.feed-food')) { const item = items.get(Number(e.target.closest('.feed-food').dataset.foodId)); if (item) feed(item); }
+      else if (e.target.closest('#mon')) pat(monsterCenter(), center(mon));
+      else if (e.target.closest('#feed-bowl')) stir();
+      else if (e.target.closest('#feed-garden')) grow();
     });
-    g.listen(stage,'keydown',e=>{
-      if(e.key!=='Enter'&&e.key!==' ')return;
-      const food=e.target.closest('.feed-food');
-      if(food){e.preventDefault();const item=items.get(Number(food.dataset.foodId));if(item)feed(item)}
+    g.listen(window,'resize',() => { for (const item of items.values()) if (item.state==='ready') position(item, { x:item.x, y:item.y }, true); });
+    g.onEnd(() => {
+      pointerActions.clear(); heldItems.clear();
+      for (const item of items.values()) { item.owner = null; item.el.remove(); }
+      items.clear(); bowlContents.length = 0;
     });
-    g.listen(stage,'pointermove',e=>{
-      if(pointerActions.size===0&&e.target.closest('#feed-world'))look(e.clientX,e.clientY);
-    });
-    g.listen(window,'resize',()=>{
-      for(const item of items.values())position(item,{x:item.x,y:item.y});
-    });
-    g.onEnd(()=>{
-      pointerActions.clear();heldItems.clear();
-      for(const item of items.values()){item.owner=null;item.el.remove()}
-      items.clear();bowlContents.length=0;
-      if(GAMES.feed._debug)delete GAMES.feed._debug;
-    });
-    GAMES.feed._debug={
-      get fed(){return stats.fed},
-      get mixed(){return stats.mixed},
-      get planted(){return stats.planted},
-      get pats(){return stats.pats},
-      get simultaneous(){return stats.simultaneous},
-      get activePointers(){return pointerActions.size},
-      get looseFood(){return items.size},
-      get recipes(){return discoveries.size},
-      get bowlItems(){return bowlContents.length},
-      get mood(){return monsterMood}
+
+    newWish(1800);
+
+    GAMES.feed._debug = {
+      get fed(){return stats.fed}, get mixed(){return stats.mixed}, get planted(){return stats.planted}, get pats(){return stats.pats},
+      get simultaneous(){return stats.simultaneous}, get activePointers(){return pointerActions.size}, get looseFood(){return items.size},
+      get recipes(){return discoveries.size}, get bowlItems(){return bowlContents.length}, get mood(){return monsterMood},
+      get wish(){return wish && { kind:wish.kind, food:wish.food&&wish.food.id, colour:wish.colour, letter:wish.letter, need:wish.need, got:wish.got, a:wish.a, b:wish.b }},
+      get wishes(){return stats.wishes},
+      /* where a food is drawn, in page coordinates (tests check it sits under the finger) */
+      foodAt(id){ const it = items.get(id) || [...items.values()].find(x => x.state==='held'); if (!it) return null; const r = bounds(); return { x:it.x+r.left, y:it.y+r.top, held:it.state==='held' }; },
+      sampleWish(){ const w = pickWish(); return { kind:w.kind, need:w.need }; },
+      /* tests: set the next wish directly */
+      setWish(w){ clearTimeout(wishT); wishT = 0; const f = w.food && BY_ID.get(w.food); wish = { got:0, misses:0, skill:'math.count', ...w, food:f||null }; if (wish.kind==='add') wish.need = wish.a+wish.b; drawWish(); }
     };
   }
 });

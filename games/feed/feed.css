@@ -74,3 +74,43 @@
   .feed-v2 .feed-shelf{flex-wrap:wrap;justify-content:center;overflow:visible;max-height:123px;row-gap:4px}
   .feed-v2 .feed-source{flex-basis:44px;height:44px;font-size:28px}
 }
+/* Munch's wish: a thought bubble above him, with the number as dots that fill as the children count food in */
+.feed-v2 .feed-wish{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 16px);pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px 10px;background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:0 4px 0 var(--ink)}
+.feed-v2 .feed-wish::after{content:"";position:absolute;left:50%;bottom:-16px;width:14px;height:14px;margin-left:-7px;background:#fff;border:3px solid var(--ink);border-radius:50%}
+.feed-v2 .feed-wish.feed-pop{animation:feed-wish-pop .45s ease-out}
+.feed-v2 .feed-wish-text{font:800 clamp(18px,3.2vw,30px)/1.15 var(--font-display);color:var(--ink);text-align:center;white-space:nowrap}
+.feed-v2 .feed-wish-text b{font-size:1.25em}
+.feed-v2 .feed-wish-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:min(100%,260px)}
+.feed-v2 .feed-wish-dots.five{max-width:calc(5 * 30px + 4 * 6px)}
+.feed-v2 .feed-wish-dots i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);background:#fff;transition:background-color .15s}
+.feed-v2 .feed-wish-dots i.b{border-style:dashed}
+.feed-v2 .feed-wish-dots i.f{background:var(--leaf);animation:bump .35s}
+.feed-v2 .feed-wish-dots i.b.f{background:var(--sky)}
+.feed-v2 .feed-plus{font:800 22px/1 var(--font-display);padding:0 2px}
+.feed-v2 .feed-colour{color:var(--c);-webkit-text-stroke:1.2px var(--ink);paint-order:stroke fill}
+.feed-v2 .feed-letter{display:inline-block;min-width:1.2em;padding:0 .15em;border-radius:8px;background:var(--sun);border:2px solid var(--ink)}
+.feed-v2 .feed-caption .feed-big{font-size:1.5em;color:#127a4f}
+.feed-v2 .feed-caption small{opacity:.75}
+/* the name of the food you are carrying, first letter bold */
+.feed-v2 .feed-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);font:800 14px/1 var(--font-body);background:#fff;border:2px solid var(--ink);
+  border-radius:999px;padding:3px 8px;white-space:nowrap;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .12s}
+.feed-v2 .feed-tag b{color:#d0306b}
+.feed-v2 .feed-food.feed-held .feed-tag{opacity:1}
+/* a tapped food flying into Munch's mouth */
+.feed-v2 .feed-fly{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:clamp(31px,5.5vw,53px);line-height:1;pointer-events:none}
+@keyframes feed-wish-pop{0%{transform:translateX(-50%) scale(.6);opacity:0}70%{transform:translateX(-50%) scale(1.06);opacity:1}100%{transform:translateX(-50%) scale(1)}}
+/* the monster sits a little lower so the wish bubble fits above him */
+.feed-v2 .feed-monster-area{inset:22% 22% 12%}
+/* short screens (a phone on its side): the wish sits in the top-left corner so it never covers Munch's face */
+@media (max-height:540px) and (orientation:landscape){
+  .feed-v2 .feed-wish{left:8px;top:6px;transform:none;padding:5px 10px 7px;gap:4px;border-radius:18px}
+  .feed-v2 .feed-wish::after{left:auto;right:-14px;bottom:8px}
+  .feed-v2 .feed-wish.feed-pop{animation:feed-wish-pop-side .45s ease-out}
+  .feed-v2 .feed-wish-text{font-size:16px}
+  .feed-v2 .feed-wish-dots{gap:4px;max-width:140px}
+  .feed-v2 .feed-wish-dots.five{max-width:calc(5 * 20px + 4 * 4px)}
+  .feed-v2 .feed-wish-dots i{width:16px;height:16px;border-width:2px}
+  .feed-v2 .feed-monster-area{inset:0 22% 15%}
+}
+@keyframes feed-wish-pop-side{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:none}}

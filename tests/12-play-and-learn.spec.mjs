@@ -427,21 +427,100 @@ test.describe('09 Hungry Monster', () => {
     expect(await dbg(page,'feed',d=>d.activePointers)).toBe(0);
   });
 
-  test('two simultaneous fingers can feed independently with no player selection', async ({ page }) => {
-    await home(page);await openGame(page,'feed');
+  test('two fingers really drag two foods at once into Munch; each food stays under its finger the whole way', async ({ page }) => {
+    await home(page); await openGame(page,'feed');
     const a=await page.locator('.feed-source[data-ingredient="apple"]').boundingBox();
     const b=await page.locator('.feed-source[data-ingredient="banana"]').boundingBox();
     const m=await page.locator('#mon').boundingBox();
     const fromA=[a.x+a.width/2,a.y+a.height/2],fromB=[b.x+b.width/2,b.y+b.height/2];
-    const toA=[m.x+m.width*.40,m.y+m.height*.57],toB=[m.x+m.width*.60,m.y+m.height*.57];
-    const { touchSession } = await import('./helpers.mjs');
-    const touch=await touchSession(page);
-    await touch.multi([[fromA,fromB],[toA,toB]],50);
+    const toA=[m.x+m.width*.35,m.y+m.height*.6],toB=[m.x+m.width*.65,m.y+m.height*.6];
+    const frames=[[fromA,fromB]];
+    for(let k=1;k<=10;k++){const t=k/10;frames.push([[fromA[0]+(toA[0]-fromA[0])*t,fromA[1]+(toA[1]-fromA[1])*t],[fromB[0]+(toB[0]-fromB[0])*t,fromB[1]+(toB[1]-fromB[1])*t]])}
+    const cdp=await page.context().newCDPSession(page);
+    const send=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],i)=>({x,y,id:i,radiusX:4,radiusY:4,force:1}))});
+    await send('touchStart',frames[0]);
+    for(let k=1;k<frames.length;k++){
+      await send('touchMove',frames[k]);
+      if(k===5){
+        // half way: both foods are held, visible, and sit just above their own finger
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));   // touch moves arrive with the next frame
+        const held=await page.evaluate(()=>[...document.querySelectorAll('.feed-food.feed-held')].map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}));
+        expect(held).toHaveLength(2);
+        for(const [fx,fy] of frames[k]) expect(held.some(([x,y])=>Math.abs(x-fx)<12&&y<fy&&fy-y<50),`food above finger at ${fx},${fy}`).toBe(true);
+      }
+    }
+    await send('touchEnd',[]);
     await expect.poll(()=>dbg(page,'feed',d=>d.fed)).toBe(2);
     expect(await dbg(page,'feed',d=>d.simultaneous)).toBeGreaterThanOrEqual(2);
     expect(await dbg(page,'feed',d=>d.activePointers)).toBe(0);
     expect(await dbg(page,'feed',d=>d.looseFood)).toBe(0);
   });
+
+  test('a food let go over the shelf rests back inside the play world, still visible and draggable', async ({ page }) => {
+    await home(page); await openGame(page,'feed');
+    const a=await page.locator('.feed-source[data-ingredient="cookie"]').boundingBox();
+    await mouseDrag(page,[[a.x+a.width/2,a.y+a.height/2],[a.x+a.width/2+60,a.y+a.height/2]],{steps:6});
+    const f=page.locator('.feed-food').first();
+    await expect(f).toBeVisible();
+    const fb=await f.boundingBox(), w=await page.locator('#feed-world').boundingBox();
+    expect(fb.y+fb.height/2).toBeLessThan(w.y+w.height);
+    // and it can be picked up again and given to Munch
+    const m=await page.locator('#mon').boundingBox();
+    await mouseDrag(page,[[fb.x+fb.width/2,fb.y+fb.height/2],[m.x+m.width/2,m.y+m.height/2]],{steps:8});
+    await expect.poll(()=>dbg(page,'feed',d=>d.fed)).toBe(1);
+  });
+
+  test('Munch wishes: counting fills the dots and is said; other food is still eaten; colours, letters and adding work too', async ({ page }) => {
+    await home(page); await openGame(page,'feed');
+    const tap=id=>page.locator(`.feed-source[data-ingredient="${id}"]`).click();
+    await page.evaluate(()=>GAMES.feed._debug.setWish({kind:'count',food:'berry',need:3}));
+    await expect(page.locator('#feed-wish')).toContainText('I want 3');
+    await expect(page.locator('#feed-wish-dots i')).toHaveCount(3);
+    await tap('berry');
+    await expect(page.locator('#feed-caption')).toContainText('1 strawberry');
+    await tap('apple');                                                     // not what Munch asked for: eaten anyway
+    expect(await dbg(page,'feed',d=>d.fed)).toBe(2);
+    await expect(page.locator('#feed-caption')).toContainText('still want 2');
+    await tap('berry'); await expect(page.locator('#feed-caption')).toContainText('2 strawberries');
+    await expect(page.locator('#feed-wish-dots i.f')).toHaveCount(2);
+    const s0=await page.evaluate(()=>+document.querySelector('.starn').textContent);
+    await tap('berry');
+    await expect.poll(()=>dbg(page,'feed',d=>d.wishes)).toBe(1);
+    expect(await page.evaluate(()=>+document.querySelector('.starn').textContent)).toBe(s0+1);   // the first wish is a surprise star
+    expect(await page.evaluate(()=>learn.data.skills['math.count'].tries)).toBe(1);
+    // a new wish comes by itself
+    await expect.poll(()=>dbg(page,'feed',d=>!!d.wish),{timeout:5000}).toBe(true);
+    // colour: any red food counts
+    await page.evaluate(()=>GAMES.feed._debug.setWish({kind:'colour',colour:'red',need:2,skill:'talk.vocab'}));
+    await tap('apple'); await expect(page.locator('#feed-caption')).toContainText('Apple is red');
+    await tap('cherry'); await expect.poll(()=>dbg(page,'feed',d=>d.wishes)).toBe(2);
+    // first letter
+    await page.evaluate(()=>GAMES.feed._debug.setWish({kind:'letter',letter:'B',need:1,skill:'reading.letters'}));
+    await tap('banana'); await expect(page.locator('#feed-caption')).toContainText('B is for Banana');
+    await expect.poll(()=>dbg(page,'feed',d=>d.wishes)).toBe(3);
+    // adding: two groups of dots, and the sum is shown at the end
+    await page.evaluate(()=>GAMES.feed._debug.setWish({kind:'add',food:'apple',a:2,b:1,skill:'math.add'}));
+    await expect(page.locator('#feed-wish-dots i')).toHaveCount(3);
+    await expect(page.locator('#feed-wish-dots i.b')).toHaveCount(1);
+    for(let i=0;i<3;i++)await tap('apple');
+    await expect(page.locator('#feed-caption')).toContainText('2 + 1 = 3');
+  });
+
+  test('wishes grow with the children: small numbers at first, bigger numbers and adding as they succeed', async ({ page }) => {
+    await home(page); await openGame(page,'feed');
+    const sample=()=>page.evaluate(()=>{const out=[];for(let i=0;i<60;i++)out.push(GAMES.feed._debug.sampleWish());return out});
+    let ws=await sample();
+    expect(Math.max(...ws.filter(w=>w.kind==='count').map(w=>w.need))).toBeLessThanOrEqual(3);
+    expect(ws.some(w=>w.kind==='add')).toBe(false);
+    await page.evaluate(()=>{for(let i=0;i<6;i++)learn.tried('t','math.count',true)});   // level 2
+    ws=await sample();
+    const counts=ws.filter(w=>w.kind==='count').map(w=>w.need);
+    expect(Math.min(...counts)).toBeGreaterThanOrEqual(4); expect(Math.max(...counts)).toBeLessThanOrEqual(7);
+    await page.evaluate(()=>{for(let i=0;i<6;i++)learn.tried('t','math.count',true)});   // level 4
+    ws=await sample();
+    expect(ws.some(w=>w.kind==='add')).toBe(true);
+  });
+
 });
 
 /* ---------------- Shape Sorter ---------------- */
