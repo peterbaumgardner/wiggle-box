@@ -79,7 +79,7 @@ init(stage,g){
     if(words){sayEl.innerHTML=html;sayEl.style.setProperty('--sc',col&&col!=='#FFFFFF'?col:INK);sayEl.classList.remove('show');void sayEl.offsetWidth;sayEl.classList.add('show');
       clearTimeout(sayT);sayT=g.later(()=>sayEl.classList.remove('show'),2600)}
     if((talk||learn.settings.voice)&&soundOn&&spoken){const now=performance.now();if(now-lastSpoke<1200)return;lastSpoke=now;
-      try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(spoken);u.rate=.9;u.pitch=1.2;s.speak(u)}catch(e){}}
+      voice.speak(spoken)}
   }
   const cw=(name,col)=>`<b class="pp-cw" style="--c:${col==='rainbow'?INK:col}">${name}</b>`;
   const colorWord=()=>color==='rainbow'?'<b class="pp-rb">Rainbow</b>':cw(colorName,color);
@@ -382,7 +382,7 @@ init(stage,g){
       setColor(res[0],res[1],true);
       tell(`${cw(mixA[1],mixA[0])} + ${cw(mixB[1],mixB[0])} = ${cw(res[1],res[0])}`,mixA[1]===mixB[1]?`Still ${lc(res[1])}`:`${mixA[1]} and ${lc(mixB[1])} make ${lc(res[1])}`,res[0]);
       learn.saw('paint','create.remix',key+'='+res[1]);
-      if(mixA[1]!==mixB[1]&&!mixFound.has(res[1])){mixFound.add(res[1]);addStar();cheer();const r=menu.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,30,[res[0]])}
+      if(mixA[1]!==mixB[1]&&!mixFound.has(res[1])){mixFound.add(res[1]);rewards.discover('paint.'+res[1],'🎨',`${mixA[1]} and ${lc(mixB[1])} make ${lc(res[1])}!`);addStar();cheer();const r=menu.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,30,[res[0]])}
       renderMenu();g.later(()=>{if(openCat==='color'&&mixB)closeMenu()},1500)}
     else renderMenu()}
 
@@ -454,7 +454,7 @@ init(stage,g){
     else if(D_.st){setStamp(D_.st,D_.v);closeMenu()}
     else if(D_.mir){setMirror(D_.mir);closeMenu()}
     else if('words' in D_){words=!words;if(!words)sayEl.classList.remove('show');try{localStorage.setItem('wb-paint-words',words?'on':'off')}catch(e){}renderMenu();tone(700,.08,'triangle');if(words)tell('💬 Words on')}
-    else if('talk' in D_){talk=!talk;try{localStorage.setItem('wb-paint-talk',talk?'on':'off')}catch(e){};if(!talk)try{speechSynthesis.cancel()}catch(e){};renderMenu();tone(700,.08,'triangle');tell(talk?'🗣️ Talking on':'Talking off',talk?'Talking on':null)}
+    else if('talk' in D_){talk=!talk;try{localStorage.setItem('wb-paint-talk',talk?'on':'off')}catch(e){};if(!talk)voice.stop();renderMenu();tone(700,.08,'triangle');tell(talk?'🗣️ Talking on':'Talking off',talk?'Talking on':null)}
     else if('party' in D_){setParty(!partyPaint);closeMenu()}
     else if(D_.page){setPage(D_.page);closeMenu()}
     else if(D_.paper){setPaper(D_.paper,D_.n);closeMenu()}
@@ -484,7 +484,7 @@ init(stage,g){
   const end=e=>{const p=pts.get(e.pointerId);if(!p)return;if(e.type==='pointerup')movePoint(e);pts.delete(e.pointerId);
     saveSoon();if(p.kind==='draw'&&p.brush.tool!=='eraser'&&e.type!=='pointercancel')describe(p.path,p.brush)};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('lostpointercapture',end);
-  g.onEnd(()=>{pts.clear();try{speechSynthesis.cancel()}catch(e){}});
+  g.onEnd(()=>{pts.clear();voice.stop()});
 
   /* ---------- keyboard ---------- */
   g.keyFirst(e=>{if(e.key==='Escape'&&openCat){closeMenu();return true}return false});

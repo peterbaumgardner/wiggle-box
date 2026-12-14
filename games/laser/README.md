@@ -16,6 +16,8 @@ crystals; split white light into a rainbow.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.laser._debug` (rays, pieces, trace, lit, load, add, setMode).
 
 ## Done (covered by tests, `15-laser-physics` › 19 Laser Lab)
+- Puzzle 7 on: `makePuzzle(n)` builds a bent path from the left-edge laser to a crystal, one mirror per bend, a wall
+  past each bend so mirrors are needed, and up to 5 bends. Checked by running it in node; not in the suite.
 - All six puzzles can be solved by tapping; every bounce obeys angle in = angle out.
 - The prism fans white light: violet bends most, red least; red matches Snell through a 60° prism.
 - Glass turns, bends red light by Snell's law and lets it out parallel; light is trapped only past the critical angle.
@@ -47,7 +49,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Predict the beam** (`think.predict`): before turning a mirror, a ghost line shows where the child thinks the beam will go; then the real beam.
-2. **Generated puzzles** (`think.plan`, `learn.level`): more than six, growing with success.
+2. ~~Generated puzzles~~ (done Dec 2026: from puzzle 7 on, by puzzle number, more bounces as they go).
 3. **Angle words and numbers** (`math.geometry`): the angle in and out shown on the mirror.
 4. **Rainbow order** (`talk.vocab`, `think.sort`): the prism's colours named in order (red to violet).
 5. **Younger layer**: one mirror, one target, a big "turn" button.
@@ -58,4 +60,4 @@ Upgrades, most learning first:
 - How could you get the light around a corner?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

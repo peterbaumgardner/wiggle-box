@@ -267,6 +267,7 @@ init(stage, g) {
       const sorted = [a.name,b.name].sort(), key = sorted.join('+');
       const name = sorted.join(' + ')+' surprise', isNew = !discoveries.has(key);
       discoveries.add(key); stats.mixed++;
+      if (isNew) rewards.discover('feed.'+key, a.icon+b.icon, `${a.name} and ${b.name} make a silly snack!`);
       const bp = centreOf(bowl), w = rectOf(world);
       const item = createItem({ name, icon:a.icon===b.icon?'🍡':'🍧', effect:'magic', color:a.color||b.color||'#FF4F7B' }, { x:bp.x+70, y:Math.max(w.t+60, bp.y-60) });
       position(item, { x:item.x, y:item.y }, true);

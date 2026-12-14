@@ -32,10 +32,10 @@ init(stage,g){
   /* Slide a finger left or right across the board to tilt it: that sets p, the chance each ball bounces right. A tap drops one ball. */
   function setP(np){np=clamp(Math.round(np*20)/20,.1,.9);if(np===p)return;p=np;bins.fill(0);total=0;balls=[];tone(300+p*500,.04,'sine',.08);info()}
   fingers(cv,{down(f){f.data.x0=f.x},move(f){if(mode!=='bean')return;if(!f.data.tilt&&Math.abs(f.x-f.data.x0)<14)return;f.data.tilt=true;setP(.5+(f.x-dims.w/2)/(dims.w*.7))},
-    up(f){if(mode==='bean'&&!f.data.tilt){queue+=1;tone(700,.05,'sine',.08)}}});
+    up(f){if(mode==='bean'&&!f.data.tilt){queue+=1;learn.played('chance','math.probability');tone(700,.05,'sine',.08)}}});
   cv.addEventListener('wheel',e=>{if(mode!=='bean')return;e.preventDefault();setP(p+(e.deltaY<0?.05:-.05))},{passive:false});
   stage.querySelector('#ex').addEventListener('click',e=>{const d=e.target.closest('[data-dn]');if(d){stage.querySelectorAll('[data-dn]').forEach(x=>x.classList.toggle('on',x===d));dice=+d.dataset.dn;sums={};rolls=0;showDice=[];info();tone(560,.07,'triangle');return}
-    const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;tone(520,.07,'triangle');
+    learn.played('chance','math.probability');const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;tone(520,.07,'triangle');
     if(mode==='bean'){if(!n){bins.fill(0);total=0;balls=[];queue=0;info();return}queue+=n}
     if(mode==='dice'){if(!n){sums={};rolls=0;showDice=[];info();return}for(let i=0;i<n;i++){const f=[...Array(dice)].map(()=>rint(1,6)),s=f.reduce((a,b)=>a+b,0);sums[s]=(sums[s]||0)+1;rolls++;if(i===n-1)showDice=f}
       if(n===1){showDice.spin=20;noise(.3,2500,.8,.12)}else noise(.5,1500,.5,.1);info()}

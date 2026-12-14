@@ -15,6 +15,7 @@ activities: discover, find, match and simple words.
   check. Styles in the shared `css/app.css`. Test hook: `GAMES.trace._debug` (state, toPx, strokes, literacy, tol, SETS).
 
 ## Done (covered by tests)
+- Speech uses the recorded voice (`js/voice.js`); starting a trace feeds the pet. (Dec 2026, not yet in the test suite.)
 - `12-play-and-learn` › 27: every letter A-Z and number 0-9 can be finished with a realistic, wobbly trace; tracing
   backwards or starting away from the green dot doesn't count.
 - `33-alphabet-literacy`: every new activity is tappable and moves between rounds; wrong taps guide without advancing,
@@ -30,6 +31,7 @@ children would fight over one letter. The tap activities accept any finger.
 - Audit: finishing a letter and quickly the next one skipped a letter: fixed (stale auto-advance timers ignored).
 
 ## Not done / known gaps
+- No two-kid zone yet: the trace keeps one stroke state, so two letters side by side needs that state split per side.
 - Lower-case letters are not traced (A-Z capitals and 0-9 only).
 - One tracer at a time (see above); a two-child mode would need two tracing areas.
 - Letter names use `say()`: silent unless a grown-up turns Spoken words on, which matters most for this game; letter
@@ -62,4 +64,4 @@ Upgrades, most learning first:
 - Can you draw this letter in the air with your finger?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

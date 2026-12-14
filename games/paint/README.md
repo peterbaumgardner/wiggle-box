@@ -41,6 +41,7 @@
   pictures in the book once saves finish, flush()).
 
 ## Done (covered by tests, `12-play-and-learn` › 08 Magic Paint and `20-layout-touch`)
+- Speech uses the recorded voice (`js/voice.js`); each new colour mix becomes a sticker. (Dec 2026, not yet in the test suite.)
 - The paper gets most of the screen; every category opens a menu, a pick closes it, a tap outside closes it without painting.
 - A stroke paints the picked colour exactly under the finger, right up to every edge.
 - Every brush leaves paint; sizes are right; the eraser shows the paper colour; undo and redo work.
@@ -118,4 +119,4 @@ Upgrades, most learning first:
 - What is the same on both sides of your mirror picture?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

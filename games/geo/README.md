@@ -17,6 +17,7 @@ unit circle with exact trig values.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
 
 ## Done (covered by tests, `13-math-lab` › 16 Shape Lab)
+- Every drag of a shape feeds the pet. (Dec 2026, not yet in the test suite.)
 - Dragging corners: names, area, perimeter and angle sum match independent geometry.
 - "Make it perfect" gives regular polygons for 3 to 8 corners.
 - Pythagoras finds 3-4-5 and 6-8-10; the squares add up.
@@ -56,4 +57,4 @@ Upgrades, most learning first:
 - Which shape has the most corners you can think of?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

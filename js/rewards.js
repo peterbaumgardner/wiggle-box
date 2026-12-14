@@ -167,7 +167,7 @@ const rewards=(()=>{
     for(const[kid,html]of pops)pop(kid,html,big?'cheer':'bob')}
   const cur=()=>game;
   function learned(gameKey,skill,kind,ok){if(!players.active.length||kind==='try'&&!ok)return;earn(gameKey||cur(),skill,kind==='try'?2:1,false)}
-  function star(){if(players.active.length)earn(cur(),null,3,true)}
+  function star(){if(players.active.length){const k=cur();earn(k,k&&GAMES[k]&&GAMES[k].skill||null,3,true)}}
   function discover(id,icon,text){if(!players.active.length)return;id='d.'+String(id).replace(/[^a-z0-9._-]/gi,'').slice(0,36);
     for(const kid of players.active)sticker(kid,players.rec(kid),id,[String(icon).slice(0,8),String(text).slice(0,120)])}
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -178,7 +178,7 @@ const rewards=(()=>{
     el.style.setProperty('--kc',kid.color);
     const draw=()=>{const ids=Object.keys(STICKERS),mine=Object.keys(r.stickers).filter(id=>!STICKERS[id]),hats=hatsFor(r),cols=coloursFor(r),inv=Object.entries(r.inv).filter(([k])=>ITEMS[k]);
       el.innerHTML=`<div class="book-in">
-        <div class="book-top"><button class="back book-x" aria-label="Back">←</button><span class="book-face">${kid.face}</span><b>${esc(kid.name)}</b><span class="book-stars">⭐ ${r.stars}</span></div>
+        <div class="book-top"><button class="back book-x" aria-label="Back">←</button><span class="book-face">${kid.face}</span><b>${esc(kid.name)}</b><span class="book-stars">⭐ ${r.stars}</span><button class="book-c book-isl" aria-label="Island">🏝️</button></div>
         <div class="book-pet"><button class="book-petbtn" aria-label="Tickle the pet">${petSVG(kid,r)}</button>
           <div class="book-grow" aria-label="Growing">${[1,2,3,4].map(s=>`<i class="${stageOf(r)>=s?'on':''}"></i>`).join('')}</div></div>
         <div class="book-row" aria-label="Hats"><button class="book-c${!r.pet.hat?' on':''}" data-hat="">🚫</button>${HATS.map(h=>hats.includes(h)?`<button class="book-c${r.pet.hat===h[0]?' on':''}" data-hat="${h[0]}">${h[1]}</button>`:`<span class="book-c lock" title="${h[2]} stickers">🔒</span>`).join('')}</div>
@@ -192,6 +192,7 @@ const rewards=(()=>{
     const close=()=>{el.remove();document.dispatchEvent(new CustomEvent('wb-players'))};
     el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
       if(b.classList.contains('book-x')){close();tone(400,.1,'triangle');return}
+      if(b.classList.contains('book-isl')&&typeof island==='object'){island.open(kid);tone(700,.1,'triangle');return}
       if(b.classList.contains('book-petbtn')){const s=b.querySelector('svg');s.classList.remove('cheer');void s.offsetWidth;s.classList.add('cheer');tone(660+Math.random()*300,.12,'sine',.12);burst(e.clientX,e.clientY,14);return}
       if('hat'in b.dataset){r.pet.hat=b.dataset.hat;players.touch(kid);tone(700,.08,'triangle');draw();return}
       if(b.dataset.col){r.pet.color=b.dataset.col;players.touch(kid);tone(800,.08,'triangle');draw();return}

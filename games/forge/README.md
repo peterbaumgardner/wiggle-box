@@ -14,6 +14,7 @@
   `css/app.css`. Test hook: `GAMES.forge._debug` (cards, target, solve, pick, opsFor).
 
 ## Done (covered by tests, `13-math-lab` › 14 Number Forge)
+- Every combine feeds the pet. (Dec 2026, not yet in the test suite.)
 - Fifteen climbing levels: every puzzle is solvable with all its cards; the one-line formula is right.
 - Make 24: every deal can make 24, and playing the solution wins.
 - Uneven division, negative answers and huge powers are refused with a hint; Undo, Start over and Hint work.
@@ -51,4 +52,4 @@ Upgrades, most learning first:
 - Make 10 with the fingers on your hands in two different ways.
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

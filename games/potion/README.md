@@ -13,6 +13,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
   `css/app.css`. Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
 
 ## Done (covered by tests, `13-math-lab` › 15 Potion Lab)
+- Every pour feeds the pet. (Dec 2026, not yet in the test suite.)
 - Twelve levels: the target can always be poured exactly by tapping bottles; the beaker shows the right sums.
 - Too much warns; Undo and Empty fix it.
 
@@ -49,4 +50,4 @@ Upgrades, most learning first:
 - How many quarters make a whole?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

@@ -39,13 +39,13 @@ init(stage,g){
     stars=[];for(let i=0;i<Math.round(W*H/2600);i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,t:Math.random()*6})}
   setup();
   const sunR=()=>(hole?18:30)*S,gm=()=>GM*(hole?2.2:1);
-  function add(kind,x,y,vx,vy){const p=P[kind];const b={kind,p,x,y,vx,vy,r:p.r*S*1.25,trail:[],born:frame,ang:Math.random()*6};if(bodies.length>=40)bodies.shift();bodies.push(b);if(kind!=='moon')focus=b;return b}
+  function add(kind,x,y,vx,vy){learn.played('space','think.cause');const p=P[kind];const b={kind,p,x,y,vx,vy,r:p.r*S*1.25,trail:[],born:frame,ang:Math.random()*6};if(bodies.length>=40)bodies.shift();bodies.push(b);if(kind!=='moon')focus=b;return b}
   function circular(x,y,dir=1){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,v=Math.sqrt(gm()/d);return[-dy/d*v*dir,dx/d*v*dir]}
   function solar(){bodies.length=0;const m=Math.min(W,H)/2-26*S;
     ORDER.forEach((k,i)=>{const R=m*(.2+.8*(i/7)),a=Math.random()*6.28,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;const[vx,vy]=circular(x,y);const b=add(k,x,y,vx,vy);b.r=P[k].r*S;
       if(k==='earth'){const mo=add('moon',x,y,0,0);mo.parent=b;mo.ma=0;mo.r=P.moon.r*S*.8}});
     hint('Planets close to the Sun go around faster!',5000);say('The solar system! Planets close to the Sun go around faster.')}
-  const fact=(b,x,y)=>{say(b.f);const r=cv.getBoundingClientRect();floaty(stage,r.left+x,r.top+y-30,b.n);tone(700,.1,'triangle');tone(1050,.14,'triangle',.15,.08)};
+  const fact=(b,x,y)=>{say(b.f);if(b.n&&b.f)rewards.discover('space.'+b.n,'🪐',b.f);const r=cv.getBoundingClientRect();floaty(stage,r.left+x,r.top+y-30,b.n);tone(700,.1,'triangle');tone(1050,.14,'triangle',.15,.08)};
 
   /* ---------- input ---------- */
   const aims=new Set();

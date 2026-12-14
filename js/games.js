@@ -11,7 +11,7 @@ const GAMES={};
 let SECTIONS=[];
 
 /* metadata fields a registry entry may have; anything else is a typo and gets a console warning */
-const GAME_FIELDS=['key','title','icon','color','age','section','order','blurb','css','files','layout','stageClass'];
+const GAME_FIELDS=['key','title','icon','color','age','section','order','blurb','css','files','layout','stageClass','skill','pick'];
 
 function registerSections(list){SECTIONS=list}
 

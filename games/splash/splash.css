@@ -1,0 +1,7 @@
+/* Splash Lab: the float-or-sink guess bubble */
+.spl-guess{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:8px 12px;border:3px solid #2F6FE0;border-radius:22px;background:rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(0,0,0,.2);animation:splIn .4s ease-out}
+.spl-guess[hidden]{display:none}
+.spl-gtoy{font-size:40px}
+.spl-gb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;min-height:72px;border:3px solid #9CC3FF;border-radius:18px;background:#EAF3FF;font-size:30px;line-height:1.05;cursor:pointer;touch-action:manipulation}
+.spl-gb:active{transform:scale(.94)}
+@keyframes splIn{from{opacity:0;transform:translate(-50%,20px)}}

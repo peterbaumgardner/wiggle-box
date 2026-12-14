@@ -1,10 +1,17 @@
 /* ---------------- Bubble Pop ---------------- */
 defineGame('bubbles',{
 init(stage,g){
-  stage.innerHTML=`<div class="chips float"><button class="chip on" data-m="abc">ABC</button><button class="chip" data-m="num">123</button><button class="chip" data-m="ani">Animals</button></div>`;
+  stage.innerHTML=`<div class="chips float"><button class="chip on" data-m="abc">ABC</button><button class="chip" data-m="num">123</button><button class="chip" data-m="ani">Animals</button><button class="chip" data-two aria-label="Two players">👫</button></div>`;
   let mode='abc',li=0,ni=1,pops=0,last=performance.now(),spawnIn=0;const bubs=[];
-  stage.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;stage.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));li=0;ni=1;
+  stage.querySelectorAll('.chip[data-m]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;stage.querySelectorAll('.chip[data-m]').forEach(c=>c.classList.toggle('on',c===b));li=0;ni=1;
     bubs.splice(0).forEach(x=>x.el.remove());say(mode==='abc'?'Letters!':mode==='num'?'Numbers!':'Animals!')}));
+  /* Two-kid zones (👫): a line down the middle, bubbles take turns rising on each side, and each side fills its own
+     row of ten dots for a star. Nobody loses: both rows just grow. */
+  let two=false,side=0;const sp=[0,0],split=document.createElement('div');split.className='bub-split';split.hidden=true;
+  split.innerHTML='<div class="bub-line"></div><div class="bub-dots" data-s="0"></div><div class="bub-dots" data-s="1"></div>';stage.appendChild(split);
+  const dots=i=>{split.querySelector(`[data-s="${i}"]`).innerHTML=Array.from({length:10},(_,k)=>`<i class="${k<sp[i]%10||(sp[i]&&sp[i]%10===0)?'on':''}"></i>`).join('')};
+  stage.querySelector('.chip[data-two]').addEventListener('click',e=>{two=!two;e.currentTarget.classList.toggle('on',two);split.hidden=!two;sp[0]=sp[1]=0;dots(0);dots(1);
+    say(two?'Two players! One on each side.':'Everybody together!')});
   function spawn(){
     const W=stage.clientWidth,H=stage.clientHeight,s=Math.max(84,Math.min(W*.14,150))*(0.85+Math.random()*.3);
     let label,speak,show;
@@ -13,7 +20,8 @@ init(stage,g){
     else{const A=pick(ANIMALS);label=A[0];speak=A[1];show=`${A[0]} ${A[1]}`}
     const el=document.createElement('button');el.className='bubble';el.setAttribute('aria-label',String(speak));
     el.style.cssText=`width:${s}px;height:${s}px;--s:${s}px;--h:${rint(0,360)}`;el.innerHTML=`<span>${label}</span>`;
-    const b={el,s,x:Math.random()*(W-s),y:H+10,vy:45+Math.random()*45,ph:Math.random()*6,amp:10+Math.random()*20,speak,show,hue:el.style.getPropertyValue('--h')};
+    if(two)side^=1;const half=W/2;
+    const b={el,s,side,x:two?side*half+Math.random()*Math.max(0,half-s):Math.random()*(W-s),y:H+10,vy:45+Math.random()*45,ph:Math.random()*6,amp:10+Math.random()*20,speak,show,hue:el.style.getPropertyValue('--h')};
     el.addEventListener('pointerdown',e=>{e.preventDefault();popB(b,e.clientX,e.clientY)});
     place(b);stage.appendChild(el);bubs.push(b);
   }
@@ -22,6 +30,7 @@ init(stage,g){
     pop(.8+Math.random()*.6);burst(x,y,26,[`hsl(${b.hue},90%,60%)`,'#fff','#FFC83D'],7);say(b.speak);floaty(stage,x,y,b.show);
     learn.saw('bubbles',mode==='abc'?'reading.letters':mode==='num'?'math.count':'talk.vocab',b.speak);
     if(pops+1===10)g.later(()=>learn.talk('bubbles',mode==='abc'?'Which letter does your name start with?':mode==='num'?'Can you count five things you can see right now?':'Which animal would you like to be? Why?'),1500);
+    if(two&&b.side!=null){sp[b.side]++;dots(b.side);if(sp[b.side]%10===0){const r=split.querySelector(`[data-s="${b.side}"]`).getBoundingClientRect();g.later(()=>{floaty(stage,r.left+r.width/2,r.top+40,'⭐');addStar();cheer()},500)}pops++;return}
     if(++pops%10===0){g.later(()=>{cheer();addStar();party();say('Ten pops! You got a star!')},700)}
   }
   /* a bubble is placed the moment it exists, not one frame later (it used to flash in the top-left corner) */

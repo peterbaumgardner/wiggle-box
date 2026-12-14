@@ -37,7 +37,7 @@ init(stage,g){
     panel.querySelector('#st').innerHTML=steps.length?steps.map(s=>`<div class="row">${s}</div>`).join(''):'<div class="row note">Tap a number, a sign, then another number.</div>';
     const best=cards.find(c=>c.v===target&&!c.leaf)||(cards.length===1&&!cards[0].leaf?cards[0]:null);
     panel.querySelector('#one').innerHTML=best?`<span class="num">${exprOf(best)} = ${best.v}</span>`:'<span class="note">…</span>'}
-  function combine(i,j){const a=cards[i],b=cards[j],v=OPS[op](a.v,b.v);
+  function combine(i,j){learn.played('forge','math.add');const a=cards[i],b=cards[j],v=OPS[op](a.v,b.v);
     if(v===null){buzz();ui.hint(op==='÷'?'That does not split evenly. Try another pair!':'That number gets too big!',3200,true);shakeEl(cardsEl.children[j]);sel=null;op=null;render();return}
     if(v<0){buzz();ui.hint('No negative numbers here. Try the other order!',3200,true);sel=null;op=null;render();return}
     hist.push(JSON.stringify(cards));const nc={v,op,a,b};cards=cards.filter((_,k)=>k!==i&&k!==j);cards.push(nc);steps.push(`<span class="num">${a.v} ${op==='^'?'^':op} ${b.v} = ${v}</span>`);

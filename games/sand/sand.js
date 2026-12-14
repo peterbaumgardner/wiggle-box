@@ -188,11 +188,21 @@ init(stage,g){
   const has=(i,x,y,t)=>{const n=nbrs(i,x,y);for(const j of n)if(j>=0&&T[j]===t)return j;return -1};
 
   /* ---------- discoveries ---------- */
-  function discover(k,i){if(found.has(k))return;found.add(k);eqLog.push(k);ovUpdate();const d=DISC.find(q=>q[0]===k);if(!d)return;
+  const DISC_IC={stone:'🪨',steam:'♨️',glass:'🔮',flower:'🌼',grow:'🌱',melt:'💧',freeze:'🧊',rain:'🌧️',burn:'🔥',oil:'🛢️',float:'🫧',dissolve:'🧂',saltice:'🧂',evap:'☀️',acid:'🧪',safe:'🧪',
+    rust:'🔩',boom:'💥',circuit:'💡',conduct:'⚡',fulgurite:'⚡',mud:'🟫',meltrock:'🌋',condense:'💧',chain:'💥',fuse:'🧨',firework:'🎆',thermite:'🔥',ln2:'❄️',mercury:'🪩',nitro:'💣',gasboom:'💨',magnet:'🧲'};
+  function discover(k,i){if(found.has(k))return;found.add(k);chal.hit(k);eqLog.push(k);ovUpdate();const d=DISC.find(q=>q[0]===k);if(!d)return;rewards.discover('sand.'+k,DISC_IC[k]||'🔬',d[2]);
     const r=cv.getBoundingClientRect(),x=(i%cols)*cs,y=((i/cols)|0)*cs;floaty(stage,r.left+x,r.top+y-30,d[1]);say(d[2]);addStar();
     tone(660,.15,'triangle');tone(990,.25,'triangle',.18,.12);$('#dcount').textContent=found.size;drawDisc();
     if(found.size===DISC.length)g.later(()=>{cheer();party();say('You found every discovery! You are a real scientist!')},2500)}
   function drawDisc(){discEl.innerHTML=`<h3>Discoveries</h3><ul>${DISC.map(d=>`<li class="${found.has(d[0])?'got':''}">${found.has(d[0])?'✅ '+d[1]:'❓ '+d[3]}</li>`).join('')}</ul><button class="pbtn" id="dclose">Close</button>`}
+  /* Picture challenge cards: the easy discoveries first, shown as pictures. */
+  const chal=challengeCards($('.simarea'),g,{game:'sand',cls:'chal-low',isDone:k=>found.has(k),cards:[
+    {id:'mud',pic:'🟫 + 💧 = ❓',say:'Mix dirt and water. What do you get?'},{id:'flower',pic:'🌰 + 💧 = ❓',say:'Give the seeds some water. What grows?'},
+    {id:'stone',pic:'🌋 + 💧 = ❓',say:'What happens when lava touches water?'},{id:'melt',pic:'🧊 + 🔥 = ❓',say:'What does heat do to ice?'},
+    {id:'steam',pic:'💧 + 🔥 = ❓',say:'What does heat do to water?'},{id:'burn',pic:'🪵 + 🔥 = ❓',say:'Put fire on wood. What happens?'},
+    {id:'glass',pic:'🏖️ + 🌋 = ❓',say:'What does lava do to sand?'},{id:'dissolve',pic:'🧂 + 💧 = ❓',say:'Put salt in water. Where does it go?'},
+    {id:'float',pic:'🛢️ + 💧 = ❓',say:'Pour oil on water. Does it sink or float?'},{id:'rust',pic:'🔩 + 💧 = ❓',say:'Put water on metal and wait. What happens?'},
+    {id:'boom',pic:'🧨 + 🔥 = ❓',say:'What happens when fire touches boom powder?'},{id:'rain',pic:'♨️ ⬆️ = ❓',say:'Where does steam go when it floats up high?'}]});
   drawDisc();
   $('#discbtn').addEventListener('click',()=>{discEl.hidden=!discEl.hidden;tone(600,.08,'triangle')});
   discEl.addEventListener('click',e=>{if(e.target.id==='dclose')discEl.hidden=true});
@@ -209,7 +219,7 @@ init(stage,g){
     else if(t===GAS){set(j,FIRE,10+(rnd()*20|0));discover('gasboom',j)}
     else if(t===COAL){if(rnd()<.03)set(j,EMBER,255)}
     return true}
-  function explode(x0,y0,r=4*G+2){
+  function explode(x0,y0,r=4*G+2){learn.played('sand','think.cause');
     for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const d2=dx*dx+dy*dy;if(d2>r*r)continue;const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=cols||y>=rows)continue;const j=y*cols+x,t=T[j];
       if(t===WALL||t===BATTERY||t===CLONE||t===DRAIN||t===BHOLE)continue;
       if(t===TNT){if(d2>0){if(!L[j]){L[j]=2+(rnd()*6|0);wake(j);discover('chain',j)}continue}}
@@ -516,7 +526,7 @@ init(stage,g){
       [ERASE]:()=>noise(.1,1800,1,.06,0,400)}[t];s?s():tone(600,.05,'triangle',.05)}
 
   /* ---------- the bar and its menus ---------- */
-  function setEl(t){cur=t;if(tool==='erase'||tool==='pick'||tool==='heat'||tool==='cool'||tool==='wind')tool='draw';syncUI();const e=EL[t];hint(`${e[1][0]==='#'?'':e[1]+' '}${e[0]}: ${e[2]}`);say(e[0]);tone(600,.08,'triangle')}
+  function setEl(t){learn.played('sand','talk.vocab');cur=t;if(tool==='erase'||tool==='pick'||tool==='heat'||tool==='cool'||tool==='wind')tool='draw';syncUI();const e=EL[t];hint(`${e[1][0]==='#'?'':e[1]+' '}${e[0]}: ${e[2]}`);say(e[0]);tone(600,.08,'triangle')}
   function setTool(k,quiet){tool=k;syncUI();if(!quiet){const tl=TOOLS.find(x=>x[0]===k);hint({line:'Drag to draw a straight line.',box:'Drag to fill a box.',heat:'Hold it on things to heat them up.',cool:'Hold it on things to cool them down.',
     wind:'Swipe to blow things around and stir them.',pick:'Tap anything to pick that element.',erase:'Rub things out.',draw:'Draw with your finger.'}[k]);say(tl[2]);tone(650,.08,'triangle')}}
   function syncUI(){const e=EL[cur];const sw=$('.eb-sw');sw.textContent=e[1][0]==='#'?'':e[1];sw.style.background=e[1][0]==='#'?e[1]:'transparent';$('#elname').textContent=e[0];

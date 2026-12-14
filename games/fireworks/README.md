@@ -14,6 +14,7 @@
   (rockets, sparks, count, mode).
 
 ## Done (covered by tests, `12-play-and-learn` › 13 Firework Sky)
+- Every launch feeds the pet (skill by mode). (Dec 2026, not yet in the test suite.)
 - A tap launches a rocket that bursts into a named colour, shape or number.
 - Two hundred frantic taps and scribbles never grow sparks or rockets without limit.
 
@@ -50,4 +51,4 @@ Upgrades, most learning first:
 - What shape would you like to see in the sky?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

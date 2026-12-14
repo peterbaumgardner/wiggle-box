@@ -73,7 +73,7 @@ init(stage,g){let pend=null;
   /* ---------- input ---------- */
   const nodeAt=(x,y)=>{const i=Math.round((x-ox)/sp),j=Math.round((y-oy)/sp);if(i<0||j<0||i>=NX||j>=NY)return null;return Math.hypot(x-(ox+i*sp),y-(oy+j*sp))<sp*.32?[i,j]:null};
   const edgeAt=(x,y)=>{let best=null,bd=sp*.3;for(const k of edges.keys()){const[[ax,ay],[bx,by]]=ends(k),mx=ox+(ax+bx)/2*sp,my=oy+(ay+by)/2*sp,d=Math.hypot(x-mx,y-my);if(d<bd){bd=d;best=k}}return best};
-  function place(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)+Math.abs(dy)!==1)return;const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),k=key(x,y,dx?'h':'v');
+  function place(a,b){learn.played('circuit','think.cause');const dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)+Math.abs(dy)!==1)return;const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),k=key(x,y,dx?'h':'v');
     const c={kind:tool};if(tool==='bat'){c.V=3;c.flip=(dx<0||dy<0)}if(tool==='res')c.R=10;if(tool==='sw')c.on=true;edges.set(k,c);if(tool!=='wire'){sel=k}tone(tool==='wire'?300:500,.06,'triangle');solve()}
   fingers(cv,{down(f){const n=nodeAt(f.x,f.y),e=edgeAt(f.x,f.y);f.data.n=n;
       if(tool==='erase'){if(e){edges.delete(e);if(sel===e)sel=null;noise(.15,1500,1,.1);solve()}return}
@@ -125,5 +125,8 @@ init(stage,g){let pend=null;
   edges.set(key(1,1,'v'),{kind:'bat',V:3,flip:true});edges.set(key(1,1,'h'),{kind:'wire'});edges.set(key(2,1,'h'),{kind:'bulb'});edges.set(key(3,1,'v'),{kind:'wire'});edges.set(key(1,2,'h'),{kind:'wire'});
   solve();drawTasks();ui.hint('Draw a wire to close the gap and light the bulb!',5000);
   g.loop(()=>{frame++;draw()});
+  /* Keep and bring back circuits (js/makes.js): every part on the board, by its grid key. */
+  makesBar(ui.top,{game:'circuit',canvas:ui.cv,get(){return edges.size?{e:[...edges].map(([k,c])=>[k,{...c}])}:null},
+    put(d){edges.clear();sel=null;for(const [k,c] of d.e)if(c&&KIND[c.kind])edges.set(k,c);solve()}});
   GAMES.circuit._debug={edges,solve,get sol(){return sol},key,done,setTool(t){tool=t},place:(a,b)=>place(a,b),geom:()=>({ox,oy,sp,NX,NY}),get sel(){return sel}};
 }});

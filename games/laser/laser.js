@@ -13,6 +13,21 @@ init(stage,g){
     {t:'Zig-zag through the walls.',p:[{k:'laser',i:0,j:0,a:0},{k:'wall',i:3,j:0},{k:'wall',i:3,j:1},{k:'wall',i:3,j:2},{k:'wall',i:6,j:4},{k:'wall',i:6,j:5},{k:'wall',i:6,j:6},{k:'target',i:9,j:6}],inv:{mirror:4}},
     {t:'White light hides a rainbow! Tap the prism to turn it until red and violet each reach their crystal.',p:[{k:'laser',i:0,j:3,a:0,white:true},{k:'prism',i:3,j:3,a:330,fixed:false},{k:'target',i:6,j:6,col:0},{k:'target',i:2,j:6,col:6}],inv:{}},
     {t:'Light all three crystals.',p:[{k:'laser',i:0,j:6,a:0},{k:'target',i:9,j:6},{k:'target',i:2,j:0},{k:'target',i:9,j:0}],inv:{mirror:3,split:2}}];
+  /* Past the six hand-made puzzles, puzzles are made from the puzzle number: a laser on the left, a bent path to a
+     crystal with one mirror per bend, walls on the straight shots so mirrors are needed. More bends as puzzles go on. */
+  function makePuzzle(n){let t=(n+7)*2246822519>>>0;const rnd=()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296},ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+    const bends=Math.min(5,1+((n-LEVELS.length)>>1)),D=[[1,0],[0,1],[-1,0],[0,-1]],inB=(i,j)=>i>=0&&j>=0&&i<COLS&&j<ROWS;
+    for(let tries=0;tries<300;tries++){let i=0,j=ri(0,ROWS-1),d=0;const used=new Set([i+','+j]),mir=[],walls=new Set();let ok=true;
+      for(let b=0;b<=bends&&ok;b++){const len=ri(2,5);let k=0;
+        for(;k<len;k++){const ni=i+D[d][0],nj=j+D[d][1];if(!inB(ni,nj)||used.has(ni+','+nj))break;i=ni;j=nj;used.add(i+','+j)}
+        if(k<2){ok=false;break}
+        if(b<bends){mir.push([i,j]);const wi=i+D[d][0],wj=j+D[d][1];if(inB(wi,wj))walls.add(wi+','+wj);d=(d+(rnd()<.5?1:3))%4}}
+      if(!ok)continue;const end=i+','+j;if([...walls].some(w=>used.has(w)))continue;
+      for(let w=0;w<bends;w++){const wi=ri(1,COLS-1),wj=ri(0,ROWS-1),key=wi+','+wj;if(!used.has(key))walls.add(key)}
+      const start=[...used][0].split(',').map(Number),p=[{k:'laser',i:0,j:start[1],a:0}];
+      walls.forEach(w=>{const [a,b]=w.split(',').map(Number);p.push({k:'wall',i:a,j:b})});const [ti,tj]=end.split(',').map(Number);p.push({k:'target',i:ti,j:tj});
+      return{t:bends>1?`A new puzzle! The light needs ${bends} bounces to reach the crystal.`:'A new puzzle! One bounce reaches the crystal.',p,inv:{mirror:bends+(n%3===0?1:0)},made:true}}
+    return LEVELS[n%LEVELS.length]}
   let mode='puz',li=0,pieces=[],inv={},pick_='mirror',rays=[],lit=new Set(),frame=0,sel=null,events=[],white=true,done=false;
   const ui=labShell(stage,{label:'Optics bench',top:`${chips('lm',[['puz','🧩 Puzzles'],['free','✨ Free play']],'puz')}<span class="sep"></span><span id="inv" class="pbar"></span><span class="lvl" id="lv"></span><button class="pbtn small" id="lnext">➜ Next</button>`,
     panel:`<div id="ev"></div>
@@ -22,8 +37,8 @@ init(stage,g){
 `});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv),cs=60,ox=0,oy=0;
   function layout(){cs=Math.min(dims.w/(COLS+.4),dims.h/(ROWS+.4));ox=(dims.w-COLS*cs)/2;oy=(dims.h-ROWS*cs)/2}
-  function load(i){li=i;const L=LEVELS[i%LEVELS.length];pieces=L.p.map(p=>({...p,fixed:p.fixed??true}));inv={...L.inv};done=false;sel=null;
-    pick_=Object.keys(inv)[0]||'none';stage.querySelector('#lv').textContent=`Puzzle ${i%LEVELS.length+1}`;invUI();trace();ui.hint(L.t,6000)}
+  function load(i){li=i;const L=i<LEVELS.length?LEVELS[i]:makePuzzle(i);pieces=L.p.map(p=>({...p,fixed:p.fixed??true}));inv={...L.inv};done=false;sel=null;
+    pick_=Object.keys(inv)[0]||'none';stage.querySelector('#lv').textContent=`Puzzle ${i+1}`;invUI();trace();ui.hint(L.t,6000)}
   function free(){pieces=[{k:'laser',i:0,j:3,a:0,white,fixed:false},{k:'prism',i:4,j:3,a:0},{k:'glass',i:7,j:1,a:0},{k:'target',i:9,j:5}];inv={mirror:99,split:99,glass:99,prism:99,wall:99,target:99};pick_='mirror';invUI();trace()}
   const ICON={mirror:'🪞 Mirror',split:'🔀 Splitter',glass:'🧊 Glass',prism:'🔺 Prism',wall:'🧱 Wall',target:'💎 Crystal'};
   function invUI(){stage.querySelector('#inv').innerHTML=Object.entries(inv).map(([k,n])=>`<button class="opt ${k===pick_?'on':''}" data-inv="${k}">${ICON[k]}${mode==='puz'?` ×${n}`:''}</button>`).join('')+
@@ -77,7 +92,7 @@ init(stage,g){
   /* ---------- input ---------- */
   const STEP=k=>k==='prism'?15:k==='laser'?45:k==='glass'?15:22.5;
   const canTurn=p=>p&&(p.k==='laser'||p.k==='prism'||p.k==='mirror'||p.k==='split'||p.k==='glass')&&(!p.fixed||mode==='free');
-  function turn(p,dir){if(!canTurn(p))return;p.a=((p.a+dir*STEP(p.k))%360+360)%360;tone(700+dir*80,.05,'triangle');trace()}
+  function turn(p,dir){learn.played('laser','think.cause');if(!canTurn(p))return;p.a=((p.a+dir*STEP(p.k))%360+360)%360;tone(700+dir*80,.05,'triangle');trace()}
   const cellAt=(x,y)=>{const i=Math.floor((x-ox)/cs),j=Math.floor((y-oy)/cs);return(i<0||j<0||i>=COLS||j>=ROWS)?null:[i,j]};
   function takeBack(p){if(mode==='puz'&&inv[p.k]!=null&&!p.fixed){pieces=pieces.filter(q=>q!==p);inv[p.k]++;invUI();if(sel===p)sel=null;trace();tone(300,.08,'triangle');return true}
     if(mode==='free'&&p.k!=='laser'){pieces=pieces.filter(q=>q!==p);if(sel===p)sel=null;trace();return true}return false}

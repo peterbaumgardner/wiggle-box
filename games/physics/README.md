@@ -18,6 +18,8 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - Test hook: `GAMES.physics._debug` (engine, world, spawn, scene, startPuzzle, LEVELS, tool...).
 
 ## Done (covered by tests, `15-laser-physics`)
+- Picture challenge cards: balloon on the Moon, brick in space, ball upside down, tower + bomb, balloon + fan, ball + trampoline. (Dec 2026, not yet in the test suite.)
+- 💾 Keep / 📂 My makes: the scene, gravity, and every ramp and thing added are replayed. Puzzles are not kept. (Dec 2026, not yet in the test suite.)
 - Falling: g = 9.8 m/s² on Earth and 1.62 m/s² on the Moon; height energy turns into moving energy.
 - A rubber ball bounces back to about e² of its drop height (restitution 0.82).
 - Gravity menu, Freeze and Slow-mo behave as labelled.
@@ -68,4 +70,4 @@ Upgrades, most learning first:
 - Which is heavier, the brick or the balloon? How can you tell?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

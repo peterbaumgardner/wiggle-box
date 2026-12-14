@@ -45,7 +45,8 @@ const pop=(p=1)=>{tone(620*p,.1,'sine',.2,0,260*p);tone(1240*p,.05,'sine',.05)};
 const cheer=()=>[523,659,784,1047].forEach((f,i)=>{tone(f,.35,'sine',.13,i*.085);tone(f*2,.2,'triangle',.03,i*.085)});
 const buzz=()=>{if(tooSoon('buzz',300))return;tone(392,.16,'triangle',.11,0);tone(311,.26,'triangle',.11,.13)};
 /* Spoken words: every game's narration goes through learn.say (js/learn.js), which speaks only when a grown-up has
-   switched voice on in the grown-ups view (hold the ⭐ counter on the home screen for two seconds). Off by default. */
+   left Spoken words on in the grown-ups view (hold the ⭐ counter on the home screen for two seconds). On by default;
+   the voice itself is js/voice.js (recorded clips, the device's voice for anything not recorded). */
 function say(t){if(typeof learn==='object')learn.say(t)}
 /* Long sounds (like Wave Lab's string) register here so the sound button and a hidden tab can silence them. */
 const soundHooks=new Set();
@@ -55,5 +56,5 @@ const sndBtn=$('#snd'),sndBtn2=$('#snd2');
 function paintSnd(){sndBtn.textContent=soundOn?'🔊 Sound on':'🔇 Sound off';sndBtn.setAttribute('aria-pressed',soundOn);sndBtn2.textContent=soundOn?'🔊':'🔇';sndBtn2.setAttribute('aria-pressed',soundOn);sndBtn2.setAttribute('aria-label',soundOn?'Sound on':'Sound off')}
 paintSnd();
 sndBtn2.addEventListener('click',()=>sndBtn.click());
-sndBtn.addEventListener('click',()=>{soundOn=!soundOn;paintSnd();try{localStorage.setItem('wb-sound',soundOn?'on':'off')}catch(e){};if(soundOn){tone(660,.15,'triangle');say('Sound on!')}else{try{speechSynthesis.cancel()}catch(e){}}
+sndBtn.addEventListener('click',()=>{soundOn=!soundOn;paintSnd();try{localStorage.setItem('wb-sound',soundOn?'on':'off')}catch(e){};if(soundOn){tone(660,.15,'triangle');say('Sound on!')}else if(typeof voice==='object')voice.stop()
   soundHooks.forEach(f=>{try{f(soundOn)}catch(e){}})});

@@ -35,13 +35,15 @@ const players=(()=>{
 
   /* ---------- one player's rewards record (batched saves, like js/learn.js) ---------- */
   const recs=new Map(),dirty=new Set();let saveT=0;
-  const blankRec=()=>({v:1,stars:0,xp:0,pet:{born:0,kind:0,hat:'',color:''},inv:{},stickers:{}});
+  const blankRec=()=>({v:1,stars:0,xp:0,pet:{born:0,kind:0,hat:'',color:''},inv:{},stickers:{},island:[]});
   function cleanRec(s){const r=blankRec();if(!s||typeof s!=='object')return r;
     r.stars=Math.max(0,Math.floor(+s.stars)||0);r.xp=Math.max(0,Math.floor(+s.xp)||0);
     const p=s.pet||{};r.pet={born:+p.born||0,kind:Math.max(0,Math.min(3,Math.floor(+p.kind)||0)),hat:typeof p.hat==='string'?p.hat.slice(0,12):'',color:typeof p.color==='string'&&/^#[0-9a-f]{6}$/i.test(p.color)?p.color:''};
     for(const[k,n]of Object.entries(s.inv||{}))if(/^[a-z]{1,16}$/.test(k)&&+n>0)r.inv[k]=Math.floor(+n);
     for(const[k,v]of Object.entries(s.stickers||{}))if(/^[a-z0-9.:_-]{1,40}$/i.test(k)){
       const x=v&&typeof v==='object'?v:{t:+v||Date.now()};r.stickers[k]={t:+x.t||Date.now(),...(x.i?{i:String(x.i).slice(0,8),x:String(x.x||'').slice(0,120)}:{})}}
+    /* the garden island (js/island.js): 24 squares, each empty or {k: item, n: count or growth, d: day planted} */
+    if(Array.isArray(s.island))r.island=s.island.slice(0,24).map(t=>t&&typeof t==='object'&&/^[a-z]{1,16}$/.test(t.k)?{k:t.k,n:Math.max(0,Math.min(5,Math.floor(+t.n)||0)),...(+t.d?{d:Math.floor(+t.d)}:{})}:null);
     return r}
   function rec(kid){if(!recs.has(kid.id)){let s=null;try{s=JSON.parse(localStorage.getItem('wb-kid-'+kid.id)||'null')}catch(e){}recs.set(kid.id,cleanRec(s))}return recs.get(kid.id)}
   function flush(){clearTimeout(saveT);saveT=0;for(const id of dirty){const r=recs.get(id);if(r)try{localStorage.setItem('wb-kid-'+id,JSON.stringify(r))}catch(e){}}dirty.clear()}
@@ -59,6 +61,10 @@ const players=(()=>{
   const minAge=g=>parseInt(g.age,10)||0;
   const ageGames=age=>Object.keys(GAMES).filter(k=>minAge(GAMES[k])<=age);
   const gamesFor=kid=>(kid.games||ageGames(kid.age)).filter(k=>GAMES[k]);
+  /* the home shelf: a few games to start with, so the good ones don't get lost. A grown-up's own list is the shelf;
+     otherwise the registry's picks for the child's age (pick 'little' under 5, 'big' from 5), the rest go under More */
+  const shelfFor=kid=>{const all=gamesFor(kid);if(kid.games)return all;const want=kid.age<5?'little':'big';
+    const s=all.filter(k=>GAMES[k].pick===want);return s.length>=4?s:all};
 
   function pick(ids){flush();active=ids.map(find).filter(Boolean);st.current=active.map(k=>k.id);save();
     if(typeof learn!=='undefined')learn.use(learnList());changed()}
@@ -101,7 +107,7 @@ const players=(()=>{
   function setBedtime(fields){const b={...st.bedtime,...fields};if(!okTime(b.sleep)||!okTime(b.wake))return;st.bedtime={on:!!b.on,sleep:b.sleep,wake:b.wake};snoozed=0;save();changed()}
   function snooze(min){snoozed=Date.now()+min*60000;changed()}
 
-  return{FACES,COLORS,AGES,find,add,edit,remove,pick,rec,touch,flush,gamesFor,ageGames,startLevel,learnKey,learnList,
+  return{FACES,COLORS,AGES,find,add,edit,remove,pick,rec,touch,flush,gamesFor,shelfFor,ageGames,startLevel,learnKey,learnList,
     exportKid,fileFor,importKid,isBedtime,setBedtime,snooze,
     skip(){st.skipped=true;save();changed()},
     get kids(){return st.kids.slice()},get active(){return active.slice()},get bedtime(){return{...st.bedtime}},get skipped(){return st.skipped}};

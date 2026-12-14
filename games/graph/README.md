@@ -15,6 +15,7 @@
   generator). Styles in the shared `css/app.css`. Test hook: `GAMES.graph._debug` (q, target, stars, setQ, ride, FAM...).
 
 ## Done (covered by tests, `13-math-lab` › 17 Graph Rider)
+- Every drag feeds the pet. (Dec 2026, not yet in the test suite.)
 - In every family the target track is reachable on the control grid and riding it collects every star.
 - Missing a star fails the ride with a hint; slope and area during the ride are right.
 - Dragging the track and its pink dots changes the equation; Growth has a dot for a and one for r.
@@ -54,4 +55,4 @@ Upgrades, most learning first:
 - What does the number in front of x do?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

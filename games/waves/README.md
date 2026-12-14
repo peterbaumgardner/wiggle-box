@@ -16,6 +16,7 @@ sound string you can hear.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.waves._debug` (PD, RP, ST, setMode, t, mode, dims).
 
 ## Done (covered by tests, `16-science-labs` › 28 Wave Lab)
+- Dropping a source or changing the tone feeds the pet. (Dec 2026, not yet in the test suite.)
 - Pendulum period matches T = 4√(L/g)·K(sin θ/2) on four worlds; big swings take longer by the right amount; energy is
   conserved.
 - Pendulum wave: string lengths give 40, 41, … 51 swings a minute.
@@ -56,4 +57,4 @@ Upgrades, most learning first:
 - How does a guitar make different notes?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

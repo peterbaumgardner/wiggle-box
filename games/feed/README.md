@@ -34,6 +34,7 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
   every push to main that touches `games/feed/**`, then refreshes the offline cache version.
 
 ## Done (covered by tests, `12-play-and-learn` › 09 Hungry Monster)
+- Each new recipe becomes a sticker (`rewards.discover`). (Dec 2026, not yet in the test suite.)
 - Feeding never waits for a round and accepts every food once.
 - Independent food actions: mix two ingredients, then plant a third.
 - Two fingers really drag two foods at once into Munch, and each food stays just above its own finger the whole way.
@@ -98,4 +99,4 @@ Upgrades, most learning first:
 - How many things did Munch eat? Let's count.
 
 ---
-_Checked against the code on 2026-11-28 (touch fix and wishes). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

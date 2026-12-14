@@ -53,8 +53,31 @@ child back.
 
 Grown-ups (hold the ⭐ for two seconds) add, change and remove players, pick each child's games, set a bedtime (the pet
 falls asleep and the home screen says goodnight; hold the moon for two seconds for 20 more minutes), see each child's
-practice, and save a child to a file to load on another tablet. It all stays on the device. Loot is kept for a garden
-island that isn't built yet (each item has a `use`: grow, plant, build, decorate, feed, power).
+practice, and save a child to a file to load on another tablet. It all stays on the device.
+
+Each child's home screen shows a short shelf of games picked for little ones or big kids first (🎁 More games opens the
+rest). Loot is spent on a garden island (🏝️ in the sticker book): plant seeds and water them, stack five blocks to make
+a building, bring animal friends with fruit, decorate and light it up. Plants grow a step each new day. Sandboxes show
+picture challenge cards (🌋 + 💧 = ❓), some games ask "what will happen?" before you see, Bridge Builder, Circuit Lab,
+Physics Lab and Math Art keep a child's makes (💾), and Bubble Pop and Rainbow Piano have two-kid zones (👫).
+
+## The voice
+
+Words the games say are played from recorded clips in `audio/voice/` (MP3, 32 kbps mono), made with the open
+**Kokoro-82M** text-to-speech model (voice `af_heart`, Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M) run
+through **kokoro-onnx** (MIT). Anything not recorded falls back to the device's own voice. The service worker keeps the
+clips in their own cache, and fetches them all in the background the first time the app is online and installed.
+
+To record new lines after changing what a game says (needs Python with `kokoro-onnx`, ffmpeg, and the model files
+`kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases in one folder):
+
+```
+node tools/voice-lines.mjs > /tmp/lines.txt
+python3 tools/make-voice.py /tmp/lines.txt <model folder>
+npm run stamp
+```
+
+Only new or changed lines are recorded; clips for lines that are gone are deleted.
 
 ## Everyday commands
 

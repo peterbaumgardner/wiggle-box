@@ -76,10 +76,10 @@ init(stage,g){
   const BASIC=['A','B','C','D','E','F','G','H','M','O','P','S','T','Y'];
   const EASY_WORDS=[['CAT','🐱','cat'],['DOG','🐶','dog'],['SUN','☀️','sun'],['BUS','🚌','bus'],['PIG','🐷','pig'],['HAT','🎩','hat'],['COW','🐮','cow'],['BEE','🐝','bee'],['FOX','🦊','fox'],['EGG','🥚','egg']];
   function speak(t){
-    if(!spoken||!soundOn||!('speechSynthesis' in window))return;
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.78;u.pitch=1.12;u.volume=.85;u.lang='en-US';speechSynthesis.speak(u)}catch(e){console.warn('Alphabet speech unavailable',e)}
+    if(!spoken||!soundOn||!learn.settings.voice)return;
+    voice.speak(t,{rate:.9})
   }
-  g.onEnd(()=>{try{speechSynthesis.cancel()}catch(e){}});
+  g.onEnd(()=>{voice.stop()});
   function choiceHtml(letter,i,sub=''){return '<button class="abc-choice" data-choice="'+letter+'" style="--choice:'+PALETTE[i%PALETTE.length]+'" aria-label="'+letter+'">'+letter+(sub?'<small>'+sub+'</small>':'')+'</button>'}
   function shuffleChoices(answer,pool,count=3){return shuffle([answer,...shuffle(pool.filter(x=>x!==answer)).slice(0,count-1)])}
   function nextRound(){
@@ -156,7 +156,7 @@ init(stage,g){
     if(mode==='trace'){speak('Let us trace a letter');load(idx)}else nextRound();
   }
   stage.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>changeMode(b.dataset.mode)));
-  stage.querySelector('#abc-voice').addEventListener('click',e=>{spoken=!spoken;e.currentTarget.setAttribute('aria-pressed',String(spoken));e.currentTarget.textContent=spoken?'🔊 Voice':'🔇 Voice';if(!spoken)try{speechSynthesis.cancel()}catch(err){}else if(mode!=='trace')speak('Find '+goal)});
+  stage.querySelector('#abc-voice').addEventListener('click',e=>{spoken=!spoken;e.currentTarget.setAttribute('aria-pressed',String(spoken));e.currentTarget.textContent=spoken?'🔊 Voice':'🔇 Voice';if(!spoken)voice.stop();else if(mode!=='trace')speak('Find '+goal)});
   
   let dims=fitCanvas(cv),set='abc',idx=0,ch='A',strokes=[],si=0,p=0,k=1,ox=0,oy=0,done=false,celebrate=0,frame=0,tracing=null,nudge=0;
   const trail=[];
@@ -166,7 +166,7 @@ init(stage,g){
   function load(i){idx=(i+SETS[set].length)%SETS[set].length;ch=SETS[set][idx];strokes=GL[ch].map(dens);si=0;p=0;done=false;celebrate=0;rid++;tracing=null;
     layout();say(set==='abc'?`Let's trace ${ch}`:`Let's trace the number ${NUMW[+ch]}`);}
   const toPx=q=>[ox+q[0]*k,oy+q[1]*k],tol=()=>Math.max(16,k*15);
-  function startTrace(f){if(done)return;const s=strokes[si],q=toPx(s[p]);if(Math.hypot(f.x-q[0],f.y-q[1])<tol()*1.7){tracing=f.id;tone(500,.06,'triangle',.1)}
+  function startTrace(f){learn.played('trace','motor.trace');if(done)return;const s=strokes[si],q=toPx(s[p]);if(Math.hypot(f.x-q[0],f.y-q[1])<tol()*1.7){tracing=f.id;tone(500,.06,'triangle',.1)}
     else{nudge=40;hint('Start at the green dot!');tone(240,.12,'sine',.08)}}
   function follow(f){if(tracing!==f.id||done)return;const s=strokes[si];let best=-1,bd=1e9;
     for(let j=p;j<Math.min(s.length,p+24);j++){const q=toPx(s[j]),d=Math.hypot(f.x-q[0],f.y-q[1]);if(d<tol()&&j>=best){best=j;bd=d}}

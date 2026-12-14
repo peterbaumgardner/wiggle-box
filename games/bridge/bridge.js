@@ -5,6 +5,8 @@ defineGame('bridge',{
 init(stage,g){
   /* gap in grid squares, truck mass in tonnes */
   const LEVELS=[{cells:5,load:1,budget:900},{cells:7,load:1,budget:1200},{cells:8,load:1.6,budget:1500},{cells:9,load:2.2,budget:1700},{cells:10,load:3,budget:2000}];
+  /* After level 5, levels keep coming: the gap grows to 11 squares and the truck to 4 tonnes, with more money to spend. */
+  const lvAt=i=>i<LEVELS.length?LEVELS[i]:{cells:Math.min(11,10+((i-LEVELS.length)>>1)),load:Math.min(4,3+.25*(i-LEVELS.length+1)),budget:2000+250*(i-LEVELS.length+1)};
   /* EA: how hard a beam resists stretching or squashing (in truck-tonnes per unit of strain); lim: the strain where it
      snaps; rho: its own weight per grid square. Steel is twice as stiff and much stronger than wood, and costs more. */
   const MATS={wood:{n:'Wood',c:'#C98B4F',cost:1,EA:500,lim:.0042,rho:.004},steel:{n:'Steel',c:'#8A9BC2',cost:2.2,EA:1000,lim:.01,rho:.01},road:{n:'Road',c:'#3B3770',cost:1.5,EA:500,lim:.0055,rho:.008}};
@@ -15,7 +17,7 @@ init(stage,g){
   /* The gap is measured in grid squares when a level starts. Rotating the tablet or opening an info tab only rescales
      the picture: the bridge the child built keeps its shape (it used to be wiped). */
   let cells=0;
-  function geo(keep){const W=dims.w,H=dims.h,lv=LEVELS[li%LEVELS.length];const g0=Math.max(26,Math.round(Math.min(W,H)/13));
+  function geo(keep){const W=dims.w,H=dims.h,lv=lvAt(li);const g0=Math.max(26,Math.round(Math.min(W,H)/13));
     if(!keep||!cells)cells=lv.cells;
     grid=Math.max(12,Math.min(g0,Math.floor(W/(cells+4)),Math.floor(H*.62/7)));ground=Math.round(H*.62/grid)*grid;
     const gw=cells*grid;L={x0:Math.round((W/2-gw/2)/grid)*grid,x1:0,W,H,lv};L.x1=L.x0+gw}
@@ -23,7 +25,7 @@ init(stage,g){
   const PS=()=>grid/40;
   function load(i){li=i;pend=null;cells=0;geo();running=false;truck=null;result=null;
     nodes=[{x:L.x0,y:ground,fixed:true},{x:L.x1,y:ground,fixed:true},{x:L.x0,y:ground+grid*2,fixed:true},{x:L.x1,y:ground+grid*2,fixed:true}];beams=[];reset();
-    stage.querySelector('#lv').textContent=`Level ${li%LEVELS.length+1}`;info()}
+    stage.querySelector('#lv').textContent=`Level ${li+1}`;info()}
   function reset(){for(const n of nodes){n.ox??=n.x;n.oy??=n.y;n.x=n.ox;n.y=n.oy;n.px=n.x;n.py=n.y;n.ux=n.uy=n.vx=n.vy=0}for(const b of beams){b.broken=false;b.s=0}truck=null;running=false;result=null;maxStress=0;falling=false}
   const cost=b=>Math.hypot(b.a.ox-b.b.ox,b.a.oy-b.b.oy)/grid*10*MATS[b.m].cost;
   function info(){spent=beams.reduce((s,b)=>s+cost(b),0);const lv=L.lv,tri=countTris();const sel=beams.find(b=>b.sel);
@@ -37,7 +39,16 @@ init(stage,g){
   function countTris(){let c=0;const adj=new Map();for(const b of beams){(adj.get(b.a)||adj.set(b.a,new Set()).get(b.a)).add(b.b);(adj.get(b.b)||adj.set(b.b,new Set()).get(b.b)).add(b.a)}
     for(const b of beams){const A=adj.get(b.a),B=adj.get(b.b);for(const n of A)if(B.has(n))c++}return c/3}
   bindChips(ui.top,'bm',k=>{mat=k});
-  stage.querySelector('#go').addEventListener('click',()=>{if(running)return;if(spent>L.lv.budget){buzz();ui.hint('Over budget! Remove some beams.');return}reset();running=true;truck={x:Math.max(-grid*1.5,L.x0-grid*5),v:0,on:false};noise(.8,150,.6,.15,0,300)});
+  stage.querySelector('#go').addEventListener('click',()=>{if(running)return;if(spent>L.lv.budget){buzz();ui.hint('Over budget! Remove some beams.');return}reset();running=true;truck={x:Math.max(-grid*1.5,L.x0-grid*5),v:0,on:false};noise(.8,150,.6,.15,0,300);askHold()});
+  /* Predict, then see: while the truck drives up, a bubble asks "will it hold? 👍 👎". It never stops the test; a guess
+     made before the end is checked against what happens. */
+  let guess=null;const gEl=document.createElement('div');gEl.className='brg-guess';gEl.hidden=true;ui.area.appendChild(gEl);
+  gEl.innerHTML='<span class="brg-q">🚚❓</span><button class="brg-gb" data-g="yes" aria-label="It will hold">👍</button><button class="brg-gb" data-g="no" aria-label="It will break">👎</button>';
+  function askHold(){guess=null;gEl.hidden=false;learn.say('Will it hold?')}
+  gEl.addEventListener('click',e=>{const b=e.target.closest('.brg-gb');if(!b)return;guess=b.dataset.g;gEl.hidden=true;tone(700,.08,'triangle')});
+  ['pointerdown','touchstart'].forEach(t=>gEl.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  function judge(held){gEl.hidden=true;if(!guess)return;const right=(guess==='yes')===held;guess=null;learn.tried('bridge','think.predict',right);
+    if(right)g.later(()=>{const r=ui.cv.getBoundingClientRect();floaty(stage,r.left+r.width/2,r.top+60,'🎯');learn.say(held?'You called it! It held.':'You called it! Now make it stronger.')},900)}
   stage.querySelector('#stop').addEventListener('click',()=>{reset();info()});
   stage.querySelector('#clr').addEventListener('click',()=>load(li));
   function undo(){if(running){reset()}const b=beams.pop();if(!b){buzz();return}nodes=nodes.filter(n=>n.fixed||beams.some(q=>q.a===n||q.b===n));tone(380,.08,'triangle');info()}
@@ -51,7 +62,7 @@ init(stage,g){
       /* tap a dot, then tap where the beam should end: builds it without dragging */
       if(x===dragN.sx&&y===dragN.sy){if(pend&&!(pend.ox===x&&pend.oy===y)){const a=pend;pend=null;addBeam(a,x,y)}else{pend=dragN.from&&pend!==dragN.from?dragN.from:null;if(pend)tone(880,.05,'sine',.08)}return}
       pend=null;if(!dragN.from)return;addBeam(dragN.from,x,y)}});
-  function addBeam(a,x,y){if(x===a.ox&&y===a.oy)return;const len=Math.hypot(x-a.ox,y-a.oy)/grid;
+  function addBeam(a,x,y){learn.played('bridge','create.design');if(x===a.ox&&y===a.oy)return;const len=Math.hypot(x-a.ox,y-a.oy)/grid;
       if(len>4.3){buzz();ui.hint('That beam is too long. Beams can be at most 4 squares.');return}if(y>ground+grid*2.1&&!(nodeAt(x,y)?.fixed)){ui.hint('That is underground!');return}
       const b2=nodeAt(x,y)||mk(x,y);if(beams.some(b=>(b.a===a&&b.b===b2)||(b.a===b2&&b.b===a)))return;beams.push({a,b:b2,m:mat,rest:Math.hypot(b2.ox-a.ox,b2.oy-a.oy),s:0});
       tone(mat==='steel'?700:mat==='road'?400:520,.06,'triangle');noise(.05,mat==='steel'?3000:900,2,.08);info()}
@@ -112,7 +123,7 @@ init(stage,g){
     const below=all.filter(s=>s.y>prev).sort((a,b)=>a.y-b.y)[0];
     if(below&&x>L.x0&&x<L.x1)return 'drop';
     return below?'crash':'drop'}
-  function failTruck(msg){result='fail';falling=true;for(const n of nodes){n.px=n.x;n.py=n.y}
+  function failTruck(msg){learn.tried('bridge','create.design',false);judge(false);result='fail';falling=true;for(const n of nodes){n.px=n.x;n.py=n.y}
     ui.hint(msg,4500);buzz();g.later(()=>{if(result==='fail'){reset();info()}},2500)}
   function driveTruck(){if(!truck||result)return;if(!truck.wy){truck.wy=[ground,ground];truck.wb=[null,null]}
     truck.v=Math.min(truck.v+.05*PS(),2.2*PS());truck.x+=truck.v;
@@ -124,7 +135,7 @@ init(stage,g){
     truck.y=(truck.wy[0]+truck.wy[1])/2;truck.a=Math.atan2(truck.wy[1]-truck.wy[0],grid*1.8);
     const sunk=Math.max(sinkAt(truck.wb[0])??0,sinkAt(truck.wb[1])??0);
     if(truck.fall>4||sunk>.8||truck.y>ground+grid*3)return failTruck('Splash! The bridge was not strong enough. Add triangles or steel!');
-    if(truck.x>Math.min(L.W+grid*1.5,L.x1+grid*5)){result='win';const lv=L.lv,stars=spent<lv.budget*.7?'Cheap and strong!':'It held!',was=li;win(stage,null,null,stars);g.later(()=>{if(li===was&&result==='win')load(li+1)},2600)}
+    if(truck.x>Math.min(L.W+grid*1.5,L.x1+grid*5)){result='win';judge(true);const lv=L.lv,stars=spent<lv.budget*.7?'Cheap and strong!':'It held!',was=li;win(stage,null,null,stars);g.later(()=>{if(li===was&&result==='win')load(li+1)},2600)}
     if(frame%8===0)noise(.1,120+truck.v/PS()*30,.6,.05)}
   /* ---------- draw ---------- */
   function draw(){const W=L.W,H=L.H;ctx.setTransform(dims.d,0,0,dims.d,0,0);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8FD3FF');sky.addColorStop(1,'#E8F7FF');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -156,5 +167,10 @@ init(stage,g){
     if(k==='n'){stage.querySelector('#nx').click();return true}return false});
   load(0);ui.hint('Drag from the red dots to build. Make triangles, then test it!',5500);
   g.loop(()=>{frame++;if(running){sim();driveTruck();if(frame%6===0)info()}draw()});
+  /* Keep and bring back bridges (js/makes.js): nodes in grid squares from the left bank, beams by node index. */
+  makesBar(ui.top,{game:'bridge',canvas:ui.cv,get(){if(!beams.length)return null;const gx=n=>+((n.ox-L.x0)/grid).toFixed(2),gy=n=>+((n.oy-ground)/grid).toFixed(2);
+      return{li,n:nodes.map(n=>[gx(n),gy(n),n.fixed?1:0]),b:beams.map(b=>[nodes.indexOf(b.a),nodes.indexOf(b.b),b.m])}},
+    put(d){load(d.li|0);const map=d.n.map(([x,y,f])=>{const X=L.x0+x*grid,Y=ground+y*grid;return nodeAt(X,Y)||(f?null:mk(X,Y))});
+      for(const [a,b,m] of d.b){const A=map[a],B=map[b];if(A&&B&&MATS[m])beams.push({a:A,b:B,m,rest:Math.hypot(B.ox-A.ox,B.oy-A.oy),s:0})}info()}});
   GAMES.bridge._debug={peak:()=>peak,get nodes(){return nodes},get beams(){return beams},L:()=>L,grid:()=>grid,addBeam(ax,ay,bx,by,m){const a=nodeAt(ax,ay)||mk(ax,ay),b=nodeAt(bx,by)||mk(bx,by);beams.push({a,b,m,rest:Math.hypot(bx-ax,by-ay),s:0});info()},go(){stage.querySelector('#go').click()},get result(){return result},load};
 }});

@@ -16,11 +16,13 @@ const learn=(()=>{
     'math.algebra':'algebra','math.probability':'chance','math.graphs':'graphs','create.make':'making','create.remix':'mixing and remixing',
     'create.pretend':'pretending','create.music':'music','create.design':'designing','think.sort':'sorting','think.predict':'predicting','think.cause':'cause and effect',
     'think.plan':'planning','think.debug':'fixing mistakes','think.evidence':'testing ideas','think.memory':'remembering'};
-  const blank=()=>({v:1,skills:{},log:[],variants:{},settings:{voice:false,talk:true}});
+  const blank=()=>({v:1,skills:{},log:[],variants:{},settings:{voice:true,talk:true}});
   const load=key=>{try{const s=JSON.parse(localStorage.getItem(key)||'null');if(s&&s.v===1)return{...blank(),...s,settings:{...blank().settings,...s.settings}}}catch(e){}return blank()};
   /* base: this device's settings and research variants, and the guest's practice (no players set up).
      act: whose practice is recorded now: the guest, one player, or several players playing together (js/players.js). */
   const base=load(KEY);
+  /* Spoken words used to start off; with the recorded voice they start on. Devices that never chose get it once. */
+  if(!base.settings.voiceChosen){base.settings.voice=true;base.settings.voiceChosen=true;try{localStorage.setItem(KEY,JSON.stringify(base))}catch(e){}}
   let act=[{key:KEY,d:base,start:0}];
 
   /* saving is batched: at most once a second, and when the page is hidden or closed */
@@ -47,6 +49,9 @@ const learn=(()=>{
 
   /* the child met something: heard a word, saw a count, watched a cause and its effect */
   function saw(game,skill,detail){for(const a of act){const r=rec(a,skill);r.seen++;r.last=Date.now();note(a,game,skill,'saw',null,detail)}reward(game,skill,'saw',null)}
+  /* open play (throwing, pouring, painting): counts as meeting the skill, at most once every 6 seconds per skill */
+  const lastPlay=new Map();
+  function played(game,skill,detail){const k=game+'|'+skill,now=Date.now();if(now-(lastPlay.get(k)||0)<6000)return;lastPlay.set(k,now);saw(game,skill,detail)}
   /* the child tried something that can work or not. Difficulty moves like a staircase: up a level after three
      successes in a row, down after two misses in a row, so it settles where the child succeeds most of the time. */
   function tried(game,skill,ok,detail){for(const a of act){const r=rec(a,skill);r.tries++;if(ok)r.ok++;r.last=Date.now();
@@ -57,9 +62,8 @@ const learn=(()=>{
      get the easier of their levels, so the youngest can join in. */
   function level(skill,max=50){let lv=Infinity;for(const a of act){const r=a.d.skills[skill];if(r&&r.level>max)r.level=max;lv=Math.min(lv,r?r.level:Math.min(a.start,max))}return lv===Infinity?0:lv}
 
-  /* spoken words, only when a grown-up switched voice on (and sound is on) */
-  function say(text){if(!base.settings.voice||!soundOn||!text)return;
-    try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(String(text));u.rate=.9;u.pitch=1.15;s.speak(u)}catch(e){}}
+  /* spoken words (js/voice.js), on unless a grown-up switched them off, and only with sound on */
+  function say(text,opts){if(!base.settings.voice||!soundOn||!text)return;voice.speak(text,opts)}
 
   /* "Talk about it": one open question for the people around the screen. Never graded, never blocking, at most one
      every 90 seconds. It never takes a touch (taps go straight through to the game) and fades after 10 seconds.
@@ -84,9 +88,9 @@ const learn=(()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wiggle-box-learning-'+new Date().toISOString().slice(0,10)+'.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
   function reset(key=act[0].key){flush();const d=dataFor(key);d.skills={};d.log=[];if(key===KEY)d.variants={};write(key,d)}
-  function set(name,value){base.settings[name]=value;save()}
+  function set(name,value){base.settings[name]=value;if(name==='voice'){base.settings.voiceChosen=true;if(!value)voice.stop()}save()}
 
   if(typeof players!=='undefined')use(players.learnList());
-  return{saw,tried,level,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
+  return{saw,played,tried,level,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
     get settings(){return{...base.settings}},get data(){return act[0].d},get key(){return act[0].key}};
 })();

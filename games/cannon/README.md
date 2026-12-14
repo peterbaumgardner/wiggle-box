@@ -15,6 +15,7 @@ height and flight time.
   time. Styles in the shared `css/app.css`. Test hook: `GAMES.cannon._debug` (target, wall, set, fire, range, hmax, tof).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 04 Cannon Launch)
+- Every shot feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
 - Panel formulas match independent projectile math on every planet.
 - A fired ball follows the parabola exactly and lands at R unless it hits something.
 - Dragging aims; levels 1-12 can all be won by aiming with the formula; the level advances.
@@ -56,4 +57,4 @@ Upgrades, most learning first:
 - Where would you aim to get over a tall wall?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

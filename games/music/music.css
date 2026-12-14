@@ -1,0 +1,6 @@
+/* Rainbow Piano: the 👫 Duet keyboard, turned to face a child across the screen */
+.mus-duet{transform:rotate(180deg)}
+.mus-duet[hidden]{display:none}
+.music.mus-two .mus-duet{order:1}.music.mus-two .msg{order:2}.music.mus-two #pads{order:3}
+.music.mus-two .pads{flex:1 1 0;min-height:0}
+.music .pad.echo{outline:6px dashed #fff;outline-offset:-10px;filter:brightness(1.25)}

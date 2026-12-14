@@ -50,10 +50,10 @@ init(stage,g){
     if(id==='ring'){popMenu(e.target.closest('button'),`<div class="popgrid">${[['Small',60],['Medium',96],['Big',130]].map(([n,v])=>`<button class="popitem ${S.spiro.R===v?'on':''}" data-r="${v}"><span class="pe">⭕</span>${n}</button>`).join('')}</div>`,b=>{const q=S.spiro;q.R=+b.dataset.r;q.r=Math.min(q.r,q.R-4);q.t=0;ictx.clearRect(0,0,ink.width,ink.height);panelFor()});return}
     if(id==='zout'){S.mand.span=Math.min(3.2,S.mand.span*2);S.mand.it=clamp(Math.round(80+45*Math.log2(3.2/S.mand.span)),80,700);S.mand.dirty=true;panelFor()}
     if(id==='home2'){Object.assign(S.mand,{cx:-.6,cy:0,span:3.2,it:80,dirty:true,tap:null});panelFor()}});
-  function setMode(m){mode=m;if(m==='spiro'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}if(m==='mand')S.mand.dirty=true;panelFor();showVals=m==='mand'?0:150;ui.hint({sun:'Slide sideways to turn each seed. Slide up for more seeds. Or press Golden angle!',spiro:'Drag sideways to change the gear. Drag up or down to move the pen.',tree:'Drag sideways to spread the branches. Drag up or down to make them longer.',mand:'Tap to zoom in. Drag to look around. Pinch or scroll to zoom.'}[m],4500,true)}
+  function setMode(m){learn.played('art','math.patterns');mode=m;if(m==='spiro'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}if(m==='mand')S.mand.dirty=true;panelFor();showVals=m==='mand'?0:150;ui.hint({sun:'Slide sideways to turn each seed. Slide up for more seeds. Or press Golden angle!',spiro:'Drag sideways to change the gear. Drag up or down to move the pen.',tree:'Drag sideways to spread the branches. Drag up or down to make them longer.',mand:'Tap to zoom in. Drag to look around. Pinch or scroll to zoom.'}[m],4500,true)}
   bindChips(ui.top,'am',setMode);
   const toC=(px,py)=>{const q=S.mand,sc=q.span/Math.min(dims.w,dims.h);return[q.cx+(px-dims.w/2)*sc,q.cy-(py-dims.h/2)*sc]};
-  function zoomAt(px,py,k){const q=S.mand,[x,y]=toC(px,py);q.span=clamp(q.span/k,1e-9,4);q.it=clamp(Math.round(80+45*Math.log2(3.2/q.span)),80,700);const sc=q.span/Math.min(dims.w,dims.h);q.cx=x-(px-dims.w/2)*sc;q.cy=y+(py-dims.h/2)*sc;q.dirty=true}
+  function zoomAt(px,py,k){learn.played('art','math.patterns');const q=S.mand,[x,y]=toC(px,py);q.span=clamp(q.span/k,1e-9,4);q.it=clamp(Math.round(80+45*Math.log2(3.2/q.span)),80,700);const sc=q.span/Math.min(dims.w,dims.h);q.cx=x-(px-dims.w/2)*sc;q.cy=y+(py-dims.h/2)*sc;q.dirty=true}
   const fm=fingers(cv,{wheel(w){if(mode==='mand'){zoomAt(w.x,w.y,Math.pow(1.25,-w.dy));panelFor()}},
     down(f){if(mode==='mand'){f.data.mv=0}
     f.data.lx=f.x;f.data.ly=f.y;showVals=90},
@@ -108,5 +108,9 @@ init(stage,g){
     const q=S[mode];if(mode==='sun')valTag([[`α = ${fmt(q.a,1)}°  (slide sideways)`,'#E8384F'],[`n = ${q.n} seeds  (slide up or down)`,'#2F6FE0']]);
     if(mode==='spiro')valTag([[`r = ${q.r}  gear size (sideways)`,'#2F6FE0'],[`d = ${q.d}  pen spot (up or down)`,'#1FA463']]);
     if(mode==='tree')valTag([[`θ = ${q.ang}°  spread (sideways)`,'#E8384F'],[`k = ${fmt(q.ratio,2)}  branch length (up or down)`,'#2F6FE0']])});
+  /* Keep and bring back pictures (js/makes.js): the mode and its numbers, so the picture is drawn again exactly. */
+  makesBar(ui.top,{game:'art',canvas:cv,get(){const q={...S[mode]};delete q.dirty;delete q.tap;delete q.t;return{m:mode,q}},
+    put(d){if(!S[d.m])return;const c=ui.top.querySelector(`[data-am="${d.m}"]`);if(c)c.click();else setMode(d.m);Object.assign(S[d.m],d.q);
+      if(d.m==='spiro'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}if(d.m==='mand')S.mand.dirty=true;panelFor()}});
   GAMES.art._debug={S,setMode,orbit,get mode(){return mode}};
 }});

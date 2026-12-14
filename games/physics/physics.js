@@ -45,6 +45,14 @@ function physicsLab(stage,g){
       <button class="tool scene" id="scenes" aria-haspopup="menu"><span class="ti">🎬</span>Scenes<span class="caret">▾</span></button></div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const puzEl=stage.querySelector('#puz');
+  /* Picture challenge cards: try a thing in a new world. Hits come from spawn() and boom(). */
+  var chal=challengeCards(stage.querySelector('.simarea'),g,{game:'physics',cards:[
+    {id:'moon',pic:'🌙 + 🎈 = ❓',say:'Go to the Moon and let go of a balloon. Does it float?'},{id:'space',pic:'🚀 + 🧱 = ❓',say:'Go to space and drop a brick. Where does it go?'},
+    {id:'flip',pic:'🙃 + ⚽ = ❓',say:'Turn the world upside down and drop a ball.'},{id:'towerboom',pic:'🏰 + 💣 = ❓',say:'Build a tower, then put a bomb next to it.'},
+    {id:'fan',pic:'🌀 + 🎈 = ❓',say:'Put a balloon in front of a fan.'},{id:'tramp',pic:'🤸 + ⚽ = ❓',say:'Drop a ball on the trampoline.'}]}),chalTower=false,chalSeen={},mkLog=[['c','play']];
+  function chalSpawn(k){if(!chal)return;const w=GRAV[gi][0];chalSeen[k]=true;if(k==='tower')chalTower=true;
+    if(k==='balloon'&&w==='moon')chal.hit('moon');if(k==='brick'&&w==='space')chal.hit('space');if(k==='ball'&&w==='flip')chal.hit('flip');
+    if((k==='balloon'&&chalSeen.fan)||(k==='fan'&&chalSeen.balloon))chal.hit('fan');if((k==='ball'&&chalSeen.tramp)||(k==='tramp'&&chalSeen.ball))chal.hit('tramp')}
   const ov=fxOverlay(stage.querySelector('.simarea'));let focus=null,eMax=0;
   /* the engine accelerates at GS*1e6 px/s^2 when gravity is 1, so this many pixels make one meter at Earth's 9.8 m/s^2 */
   const PXM=.0015*1e6/9.8;  /* = 153 px per meter, matches GS below */
@@ -135,7 +143,7 @@ function physicsLab(stage,g){
   }
   function fan(x,y){const dir=x<W/2?1:-1;return Composite.add(world,tag(Bodies.rectangle(x,y,u*1.3,u*1.6,{isStatic:true,chamfer:{radius:8}}),{kind:'fan',color:'#9AA6D6',dir}))}
   function tramp(x,y){return Composite.add(world,tag(Bodies.rectangle(x,y,u*3.2,u*.4,{isStatic:true,restitution:.98,chamfer:{radius:u*.18}}),{kind:'tramp',color:'#24C786',mat:'tramp'}))}
-  function spawn(k,x,y){
+  function spawn(k,x,y){learn.played('physics','think.cause');chalSpawn(k);if(mkLog)mkLog.push(['s',k,+(x/W).toFixed(4),+(y/H).toFixed(4)]);
     switch(k){case'buddy':return buddy(x,y);case'car':return car(x,y);case'domino':dominoes(x,y);return null;case'tower':tower(x,y);return null;
       case'rope':rope(x,y);return null;case'seesaw':seesaw(x,y);return null;case'fan':fan(x,y);return null;case'tramp':tramp(x,y);return null;
       default:return addOne(k,x,y)}
@@ -195,7 +203,7 @@ function physicsLab(stage,g){
     }});
   function popBalloon(b){if(!b||b.plugin.wb.popped)return;b.plugin.wb.popped=true;const p=b.position;puff(p.x,p.y,24,b.plugin.wb.color,7,7);noise(.15,2500,.6,.35,0,600);tone(1400,.06,'square',.06);
     g.later(()=>removeBody(b),0)}
-  function boom(x,y,power=1){
+  function boom(x,y,power=1){learn.played('physics','think.cause');if(chal&&chalTower)chal.hit('towerboom');
     const R=u*5.5*power;shake=Math.max(shake,14*power);
     for(const b of Composite.allBodies(world)){if(b.isStatic)continue;const d=Vector.sub(b.position,{x,y}),l=Vector.magnitude(d);if(l>R)continue;wake(b);
       const f=(1-l/R)*.05*power,dir=l>1?Vector.div(d,l):{x:0,y:-1};Body.applyForce(b,b.position,{x:dir.x*f*b.mass,y:(dir.y-.35)*f*b.mass});Body.setAngularVelocity(b,b.angularVelocity+(Math.random()-.5)*.4*(1-l/R));
@@ -233,7 +241,7 @@ function physicsLab(stage,g){
     up(f){const gr=grabs.get(f.id);const tapped=performance.now()-f.data.t0<280&&Math.hypot(f.x-f.sx,f.y-f.sy)<10;
       /* the tap that adds a thing is not also a tap on it (it used to pop a new balloon, set off a new bomb and flip a new car) */
       if(gr){Composite.remove(world,gr);grabs.delete(f.id);if(tapped&&!f.data.spawned)tapAction(gr.bodyB)}
-      if(f.data.pts){const pts=f.data.pts;if(pts.length>1||tool==='ramp'){makeInk(pts,tool==='shape',f.data.col);tone(500,.1,'triangle');tone(750,.12,'triangle',.15,.06)}}
+      if(f.data.pts){const pts=f.data.pts;if(pts.length>1||tool==='ramp'){makeInk(pts,tool==='shape',f.data.col);if(mkLog)mkLog.push(['i',pts.map(p=>[+(p.x/W).toFixed(4),+(p.y/H).toFixed(4)]),tool==='shape',f.data.col]);tone(500,.1,'triangle');tone(750,.12,'triangle',.15,.06)}}
     }});
   /* turn a body (and keep it turning a little after you let go) */
   function spin(b,d){if(b.isStatic)return;wake(b);d=clamp(d,-.5,.5);Body.setAngle(b,b.angle+d);Body.setAngularVelocity(b,d*.6);if(Math.abs(d)>.02&&frame%4===0)tone(500+d*400,.03,'sine',.04)}
@@ -286,7 +294,7 @@ function physicsLab(stage,g){
   function clearWorld(){for(const b of Composite.allBodies(world))if(wbOf(b).kind!=='bound')Composite.remove(world,b);for(const c of Composite.allConstraints(world))Composite.remove(world,c);
     pins.length=0;grabs.clear();parts.length=0;puzzle=null;puzEl.hidden=true}
   function scene(k){
-    clearWorld();tool='grab';
+    clearWorld();tool='grab';mkLog=[['c',k]];
     if(k==='play'){makeInk([{x:0,y:H*.55},{x:W*.18,y:H*.62},{x:W*.34,y:H*.8}],false,'#FFC83D');seesaw(W*.66,H*.5);
       for(let i=0;i<3;i++)addOne('crate',W*.1+i*u*1.4,H*.3);buddy(W*.86,H*.4);addOne('ball',W*.22,H*.2);addOne('balloon',W*.45,H*.75);
       hint('Grab things and throw them! Tap Bloop to make him jump.');say('Welcome to the physics lab! Grab things and throw them.')}
@@ -464,5 +472,10 @@ function physicsLab(stage,g){
     const dyn=Composite.allBodies(world).filter(b=>!b.isStatic&&wbOf(b).kind);if(dyn.length>170){dyn.sort((a,b)=>wbOf(a).born-wbOf(b).born);removeBody(dyn[0])}
     draw();
   });
+  /* Keep and bring back a world (js/makes.js): the scene, the world (gravity) and every ramp and thing the child added,
+     as a list replayed in order. Puzzles are not kept. */
+  makesBar(stage.querySelector('#tools'),{game:'physics',canvas:cv,get(){return puzzle||!mkLog||mkLog.length<2?null:{gi,log:mkLog.slice()}},
+    put(d){const log=d.log||[];scene(log[0]&&log[0][0]==='c'?log[0][1]:'empty');const gb=stage.querySelector('#grav');for(let n=0;gb&&gi!==d.gi&&n<GRAV.length;n++)gb.click();
+      for(const e of log.slice(1)){if(e[0]==='s')spawn(e[1],e[2]*W,e[3]*H);if(e[0]==='i'){makeInk(e[1].map(([x,y])=>({x:x*W,y:y*H})),e[2],e[3]);mkLog.push(e)}}}});
   GAMES.physics._debug={engine,world,get frame(){return frame},spawn,scene,startPuzzle,boom,get puzzle(){return puzzle},makeInk,LEVELS,get W(){return W},get H(){return H},get u(){return u},get tool(){return tool},get paused(){return paused},get slow(){return slow},get gi(){return gi},PXM,GS,get pins(){return pins},get item(){return item}};
 }

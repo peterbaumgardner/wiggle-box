@@ -18,6 +18,8 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 - Test hook: `GAMES.splash._debug` (sim, perf, scene, TOYS, tool, springs, addToy).
 
 ## Done (covered by tests)
+- Picture challenge cards for the four colour mixes (🟥 + 🟦 = ❓). (Dec 2026, not yet in the test suite.)
+- Predict, then see: the first time a toy is picked, a ⬆️ float / ⬇️ sink bubble asks for a guess; a right guess earns a star, a wrong one is a happy surprise. Every toy and colour mix becomes a sticker. (Dec 2026, not yet in the test suite.)
 - Archimedes: a floating toy sits with the fraction under water equal to its density (`16-science-labs` › 26 Splash Lab).
 - Sinkers reach the bottom; fish hover inside the water and never jump out above the surface.
 - Water is conserved and stays inside the tank; drains, sponge, walls and fountains work.
@@ -68,4 +70,4 @@ Upgrades, most learning first:
 - Can you find something at home that floats?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

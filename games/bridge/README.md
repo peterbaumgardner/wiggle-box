@@ -15,6 +15,10 @@ working hardest, and the lesson is real: triangles win.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.bridge._debug` (nodes, beams, addBeam, go, result, peak).
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 03 Bridge Builder)
+- Predict, then see: while the truck drives up, a 👍/👎 "will it hold?" bubble; a guess is checked against the result (`think.predict`). It never blocks the test. (Dec 2026, not yet in the test suite.)
+- 💾 Keep / 📂 My makes: nodes in grid squares and beams by index, rebuilt on the same level. (Dec 2026, not yet in the test suite.)
+- Levels keep coming after 5 (`lvAt`): gap up to 11 squares, truck up to 4 tonnes, budget +$250 a level. Not yet
+  checked in the suite that each one can be built in budget.
 - A road with nothing holding it up sags and breaks; the same span with triangles holds, on every level.
 - A wood truss that fails the heaviest truck holds in steel.
 - The same bridge gives the same result and the same stretch on a different screen size.
@@ -51,7 +55,7 @@ Upgrades, most learning first:
 1. **Predict then test** (`think.predict`): before Go, children tap the beam they think will break first.
 2. **Budget maths made visible** (`math.add`): costs add up on a bar as beams are placed.
 3. **Shape detective** (`math.shapes`): triangles in the bridge light up and are counted.
-4. **Generated levels** (`learn.level`): gaps and trucks grow with success.
+4. ~~Generated levels~~ (done Dec 2026: after level 5 the gap grows to 11 squares and the truck to 4 tonnes).
 5. **Real bridges** (`talk.explain`): after a win, a picture of a real bridge with the same idea.
 
 "Talk about it" questions (`learn.talk`):
@@ -60,4 +64,4 @@ Upgrades, most learning first:
 - Which beam do you think works hardest? Why?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

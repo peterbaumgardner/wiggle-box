@@ -17,6 +17,8 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 - Styles in the shared `css/app.css`. Test hook: `GAMES.circuit._debug` (edges, solve, sol, setTool, place, geom).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 06 Circuit Lab)
+- Placing a part feeds the pet. (Dec 2026, not yet in the test suite.)
+- 💾 Keep / 📂 My makes (`js/makes.js`): saves every part on the board, per player, up to 8. (Dec 2026, not yet in the test suite.)
 - Closing the starter circuit lights the bulb; the meter agrees with Ohm's law.
 - Series, parallel, three bulbs, fan and switch challenges can all be completed with real drags.
 - Battery and resistor values step when tapped again; Ohm's law holds with a resistor.
@@ -60,4 +62,4 @@ Upgrades, most learning first:
 - What things at home use circuits?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

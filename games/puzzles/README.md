@@ -14,6 +14,7 @@
   (`.pzl` in the shared `css/app.css`). Test hook: `GAMES.puzzles._debug` (H, LO, BI, SU, press, setMode, countSol).
 
 ## Done (covered by tests, `14-think-lab` › 22 Puzzle Box)
+- Every press feeds the pet. (Dec 2026, not yet in the test suite.)
 - Hanoi 3-7 disks solved in the fewest moves earns the star; illegal moves refused.
 - Lights Out 3×3, 4×4, 5×5 can be cleared; a new board follows (solvability checked over GF(2)).
 - Binary targets made by lighting bits.
@@ -52,4 +53,4 @@ Upgrades, most learning first:
 - How would you explain Sudoku to a friend?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

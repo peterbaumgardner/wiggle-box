@@ -19,6 +19,11 @@ test('first run: the welcome adds a player, who takes over the guest stars and p
   // a 3-year-old sees the 2+ and 3+ games only
   const shown = await page.locator('#sections .tile:visible').evaluateAll(t => t.map(x => x.dataset.g));
   expect(shown).toContain('splash'); expect(shown).not.toContain('atoms');
+  // the home shelf: a few games first, the rest of their games under 🎁 More games
+  expect(shown.length).toBeLessThanOrEqual(8);
+  await page.locator('.kid-morebtn').click();
+  const all = await page.locator('#sections .tile:visible').evaluateAll(t => t.map(x => x.dataset.g));
+  expect(all.length).toBeGreaterThan(shown.length); expect(all).not.toContain('atoms');
 });
 
 test('who is playing: each child keeps their own stars; together both earn', async ({ page }) => {

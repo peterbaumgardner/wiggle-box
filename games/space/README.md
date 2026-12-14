@@ -15,6 +15,7 @@
 - Test hook: `GAMES.space._debug` (bodies, simT, gm, hole, fast, names, paths, focus...).
 
 ## Done (covered by tests, `16-science-labs` › 25 Space Orbits)
+- Adding a body feeds the pet; each planet fact becomes a sticker (`rewards.discover`). (Dec 2026, not yet in the test suite.)
 - Kepler's third law: T²/a³ is the same for all eight planets and equals 4π²/GM.
 - A thrown planet keeps its energy and angular momentum over a long run (no drift).
 - Tap makes a circular orbit; black hole, fast, names, paths, clear, planet menu and facts work.
@@ -55,4 +56,4 @@ Upgrades, most learning first:
 - What would happen if the Sun disappeared?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

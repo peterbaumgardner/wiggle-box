@@ -5,7 +5,8 @@ gems.
 **Home tile:** Think Lab · ages 6+ · "Snap code blocks together. Loops make it shorter!"
 
 ## How it plays
-- Seven levels. Tap blocks to add them to the program, Run, and watch the running block light up step by step.
+- Seven hand-made levels, then endless made-up levels (level 8 on) whose winding paths grow longer with each level.
+  Tap blocks to add them to the program, Run, and watch the running block light up step by step.
 - Walls bonk; leftover gems are reported; Reset stops a running robot; blocks can be deleted.
 - Solving within the level's best block count (par) earns a star; otherwise a hint says how many blocks it could take.
 - Keyboard: arrows add moves, R adds a repeat, Enter runs, Backspace removes the last block.
@@ -16,6 +17,8 @@ gems.
   (setProg, go, load, gems, run, LV, li, prog, fnBody, rob).
 
 ## Done (covered by tests, `14-think-lab` › 23 Robo Code)
+- Level 8 on: `makeLevel(i)` builds a path from the level number (same level every time), gems at each corner and the
+  end, par = the plain program with 🔁 for straight runs of 3 or more. Checked by running it in node; not in the suite.
 - All seven levels can be programmed in the best number of blocks.
 - Walls, leftover gems, Reset and deleting blocks.
 - The block limit, the loop counter and ⭐ inside My move are handled with a hint.
@@ -29,7 +32,6 @@ Tap-based on one shared program.
   all fixed (⭐ inside My move refused, 2,000-move cap, 30-block limit).
 
 ## Not done / known gaps
-- Only seven levels.
 - Blocks are moves, a repeat loop and My move: there is no condition block ("if wall ahead").
 
 ## Keep it this way
@@ -45,7 +47,7 @@ What it teaches now:
 - Sequencing moves, loops and a function (My move) to collect gems; seven levels with a best block count.
 
 Upgrades, most learning first:
-1. **Generated levels** (`think.plan`, `learn.level`): more than seven, growing with success.
+1. ~~Generated levels~~ (done Dec 2026, by level number; could use `learn.level` to skip ahead).
 2. **Find the bug** (`think.debug`): levels that start with a program that almost works.
 3. **Turn left / right blocks** (`math.spatial`): relative turns for older children.
 4. **Teach Robo** (research #15): Robo "remembers" the child's My move and uses it in later levels.
@@ -57,4 +59,4 @@ Upgrades, most learning first:
 - Give someone at home directions to the kitchen like a robot.
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

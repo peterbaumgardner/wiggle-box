@@ -62,7 +62,7 @@ init(stage,g){
     if(d>0){const b=G.bins.find(x=>x.k===k),s=from||b;const t=k==='e'?electrons(G).slice(-1)[0]||{x:G.cx,y:G.cy}:{x:G.cx,y:G.cy};flyers.push({k,x:s.x,y:s.y,tx:t.x,ty:t.y,t:0})}
     else{const s=from||(k==='e'?electrons(G).slice(-1)[0]:{x:G.cx,y:G.cy})||{x:G.cx,y:G.cy};const a=Math.atan2(s.y-G.cy,s.x-G.cx)||-.6;flyers.push({k,x:s.x,y:s.y,tx:s.x+Math.cos(a)*G.W,ty:s.y+Math.sin(a)*G.W,t:0,out:true})}
     tone(k==='p'?400:k==='n'?300:800,.1,'triangle',.2,0,d<0?(k==='p'?280:k==='n'?210:560):undefined);
-    if(e===p&&S.isStable(p,n)&&!found.has(p)){found.add(p);const E=EL[p];g.later(()=>win(stage,null,null,E[1]+'!'),200)}
+    if(e===p&&S.isStable(p,n)&&!found.has(p)){found.add(p);const E=EL[p];rewards.discover('atoms.'+E[1],'⚛️',`You built ${E[1]}!`);g.later(()=>win(stage,null,null,E[1]+'!'),200)}
     info();return true}
   /* touch: drag particles from the bins into the atom, or pull them out of it; tap a bin to add one */
   function atomDown(f){const G=atomGeo();
@@ -130,13 +130,13 @@ init(stage,g){
   /* ================= MOLECULE MODE ================= */
   const AR=s=>s==='H'?20:s==='Cl'?31:28;
   const rScale=()=>clamp(Math.min(dims.w,dims.h)/600,.62,1);
-  function addAtom(s){const zn=elOf(s),W=dims.w,H=dims.h;mol.atoms.push({s,zn,v:S.VALENCE[s],x:W/2+(Math.random()-.5)*W*.5,y:H/2+(Math.random()-.5)*H*.4,z:(Math.random()-.5)*20,vx:0,vy:0});molVer++;tone(500,.08,'triangle');info()}
+  function addAtom(s){learn.played('atoms','think.cause');const zn=elOf(s),W=dims.w,H=dims.h;mol.atoms.push({s,zn,v:S.VALENCE[s],x:W/2+(Math.random()-.5)*W*.5,y:H/2+(Math.random()-.5)*H*.4,z:(Math.random()-.5)*20,vx:0,vy:0});molVer++;tone(500,.08,'triangle');info()}
   const bondsOf=a=>mol.bonds.reduce((s,b)=>s+(b.a===a||b.b===a?b.o:0),0);
   const asIdx=()=>{const ix=new Map(mol.atoms.map((a,i)=>[a,i]));return{atoms:mol.atoms.map(a=>a.s),bonds:mol.bonds.map(b=>[ix.get(b.a),ix.get(b.b),b.o])}};
   function analysis(){const{atoms,bonds}=asIdx();return S.analyze(atoms,bonds)}
   function fragments(){const id=new Map();mol.atoms.forEach((a,i)=>id.set(a,i));const par=mol.atoms.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
     for(const b of mol.bonds)par[f(id.get(b.a))]=f(id.get(b.b));return mol.atoms.map((_,i)=>f(i))}
-  function send(){const a=analysis();
+  function send(){learn.played('atoms','think.cause');const a=analysis();
     if(!a.complete){buzz();ui.hint(a.n?'Finish the molecule first: every atom needs all its bonds.':'Build a molecule first, then send it.');return}
     if(!a.match){buzz();ui.hint('Atom Builder only sends molecules it knows. This one isn\'t in its list.');return}
     const sp=S.speciesOfLib(a.match.key);if(!sp){buzz();ui.hint(`${a.match.name} has no reactions in this lab yet.`);return}
@@ -209,7 +209,7 @@ init(stage,g){
       <div class="fx"><span class="tag">Molecule mass</span><div class="row">${Object.entries(cnt).map(([s,c])=>`${c} × ${Math.round(EL[elOf(s)][2])}`).join(' + ')||'0'} = <span class="num">${a.nominal}</span> u</div>${a.n?`<div class="row note">With exact atomic masses: ${fmt(a.molar,2)} u</div>`:''}</div>
       <div class="fx"><span class="tag">Molecules found ${mfound.size}/${S.TARGETS.length}</span><div class="molgrid">${S.TARGETS.map(q=>`<span class="txt">${mfound.has(q.key)?'✅ '+q.key+' '+q.name:'⬜ ???'}</span>`).join('')}</div>${extra.size?`<div class="row note">Bonus: ${[...extra].map(k=>S.LIB.find(x=>x.key===k).name).join(', ')}</div>`:''}</div>
       <div class="fx"><span class="tag">Reactions</span><div class="row txt">${sp?`${m.name} can go into the reaction chamber: press ⚗️ Send to reactions.`:m?`${m.name} has no reactions in this lab yet.`:'Finish a molecule Atom Builder knows, then send it to the reaction chamber.'}</div>${Object.keys(inv).length?`<div class="row note">In your chamber kit: ${Object.entries(inv).map(([k,c])=>`${c} ${S.SPECIES[k].f}`).join(', ')}</div>`:''}</div>`;
-    if(a.complete&&m){if(m.target&&!mfound.has(m.key)){mfound.add(m.key);win(stage,null,null,m.key);molInfo()}else if(!m.target&&!extra.has(m.key)){extra.add(m.key);tone(660,.1,'triangle');tone(990,.15,'triangle',.15,.08);ui.hint(`${m.name}! A real molecule (not on the list, but a nice find).`);molInfo()}}}
+    if(a.complete&&m){if(m.target&&!mfound.has(m.key)){mfound.add(m.key);rewards.discover('atoms.m.'+m.key,'🧬',`You built ${m.name||m.key}!`);win(stage,null,null,m.key);molInfo()}else if(!m.target&&!extra.has(m.key)){extra.add(m.key);tone(660,.1,'triangle');tone(990,.15,'triangle',.15,.08);ui.hint(`${m.name}! A real molecule (not on the list, but a nice find).`);molInfo()}}}
 
   /* ================= REACTION MODE ================= */
   function newChamber(keep){if(!keep)paused=false;seenEv=0;flashes=[];

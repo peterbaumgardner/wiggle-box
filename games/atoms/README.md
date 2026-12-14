@@ -21,6 +21,7 @@ Three modes in the top bar:
 - Test hook: `GAMES.atoms._debug` (set, mol, add, bond, atom, found, chamber, sci...).
 
 ## Done (covered by tests)
+- Adding or sending an atom feeds the pet; each new element and molecule becomes a sticker (`rewards.discover`). (Dec 2026, not yet in the test suite.)
 - `10-atoms-balance-bridge` › 01: all 20 elements built with the buttons (names, mass numbers, charge, shells,
   discoveries); ions, unstable nuclei, remove buttons; every molecule in the list built by dragging bonds; a full atom
   refuses a fourth bond; tap undoes a bond, flick removes an atom.
@@ -71,4 +72,4 @@ Upgrades, most learning first:
 - What do you think happens to atoms when something burns?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

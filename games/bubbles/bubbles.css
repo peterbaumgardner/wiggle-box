@@ -1,0 +1,8 @@
+/* Bubble Pop: two-kid zones */
+.bub-split{position:absolute;inset:0;pointer-events:none;z-index:1}
+.bub-split[hidden]{display:none}
+.bub-line{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:repeating-linear-gradient(#fff 0 18px,transparent 18px 30px);opacity:.7}
+.bub-dots{position:absolute;bottom:14px;width:46%;display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.bub-dots[data-s="0"]{left:2%}.bub-dots[data-s="1"]{right:2%}
+.bub-dots i{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15)}
+.bub-dots i.on{background:#FFD23F;border-color:#fff}

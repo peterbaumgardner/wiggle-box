@@ -15,12 +15,13 @@ the box, for the youngest children.
 - Styles in the shared `css/app.css` (`.bubble`). Test hook: `GAMES.bubbles._debug` (bubs, pops).
 
 ## Done (covered by tests, `12-play-and-learn` › 07 Bubble Pop)
+- 👫 Two-kid zones: a line down the middle, bubbles alternate sides, each side fills its own ten dots for a star. (Dec 2026, not yet in the test suite.)
 - Bubbles float up; a tap on a bubble pops it, a tap just outside its round edge doesn't.
 - ABC, 123 and Animals modes; ten pops earn a star; rapid taps all count.
 - `30-learning`: a pop records its letter in the learning layer.
 
 ## Several children at once
-Yes: every bubble listens for its own touch, so many children can pop different bubbles at the same moment.
+Yes: any finger pops any bubble, and 👫 splits the screen into two zones with their own counts.
 
 ## History
 - Bubbles flashed in the top-left corner for one frame when made: fixed (commit "Bubble Pop: place each bubble when it
@@ -58,4 +59,4 @@ Upgrades, most learning first:
 - Which animal would you like to be? Why?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

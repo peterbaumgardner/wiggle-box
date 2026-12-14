@@ -292,7 +292,7 @@ init(stage,g){
   }
 
   /* ---------- toys ---------- */
-  function addToy(t,x,y){
+  function addToy(t,x,y){learn.played('splash','think.cause');
     if(sim.bodies.length>=14){const old=sim.bodies.shift();}
     const b={x,y,px:x,py:y,vx:0,vy:0,r:t.r,m:t.d*Math.PI*t.r*t.r*NPA,d:t.fish?1:t.d,t,wet:0,wetF:0,said:false,ang:0,face:1,born:performance.now()};
     if(t.fish){b.gscale=1;b.target={x:Math.random()*sim.W,y:sim.H*0.7}}
@@ -337,12 +337,16 @@ init(stage,g){
 
   /* ---------- color-mix detective ---------- */
   const MIXES=[['gr','y','b','Blue and yellow make green!','🟦 + 🟨 = 🟩'],['o','r','y','Red and yellow make orange!','🟥 + 🟨 = 🟧'],['p','r','b','Red and blue make purple!','🟥 + 🟦 = 🟪'],['k','r','y','All three colors make brown!','🟥 + 🟨 + 🟦 = 🟫']];
+  /* Picture challenge cards: the colour mixes as pictures. */
+  const chal=challengeCards(stage.querySelector('.simarea'),g,{game:'splash',cards:[
+    {id:'gr',pic:'🟦 + 🟨 = ❓',say:'Pour blue and yellow together. What colour do they make?'},{id:'o',pic:'🟥 + 🟨 = ❓',say:'Pour red and yellow together. What colour do they make?'},
+    {id:'p',pic:'🟥 + 🟦 = ❓',say:'Pour red and blue together. What colour do they make?'},{id:'k',pic:'🟥 + 🟨 + 🟦 = ❓',say:'Pour all three colours together. What do you get?'}]});
   function checkMix(){
     let cnt={gr:0,o:0,p:0,k:0},sx={gr:0,o:0,p:0,k:0},sy={gr:0,o:0,p:0,k:0};
     for(let i=0;i<sim.n;i+=2){const r=sim.cr[i],y=sim.cyl[i],b=sim.cb[i],m=Math.max(r,y,b);if(m<=0)continue;const R=r/m,Y=y/m,B=b/m;
       let k=null;if(R>.45&&Y>.45&&B>.45)k='k';else if(Y>.45&&B>.45&&R<.25)k='gr';else if(R>.45&&Y>.45&&B<.25)k='o';else if(R>.45&&B>.45&&Y<.25)k='p';
       if(k){cnt[k]++;sx[k]+=sim.x[i];sy[k]+=sim.y[i]}}
-    for(const m of MIXES){const k=m[0];if(cnt[k]>14&&!announced.has(k)){announced.add(k);say(m[3]);const r=cv.getBoundingClientRect();
+    for(const m of MIXES){const k=m[0];if(cnt[k]>14&&!announced.has(k)){announced.add(k);chal.hit(k);say(m[3]);rewards.discover('splash.'+k,Array.from(m[4]).pop(),m[3]);const r=cv.getBoundingClientRect();
       floaty(stage,r.left+sx[k]/cnt[k]*S,r.top+sy[k]/cnt[k]*S-40,m[4]);tone(660,.15,'triangle');tone(990,.25,'triangle',.18,.12);addStar();break}}
   }
 
@@ -371,7 +375,18 @@ init(stage,g){
   function syncTools(){stage.querySelectorAll('.tool[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool));stage.querySelectorAll('.cdot').forEach(b=>b.classList.toggle('on',+b.dataset.p===paint));
     const tb=stage.querySelector('.tool[data-t="toys"] .ti');if(tb)tb.textContent=TOYS[toyPick].e}
   function toyMenu(btn){popMenu(btn,`<div class="popgrid">${TOYS.map((t,i)=>`<button class="popitem ${i===toyPick?'on':''}" data-toy="${i}"><span class="pe">${t.e}</span>${t.n}</button>`).join('')}</div>`,b=>{
-    toyPick=+b.dataset.toy;tool='toys';syncTools();hint('Tap the water to drop the '+TOYS[toyPick].n+'.',2600,true)})}
+    toyPick=+b.dataset.toy;tool='toys';syncTools();hint('Tap the water to drop the '+TOYS[toyPick].n+'.',2600,true);askGuess(TOYS[toyPick])})}
+  /* Predict, then see: the first time a toy is picked, a bubble asks "float ⬆️ or sink ⬇️?". When that toy lands in
+     the water, a right guess gets a star; a wrong one is a happy surprise. Each toy then goes in the sticker book. */
+  const guesses={},guessEl=document.createElement('div');guessEl.className='spl-guess';guessEl.hidden=true;stage.querySelector('.simarea').appendChild(guessEl);
+  function askGuess(t){if(t.fish||t.n in guesses)return;guessEl.dataset.n=t.n;guessEl.hidden=false;
+    guessEl.innerHTML=`<span class="spl-gtoy">${t.e}</span><button class="spl-gb" data-g="up" aria-label="Float">⬆️<span>🌊</span></button><button class="spl-gb" data-g="down" aria-label="Sink">🌊<span>⬇️</span></button>`;
+    say('Will it float or sink? Tap up for float, or down for sink.')}
+  guessEl.addEventListener('click',e=>{const b=e.target.closest('.spl-gb');if(!b)return;guesses[guessEl.dataset.n]=b.dataset.g;guessEl.hidden=true;tone(700,.08,'triangle');say('Now drop it in the water!')});
+  ['pointerdown','touchstart'].forEach(t=>guessEl.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  function checkGuess(b){const t=b.t,gs=guesses[t.n];if(t.fish)return;rewards.discover('splash.toy.'+t.n,t.e,t.f);if(!gs||gs==='done')return;guesses[t.n]='done';
+    const right=(t.d<1)===(gs==='up');learn.tried('splash','think.predict',right,t.n);
+    if(right){addStar();g.later(()=>say('You guessed it!'),2600)}else g.later(()=>say('A surprise! Scientists love surprises.'),2600)}
   stage.querySelector('#tools').addEventListener('click',e=>{const c=e.target.closest('.cdot');if(c){paint=+c.dataset.p;if(tool!=='pour'&&tool!=='spring')tool='pour';syncTools();tone(500+paint*120,.08,'triangle');return}
     const b=e.target.closest('.tool');if(!b)return;
     if(b.id==='scenes'){popMenu(b,`<div class="popgrid">${SCENES.map(t=>`<button class="popitem" data-s="${t[0]}"><span class="pe">${t[1]}</span>${t[2]}</button>`).join('')}</div>`,x=>{scene(x.dataset.s);tone(440,.1,'triangle');tone(660,.14,'triangle',.18,.08)});return}
@@ -424,7 +439,7 @@ init(stage,g){
     for(const b of sim.bodies){
       if(b.wetF>0&&!b.splashed){b.splashed=true;const sp=Math.hypot(b.vx,b.vy);if(sp>.08){noise(.35,700,.8,Math.min(.35,sp),0,250);tone(220,.18,'sine',.12,0,90)}}
       if(b.wetF===0&&b.splashed&&!b.held&&b.wet===0)b.splashed=false;
-      if(!b.said&&b.wetF>45&&!b.held){b.said=true;say(b.t.f);const r=cv.getBoundingClientRect();
+      if(!b.said&&b.wetF>45&&!b.held){b.said=true;say(b.t.f);checkGuess(b);const r=cv.getBoundingClientRect();
         floaty(stage,r.left+b.x*S,r.top+b.y*S-b.r*S-30,b.t.fish?'Swims!':b.t.d<1?'Floats!':'Sinks!')}
     }
     if(++frame%45===0)checkMix();

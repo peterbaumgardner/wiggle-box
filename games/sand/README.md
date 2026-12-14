@@ -20,6 +20,7 @@ star).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- Picture challenge cards (`js/challenges.js`): 12 easy discoveries shown as pictures (🌋 + 💧 = ❓), tap to hear the goal, a star when done. Each discovery is also a sticker. (Dec 2026, not yet in the test suite.)
 - Fine 2 px grains fill a big world; zoom changes grain size and keeps the picture.
 - Sand and water are conserved; liquids layer by density; sand sinks through them.
 - Every discovery can be made, each earns a star, and the list shows them.
@@ -71,4 +72,4 @@ Upgrades, most learning first:
 - How could we stop the fire spreading?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

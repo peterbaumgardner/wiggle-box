@@ -578,6 +578,11 @@ img,canvas{-webkit-user-drag:none}
 
 /* ---------- players: who's playing, pets, sticker book, bedtime (js/players.js, js/kids.js, js/rewards.js) ---------- */
 .kid-off{display:none!important}
+body:not(.wb-more) .tile.kid-more{display:none}
+.kid-morebtn{display:flex;align-items:center;gap:.5em;margin:18px auto 28px;padding:14px 26px;border-radius:999px;border:3px solid #1D1842;background:#FFF8E8;
+  font:900 1.15rem Nunito,system-ui,sans-serif;color:#1D1842;box-shadow:0 4px 0 #1D1842;cursor:pointer;min-height:56px}
+.kid-morebtn b{background:#FFC83D;border-radius:999px;padding:2px 10px}
+.kid-morebtn[hidden],body:not(.wb-kid) .kid-morebtn{display:none}
 .wb-picking #jump,.wb-picking #sections,.wb-kid #jump{display:none}
 .players:empty{display:none}
 .players h2{margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(28px,4vw,40px);color:var(--paper);text-shadow:0 3px 0 var(--ink)}
@@ -666,3 +671,33 @@ img,canvas{-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){.pet-svg,.pet-egg,.gpet-one svg{animation:none!important}}
 #game[data-layout=full] .gpet-one{width:44px;height:44px}
 @media (max-width:520px){.gpet-one{width:44px;height:44px}.who-me{padding-right:12px}.who-me b{display:none}}
+/* Picture challenge cards (js/challenges.js) */
+.chal-card{position:absolute;left:10px;top:10px;z-index:6;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 14px 6px 8px;border:3px solid #FFD23F;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:28px;line-height:1;cursor:pointer;touch-action:manipulation}
+.chal-card[hidden]{display:none}
+.chal-tag{font-size:22px}
+.chal-pic{white-space:nowrap}
+.chal-in{animation:chalIn .5s ease-out}
+.chal-win{border-color:#1FA463;animation:chalWin .6s ease-in-out 2}
+@keyframes chalIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes chalWin{50%{transform:scale(1.15) rotate(-3deg)}}
+@media (max-width:520px){.chal-card{font-size:22px;min-height:46px}}
+.chal-card.chal-low{top:64px}
+/* Saved makes (js/makes.js) */
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-width:min(520px,86vw)}
+.mk-item{position:relative}
+.mk-pic{display:block;width:100%;min-height:70px;padding:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;font-size:34px;cursor:pointer}
+.mk-pic img{display:block;width:100%;height:auto}
+.mk-del{position:absolute;right:-6px;top:-6px;width:36px;height:36px;border:2px solid var(--ink);border-radius:50%;background:var(--paper);font-size:16px;cursor:pointer}
+.mk-empty{font-size:34px;padding:10px 18px}
+/* Garden island (js/island.js) */
+.isl{z-index:190}
+.book-isl{margin-left:auto}
+.isl-sea{padding:16px;border-radius:28px;background:radial-gradient(ellipse at center,#F6DC9B 0 62%,#5CC6E8 64%)}
+.isl-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:640px;margin:0 auto}
+.isl-t{position:relative;aspect-ratio:1;display:grid;place-items:center;border:3px solid #3E8E4A;border-radius:16px;background:#7DD06B;font-size:clamp(24px,6vw,46px);box-shadow:0 3px 0 #2F6B39;cursor:pointer;touch-action:manipulation}
+.isl-t.lit{box-shadow:0 0 0 4px #FFE66B,0 3px 0 #2F6B39}
+.isl-dots{position:absolute;bottom:3px;left:0;right:0;font-size:11px;letter-spacing:1px;color:#1D3B20}
+.isl-bag{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.isl-i{position:relative;width:64px;height:64px;font-size:34px;border:var(--edge);border-radius:18px;background:var(--paper);box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.isl-i b{position:absolute;right:-6px;bottom:-6px;min-width:24px;padding:0 4px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;line-height:24px}
+.isl-i.on{outline:5px solid #FFD23F;transform:translateY(-4px)}

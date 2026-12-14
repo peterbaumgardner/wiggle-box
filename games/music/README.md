@@ -15,13 +15,14 @@
 - Styles in the shared `css/app.css` (`.pads`, `.pad`). Test hook: `GAMES.music._debug` (N, SONG, seq, pos, mode, locked).
 
 ## Done (covered by tests, `12-play-and-learn` › 11 Rainbow Piano)
+- 👫 Duet: a second keyboard turned to face a child across the screen; a key played on one side glows on the other so they can echo each other. (Dec 2026, not yet in the test suite.)
 - All eight keys play the right C-major notes (equal temperament, A4 = 440 Hz).
 - Learn a song plays Twinkle Twinkle to the end for a star.
 - Copy me: repeat, grow, wrong note replays.
 - Sliding a finger plays each key; switching modes leaves no key stuck lit.
 
 ## Several children at once
-Yes: every finger plays and slides independently. In Copy me, input is locked while the tune plays.
+Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 
 ## History (audit)
 - Lit keys stayed lit after switching mode: fixed.
@@ -57,4 +58,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

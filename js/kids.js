@@ -7,9 +7,16 @@ const kids=(()=>{
   let picking=players.kids.length>0,together=false,chosen=new Set();
 
   /* show only the games the children playing can see (all of them for the guest) */
-  function filter(){const a=players.active,keys=a.length?new Set(a.flatMap(players.gamesFor)):null;
-    document.querySelectorAll('#sections .tile').forEach(t=>t.classList.toggle('kid-off',!!keys&&!keys.has(t.dataset.g)));
-    document.querySelectorAll('#sections .sec').forEach(s=>s.classList.toggle('kid-off',!!keys&&!s.querySelector('.tile:not(.kid-off)')));
+  /* and of those, the shelf first: the rest wait behind "More games" (js/players.js shelfFor) */
+  let more=false;const moreBtn=document.createElement('button');moreBtn.className='kid-morebtn';moreBtn.type='button';
+  document.getElementById('sections').after(moreBtn);
+  moreBtn.addEventListener('click',()=>{more=!more;tone(more?660:520,.08,'sine');filter();if(more)moreBtn.previousElementSibling.querySelector('.tile.kid-more')?.scrollIntoView({behavior:'smooth',block:'center'})});
+  function filter(){const a=players.active,keys=a.length?new Set(a.flatMap(players.gamesFor)):null,shelf=a.length?new Set(a.flatMap(players.shelfFor)):null;
+    const extra=keys?[...keys].filter(k=>!shelf.has(k)).length:0;
+    document.querySelectorAll('#sections .tile').forEach(t=>{t.classList.toggle('kid-off',!!keys&&!keys.has(t.dataset.g));t.classList.toggle('kid-more',!!keys&&keys.has(t.dataset.g)&&!shelf.has(t.dataset.g))});
+    document.body.classList.toggle('wb-more',more);
+    moreBtn.hidden=!extra;moreBtn.innerHTML=more?'⬆️ Fewer games':`<span aria-hidden="true">🎁</span> More games <b>${extra}</b>`;
+    document.querySelectorAll('#sections .sec').forEach(s=>s.classList.toggle('kid-off',!!keys&&!s.querySelector(more?'.tile:not(.kid-off)':'.tile:not(.kid-off):not(.kid-more)')));
     document.body.classList.toggle('wb-kid',!!keys);
     if(keys)document.querySelectorAll('#sections .sec').forEach(s=>s.hidden=false);else setTab(homeTab)}
 

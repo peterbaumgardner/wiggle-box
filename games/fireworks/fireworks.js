@@ -27,7 +27,7 @@ init(stage,g){
       for(let k=0;k<n-m-10;k++){const a=.2*Math.PI+k/(n-m-10)*.6*Math.PI;pts.push([Math.cos(a)*.55,Math.sin(a)*.55])}
       for(let k=0;k<5;k++){pts.push([-.35+Math.cos(k*1.25)*.07,-.3+Math.sin(k*1.25)*.07]);pts.push([.35+Math.cos(k*1.25)*.07,-.3+Math.sin(k*1.25)*.07])}}
     return pts}
-  function launch(tx,ty){ty=Math.min(ty,H*.62);if(rockets.length>12)return;rockets.push({x:tx+(Math.random()-.5)*40,y:H+10,tx,ty,t:0,col:null});tone(300,.6,'sine',.06,0,1400);noise(.5,2000,1,.04,0,6000)}
+  function launch(tx,ty){learn.played('fireworks',mode==='count'?'math.count':mode==='shapes'?'math.shapes':'talk.vocab');ty=Math.min(ty,H*.62);if(rockets.length>12)return;rockets.push({x:tx+(Math.random()-.5)*40,y:H+10,tx,ty,t:0,col:null});tone(300,.6,'sine',.06,0,1400);noise(.5,2000,1,.04,0,6000)}
   function explode(r){
     const s=Math.min(W,H)*(.16+Math.random()*.06);let label='',speakT='';
     if(mode==='colors'){const c=COLS[colorI++%COLS.length];ring(r.x,r.y,s,c[1],'circle',90);label=c[0];speakT=c[0]}

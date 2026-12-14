@@ -28,7 +28,7 @@ init(stage,g){
   function setPlanet(k){gi=PLANETS.findIndex(p=>p[0]===k);grav=PLANETS[gi][2];stage.querySelector('#plm').innerHTML=`${PLANETS[gi][1]} <span class="caret">▾</span>`;info()}
   stage.querySelector('#plm').addEventListener('click',e=>popMenu(e.currentTarget,`<div class="popgrid">${PLANETS.map((p,i)=>`<button class="popitem ${i===gi?'on':''}" data-pl="${p[0]}"><span class="pe">${p[1].split(' ')[0]}</span>${p[1].split(' ')[1]}<small>g = ${p[2]}</small></button>`).join('')}</div>`,b=>{setPlanet(b.dataset.pl);tone(500,.08,'triangle')}));
   function syncSl(){}
-  function fire(){if(shot&&!shot.done)return;shot={t:0,x:0,y:0,done:false,th,v,pts:[]};noise(.6,200,.5,.5,0,60,'lowpass');tone(90,.4,'sine',.4,0,40)}
+  function fire(){learn.played('cannon','think.predict');if(shot&&!shot.done)return;shot={t:0,x:0,y:0,done:false,th,v,pts:[]};noise(.6,200,.5,.5,0,60,'lowpass');tone(90,.4,'sine',.4,0,40)}
   stage.querySelector('#fire').addEventListener('click',fire);
   stage.querySelector('#path').addEventListener('click',e=>{showPath=!showPath;e.target.textContent=`👁️ Path: ${showPath?'on':'off'}`;if(!showPath)ui.hint('Use the formula to aim. Hit it with the path hidden for a bonus star!')});
   stage.querySelector('#skip').addEventListener('click',()=>{lvl++;newLevel()});

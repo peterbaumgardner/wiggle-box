@@ -30,7 +30,7 @@ function session(){
     listen(target,type,fn,opts){target.addEventListener(type,fn,opts);ends.push(()=>target.removeEventListener(type,fn,opts))},
     onEnd(fn){if(!this.alive){try{fn()}catch(e){}return}ends.push(fn)},
     stop(){if(!this.alive)return;this.alive=false;this.clear();frames.forEach(cancelAnimationFrame);frames.clear();loops.forEach(L=>cancelAnimationFrame(L.id));loops.clear();
-      ends.splice(0).forEach(f=>{try{f()}catch(e){console.warn('cleanup',e)}});try{speechSynthesis.cancel()}catch(e){}}};
+      ends.splice(0).forEach(f=>{try{f()}catch(e){console.warn('cleanup',e)}});try{voice.stop()}catch(e){}}};
 }
 /* Open a game: show its screen at once, load its files (only the first time), then start it.
    If the child taps Back while it loads, nothing starts. */

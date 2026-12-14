@@ -13,13 +13,28 @@ init(stage,g){
     {m:['S.*.*','.###.','*###*','.###.','*.*.*'],par:4,tip:'A square path! Put a repeat inside a repeat.',loops:true},
     {m:['S.*.*.*','######.','*.*.*.*'],par:8,tip:'Teach the robot a new move with ⭐ My move, then use it!',loops:true,fn:true}];
   const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+  /* Past the seven hand-made levels, levels are made from the level number: a winding path that grows longer with
+     more turns, gems at the corners and the end. Par is the plain program with a 🔁 for every straight run of 3+. */
+  function makeLevel(i){let t=(i+1)*2654435761>>>0;const rnd=()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296};
+    const k=i-LV.length,N=Math.min(9,5+(k>>1)),segs=Math.min(8,2+(k>>1));
+    for(let tries=0;tries<200;tries++){const seen=new Set(['0,0']),path=[[0,0]],gemAt=[];let x=0,y=0,d=0,par=0,ok=true;
+      for(let s=0;s<segs&&ok;s++){if(s){const turn=rnd()<.5?-1:1;d=(d+turn+4)%4;par++}
+        const len=1+Math.floor(rnd()*Math.min(4,N-1));let n=0;
+        for(;n<len;n++){const nx=x+DIRS[d][0],ny=y+DIRS[d][1];if(nx<0||ny<0||nx>=N||ny>=N||seen.has(nx+','+ny)||[...DIRS].some(([a,b])=>!(a===-DIRS[d][0]&&b===-DIRS[d][1])&&seen.has((nx+a)+','+(ny+b))&&!(nx+a===x&&ny+b===y)))break;x=nx;y=ny;seen.add(x+','+y);path.push([x,y])}
+        if(!n){ok=false;break}par+=n>=3?2:n;gemAt.push([x,y])}
+      if(!ok||path.length<4)continue;
+      const m=Array.from({length:N},()=>Array(N).fill('#'));path.forEach(([a,b])=>m[b][a]='.');gemAt.forEach(([a,b])=>m[b][a]='*');m[0][0]='S';
+      while(m.length&&m[m.length-1].every(c=>c==='#'))m.pop();while(m.every(r=>r[r.length-1]==='#'))m.forEach(r=>r.pop());
+      return{m:m.map(r=>r.join('')),par,tip:'A new path! Count the steps, and use 🔁 for long straight bits.',loops:true,made:true}}
+    return LV[i%LV.length]}
+  let L=LV[0];
   let li=0,map,rob,gems,prog=[],fnBody=[],target=null,run=null,frame=0,trail=[],speed=1;
   const ui=labShell(stage,{label:'Robot world',top:`<span class="lvl" id="lv"></span><button class="pbtn go small" id="run">▶ Run</button><button class="pbtn small" id="stop">⏹ Reset</button><button class="pbtn small" id="fast">🐇 Fast</button><button class="pbtn small" id="clr">🧹 Clear code</button><button class="pbtn small" id="nx">➜ Next</button>`,
     panel:`<div class="keep rkeep"><div class="pal" id="pal"></div><div class="fx hot"><span class="tag">Your program</span><div id="code" class="code"></div></div><div id="fnwrap" hidden class="fx"><span class="tag">⭐ My move</span><div id="fcode" class="code"></div></div></div><div class="fx"><span class="tag">Code size</span><div class="row" id="size"></div></div>
       <div class="fx"><span class="tag">Big idea</span><div class="row" id="idea">A program is a list of steps the computer follows in order.</div></div>`});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
   const BL={F:['⬆️','fwd'],L:['↩️','left'],R:['↪️','right'],P:['⭐','call']};
-  function load(i){li=i%LV.length;stage.querySelector('#nx')?.classList.remove('pulse');const L=LV[li];map=L.m.map(r=>r.split(''));gems=new Set();map.forEach((r,y)=>r.forEach((c,x)=>{if(c==='S')rob={x,y,d:L.dir??0,sx:x,sy:y,sd:L.dir??0};if(c==='*')gems.add(x+','+y)}));
+  function load(i){li=i;L=i<LV.length?LV[i]:makeLevel(i);stage.querySelector('#nx')?.classList.remove('pulse');map=L.m.map(r=>r.split(''));gems=new Set();map.forEach((r,y)=>r.forEach((c,x)=>{if(c==='S')rob={x,y,d:L.dir??0,sx:x,sy:y,sd:L.dir??0};if(c==='*')gems.add(x+','+y)}));
     rob.ax=rob.x;rob.ay=rob.y;rob.ad=rob.d;prog=[];fnBody=[];target=null;run=null;trail=[];stage.querySelector('#lv').textContent=`Level ${li+1}`;
     panel.querySelector('#fnwrap').hidden=!L.fn;render();ui.hint(L.tip,5000);
     panel.querySelector('#idea').innerHTML=L.fn?'A function is a name for a group of steps. Write it once, use it many times.':L.loops?`A loop repeats steps. 🔁×6 ⬆️ is 2 blocks instead of 6!`:'A program is a list of steps the computer follows in order.'}
@@ -36,7 +51,7 @@ init(stage,g){
   function blockHTML(list,path){return list.map((b,i)=>{const p=path+'.'+i;
     if(b.body)return `<div class="cb loop ${target===p?'tgt':''}" data-p="${p}"><div class="lh"><button class="lb" data-n="${p}">🔁 × ${b.n}</button><button class="lx" data-del="${p}">✕</button></div><div class="lbody" data-in="${p}">${blockHTML(b.body,p)||'<span class="drop">tap to add inside</span>'}</div></div>`;
     return `<button class="cb ${run&&run.cur===b?'now':''}" data-del="${p}">${BL[b.k][0]}</button>`}).join('')}
-  function render(){const L=LV[li];panel.querySelector('#code').innerHTML=`<div class="lbody main ${target===null?'tgt':''}" data-in="m">${blockHTML(prog,'m')||'<span class="drop">tap blocks below</span>'}</div>`;
+  function render(){panel.querySelector('#code').innerHTML=`<div class="lbody main ${target===null?'tgt':''}" data-in="m">${blockHTML(prog,'m')||'<span class="drop">tap blocks below</span>'}</div>`;
     panel.querySelector('#fcode').innerHTML=`<div class="lbody main ${target==='f'?'tgt':''}" data-in="f">${blockHTML(fnBody,'f')||'<span class="drop">tap here, then add blocks</span>'}</div>`;
     panel.querySelector('#pal').innerHTML=['F','L','R'].map(k=>`<button class="pb2" data-add="${k}">${BL[k][0]}</button>`).join('')+(L.loops?`<button class="pb2 wide" data-add="loop">🔁 Repeat</button>`:'')+(L.fn?`<button class="pb2" data-add="P">⭐</button>`:'');
     const n=count(prog)+count(fnBody);panel.querySelector('#size').innerHTML=`<span class="num">${n}</span> blocks &nbsp;·&nbsp; best: <span class="num">${L.par}</span>${run&&run.done?` &nbsp;·&nbsp; robot did <span class="num">${run.did}</span> steps`:''}`}
@@ -61,8 +76,8 @@ init(stage,g){
     if(k==='F'){const[dx,dy]=DIRS[((rob.d%4)+4)%4],nx=rob.x+dx,ny=rob.y+dy;if(ny<0||ny>=map.length||nx<0||nx>=map[0].length||map[ny][nx]==='#'){run.done=true;buzz();shakeEl(cv);ui.hint('Bonk! The robot hit a wall. Fix the code and try again.');render();return}
       trail.push([rob.x,rob.y]);rob.x=nx;rob.y=ny;tone(300+run.i*10,.05,'triangle',.08);if(gems.delete(nx+','+ny)){tone(1200,.12,'sine',.15);tone(1600,.12,'sine',.12,.06)}}
     if(!gems.size)finish()}
-  function finish(){run.done=true;run.cur=null;render();if(gems.size){ui.hint(`The program ended with ${gems.size} gem${gems.size>1?'s':''} left.`);buzz();return}
-    const n=count(prog)+count(fnBody),L=LV[li];win(stage,null,null,n<=L.par?'Perfect code!':'All gems!');stage.querySelector('#nx').classList.add('pulse');if(n<=L.par)addStar();else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
+  function finish(){learn.played('robo','think.plan');run.done=true;run.cur=null;render();if(gems.size){ui.hint(`The program ended with ${gems.size} gem${gems.size>1?'s':''} left.`);buzz();return}
+    const n=count(prog)+count(fnBody);win(stage,null,null,n<=L.par?'Perfect code!':'All gems!');stage.querySelector('#nx').classList.add('pulse');if(n<=L.par)addStar();else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
   function draw(){const W=dims.w,H=dims.h,R=map.length,C=map[0].length,cs=Math.max(4,Math.min((W-30)/C,(H-30)/R,90)),ox=(W-C*cs)/2,oy=(H-R*cs)/2;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.fillStyle='#E8F4EC';ctx.fillRect(0,0,W,H);
     for(let y=0;y<R;y++)for(let x=0;x<C;x++){const c=map[y][x],px=ox+x*cs,py=oy+y*cs;if(c==='#'){ctx.fillStyle='#4A4470';ctx.beginPath();ctx.roundRect(px+2,py+2,cs-4,cs-4,8);ctx.fill()}
       else{ctx.fillStyle=(x+y)%2?'#FFFFFF':'#F4F7FF';ctx.fillRect(px,py,cs,cs);ctx.strokeStyle='rgba(29,24,66,.1)';ctx.strokeRect(px,py,cs,cs)}
@@ -82,5 +97,5 @@ init(stage,g){
     if(e.key==='Backspace'){const l=listAt(target);if(l.length){l.pop();render();tone(300,.06,'triangle')}else if(target){target=null;render()}return true}
     if(/^[2-9]$/.test(k)&&target&&target.includes('.')){const parts=target.split('.'),i=+parts.pop(),b=listAt(parts.length===1?parts[0]:parts.join('.'))[i];if(b&&b.body){b.n=+k;render()}return true}
     if(e.key==='ArrowDown'){target=null;render();return true}if(k==='n'){stage.querySelector('#nx').click();return true}return false});
-  GAMES.robo._debug={setProg(p,f){prog=p;fnBody=f||[];render()},go(){stage.querySelector('#run').click()},load,get gems(){return gems},get run(){return run},LV,get li(){return li},get prog(){return prog},get fnBody(){return fnBody},get rob(){return rob}};
+  GAMES.robo._debug={setProg(p,f){prog=p;fnBody=f||[];render()},go(){stage.querySelector('#run').click()},load,get gems(){return gems},get run(){return run},LV,makeLevel,get li(){return li},get prog(){return prog},get fnBody(){return fnBody},get rob(){return rob}};
 }});

@@ -1,0 +1,6 @@
+/* Bridge Builder: the "will it hold?" guess bubble */
+.brg-guess{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:6px 10px;border:3px solid #FF8A2B;border-radius:20px;background:rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.brg-guess[hidden]{display:none}
+.brg-q{font-size:30px}
+.brg-gb{min-width:64px;min-height:64px;border:3px solid #FFC58F;border-radius:16px;background:#FFF3E6;font-size:32px;cursor:pointer;touch-action:manipulation}
+.brg-gb:active{transform:scale(.94)}

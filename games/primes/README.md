@@ -14,6 +14,7 @@ find the GCD and LCM of pairs.
   (setMode, dead, tree, pair, PAIRS, crowned).
 
 ## Done (covered by tests, `14-think-lab` › 21 Prime Garden)
+- Every sieve check feeds the pet. (Dec 2026, not yet in the test suite.)
 - Sieve leaves exactly the 25 primes up to 100.
 - Tapping 1, a wilted number or a composite first all behave sensibly.
 - Factor trees give the true prime factorisation.
@@ -52,4 +53,4 @@ Upgrades, most learning first:
 - Is 1 a prime? Why or why not?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

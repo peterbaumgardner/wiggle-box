@@ -16,6 +16,8 @@ set.
 - `art.js`: four modes in `S`. Styles in the shared `css/app.css`. Test hook: `GAMES.art._debug` (S, setMode, orbit, mode).
 
 ## Done (covered by tests, `13-math-lab` › 18 Math Art)
+- Every change of mode or zoom feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
+- 💾 Keep / 📂 My makes (`js/makes.js`): saves the mode and its numbers with a small picture, per player, up to 8. (Dec 2026, not yet in the test suite.)
 - Sunflower angle and seed count; the golden-angle button finds 137.5°.
 - Spirograph point count is R / gcd(R, r) for every gear and ring.
 - Fractal tree counts follow 2^(n−1) and 2^n − 1.
@@ -55,4 +57,4 @@ Upgrades, most learning first:
 - What would you change to make your own pattern?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

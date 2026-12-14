@@ -28,7 +28,7 @@ init(stage,g){
     panel.querySelector('#alt').innerHTML=`<span class="num">${fmt(sum/U,3)}</span> &nbsp;=&nbsp; <span class="num">${fmt(sum/U*100,1)}%</span>`;
     const[a,b]=simp(sum);panel.querySelector('#eqv').innerHTML=sum?[1,2,3,4].map(k=>frac(a*k,b*k)).join(' = '):'<span class="note">pour something!</span>';
     if(sum===target&&!done){done=true;const my=rid;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,'Perfect potion!');lvl++;g.later(()=>{if(my===rid)gen()},2400)},700)}}
-  function pourB(n,i){if(done)return;pours.push(n);anim.push({i,t:0,c:BOT[n][2]});noise(.5,700,1.5,.12,0,300);tone(330+n*25,.2,'sine',.12,.15);sync();
+  function pourB(n,i){learn.played('potion','math.fractions');if(done)return;pours.push(n);anim.push({i,t:0,c:BOT[n][2]});noise(.5,700,1.5,.12,0,300);tone(330+n*25,.2,'sine',.12,.15);sync();
     if(pours.reduce((a,b)=>a+b,0)>target){g.later(()=>{buzz();ui.hint('Too much! Undo or empty the beaker.')},500)}}
   stage.querySelector('#undo').addEventListener('click',()=>{pours.pop();if(done){done=false;rid++}sync();tone(400,.08,'triangle')});
   stage.querySelector('#empty').addEventListener('click',()=>{pours=[];if(done){done=false;rid++}sync();noise(.4,500,1,.1,0,150)});

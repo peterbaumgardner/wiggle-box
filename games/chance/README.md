@@ -14,6 +14,7 @@
 - `chance.js`. Styles in the shared `css/app.css`. Test hook: `GAMES.chance._debug` (bins, total, sums, rolls, coins, p).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 05 Chance Machine)
+- Every bean drop feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
 - 1,000 balls make a binomial bell curve (chi-square); average and chart agree.
 - Sliding sideways tilts the machine; a tilted machine averages 10·p.
 - 1, 2 and 3 dice follow the exact sum distributions.
@@ -52,4 +53,4 @@ Upgrades, most learning first:
 - What games use chance?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._

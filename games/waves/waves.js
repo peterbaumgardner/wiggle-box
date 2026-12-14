@@ -36,7 +36,7 @@ init(stage,g){
   const PLANETS=[['🌙','Moon',1.6],['🔴','Mars',3.7],['🌍','Earth',9.8],['🪐','Jupiter',24.8]],DRIPS=[['🐢','Slow',.6],['🚶','Medium',1.2],['🐇','Fast',2.2]],NOTES=[['🐻','Low',110],['🙂','Middle',220],['🐦','High',440]];
   const pickName=(L,v)=>L.reduce((a,b)=>Math.abs(b[2]-v)<Math.abs(a[2]-v)?b:a);
   function menuOf(btn,L,cur,cb){popMenu(btn,`<div class="popgrid">${L.map(([e,n,v])=>`<button class="popitem ${Math.abs(v-cur)<1e-6?'on':''}" data-v="${v}"><span class="pe">${e}</span>${n}</button>`).join('')}</div>`,b=>{cb(+b.dataset.v);ex();info()})}
-  function release(){PD.th=PD.amp*Math.PI/180;PD.w=0;PD.swings=0;PD.t0=t;PD.lastSign=1;PD.bobs=null}
+  function release(){learn.played('waves','think.cause');PD.th=PD.amp*Math.PI/180;PD.w=0;PD.swings=0;PD.t0=t;PD.lastSign=1;PD.bobs=null}
   stage.querySelector('#ex').addEventListener('click',e=>{const hb=e.target.closest('[data-hn]');if(hb){ST.n=+hb.dataset.hn;if(ST.on)setOsc();tone(ST.f*ST.n,.4,'triangle',.15);ex();info();return}
     const id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
     if(id==='gmenu'){menuOf(e.target.closest('button'),PLANETS,PD.g,v=>{PD.g=v;PD.swings=0;release()});return}
@@ -45,7 +45,7 @@ init(stage,g){
     if(id==='rel')release();if(id==='many'){PD.many=!PD.many;PD.bobs=null;release();ex()}
     if(id==='two'){RP.sources=[{x:.38,y:.35,ph:0},{x:.62,y:.35,ph:0}];RP.t0=t}if(id==='clr'){RP.sources=[]}if(id==='slit'){RP.gap=!RP.gap;if(RP.gap)RP.sources=[{x:.5,y:.12,ph:0}];ex()}
     if(id==='play'){ST.on=!ST.on;ST.on?setOsc():stopOsc();if(ST.on&&!soundOn)ui.hint('Sound is off. Tap 🔇 at the top to hear the string.',3500,true);ex()}});
-  function setOsc(){const a=audio();if(!a||!soundOn)return;if(!ST.osc){ST.osc=a.createOscillator();ST.gain=a.createGain();ST.osc.type='triangle';ST.gain.gain.value=0;ST.osc.connect(ST.gain).connect(a.destination);ST.osc.start()}
+  function setOsc(){learn.played('waves','create.music');const a=audio();if(!a||!soundOn)return;if(!ST.osc){ST.osc=a.createOscillator();ST.gain=a.createGain();ST.osc.type='triangle';ST.gain.gain.value=0;ST.osc.connect(ST.gain).connect(a.destination);ST.osc.start()}
     ST.osc.frequency.setTargetAtTime(ST.f*ST.n,a.currentTime,.03);ST.gain.gain.setTargetAtTime(.12,a.currentTime,.05)}
   /* fades out and really stops the oscillator; works after leaving the game too (plain timer, not a game timer) */
   function stopOsc(){if(ST.osc){const a=audio(),o=ST.osc,gn=ST.gain;try{gn.gain.cancelScheduledValues(a.currentTime);gn.gain.setTargetAtTime(0,a.currentTime,.03)}catch(e){}setTimeout(()=>{try{o.stop();o.disconnect();gn.disconnect()}catch(e){}},250);ST.osc=null;ST.gain=null}}
@@ -54,7 +54,7 @@ init(stage,g){
   g.onEnd(()=>{soundHooks.delete(onSound);stopOsc()});
   bindChips(ui.top,'wm',m=>{mode=m;if(m!=='string'){stopOsc();ST.on=false}ex();info()});
   /* ---------- input ---------- */
-  fingers(cv,{down(f){if(mode==='ripple'){const x=f.x/dims.w,y=f.y/dims.h;const i=RP.sources.findIndex(s=>Math.hypot((s.x-x)*dims.w,(s.y-y)*dims.h)<24);if(i>=0)RP.sources.splice(i,1);else{if(RP.sources.length>=4)RP.sources.shift();RP.sources.push({x,y,ph:0})}tone(900,.06,'sine',.08)}
+  fingers(cv,{down(f){if(mode==='ripple'){const x=f.x/dims.w,y=f.y/dims.h;const i=RP.sources.findIndex(s=>Math.hypot((s.x-x)*dims.w,(s.y-y)*dims.h)<24);if(i>=0)RP.sources.splice(i,1);else{if(RP.sources.length>=4)RP.sources.shift();RP.sources.push({x,y,ph:0});learn.played('waves','think.cause')}tone(900,.06,'sine',.08)}
       if(mode==='pend'&&!PD.many){f.data.p=true;this.move(f)}if(mode==='string'){f.data.s=true;ST.pluck={x:f.x,y:f.y,a:1}}},
     move(f){if(f.data.p){const px=dims.w/2,py=dims.h*.06,sc=Math.min((dims.h*.82)/3.1,dims.w*.3);PD.L=clamp(Math.round(Math.hypot(f.x-px,f.y-py)/sc*20)/20,.2,3);PD.bobs=null;PD.th=clamp(Math.atan2(f.x-px,f.y-py),-1.4,1.4);PD.w=0;PD.amp=Math.round(Math.abs(PD.th)*180/Math.PI);PD.swings=0;PD.t0=t;PD.hold=true}
       if(f.data.s&&ST.pluck){ST.pluck.x=f.x;ST.pluck.y=f.y}},

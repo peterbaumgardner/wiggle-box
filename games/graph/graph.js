@@ -46,7 +46,7 @@ init(stage,g){
   let gAcc=0,gAng=0;
   /* The pink handle on the track changes its shape with one finger: drag it up or down (and sideways for waves). Dragging anywhere else slides the whole track. */
   const TIPG={line:'Drag the track to slide it. Drag the pink dot to tilt it.',para:'Drag the track to move it. Drag the pink dot to make it wider or narrower.',vee:'Drag the track to move it. Drag the pink dot to make it steeper.',wave:'Drag the pink dot: up and down makes taller waves, sideways makes them wider.',grow:'Two pink dots: the one on the y-axis sets the start (a), the other one sets how fast it grows (r).'};
-  function handle(){const F=FAM[fam];let x=fam==='line'?3:fam==='wave'?Math.PI/(2*q.B):fam==='grow'?2:q.h+2;x=clamp(x,-9.5,9.5);return{x,y:F.f(q,x),role:'main'}}
+  function handle(){learn.played('graph','math.graphs');const F=FAM[fam];let x=fam==='line'?3:fam==='wave'?Math.PI/(2*q.B):fam==='grow'?2:q.h+2;x=clamp(x,-9.5,9.5);return{x,y:F.f(q,x),role:'main'}}
   /* Growth needs two dots: a (where it starts, at x = 0) and r (how fast it grows). Before, a could only be set by
      pinching or the keyboard, so many Growth tracks were impossible on a touchscreen. */
   function handles(){const h=[handle()];if(fam==='grow')h.push({x:0,y:FAM.grow.f(q,0),role:'a'});return h}

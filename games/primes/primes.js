@@ -20,7 +20,7 @@ init(stage,g){
     if(n===1){ui.hint('1 is special. It is not prime and not composite!');tone(300,.1);return}if(dead.has(n)){buzz();ui.hint(`${n} already wilted. It is a multiple of something smaller.`);return}
     if(crowned.has(n))return;if(isP(n)){crowned.add(n);b.classList.add('crown');tone(660,.12,'triangle')}else{const f=pf(n);dead.add(n);b.classList.add('dead');ui.hint(`${n} = ${f[0]} × ${n/f[0]}, so it is not prime. It wilts too!`,4000);tone(250,.15,'sine')}busy=true;let k=2;const my=rid;
     const step=()=>{if(!g.alive||my!==rid)return;if(k*n>100){busy=false;sievePanel(n);checkSieve();return}const m=k*n;if(!dead.has(m)){dead.add(m);const el=gd.querySelector(`[data-n="${m}"]`);el&&el.classList.add('dead');tone(500-k*8,.04,'sine',.05)}k++;g.later(step,n<5?45:80)};step()});
-  function checkSieve(){const alive=[...Array(99)].map((_,i)=>i+2).filter(n=>!dead.has(n));if(!done&&alive.every(isP)){done=true;alive.forEach(n=>crowned.add(n));sieveHTML();win(stage,null,null,'25 primes!')}}
+  function checkSieve(){learn.played('primes','math.multiply');const alive=[...Array(99)].map((_,i)=>i+2).filter(n=>!dead.has(n));if(!done&&alive.every(isP)){done=true;alive.forEach(n=>crowned.add(n));sieveHTML();win(stage,null,null,'25 primes!')}}
   /* ---------- factor tree ---------- */
   const COMP=[12,18,20,24,28,30,36,40,42,48,54,56,60,64,72,84,90,96,100,120,144,180,210];
   function newTree(){tree={v:pick(COMP),kids:null};done=false;treeHTML()}

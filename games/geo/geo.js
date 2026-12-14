@@ -82,7 +82,7 @@ init(stage,g){
       stage.querySelector('#trip').textContent=`Whole-number triangles found: ${found.size}`}}}
   /* ---------- drawing ---------- */
   function poly2(pts,fill,stroke,w=4){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(P.X(p[0]),P.Y(p[1])):ctx.moveTo(P.X(p[0]),P.Y(p[1])));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.lineJoin='round';ctx.stroke()}}
-  function handle(x,y,col,r=11){ctx.fillStyle=col;ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+Math.sin(frame*.12)*1.5,0,7);ctx.fill();ctx.stroke()}
+  function handle(x,y,col,r=11){learn.played('geo','math.geometry');ctx.fillStyle=col;ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+Math.sin(frame*.12)*1.5,0,7);ctx.fill();ctx.stroke()}
   function label(t,x,y,col='#1D1842',sz=15){ctx.font=`900 ${sz}px Nunito,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+10;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-w/2,y-sz*.7,w,sz*1.4);ctx.fillStyle=col;ctx.fillText(t,x,y)}
   function draw(){
     const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.fillStyle='#FDFDFF';ctx.fillRect(0,0,W,H);

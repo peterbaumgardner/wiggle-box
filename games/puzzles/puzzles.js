@@ -20,7 +20,7 @@ init(stage,g){
   /* ---------- Lights Out ---------- */
   const LO={n:3,b:[],moves:0,pressed:[],done:false};
   function lightsNew(n=LO.n){LO.n=n;LO.b=Array(n*n).fill(0);LO.pressed=Array(n*n).fill(0);LO.moves=0;LO.done=false;const k=n===3?rint(2,4):rint(4,9);for(let i=0;i<k;i++)press(rint(0,n*n-1),true);LO.pressed.fill(0);if(LO.b.every(v=>!v))lightsNew(n);else lights()}
-  function press(i,silent){const n=LO.n,x=i%n,y=(i/n)|0;for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n)LO.b[Y*n+X]^=1}if(!silent){LO.moves++;LO.pressed[i]^=1}}
+  function press(i,silent){learn.played('puzzles','think.plan');const n=LO.n,x=i%n,y=(i/n)|0;for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n)LO.b[Y*n+X]^=1}if(!silent){LO.moves++;LO.pressed[i]^=1}}
   function lights(){const on=LO.b.filter(Boolean).length;ex.innerHTML=[3,4,5].map(n=>`<button class="opt ${n===LO.n?'on':''}" data-ln="${n}">${n} × ${n}</button>`).join('');
     pz.innerHTML=`<div class="lgrid" style="--n:${LO.n}">${LO.b.map((v,i)=>`<button class="lamp ${v?'on':''}" data-lamp="${i}"></button>`).join('')}</div>`;
     patchPanel(pn,`<div class="fx big hot"><span class="tag">Lights still on</span><div class="row"><span class="num">${on}</span> &nbsp;<span class="note">${LO.moves} presses</span></div></div>

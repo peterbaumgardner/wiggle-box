@@ -1,5 +1,5 @@
 // The learning layer (js/learn.js) and the grown-ups view (js/grownups.js): practice records, adaptive levels, research
-// variants, spoken words behind the grown-up switch, "Talk about it" questions, and the games that use them.
+// variants, spoken words (on by default, a grown-up switch turns them off), "Talk about it" questions, and the games that use them.
 import { test, expect, home, openGame, goBack, dbg } from './helpers.mjs';
 
 /* records every utterance instead of speaking (headless Chromium has no voices) */
@@ -42,17 +42,19 @@ test.describe('learning layer', () => {
     for (let i = 0; i < 5; i++) expect(await page.evaluate(() => learn.variant('hint', ['fast', 'slow']))).toBe(a);
   });
 
-  test('spoken words stay silent until a grown-up switches voice on', async ({ page }) => {
+  test('spoken words are on by default (recorded voice first, device voice for the rest); a grown-up can switch them off', async ({ page }) => {
     await page.addInitScript(fakeSpeech);
     await home(page);
+    expect(await page.evaluate(() => [learn.settings.voice, voice.count > 500, voice.has('Bravo!') && voice.has('A is for Apple!')])).toEqual([true, true, true]);
+    await page.evaluate(() => say('zebra quokka'));              // not recorded: the device voice says it
+    expect(await spoken(page)).toEqual(['zebra quokka']);
+    await page.evaluate(() => learn.set('voice', false));
     await page.evaluate(() => say('hello'));
-    expect(await spoken(page)).toEqual([]);
+    expect(await spoken(page)).toEqual(['zebra quokka']);
     await page.evaluate(() => learn.set('voice', true));
-    await page.evaluate(() => say('hello'));
-    expect(await spoken(page)).toEqual(['hello']);
     await page.locator('#snd').click();                          // sound off silences voice too
     await page.evaluate(() => say('again'));
-    expect(await spoken(page)).toEqual(['hello']);
+    expect(await spoken(page)).toEqual(['zebra quokka']);
   });
 
   test('"Talk about it" shows one question at a time, at most every 90 s, never takes a touch, and can be switched off', async ({ page }) => {
@@ -87,11 +89,11 @@ test.describe('grown-ups view', () => {
     await expect(g).toContainText('Reading');
     await expect(g).toContainText('letters 1');
     await expect(g).toContainText('counting 1');
-    await g.locator('[data-set="voice"]').click();
-    await expect(g.locator('[data-set="voice"]')).toHaveAttribute('aria-pressed', 'true');
+    await g.locator('[data-set="voice"]').click();                // on by default: this switches it off
+    await expect(g.locator('[data-set="voice"]')).toHaveAttribute('aria-pressed', 'false');
     await page.keyboard.press('Escape');
     await expect(g).toHaveCount(0);
-    expect(await page.evaluate(() => { learn.flush(); return JSON.parse(localStorage.getItem('wb-learn-v1')).settings.voice; })).toBe(true);
+    expect(await page.evaluate(() => { learn.flush(); return JSON.parse(localStorage.getItem('wb-learn-v1')).settings.voice; })).toBe(false);
     // Shift+G opens it from the keyboard; Start fresh needs two taps and keeps the settings
     await page.keyboard.press('Shift+G');
     await expect(g).toBeVisible();
@@ -106,7 +108,7 @@ test.describe('grown-ups view', () => {
     expect(await page.evaluate(() => Object.keys(learn.data.skills).length)).toBe(2);
     await page.locator('.grown [data-g="reset"]').click();
     await expect(page.locator('.grown')).toContainText('nothing yet');
-    expect(await page.evaluate(() => [Object.keys(learn.data.skills).length, learn.settings.voice])).toEqual([0, true]);
+    expect(await page.evaluate(() => [Object.keys(learn.data.skills).length, learn.settings.voice])).toEqual([0, false]);
   });
 });
 
