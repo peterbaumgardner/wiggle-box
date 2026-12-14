@@ -25,10 +25,34 @@ const add = t => { for (const s of sentences(t)) { const k = keyOf(s); if (k && 
 /* (1) literals that read like something said to a child */
 const looksSpoken = s => s.length >= 2 && s.length <= 160 && /^[A-Z0-9"']/.test(s) && !/[<>{}#=;\\|@$`_]|px\b|\.js|\.css|https?:/.test(s)
   && /[.!?]$/.test(s) && !/^[A-Z0-9_ ]+$/.test(s.replace(/[.!?]/g, ''));
+/* a small scanner instead of one regex: it skips comments and follows ${...} inside template literals, so a quote in
+   a comment or in a template's HTML never pairs up with the next string. Plain templates (no ${}) count as strings. */
+function literals(src) {
+  const found = [], stack = [];   // stack: brace depth for each open ${ ... }
+  let i = 0, depth = 0;
+  const str = q => { let t = ''; i++; while (i < src.length && src[i] !== q && src[i] !== '\n') { if (src[i] === '\\') { t += src[i] + src[i + 1]; i += 2 } else t += src[i++] } i++; return t };
+  const tpl = () => { let t = '', plain = true; i++; while (i < src.length) { const c = src[i];
+      if (c === '\\') { t += c + src[i + 1]; i += 2 } else if (c === '`') { i++; break }
+      else if (c === '$' && src[i + 1] === '{') { plain = false; i += 2; stack.push(depth); depth = 0; return null }
+      else { t += c; i++ } }
+    return plain ? t : '' };
+  while (i < src.length) {
+    const c = src[i], n = src[i + 1];
+    if (c === '/' && n === '/') { while (i < src.length && src[i] !== '\n') i++; continue }
+    if (c === '/' && n === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? src.length : e + 2; continue }
+    if (c === "'" || c === '"') { found.push(str(c)); continue }
+    if (c === '`') { const t = tpl(); if (t) found.push(t); continue }
+    if (c === '{') { depth++; i++; continue }
+    if (c === '}') { if (depth === 0 && stack.length) { depth = stack.pop(); i++; // back inside the template: read to its end or next ${
+        while (i < src.length) { const d = src[i]; if (d === '\\') i += 2; else if (d === '`') { i++; break } else if (d === '$' && src[i + 1] === '{') { i += 2; stack.push(depth); depth = 0; break } else i++ }
+        continue } depth--; i++; continue }
+    i++;
+  }
+  return found;
+}
 for (const f of files) {
-  const src = readFileSync(join(root, f), 'utf8');
-  for (const m of src.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`$\\]*)`/g)) {
-    const s = (m[1] ?? m[2] ?? m[3] ?? '').replace(/\\'/g, "'").replace(/\\n/g, ' ').trim();
+  for (const lit of literals(readFileSync(join(root, f), 'utf8'))) {
+    const s = lit.replace(/\\'/g, "'").replace(/\\n/g, ' ').trim();
     if (looksSpoken(s)) add(s);
   }
 }

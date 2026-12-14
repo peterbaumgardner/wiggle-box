@@ -31,11 +31,11 @@ registerGames([
   /* ---- Science Lab ---- */
   {key:'splash', skill:'think.cause', pick:'little', css:true, title:'Splash Lab', icon:'💧', color:'var(--aqua)', age:'2+', section:'lab', order:1,
    blurb:'Pour water, mix colors, see what floats'},
-  {key:'physics', skill:'think.plan', pick:'big', title:'Physics Lab', icon:'🧲', color:'var(--sun)', age:'3+', section:'lab', order:2,
+  {key:'physics', skill:'think.plan', pick:'big', css:true, title:'Physics Lab', icon:'🧲', color:'var(--sun)', age:'3+', section:'lab', order:2,
    blurb:'Build, crash, launch and solve puzzles'},
   {key:'sand', skill:'think.cause', pick:'big', title:'Element Box', icon:'🌋', color:'var(--tang)', age:'3+', section:'lab', order:3,
    blurb:'50 elements: TNT, fuses, fireworks, circuits, black holes and more!', css:true},
-  {key:'space', skill:'think.cause', title:'Space Orbits', icon:'🪐', color:'var(--grape)', age:'4+', section:'lab', order:4,
+  {key:'space', skill:'think.cause', css:true, title:'Space Orbits', icon:'🪐', color:'var(--grape)', age:'4+', section:'lab', order:4,
    blurb:'Fling planets around the Sun and learn about them'},
   {key:'cannon', skill:'math.measure', title:'Cannon Launch', icon:'🎯', color:'var(--berry)', age:'8+', section:'lab', order:5,
    blurb:'Aim, fire, and let the math find the target.'},

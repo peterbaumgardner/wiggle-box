@@ -24,7 +24,7 @@ function physicsLab(stage,g){
   const wake=b=>{if(b&&b.isSleeping)Sleeping.set(b,false)};const wakeAll=()=>Composite.allBodies(world).forEach(wake);
   const CC=o=>{const w=o.plugin&&o.plugin.wb;delete o.plugin;const c=Constraint.create(o);c.plugin={wb:w||{}};return c};
   const TOOLS=[['grab','✋','Grab'],['add','➕','Add'],['ramp','📏','Ramp'],['shape','✏️','Draw'],['pin','📌','Pin'],['boom','💥','Boom'],['erase','🧽','Erase']];
-  const SCENES=[['play','🛝','Playground'],['domino','🁢','Dominoes'],['tower','🏰','Tower'],['cars','🏁','Race'],['puzzle','🧩','Puzzles'],['empty','🧹','Empty']];
+  const SCENES=[['play','🛝','Playground'],['domino','🁢','Dominoes'],['tower','🏰','Tower'],['cars','🏁','Race'],['puzzle','🧩','Puzzles'],['exdrop','⬇️','Drop race'],['exramp','⛷️','Ramp race'],['exswing','🕰️','Swings'],['exbounce','🏀','Bounce'],['empty','🧹','Empty']];
   const GRAV=[['earth','🌍','Earth',1,'On Earth, things fall down.'],['moon','🌙','Moon',.165,'On the Moon, gravity is only 1/6 as strong and there is no air. Things fall slowly, and even balloons fall!'],['space','🚀','Space',0,'In space, there is no gravity. Everything floats!'],['flip','🙃','Upside down',-1,'Upside down! Now things fall up!']];
   const ITEMS=[
     ['ball','⚽','Bouncy ball','Rubber is bouncy!'],['crate','📦','Crate','Wood!'],['brick','🧱','Brick','Stone is heavy!'],['ice','🧊','Ice block','Ice is slippery!'],
@@ -41,7 +41,7 @@ function physicsLab(stage,g){
       <div class="puzhud" id="puz" hidden><span class="plv" id="plv"></span><button class="pbtn go" id="pgo">▶ Go!</button><button class="pbtn" id="preset">↺ Try again</button><button class="pbtn" id="pnext">Next ➜</button></div></div>
     <div class="dock"><div class="drow wrap" id="tools">
       ${TOOLS.map(t=>`<button class="tool" data-t="${t[0]}"${t[0]==='add'?' aria-haspopup="menu"':''}><span class="ti">${t[1]}</span>${t[2]}${t[0]==='add'?'<span class="caret">▾</span>':''}</button>`).join('')}<span class="sep"></span>
-      <button class="tool" id="grav"><span class="ti">🌍</span>Earth</button><button class="tool" id="slow"><span class="ti">🐢</span>Slow-mo</button><button class="tool" id="pause"><span class="ti">⏸️</span>Freeze</button><span class="sep"></span>
+      <button class="tool" id="grav"><span class="ti">🌍</span>Earth</button><button class="tool" id="slow"><span class="ti">🐢</span>Slow-mo</button><button class="tool" id="pause"><span class="ti">⏸️</span>Freeze</button><button class="tool" id="see"><span class="ti">👁️</span>Forces</button><button class="tool" id="again"><span class="ti">↺</span>Again</button><span class="sep"></span>
       <button class="tool scene" id="scenes" aria-haspopup="menu"><span class="ti">🎬</span>Scenes<span class="caret">▾</span></button></div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const puzEl=stage.querySelector('#puz');
@@ -292,9 +292,9 @@ function physicsLab(stage,g){
 
   /* ---------- scenes ---------- */
   function clearWorld(){for(const b of Composite.allBodies(world))if(wbOf(b).kind!=='bound')Composite.remove(world,b);for(const c of Composite.allConstraints(world))Composite.remove(world,c);
-    pins.length=0;grabs.clear();parts.length=0;puzzle=null;puzEl.hidden=true}
+    pins.length=0;grabs.clear();parts.length=0;puzzle=null;puzEl.hidden=true;exStop()}
   function scene(k){
-    clearWorld();tool='grab';mkLog=[['c',k]];
+    clearWorld();tool='grab';mkLog=[['c',k]];if(EXPS&&EXPS[k]){buildExp(k);syncTools();return}
     if(k==='play'){makeInk([{x:0,y:H*.55},{x:W*.18,y:H*.62},{x:W*.34,y:H*.8}],false,'#FFC83D');seesaw(W*.66,H*.5);
       for(let i=0;i<3;i++)addOne('crate',W*.1+i*u*1.4,H*.3);buddy(W*.86,H*.4);addOne('ball',W*.22,H*.2);addOne('balloon',W*.45,H*.75);
       hint('Grab things and throw them! Tap Bloop to make him jump.');say('Welcome to the physics lab! Grab things and throw them.')}
@@ -319,6 +319,8 @@ function physicsLab(stage,g){
   function sceneMenu(btn){popMenu(btn,`<div class="popgrid">${SCENES.map(t=>`<button class="popitem" data-s="${t[0]}"><span class="pe">${t[1]}</span>${t[2]}</button>`).join('')}</div>`,b=>{scene(b.dataset.s);tone(440,.1,'triangle');tone(660,.14,'triangle',.18,.08)})}
   stage.querySelector('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;
     if(b.id==='scenes'){sceneMenu(b);return}
+    if(b.id==='see'){see=!see;b.classList.toggle('on',see);say(see?'Now you can see the forces. Red pulls down, blue shows where it is going.':'Forces hidden.');tone(see?700:400,.12,'triangle');return}
+    if(b.id==='again'){scene(mkLog&&mkLog[0]&&mkLog[0][1]||'play');tone(500,.1,'triangle');return}
     if(b.id==='grav'){wakeAll();gi=(gi+1)%GRAV.length;const G=GRAV[gi];b.innerHTML=`<span class="ti">${G[1]}</span>${G[2]}`;say(G[4]);hint(G[4]);tone(330+gi*110,.2,'triangle');
       if(G[0]==='space')for(const o of Composite.allBodies(world))if(!o.isStatic)Body.setVelocity(o,{x:o.velocity.x+(Math.random()-.5)*2,y:o.velocity.y-Math.random()*2});return}
     if(b.id==='slow'){slow=!slow;b.classList.toggle('on',slow);say(slow?'Slow motion':'Normal speed');tone(slow?300:600,.25,'sine',.15,0,slow?150:900);return}
@@ -353,12 +355,15 @@ function physicsLab(stage,g){
 
   /* ---------- drawing ---------- */
   const bgc=document.createElement('canvas');
+  /* a calm lab wall: soft light, a faint metre grid, a ruler up the left edge and a solid floor to land on */
   function drawBg(){bgc.width=cv.width;bgc.height=cv.height;const b=bgc.getContext('2d');b.setTransform(dims.d,0,0,dims.d,0,0);
-    const gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2B4FD6');gr.addColorStop(1,'#1E3BA8');b.fillStyle=gr;b.fillRect(0,0,W,H);
-    b.strokeStyle='rgba(255,255,255,.07)';b.lineWidth=1;const s=u*.5;for(let x=0;x<W;x+=s){b.beginPath();b.moveTo(x+.5,0);b.lineTo(x+.5,H);b.stroke()}for(let y=0;y<H;y+=s){b.beginPath();b.moveTo(0,y+.5);b.lineTo(W,y+.5);b.stroke()}
-    b.strokeStyle='rgba(255,255,255,.13)';b.lineWidth=2;for(let x=0;x<W;x+=s*4){b.beginPath();b.moveTo(x,0);b.lineTo(x,H);b.stroke()}for(let y=0;y<H;y+=s*4){b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke()}
-    // floor hazard stripe
-    b.fillStyle='#1D1842';b.fillRect(0,H-6,W,6);}
+    const gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#28409E');gr.addColorStop(1,'#3A5BD0');b.fillStyle=gr;b.fillRect(0,0,W,H);
+    const lt=b.createRadialGradient(W*.5,H*.15,0,W*.5,H*.15,Math.max(W,H)*.75);lt.addColorStop(0,'rgba(255,255,255,.14)');lt.addColorStop(1,'rgba(255,255,255,0)');b.fillStyle=lt;b.fillRect(0,0,W,H);
+    b.strokeStyle='rgba(255,255,255,.06)';b.lineWidth=1;const m=PXM;for(let x=m/2;x<W;x+=m/2){b.beginPath();b.moveTo(x+.5,0);b.lineTo(x+.5,H);b.stroke()}for(let y=H-m/2;y>0;y-=m/2){b.beginPath();b.moveTo(0,y+.5);b.lineTo(W,y+.5);b.stroke()}
+    // ruler: a tick every 10 cm, a long one each half metre, a number each metre
+    b.fillStyle='rgba(255,255,255,.9)';b.fillRect(0,0,22,H);b.fillStyle='#1D1842';b.font='bold 12px system-ui,sans-serif';b.textAlign='left';
+    for(let k=1;H-k*m/10>0;k++){const y=H-k*m/10,big=k%5===0;b.fillRect(0,Math.round(y),big?16:8,big?2:1);if(k%10===0){b.save();b.translate(19,y+3);b.rotate(-Math.PI/2);b.fillText(`${k/10} m`,0,0);b.restore()}}
+    const fl=b.createLinearGradient(0,H-10,0,H);fl.addColorStop(0,'#4A3B8C');fl.addColorStop(1,'#1D1842');b.fillStyle=fl;b.fillRect(0,H-10,W,10);b.fillStyle='rgba(255,255,255,.35)';b.fillRect(0,H-10,W,2)}
   drawBg();
   const INK='#1D1842';
   function path(vs){ctx.beginPath();ctx.moveTo(vs[0].x,vs[0].y);for(let i=1;i<vs.length;i++)ctx.lineTo(vs[i].x,vs[i].y);ctx.closePath()}
@@ -394,10 +399,10 @@ function physicsLab(stage,g){
       if(k==='bomb'){ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(-r*.35,-r*.35,r*.25,0,7);ctx.fill();ctx.fillStyle='#7E8BB8';ctx.fillRect(-r*.25,-r*1.15,r*.5,r*.3);ctx.strokeRect(-r*.25,-r*1.15,r*.5,r*.3);
         ctx.strokeStyle='#C98B4F';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-r*1.15);ctx.quadraticCurveTo(r*.3,-r*1.5,r*.5,-r*1.45);ctx.stroke();
         if(frame%6<4){ctx.fillStyle=pick(['#FFC83D','#FF8A2B','#fff']);ctx.beginPath();ctx.arc(r*.5,-r*1.45,4+Math.random()*4,0,7);ctx.fill()}}
-      ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();ctx.restore();
+      ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();ctx.restore();gloss(x,y,r);
       if(w.face)face(x,y,r,b.angle,b,w);return}
     // polygons (single or compound)
-    for(let i=b.parts.length>1?1:0;i<b.parts.length;i++){const p=b.parts[i];path(p.vertices);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=3.5;ctx.stroke()}
+    for(let i=b.parts.length>1?1:0;i<b.parts.length;i++){const p=b.parts[i];path(p.vertices);ctx.fillStyle=col;ctx.fill();ctx.fillStyle=shade(p);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=3.5;ctx.stroke()}
     ctx.save();ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);
     if(k==='crate'){const s=u*.65;ctx.strokeStyle='rgba(29,24,66,.45)';ctx.lineWidth=3;ctx.strokeRect(-s*.78,-s*.78,s*1.56,s*1.56);ctx.beginPath();ctx.moveTo(-s*.78,-s*.78);ctx.lineTo(s*.78,s*.78);ctx.moveTo(s*.78,-s*.78);ctx.lineTo(-s*.78,s*.78);ctx.stroke()}
     if(k==='brick'){ctx.strokeStyle='rgba(29,24,66,.35)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-u*.9,0);ctx.lineTo(u*.9,0);ctx.moveTo(0,-u*.45);ctx.lineTo(0,0);ctx.moveTo(-u*.45,0);ctx.lineTo(-u*.45,u*.45);ctx.moveTo(u*.45,0);ctx.lineTo(u*.45,u*.45);ctx.stroke()}
@@ -430,8 +435,10 @@ function physicsLab(stage,g){
       if(w.kind==='grab'){const a=c.pointA,b2=Vector.add(c.bodyB.position,c.pointB);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b2.x,b2.y);ctx.stroke();ctx.setLineDash([]);
         ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(a.x,a.y,8,0,7);ctx.fill()}}
     const all=Composite.allBodies(world);
+    drawShadows(all);
     for(const b of all)if(wbOf(b).kind==='ink'||wbOf(b).kind==='base')drawBodyOrBase(b);
     for(const b of all){const k=wbOf(b).kind;if(k!=='ink'&&k!=='base')drawBody(b)}
+    drawExtras(all);
     for(const c of pins){const a=c.pointA;ctx.fillStyle='#FFC83D';ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.beginPath();ctx.arc(a.x,a.y,u*.2,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(a.x,a.y,u*.06,0,7);ctx.fill()}
     // particles
     for(const p of parts){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;
@@ -465,11 +472,11 @@ function physicsLab(stage,g){
     if(frame%6===0)ovUpdate();
     frame++;sndBudget=3;if(eraseTick>0)eraseTick--;
     for(const b of Composite.allBodies(world)){const w=wbOf(b);if(w.ouch>0)w.ouch--;if(w.happy>0)w.happy--}
-    if(!paused){engine.timing.timeScale=slow?.28:1;acc+=dt;let n=0;while(acc>=1000/60&&n<3){forces();Engine.update(engine,1000/60);spinRollers();acc-=1000/60;n++}if(n===3)acc=0;puzzleTick()}
+    if(!paused){engine.timing.timeScale=slow?.28:1;acc+=dt;let n=0;while(acc>=1000/60&&n<3){forces();Engine.update(engine,1000/60);spinRollers();acc-=1000/60;n++}if(n===3)acc=0;puzzleTick();expTick()}
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*(slow?.3:1);p.y+=p.vy*(slow?.3:1);p.vx*=.95;p.vy=p.vy*.95+(p.streak?0:.05);p.l-=p.d;if(p.l<=0)parts.splice(i,1)}
     if(parts.length>500)parts.splice(0,parts.length-500);
     // keep the lab tidy
-    const dyn=Composite.allBodies(world).filter(b=>!b.isStatic&&wbOf(b).kind);if(dyn.length>170){dyn.sort((a,b)=>wbOf(a).born-wbOf(b).born);removeBody(dyn[0])}
+    const dyn=Composite.allBodies(world).filter(b=>!b.isStatic&&wbOf(b).kind);trails(dyn);if(dyn.length>(ex?90:70)){dyn.sort((a,b)=>wbOf(a).born-wbOf(b).born);removeBody(dyn[0])}
     draw();
   });
   /* Keep and bring back a world (js/makes.js): the scene, the world (gravity) and every ramp and thing the child added,
@@ -477,5 +484,84 @@ function physicsLab(stage,g){
   makesBar(stage.querySelector('#tools'),{game:'physics',canvas:cv,get(){return puzzle||!mkLog||mkLog.length<2?null:{gi,log:mkLog.slice()}},
     put(d){const log=d.log||[];scene(log[0]&&log[0][0]==='c'?log[0][1]:'empty');const gb=stage.querySelector('#grav');for(let n=0;gb&&gi!==d.gi&&n<GRAV.length;n++)gb.click();
       for(const e of log.slice(1)){if(e[0]==='s')spawn(e[1],e[2]*W,e[3]*H);if(e[0]==='i'){makeInk(e[1].map(([x,y])=>({x:x*W,y:y*H})),e[2],e[3]);mkLog.push(e)}}}});
+  /* ---------- a learning lab, not a chaos box ----------
+     👁️ Forces: arrows for gravity (red, longer = heavier) and motion (blue, longer = faster), with each thing's mass.
+     Motion trails show the path of anything thrown (a curve: gravity bends it). Shadows on the floor. ↺ Again rebuilds
+     the scene. 🔬 experiments (in Scenes): set up, guess with a picture, ▶ run, see the numbers, ↺ run again. */
+  var see=false,ex=null;
+  function arrow(x,y,dx,dy,col,w){const l=Math.hypot(dx,dy);if(l<6)return;const ux=dx/l,uy=dy/l,h=Math.min(14,l*.45);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx-ux*h*.6,y+dy-uy*h*.6);ctx.stroke();ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-ux*h-uy*h*.55,y+dy-uy*h+ux*h*.55);ctx.lineTo(x+dx-ux*h+uy*h*.55,y+dy-uy*h-ux*h*.55);ctx.closePath();ctx.fill()}
+  function showable(b){const k=wbOf(b).kind;return!b.isStatic&&k&&!['bound','ink','base','link','limb','wheel'].includes(k)}
+  function gloss(x,y,r){const gr=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.45)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.18)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+  function shade(p){const gr=ctx.createLinearGradient(0,p.bounds.min.y,0,p.bounds.max.y);gr.addColorStop(0,'rgba(255,255,255,.28)');gr.addColorStop(.45,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.16)');return gr}
+  function drawShadows(all){if(engine.gravity.y<=0)return;ctx.fillStyle='rgba(10,12,40,.28)';
+    for(const b of all){if(b.isStatic||!wbOf(b).kind||wbOf(b).kind==='bound')continue;const bw=b.bounds.max.x-b.bounds.min.x,gap=H-b.bounds.max.y;if(gap<0||gap>H*.8)continue;const f=1-gap/(H*.8);
+      ctx.globalAlpha=.25+.6*f;ctx.beginPath();ctx.ellipse(b.position.x,H-3,bw*(.3+.25*f),4+5*f,0,0,7);ctx.fill()}ctx.globalAlpha=1}
+  function trails(all){if(paused)return;for(const b of all){if(!showable(b))continue;const w=wbOf(b),sp=Math.hypot(b.velocity.x,b.velocity.y);w.tr=w.tr||[];
+      if(sp>3.5&&!w.held){if(frame%2===0){w.tr.push(b.position.x,b.position.y);if(w.tr.length>40)w.tr.splice(0,2)}}else if(w.tr.length&&frame%3===0)w.tr.splice(0,2)}}
+  function drawExtras(all){const gEff=engine.gravity.y,ts=engine.timing.timeScale||1;
+    for(const b of all){if(!showable(b))continue;const w=wbOf(b),tr=w.tr;
+      if(tr&&tr.length>4){ctx.lineCap='round';for(let i=2;i<tr.length;i+=2){ctx.globalAlpha=i/tr.length*(see?.9:.5);ctx.strokeStyle=see?'#9FD3FF':'rgba(255,255,255,.8)';ctx.lineWidth=see?4:3;ctx.beginPath();ctx.moveTo(tr[i-2],tr[i-1]);ctx.lineTo(tr[i],tr[i+1]);ctx.stroke()}ctx.globalAlpha=1}
+      if(!see)continue;const x=b.position.x,y=b.position.y,m=b.mass;
+      if(gEff)arrow(x,y,0,Math.sign(gEff)*clamp(10*Math.sqrt(m)*Math.sqrt(Math.abs(gEff)),10,u*2.6),'#FF4F5E',5);
+      const vx=b.velocity.x*60/ts/PXM,vy=b.velocity.y*60/ts/PXM,v=Math.hypot(vx,vy);if(v>.3)arrow(x,y,clamp(vx*u*.28,-u*3,u*3),clamp(vy*u*.28,-u*3,u*3),'#3DA0FF',5);
+      ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='center';const t=`${fmt(m,1)} kg`,tw=ctx.measureText(t).width+10;ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(x-tw/2,b.bounds.min.y-24,tw,18);ctx.fillStyle=INK;ctx.fillText(t,x,b.bounds.min.y-10)}
+    if(ex)drawExp()}
+  /* ---------- 🔬 experiments ---------- */
+  var expEl=document.createElement('div');expEl.className='phx-exp';expEl.hidden=true;stage.querySelector('.simarea').appendChild(expEl);
+  ['pointerdown','touchstart'].forEach(t=>expEl.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  const settle=b=>{Body.setStatic(b,true);return b};
+  function rampPts(x0,y0,dy){const dx=Math.min(W*.6,dy*1.43);return[{x:x0,y:y0},{x:x0+dx,y:y0+dy}]}
+  function onRamp(k,p,d){const a=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x),x=p[0].x+Math.cos(a)*u*1.6+Math.sin(a)*d,y=p[0].y+Math.sin(a)*u*1.6-Math.cos(a)*d;const b=addOne(k,x,y);Body.setAngle(b,a);return settle(b)}
+  var EXPS={
+    exdrop:{icon:'⬇️',name:'Drop race',q:'🧱 ⚽ ⬇️ ❓',say:'Heavy brick, light ball. Which lands first? Make a guess, then press go.',ch:[['a','🧱'],['b','⚽'],['same','🤝']],
+      build(){const y=H*.2;return{a:settle(addOne('brick',W*.36,y-u*.45)),b:settle(addOne('ball',W*.64,y-u*.62)),top:y}},
+      tick(e,t){for(const k of ['a','b'])if(e.land[k]==null&&e[k].bounds.max.y>=H-4)e.land[k]=t;
+        if(e.land.a!=null&&e.land.b!=null)return Math.abs(e.land.a-e.land.b)<.04?'same':e.land.a<e.land.b?'a':'b';if(t>8)return'same'},
+      msg:{same:'Same time! Heavy and light things fall just as fast.',a:'The brick won this time. Try it again!',b:'The ball won this time. Try it again!'}},
+    exramp:{icon:'⛷️',name:'Ramp race',q:'🧊 📦 ⛷️ ❓',say:'Ice block and wooden crate on the same slide. Which gets to the bottom first?',ch:[['a','🧊'],['b','📦'],['same','🤝']],
+      build(){const dy=H*.28,p1=rampPts(W*.08,H*.1,dy),p2=rampPts(W*.08,H*.56,dy);makeInk(p1,false,'#FFC83D');makeInk(p2,false,'#FFC83D');
+        return{a:onRamp('ice',p1,u*.95),b:onRamp('crate',p2,u*.95),fa:p1[1].x-u*.8,fb:p2[1].x-u*.8}},
+      tick(e,t){if(e.land.a==null&&e.a.position.x>=e.fa)e.land.a=t;if(e.land.b==null&&e.b.position.x>=e.fb)e.land.b=t;
+        if(e.land.a!=null&&e.land.b!=null)return Math.abs(e.land.a-e.land.b)<.05?'same':e.land.a<e.land.b?'a':'b';
+        if(t>6)return e.land.a!=null?'a':e.land.b!=null?'b':'same'},
+      msg:{a:'The ice wins! Ice is slippery, so there is less friction to slow it down.',b:'The crate wins this time!',same:'A tie!'}},
+    exswing:{icon:'🕰️',name:'Swings',q:'〰️ 🪢 🕰️ ❓',say:'A short swing and a long swing. Which one goes back and forth faster?',ch:[['a','⬆️'],['b','⬇️'],['same','🤝']],
+      build(){const top=H*.07,mk=(px,L,col)=>{const a=.42,bob=addOne('ball',px+Math.sin(a)*L,top+Math.cos(a)*L);Body.setStatic(bob,true);
+          const c=Constraint.create({pointA:{x:px,y:top},bodyB:bob,length:L,stiffness:1});c.plugin={wb:{kind:'rope',anchor:true}};Composite.add(world,c);wbOf(bob).color=col;return bob};
+        const e={pa:W*.24,pb:W*.66};e.a=mk(e.pa,H*.28,'#FF4F7B');e.b=mk(e.pb,H*.66,'#2FE0E8');e.n={a:0,b:0};e.s={a:1,b:1};return e},
+      tick(e,t){for(const k of ['a','b']){const s=Math.sign(e[k].position.x-e['p'+k]);if(s&&s!==e.s[k]){e.s[k]=s;e.n[k]++}}
+        if(t>10)return e.n.a>e.n.b+1?'a':e.n.b>e.n.a+1?'b':'same'},
+      msg:{a:'The short swing goes back and forth faster!',b:'The long swing was faster this time!',same:'They kept the same beat!'}},
+    exbounce:{icon:'🏀',name:'Bounce',q:'⚽ 🧱 📦 ⬆️ ❓',say:'Drop a ball, a brick and a crate. Which bounces highest?',ch:[['a','⚽'],['b','🧱'],['c','📦']],
+      build(){const y=H*.18;return{a:settle(addOne('ball',W*.25,y)),b:settle(addOne('brick',W*.5,y)),c:settle(addOne('crate',W*.75,y)),top:y,peak:{},hit:{}}},
+      tick(e,t){for(const k of ['a','b','c']){const b=e[k];if(!e.hit[k]&&b.bounds.max.y>=H-5)e.hit[k]=1;
+          else if(e.hit[k]===1&&b.velocity.y<0)e.hit[k]=2;if(e.hit[k]===2){const bot=b.bounds.max.y;if(e.peak[k]==null||bot<e.peak[k])e.peak[k]=bot;if(b.velocity.y>0)e.hit[k]=3}}
+        if(t>3.5){const h=k=>e.peak[k]==null?0:H-e.peak[k];return['a','b','c'].sort((p,q)=>h(q)-h(p))[0]}},
+      msg:{a:'The rubber ball bounces highest. Rubber is springy!',b:'The brick bounced highest this time!',c:'The crate bounced highest this time!'}}};
+  function exStop(){ex=null;if(expEl){expEl.hidden=true;expEl.parentNode.classList.remove('phx-exping')}}
+  function buildExp(k){const X=EXPS[k],e=X.build();e.k=k;e.X=X;e.land={};e.guess=null;e.on=false;e.out=null;ex=e;wakeAll();
+    expEl.hidden=false;expEl.parentNode.classList.add('phx-exping');expEl.innerHTML=`<span class="phx-q">${X.q}</span><span class="phx-ch">${X.ch.map(c=>`<button class="phx-c" data-g="${c[0]}">${c[1]}</button>`).join('')}</span><button class="phx-go" aria-label="Go">▶</button><button class="phx-re" aria-label="Again">↺</button>`;
+    hint(X.say,6000,true);say(X.say)}
+  function expGo(){if(!ex||ex.on||ex.out)return;ex.on=true;ex.t0=engine.timing.timestamp;for(const k of ['a','b','c'])if(ex[k]&&ex[k].isStatic){Body.setStatic(ex[k],false);Sleeping.set(ex[k],false)}
+    expEl.querySelector('.phx-go').disabled=true;tone(520,.1,'triangle');tone(780,.12,'triangle',.12,.08)}
+  function expTick(){if(!ex||!ex.on||ex.out)return;const t=(engine.timing.timestamp-ex.t0)/1000,o=ex.X.tick(ex,t);if(!o)return;ex.out=o;ex.tEnd=t;
+    const right=ex.guess?ex.guess===o:null,msg=ex.X.msg[o];learn.saw('physics','think.cause',ex.k);if(right!=null)learn.tried('physics','think.predict',right,ex.k);
+    const ch=ex.X.ch.find(c=>c[0]===o);expEl.querySelector('.phx-q').innerHTML=`${ch?ch[1]:'🤝'} ${right?'🎯':right===false?'😮':''}`;
+    if(right){addStar();g.later(()=>say('You guessed it!'),2600)}g.later(()=>{if(ex&&ex.out===o){say(msg);hint(msg,6000,true)}},300);
+    if(chal)chal.hit(ex.k);rewards.discover('physics.'+ex.k,ex.X.icon,msg)}
+  expEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ex)return;
+    if(b.dataset.g){if(ex.on)return;ex.guess=b.dataset.g;expEl.querySelectorAll('.phx-c').forEach(x=>x.classList.toggle('on',x===b));tone(700,.08,'triangle');return}
+    if(b.classList.contains('phx-go'))expGo();if(b.classList.contains('phx-re'))scene(ex.k)});
+  function drawExp(){const e=ex,t=e.on?((e.out?e.tEnd:(engine.timing.timestamp-e.t0)/1000)):0;ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='center';
+    const tag=(x,y,s)=>{const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(255,255,255,.95)';ctx.fillRect(x-w/2,y-17,w,24);ctx.fillStyle=INK;ctx.fillText(s,x,y)};
+    if(e.k==='exdrop'||e.k==='exbounce'){ctx.setLineDash([8,8]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,e.top+(e.k==='exdrop'?0:u*.6));ctx.lineTo(W,e.top+(e.k==='exdrop'?0:u*.6));ctx.stroke();ctx.setLineDash([])}
+    if(e.k==='exdrop'||e.k==='exramp')for(const k of ['a','b']){const b=e[k],s=e.land[k]!=null?`${fmt(e.land[k],2)} s`:e.on?`${fmt(t,2)} s`:'0 s';tag(b.position.x,b.bounds.min.y-12,s)}
+    if(e.k==='exramp'){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.setLineDash([10,8]);for(const f of [e.fa,e.fb]){ctx.beginPath();ctx.moveTo(f+u*.8,0);ctx.lineTo(f+u*.8,H);ctx.stroke()}ctx.setLineDash([]);
+      ctx.font='28px system-ui';ctx.fillText('🏁',e.fa+u*.8,H*.08);ctx.font='bold 16px system-ui,sans-serif'}
+    if(e.k==='exswing')for(const k of ['a','b'])tag(e['p'+k],H*.05,`${Math.floor(e.n[k]/2)} 🔁`);
+    if(e.k==='exbounce'){const drop=H-(e.top+u*.6);for(const k of ['a','b','c']){if(e.peak[k]==null)continue;const y=e.peak[k],x=e[k].position.x;ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-u,y);ctx.lineTo(x+u,y);ctx.stroke();
+      tag(x,y-10,`${Math.round(clamp((H-y)/Math.max(1,drop),0,1)*100)}%`)}}
+    if(e.on||e.out)tag(W/2,H-16,`⏱️ ${fmt(t,1)} s`)}
   GAMES.physics._debug={engine,world,get frame(){return frame},spawn,scene,startPuzzle,boom,get puzzle(){return puzzle},makeInk,LEVELS,get W(){return W},get H(){return H},get u(){return u},get tool(){return tool},get paused(){return paused},get slow(){return slow},get gi(){return gi},PXM,GS,get pins(){return pins},get item(){return item}};
 }

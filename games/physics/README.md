@@ -10,14 +10,25 @@ things; draw ramps; switch gravity; solve ramp puzzles.
   draw (solid shapes) and ramp (static lines).
 - Gravity menu: Earth, Moon (1.62 m/s², no air), space (floats), upside down. Freeze and slow-mo.
 - Scenes: Playground, Dominoes, Tower, Race, Empty. Plus five puzzles: draw ramps so the ball reaches the star, then Go.
+- Experiments (in Scenes, Dec 2026): Drop race (brick vs ball), Ramp race (ice vs crate), Swings (short vs long),
+  Bounce (ball, brick, crate). Each one sets up, asks for a picture guess, runs on ▶, shows times or bounce heights and
+  says what happened. ↺ runs it again.
+- 👁️ Forces shows a red gravity arrow (longer = heavier), a blue motion arrow (longer = faster) and each thing's mass in kg.
+  ↺ Again rebuilds the current scene or experiment.
 
 ## Code map
 - `physics.js`: `loadMatter()` loads `matter.min.js` (repo root) the first time, with a real retry if the load failed;
   `physicsLab(stage, g)` is the game. Scale: 153 px per metre (`PXM`).
-- Styles: in the shared `css/app.css`.
+- Styles: shared lab styles in `css/app.css`; the experiment bar in `physics.css` (`phx-` prefix).
 - Test hook: `GAMES.physics._debug` (engine, world, spawn, scene, startPuzzle, LEVELS, tool...).
 
 ## Done (covered by tests, `15-laser-physics`)
+- Calmer look (Dec 2026, not yet in the test suite): soft lit wall, metre grid and a ruler up the left edge, a solid floor,
+  soft shadows under things, shading on shapes and a shine on balls, fading motion trails that show the curved path of a throw.
+- Experiments checked in a headless run of the same engine settings (Dec 2026): brick and ball land together (0.85 s from
+  3.7 m), ice beats the crate down the ramp (0.6 s vs 1.7 s), the short swing makes 7 crossings to the long one's 5 in 8 s,
+  the ball bounces back to about 59% and the brick and crate barely bounce. Right guesses give a star and `think.predict`.
+- Things pile up less: past 70 moving things (90 in an experiment) the oldest goes.
 - Picture challenge cards: balloon on the Moon, brick in space, ball upside down, tower + bomb, balloon + fan, ball + trampoline. (Dec 2026, not yet in the test suite.)
 - 💾 Keep / 📂 My makes: the scene, gravity, and every ramp and thing added are replayed. Puzzles are not kept. (Dec 2026, not yet in the test suite.)
 - Falling: g = 9.8 m/s² on Earth and 1.62 m/s² on the Moon; height energy turns into moving energy.
@@ -39,8 +50,8 @@ held becomes a twist handle for that body.
 - A puzzle broke when the screen turned; an offline first load hung forever: both fixed.
 
 ## Not done / known gaps
-- Narration (`say()`, 14 calls) is silent unless a grown-up turns Spoken words on.
-- No saving of a built scene.
+- The experiments aren't in the Playwright suite yet. Sizes follow the screen, so on very short screens the Swings
+  experiment has short strings.
 - Only 5 puzzles.
 
 ## Keep it this way
@@ -58,7 +69,7 @@ What it teaches now:
 - Many fingers grab and throw at once.
 
 Upgrades, most learning first:
-1. **Predict the fall** (`think.predict`): drop two things together; children guess which lands first, then see.
+1. ~~Predict the fall~~ done as the four experiments.
 2. **More puzzles, adaptive** (`think.plan`): generate puzzles from `learn.level('think.plan')` instead of five fixed ones.
 3. **Words for forces** (`talk.vocab`): push, pull, heavy, bounce, balance said as things happen.
 4. **Build a tower challenge** (`create.design`, `math.spatial`): how tall can you build before it falls? Height on a ruler (number line).
@@ -70,4 +81,4 @@ Upgrades, most learning first:
 - Which is heavier, the brick or the balloon? How can you tell?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-14 (experiments, forces view and new look)._

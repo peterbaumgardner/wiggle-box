@@ -1,0 +1,14 @@
+/* Physics Lab: the guess-then-see experiment bar */
+.phx-exp{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:8px 12px;border:3px solid #1D1842;border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 6px 18px rgba(0,0,0,.25);animation:phxIn .35s ease-out;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+.phx-exp[hidden]{display:none}
+.phx-q{font-size:30px;letter-spacing:2px;white-space:nowrap}
+.phx-ch{display:flex;gap:8px}
+.phx-c,.phx-go,.phx-re{min-width:64px;min-height:64px;border:3px solid #9CC3FF;border-radius:18px;background:#EAF3FF;font-size:32px;line-height:1;cursor:pointer;touch-action:manipulation}
+.phx-c.on{border-color:#FFB020;background:#FFF1C9;transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,176,32,.35)}
+.phx-go{background:#3DDC84;border-color:#1D1842;color:#1D1842}
+.phx-go:disabled{opacity:.35}
+.phx-re{background:#FFE07A;border-color:#1D1842}
+.phx-c:active,.phx-go:active,.phx-re:active{transform:scale(.93)}
+@media (max-height:520px){.phx-c,.phx-go,.phx-re{min-width:52px;min-height:52px;font-size:26px}.phx-q{font-size:24px}}
+@keyframes phxIn{from{opacity:0;transform:translate(-50%,-16px)}}
+.phx-exping .chal-card{display:none}

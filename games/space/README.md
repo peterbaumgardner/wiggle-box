@@ -7,11 +7,15 @@
 - Flick from empty space to throw a planet (a tap makes a circular orbit). Tap a planet or the Sun for a fact.
 - Options: black hole instead of the Sun, fast forward, planet names, orbit paths, clear, planet menu (the eight real
   planets).
+- 👁️ Forces (Dec 2026): a red arrow to the Sun (longer when closer) and a blue arrow for the way each planet moves.
+- 🏁 Near or far? (Dec 2026): Mars near the Sun and Neptune far out start side by side; children tap the one they think
+  goes round first, press ▶ and watch the lap counters. Near wins (stronger pull, shorter trip); a right guess gives a
+  star and `think.predict`. ↺ runs it again. Planets are capped at 16 so the sky stays readable.
 
 ## Code map
 - `space.js`: Earth's orbit radius = 1 in the solar-system layout; integration of every body each step.
   Resizing rescales positions and speeds by k and GM by k³, so orbits keep their shape and timing.
-- Styles: in the shared `css/app.css`.
+- Styles: shared lab styles in `css/app.css`; the race bar in `space.css` (`spc-` prefix).
 - Test hook: `GAMES.space._debug` (bodies, simT, gm, hole, fast, names, paths, focus...).
 
 ## Done (covered by tests, `16-science-labs` › 25 Space Orbits)
@@ -28,7 +32,6 @@ Several fingers can aim and throw planets at the same time (each finger is its o
 - Rotating the screen used to fling planets out of orbit: fixed with the k / k³ rescale (audit D19).
 
 ## Not done / known gaps
-- Facts use `say()` (silent unless a grown-up turns Spoken words on); the facts also show on screen.
 
 ## Keep it this way
 - Any change to the integrator must keep the energy/angular-momentum test passing (long-run drift).
@@ -56,4 +59,4 @@ Upgrades, most learning first:
 - What would happen if the Sun disappeared?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-14 (forces view and near-or-far race; not yet in the test suite)._

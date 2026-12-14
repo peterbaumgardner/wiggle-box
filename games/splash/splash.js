@@ -214,7 +214,7 @@ init(stage,g){
     <div class="dock"><div class="drow wrap" id="tools">
       ${TOOLS.map(t=>`<button class="tool" data-t="${t[0]}"${t[0]==='toys'?' aria-haspopup="menu"':''}><span class="ti">${t[1]}</span>${t[2]}${t[0]==='toys'?'<span class="caret">▾</span>':''}</button>`).join('')}<span class="sep"></span>
       ${PAINT.map((p,i)=>`<button class="cdot ${i===0?'on':''}" data-p="${i}" style="--c:${p[1]}" aria-label="${p[0]} water"></button>`).join('')}<span class="sep"></span>
-      <button class="tool scene" id="scenes" aria-haspopup="menu"><span class="ti">🎬</span>Scenes<span class="caret">▾</span></button></div></div></div>`;
+      <button class="tool" id="see"><span class="ti">👁️</span>Forces</button><button class="tool scene" id="scenes" aria-haspopup="menu"><span class="ti">🎬</span>Scenes<span class="caret">▾</span></button></div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const ov=fxOverlay(stage.querySelector('.simarea'));let focus=null;
   function ovUpdate(){const RHO='#2F6FE0',M='#E8384F',VV='#1FA463';
@@ -389,6 +389,7 @@ init(stage,g){
     if(right){addStar();g.later(()=>say('You guessed it!'),2600)}else g.later(()=>say('A surprise! Scientists love surprises.'),2600)}
   stage.querySelector('#tools').addEventListener('click',e=>{const c=e.target.closest('.cdot');if(c){paint=+c.dataset.p;if(tool!=='pour'&&tool!=='spring')tool='pour';syncTools();tone(500+paint*120,.08,'triangle');return}
     const b=e.target.closest('.tool');if(!b)return;
+    if(b.id==='see'){see=!see;b.classList.toggle('on',see);tone(see?700:400,.12,'triangle');if(see)say('Red pulls down. Blue is the water pushing up. When they are the same size, it floats!');return}
     if(b.id==='scenes'){popMenu(b,`<div class="popgrid">${SCENES.map(t=>`<button class="popitem" data-s="${t[0]}"><span class="pe">${t[1]}</span>${t[2]}</button>`).join('')}</div>`,x=>{scene(x.dataset.s);tone(440,.1,'triangle');tone(660,.14,'triangle',.18,.08)});return}
     if(b.dataset.t==='toys'){tool='toys';syncTools();toyMenu(b);return}
     tool=b.dataset.t;syncTools();tone(520,.08,'triangle');hint(TIP[tool],2600)});
@@ -454,6 +455,7 @@ init(stage,g){
     for(const b of sim.bodies){ctx.save();ctx.translate(b.x*S,b.y*S);ctx.rotate(b.ang||0);if(b.face===-1)ctx.scale(-1,1);
       ctx.font=`${b.r*S*2.25}px serif`;ctx.fillText(b.t.e,0,b.r*S*.08);ctx.restore()}
     renderWater();
+    if(see)drawForces();
     // walls
     if(sim.walls.length){ctx.lineCap='round';
       for(const pass of [0,1,2]){ctx.beginPath();for(const w of sim.walls){ctx.moveTo(w.x1*S,w.y1*S);ctx.lineTo(w.x2*S,w.y2*S)}
@@ -466,6 +468,14 @@ init(stage,g){
       const r=tool==='push'?1.7*S:tool==='sponge'?2.1*S:tool==='pour'?.9*S:0;if(r){ctx.beginPath();ctx.arc(f.x,f.y,r,0,7);ctx.stroke()}ctx.setLineDash([])
       if(tool==='sponge'){ctx.font=`${S*2}px serif`;ctx.fillText('🧽',f.x,f.y)}}
   }
+  /* 👁️ Forces: on each toy a red arrow for its weight and a blue arrow for the water pushing up (per bit of toy: weight
+     goes with density, the push with how much of it is under water). A floater sinks in until they match; a sinker's
+     blue arrow can never grow as long as its red one. */
+  var see=false;
+  function drawForces(){const k=S*1.9;for(const b of sim.bodies){if(b.t.fish||b.d==null)continue;const x=b.x*S,y=b.y*S,dn=clamp(b.d,0,3)*k,up=(b.sub||0)*k;
+      const ar=(x0,dy,col)=>{if(Math.abs(dy)<4)return;const s2=Math.sign(dy),h=Math.min(12,Math.abs(dy)*.45);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=5;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0,y+dy-s2*h*.6);ctx.stroke();ctx.beginPath();ctx.moveTo(x0,y+dy);ctx.lineTo(x0-h*.6,y+dy-s2*h);ctx.lineTo(x0+h*.6,y+dy-s2*h);ctx.closePath();ctx.fill()};
+      ar(x-5,dn,'#FF4F5E');ar(x+5,-up,'#3DA0FF')}}
   function resize(){const nd=fitCanvas(cv);if(Math.abs(nd.w-dims.w)<2&&Math.abs(nd.h-dims.h)<2&&nd.d===dims.d)return;dims=nd;sim.resize(dims.w/S,dims.h/S);drawBg();setupField()}
   const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   scene('pool');

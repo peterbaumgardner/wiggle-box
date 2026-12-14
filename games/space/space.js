@@ -18,7 +18,7 @@ init(stage,g){
   const ORDER=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
   stage.innerHTML=`<div class="simwrap"><div class="simarea"><canvas class="simcv" aria-label="Space"></canvas><div class="simhint" id="hint"></div></div>
     <div class="dock"><div class="drow wrap" id="tools"><button class="tool" id="planet" aria-haspopup="menu"><span class="ti pdot2"></span><span id="pname">Earth</span><span class="caret">▾</span></button><span class="sep"></span><button class="tool scene" data-a="system"><span class="ti">☀️</span>Solar system</button><button class="tool" data-a="hole"><span class="ti">🕳️</span>Black hole</button>
-      <button class="tool" data-a="fast"><span class="ti">⏩</span>Fast</button><button class="tool on" data-a="names"><span class="ti">🏷️</span>Names</button><button class="tool" data-a="paths"><span class="ti">〰️</span>Paths</button><button class="tool scene" data-a="clear"><span class="ti">🧹</span>Clear</button>
+      <button class="tool" data-a="fast"><span class="ti">⏩</span>Fast</button><button class="tool on" data-a="names"><span class="ti">🏷️</span>Names</button><button class="tool" data-a="paths"><span class="ti">〰️</span>Paths</button><button class="tool" data-a="see"><span class="ti">👁️</span>Forces</button><button class="tool scene" data-a="race"><span class="ti">🏁</span>Near or far?</button><button class="tool scene" data-a="clear"><span class="ti">🧹</span>Clear</button>
       </div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const ov=fxOverlay(stage.querySelector('.simarea'));let focus=null;
@@ -39,7 +39,7 @@ init(stage,g){
     stars=[];for(let i=0;i<Math.round(W*H/2600);i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,t:Math.random()*6})}
   setup();
   const sunR=()=>(hole?18:30)*S,gm=()=>GM*(hole?2.2:1);
-  function add(kind,x,y,vx,vy){learn.played('space','think.cause');const p=P[kind];const b={kind,p,x,y,vx,vy,r:p.r*S*1.25,trail:[],born:frame,ang:Math.random()*6};if(bodies.length>=40)bodies.shift();bodies.push(b);if(kind!=='moon')focus=b;return b}
+  function add(kind,x,y,vx,vy){learn.played('space','think.cause');const p=P[kind];const b={kind,p,x,y,vx,vy,r:p.r*S*1.25,trail:[],born:frame,ang:Math.random()*6};if(bodies.length>=16)bodies.shift();bodies.push(b);if(kind!=='moon')focus=b;return b}
   function circular(x,y,dir=1){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,v=Math.sqrt(gm()/d);return[-dy/d*v*dir,dx/d*v*dir]}
   function solar(){bodies.length=0;const m=Math.min(W,H)/2-26*S;
     ORDER.forEach((k,i)=>{const R=m*(.2+.8*(i/7)),a=Math.random()*6.28,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;const[vx,vy]=circular(x,y);const b=add(k,x,y,vx,vy);b.r=P[k].r*S;
@@ -63,7 +63,10 @@ init(stage,g){
   function syncOpts(){const p=P[pick_],d=stage.querySelector('#planet .pdot2');if(d)d.style.background=`radial-gradient(circle at 35% 35%,${p.c[0]},${p.c[1]})`;const n=stage.querySelector('#pname');if(n)n.textContent=p.n}
   function planetMenu(btn){popMenu(btn,`<div class="popgrid">${Object.entries(P).map(([k,p])=>`<button class="popitem ${k===pick_?'on':''}" data-p="${k}"><span class="pdot" style="width:38px;height:38px;background:radial-gradient(circle at 35% 35%,${p.c[0]},${p.c[1]})"></span>${p.n}</button>`).join('')}</div>`,b=>{pick_=b.dataset.p;syncOpts();hint('Tap the sky to put '+(P[pick_].comet||P[pick_].lumpy?'it':P[pick_].n)+' in orbit. Swipe to throw it!',2600,true)})}
   stage.querySelector('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(b.id==='planet'){planetMenu(b);return}const a=b.dataset.a;
+    if(a!=='see'&&a!=='fast'&&a!=='names'&&a!=='paths'&&a!=='hole')raceStop();
     if(a==='system')solar();
+    if(a==='see'){see=!see;b.classList.toggle('on',see);if(see)say('The red arrow is the pull of the Sun. The blue arrow is where the planet is going.')}
+    if(a==='race')raceStart();
     if(a==='hole'){hole=!hole;b.classList.toggle('on',hole);if(hole){say('A black hole! It pulls really hard.');hint('A black hole! Get too close and it swallows you.')}else say('The Sun is back!');tone(hole?120:500,.6,'sine',.2,0,hole?40:900)}
     if(a==='fast'){fast=!fast;b.classList.toggle('on',fast);say(fast?'Faster!':'Normal speed')}
     if(a==='names'){names=!names;b.classList.toggle('on',names)}
@@ -77,7 +80,7 @@ init(stage,g){
   function step(dt){
     const g2=gm(),sr=sunR();
     for(let i=bodies.length-1;i>=0;i--){const b=bodies[i];
-      if(b.parent){if(!bodies.includes(b.parent)){b.parent=null;continue}b.ma+=dt*2.4;const R=b.parent.r+14*S;b.x=b.parent.x+Math.cos(b.ma)*R;b.y=b.parent.y+Math.sin(b.ma)*R;b.vx=b.parent.vx;b.vy=b.parent.vy;continue}
+      if(b.hold)continue;if(b.parent){if(!bodies.includes(b.parent)){b.parent=null;continue}b.ma+=dt*2.4;const R=b.parent.r+14*S;b.x=b.parent.x+Math.cos(b.ma)*R;b.y=b.parent.y+Math.sin(b.ma)*R;b.vx=b.parent.vx;b.vy=b.parent.vy;continue}
       const dx=cx-b.x,dy=cy-b.y,d2=dx*dx+dy*dy+25,d=Math.sqrt(d2),a=g2/d2;b.vx+=dx/d*a*dt;b.vy+=dy/d*a*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.ang+=dt*1.5;
       if(d<sr+b.r*.4){bodies.splice(i,1);const r=cv.getBoundingClientRect();burst(r.left+b.x,r.top+b.y,30,hole?['#9A5BFF','#2F1C5C','#fff']:['#FFC83D','#FF8A2B','#FFF3B0'],6);
         noise(.4,hole?150:1500,.5,.2,0,hole?60:300);if(hole)say('Gulp! The black hole ate '+(b.kind==='rock'||b.kind==='comet'?'the '+b.p.n.toLowerCase():b.p.n)+'!');else if(Math.random()<.5)say('Too hot! '+b.p.n+' fell into the Sun.');continue}
@@ -118,6 +121,7 @@ init(stage,g){
       const sg=ctx.createRadialGradient(cx-sr*.3,cy-sr*.3,sr*.1,cx,cy,sr);sg.addColorStop(0,'#FFF7C2');sg.addColorStop(.6,'#FFC83D');sg.addColorStop(1,'#FF8A2B');ctx.fillStyle=sg;ctx.beginPath();
       for(let k=0;k<=48;k++){const a=k/48*6.283,rr=sr*(1+.04*Math.sin(a*8+frame*.08));ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}ctx.fill()}
     for(const b of bodies)planet(b);
+    drawSee();
     // aiming
     for(const aim of aims){const dx=aim.x-aim.sx,dy=aim.y-aim.sy,d=Math.hypot(dx,dy);
       ctx.fillStyle=P[pick_].c[0];ctx.beginPath();ctx.arc(aim.sx,aim.sy,P[pick_].r*S*1.25,0,7);ctx.fill();
@@ -125,6 +129,37 @@ init(stage,g){
         for(let i=0;i<220;i++){const ddx=cx-x,ddy=cy-y,d2=ddx*ddx+ddy*ddy+25,dd=Math.sqrt(d2),a=g2/d2;vx+=ddx/dd*a*h;vy+=ddy/dd*a*h;x+=vx*h;y+=vy*h;if(dd<sunR())break;if(i%4===0){ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}}
         ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(aim.sx,aim.sy);ctx.lineTo(aim.x,aim.y);ctx.stroke()}}
   }
+  /* ---------- 👁️ forces and the 🏁 near-or-far race ----------
+     Forces: a red arrow points at the Sun (longer when closer: the pull is stronger), a blue arrow shows the way the
+     planet moves. Together they show why an orbit bends into a circle. Race: two planets start side by side, one near
+     the Sun and one far; children guess which goes round first, then watch the lap counters (Kepler: near is faster). */
+  var see=false,race=null;
+  function arrow(x,y,dx,dy,col){const l=Math.hypot(dx,dy);if(l<5)return;const ux=dx/l,uy=dy/l,h=Math.min(11,l*.45);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx-ux*h*.6,y+dy-uy*h*.6);ctx.stroke();ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-ux*h-uy*h*.55,y+dy-uy*h+ux*h*.55);ctx.lineTo(x+dx-ux*h+uy*h*.55,y+dy-uy*h-ux*h*.55);ctx.closePath();ctx.fill()}
+  function drawSee(){const g2=gm(),ref=Math.min(W,H)*.32;
+    if(see)for(const b of bodies){if(b.parent)continue;const dx=cx-b.x,dy=cy-b.y,d=Math.hypot(dx,dy)||1,a=g2/(d*d),a0=g2/(ref*ref),len=clamp(28*S*a/a0,8*S,90*S);
+      arrow(b.x,b.y,dx/d*len,dy/d*len,'#FF4F5E');const v=Math.hypot(b.vx,b.vy)||1,v0=Math.sqrt(g2/ref),lv=clamp(34*S*v/v0,8*S,110*S);arrow(b.x,b.y,b.vx/v*lv,b.vy/v*lv,'#3DA0FF')}
+    if(!race)return;ctx.font=`bold ${Math.round(15*S)}px system-ui,sans-serif`;ctx.textAlign='center';
+    ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.max(W,H),cy);ctx.stroke();ctx.setLineDash([]);
+    for(const k of ['a','b']){const b=race[k];if(!bodies.includes(b))continue;const t=`${Math.floor(race.lap[k])} 🔁`,w=ctx.measureText(t).width+12;ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(b.x-w/2,b.y-b.r-30*S,w,22*S);ctx.fillStyle='#1D1842';ctx.fillText(t,b.x,b.y-b.r-14*S)}}
+  var raceEl=document.createElement('div');raceEl.className='spc-exp';raceEl.hidden=true;stage.querySelector('.simarea').appendChild(raceEl);
+  ['pointerdown','touchstart'].forEach(t=>raceEl.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  function raceStop(){race=null;raceEl.hidden=true}
+  function raceStart(){bodies.length=0;if(hole){hole=false;stage.querySelector('[data-a=hole]').classList.remove('on')}
+    const m=Math.min(W,H)/2-26*S,mk=(kind,R)=>{const b=add(kind,cx+R,cy,0,0);b.vx=0;b.vy=0;b.hold=true;return b};
+    race={a:mk('mars',m*.36),b:mk('neptune',m*.86),lap:{a:0,b:0},last:{},guess:null,on:false,out:null};
+    raceEl.hidden=false;raceEl.innerHTML=`<span class="spc-q">☀️ 🔴 🔵 ❓</span><button class="spc-c" data-g="a"><span class="spc-dot" style="background:radial-gradient(circle at 35% 35%,#FF9A6B,#C2452D)"></span></button><button class="spc-c" data-g="b"><span class="spc-dot" style="background:radial-gradient(circle at 35% 35%,#8FB2FF,#2F4FD6)"></span></button><button class="spc-go" aria-label="Go">▶</button><button class="spc-re" aria-label="Again">↺</button>`;
+    const t='Two planets, one near the Sun and one far away. Which one goes all the way around first?';hint(t,6000,true);say(t)}
+  function raceGo(){if(!race||race.on)return;race.on=true;for(const k of ['a','b']){const b=race[k];b.hold=false;[b.vx,b.vy]=circular(b.x,b.y,-1);race.last[k]=Math.atan2(b.y-cy,b.x-cx)}
+    raceEl.querySelector('.spc-go').disabled=true;tone(520,.1,'triangle');tone(780,.12,'triangle',.12,.08)}
+  function raceTick(){if(!race||!race.on)return;for(const k of ['a','b']){const b=race[k];if(!bodies.includes(b))continue;const an=Math.atan2(b.y-cy,b.x-cx);let d=race.last[k]-an;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;race.lap[k]+=d/(2*Math.PI);race.last[k]=an}
+    if(race.out||race.lap.a<1)return;race.out='a';const right=race.guess?race.guess==='a':null;learn.saw('space','think.cause','race');if(right!=null)learn.tried('space','think.predict',right,'race');
+    raceEl.querySelector('.spc-q').textContent=right?'🔴 🎯':right===false?'🔴 😮':'🔴 🏆';if(right)addStar();
+    const t='The near planet wins! Close to the Sun the pull is stronger, so planets go faster and have a shorter trip.';g.later(()=>{if(race&&race.out){say(t);hint(t,7000,true)}},300);
+    rewards.discover('space.race','🏁',t)}
+  raceEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!race)return;
+    if(b.dataset.g){if(race.on)return;race.guess=b.dataset.g;raceEl.querySelectorAll('.spc-c').forEach(x=>x.classList.toggle('on',x===b));tone(700,.08,'triangle');return}
+    if(b.classList.contains('spc-go'))raceGo();if(b.classList.contains('spc-re'))raceStart()});
   /* Rotating or resizing rescales space: positions and speeds by k and GM by k³ keeps every orbit's shape and timing
      exactly (it used to change gravity under the planets and fling them away). */
   function resize(){const nd=fitCanvas(cv);if(Math.abs(nd.w-W)<2&&Math.abs(nd.h-H)<2&&nd.d===dims.d)return;const ox=cx,oy=cy,oS=S,oR=Math.min(W,H);dims=nd;setup();
@@ -137,7 +172,7 @@ init(stage,g){
   const PK=Object.keys(P);
   g.key(e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)){const i=k==='0'?9:+k-1;if(PK[i]){pick_=PK[i];syncOpts();return true}}
     const a={s:'system',h:'hole',f:'fast',c:'clear',n:'names',p:'paths'}[k];if(a){stage.querySelector(`[data-a="${a}"]`).click();return true}return false});
-  g.loop(dt=>{frame++;if(frame%8===0)ovUpdate();const sub=fast?6:3,h=Math.min(dt,40)/1000/3;for(let i=0;i<sub;i++){step(h);simT+=h}loopN++;
+  g.loop(dt=>{frame++;if(frame%8===0)ovUpdate();const sub=fast?6:3,h=Math.min(dt,40)/1000/3;for(let i=0;i<sub;i++){step(h);simT+=h;raceTick()}loopN++;
     if(frame%2===0)for(const b of bodies){if(b.parent)continue;b.trail.push([b.x,b.y]);if(b.trail.length>90)b.trail.shift()}
     draw()});
 }});

@@ -10,6 +10,8 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 - Toys (picked from a menu, dropped with a tap) float or sink by their density; fish and octopus swim inside the water.
 - Paint mixing uses RYB rules (yellow + blue = green, red + yellow = orange), with a "colour-mix detective" message.
 - Scenes (several presets, including a dam to break).
+- 👁️ Forces (Dec 2026): each toy shows a red arrow for its weight and a blue arrow for the water pushing up. A floater
+  sinks in until the two match; a sinker's blue arrow never gets as long as its red one. Fish are left out.
 
 ## Code map
 - `splash.js`: `FluidSim` class at the top (double-density relaxation, Clavet et al. 2005; capsule walls, rigid toys,
@@ -39,7 +41,6 @@ A toy already held by one finger can't be grabbed by another.
 ## Not done / known gaps
 - One of the two heaviest games for frame rate (with Element Box); only measured in a 2-core container with software
   rendering (`WIGGLE_BOX_TEST_REPORT.md` › Performance), never on a real tablet.
-- Spoken narration calls `say()`: silent unless a grown-up turns Spoken words on (grown-ups view).
 - No saved tanks: a scene is lost when the child leaves.
 
 ## Keep it this way
@@ -70,4 +71,4 @@ Upgrades, most learning first:
 - Can you find something at home that floats?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-14 (forces view; not yet in the test suite)._
