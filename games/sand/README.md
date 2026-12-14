@@ -10,6 +10,9 @@ star).
 - Tools: draw, erase, line, box, eyedropper ("copy what I tap"), wind (push and stir), heat and cool brushes.
 - Freeze + single step, speed, undo (8 steps), zoom (grain size), save slots 1-3 and "last time".
 - Worlds: volcano, garden, winter, tank, circuit, lab, boom, empty.
+- Tests (Dec 2026, in Worlds): Salt or sand?, Oil or water?, Melt the ice, Will it burn?. Each builds glass jars, freezes,
+  and asks for a picture guess; ▶ runs it, each jar shows how much is left, and the answer comes from counting grains.
+  A right guess gives a star and `think.predict`; ↺ builds it again.
 
 ## Code map
 - `sand.js`: one byte per cell for type `T`, life `L`, shade `Sh`, charge `Q`, fall speed `V`; updated bottom-up,
@@ -17,9 +20,12 @@ star).
   Electricity follows wireworld rules (head → tail → rest).
 - `sand.css`: the bar and menus (`eb-` classes).
 - Saves: `localStorage` keys `wb-sand-slot1..3` and `wb-sand-auto` (run-length coded types).
-- Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks...).
+- Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- The four tests, checked in a headless run of `sand.js` with a stubbed page (Dec 2026, not yet in the Playwright suite):
+  salt dissolves to about 11% left while sand stays, oil rises above water, salted ice drops to about 66% while plain ice
+  stays, wood burns to about 74% while stone stays. Each answer comes after about 2 seconds of play.
 - Picture challenge cards (`js/challenges.js`): 12 easy discoveries shown as pictures (🌋 + 💧 = ❓), tap to hear the goal, a star when done. Each discovery is also a sticker. (Dec 2026, not yet in the test suite.)
 - Fine 2 px grains fill a big world; zoom changes grain size and keeps the picture.
 - Sand and water are conserved; liquids layer by density; sand sinks through them.
@@ -40,7 +46,7 @@ undoes the last change by anyone.
 
 ## Not done / known gaps
 - One of the two heaviest games (with Splash Lab); frame rate never measured on a real tablet.
-- Narration (`say()`, 12 calls) is silent unless a grown-up turns Spoken words on.
+- Too much salt in one place stops dissolving (the water round it is already salty); the salt test uses a light sprinkle.
 - The registry blurb says 50 elements; if you add or remove elements, update the blurb in `games/registry.js`.
 
 ## Keep it this way
@@ -72,4 +78,4 @@ Upgrades, most learning first:
 - How could we stop the fire spreading?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-14 (guess-then-see tests)._

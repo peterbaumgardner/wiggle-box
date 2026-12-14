@@ -22,3 +22,16 @@
 @media (max-width:600px){.eb-bar{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:6px}.eb-gap{display:none}.eb-b{flex:1 1 15%;min-width:46px;min-height:48px;padding:3px 4px;border-radius:14px}.eb-b .eb-l{font-size:10px}.eb-b .ti{font-size:20px}
   .eb-el{min-width:0;padding:3px 8px 3px 4px}.eb-el .eb-l{font-size:12px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-sw{width:28px;height:28px}}
 @media (orientation:landscape) and (max-height:540px){.eb-b{min-height:42px}.eb-b .ti{font-size:18px;min-height:20px}}
+/* the guess-then-see test bar (Worlds › Salt or sand?, Oil or water?, Melt the ice, Will it burn?) */
+.eb-exp{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:8px 12px;border:3px solid #1D1842;border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 6px 18px rgba(0,0,0,.3);animation:ebxIn .35s ease-out;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+.eb-exp[hidden]{display:none}
+.eb-xq{font-size:28px;letter-spacing:2px;white-space:nowrap}
+.eb-xch{display:flex;gap:8px}
+.eb-xc,.eb-xgo,.eb-xre{min-width:64px;min-height:64px;border:3px solid #9CC3FF;border-radius:18px;background:#EAF3FF;font-size:32px;line-height:1;cursor:pointer;touch-action:manipulation}
+.eb-xc.on{border-color:#FFB020;background:#FFF1C9;transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,176,32,.35)}
+.eb-xgo{background:#3DDC84;border-color:#1D1842}
+.eb-xgo:disabled{opacity:.35}
+.eb-xre{background:#FFE07A;border-color:#1D1842}
+.eb-xc:active,.eb-xgo:active,.eb-xre:active{transform:scale(.93)}
+@media (max-height:520px){.eb-xc,.eb-xgo,.eb-xre{min-width:52px;min-height:52px;font-size:26px}.eb-xq{font-size:22px}}
+@keyframes ebxIn{from{opacity:0;transform:translate(-50%,-16px)}}

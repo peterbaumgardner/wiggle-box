@@ -112,7 +112,7 @@ init(stage,g){
     nitro:['Shock-sensitive','nitroglycerin + bump → boom','Some chemicals are so unstable that a bump gives them enough energy to explode.'],
     gasboom:['Burning gas','CH₄ + 2O₂ → CO₂ + 2H₂O','Gas mixed with air burns all at once. That is why gas leaks are dangerous.'],
     magnet:['Magnetism','magnets pull iron, nickel and cobalt','Iron is full of tiny magnets that line up and get pulled.']};
-  const SCENES=[['volcano','🌋','Volcano'],['garden','🌻','Garden'],['winter','⛄','Winter'],['tank','🐠','Fish tank'],['circuit','💡','Circuit'],['lab','🧪','Acid lab'],['boom','💥','Demolition'],['empty','🧹','Empty']];
+  const SCENES=[['volcano','🌋','Volcano'],['garden','🌻','Garden'],['winter','⛄','Winter'],['tank','🐠','Fish tank'],['circuit','💡','Circuit'],['lab','🧪','Acid lab'],['boom','💥','Demolition'],['xdis','🧂','Salt or sand?'],['xoil','🛢️','Oil or water?'],['xice','🧊','Melt the ice'],['xburn','🪵','Will it burn?'],['empty','🧹','Empty']];
 
   stage.innerHTML=`<div class="simwrap"><div class="simarea"><canvas class="simcv" aria-label="Element sandbox"></canvas><div class="simhint" id="hint"></div>
       <button class="discbtn" id="discbtn">🔬 <span id="dcount">0</span>/${DISC.length}</button><div class="discpanel" id="disc" hidden></div></div>
@@ -570,16 +570,65 @@ init(stage,g){
   function saveTo(key,loud){try{localStorage.setItem(key,encode());if(loud){hint('Saved!');tone(880,.12,'triangle');tone(1320,.15,'triangle',.15,.1)}return true}catch(e){if(loud){hint('Not enough room to save. Try a smaller world or clear a slot.');buzz()}return false}}
   function autoSaved(){try{return !!localStorage.getItem('wb-sand-auto')}catch(e){return false}}
   function loadFrom(key){let o;try{const s=localStorage.getItem(key);if(!s){buzz();return false}o=decode(s)}catch(e){buzz();return false}
-    remember();T.fill(0);L.fill(0);Q.fill(0);V.fill(0);sceneId++;
+    remember();exStop();T.fill(0);L.fill(0);Q.fill(0);V.fill(0);sceneId++;
     for(let y=0;y<rows;y++){const oy=Math.min(o.rows-1,(y*o.rows/rows)|0);for(let x=0;x<cols;x++){const t=o.T[oy*o.cols+Math.min(o.cols-1,(x*o.cols/cols)|0)];if(t)set(y*cols+x,t,lifeOf(t))}}
     wakeAll();hint('Here is your world!');tone(660,.1,'triangle');return true}
   g.onEnd(()=>{let any=false;for(let i=0;i<N;i+=7)if(T[i]){any=true;break}if(any)saveTo('wb-sand-auto')});
 
   /* ---------- scenes ---------- */
   function fillShape(test,t,density=1,life=0){for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){if(test(x/cols,y/rows,x,y)&&rnd()<density)set(y*cols+x,t,life)}}
+  /* ---------- 🔬 guess-then-see tests (in Worlds) ----------
+     Each test builds two glass jars (or one), freezes, and asks for a picture guess. ▶ lets it run; the jars show how much
+     is left as a percentage, and the answer comes from counting grains, not from a script. ↺ builds it again. */
+  var ex=null,expEl=null;
+  const EXPS={
+    xdis:{say:'Salt in one jar, sand in the other. Which one disappears into the water?',q:'🧂 🏖️ 💧 ❓',ch:[['a','🧂'],['b','🏖️'],['same','🤝']],
+      build(J){J(.1,.45,.55);J(.55,.9,.55);fillShape((x,y)=>x>.115&&x<.435&&y>.72&&y<.915,WATER);fillShape((x,y)=>x>.565&&x<.885&&y>.72&&y<.915,WATER);
+        fillShape((x,y)=>x>.15&&x<.4&&y>.6&&y<.66,SALT,.2);fillShape((x,y)=>x>.6&&x<.85&&y>.6&&y<.66,SAND,.2);return{a:SALT,b:SAND}},
+      win:(fa,fb)=>fa<.25&&fb>.6?'a':fb<.25&&fa>.6?'b':null,
+      msg:{a:'The salt disappears! It dissolves into the water. The sand just sinks to the bottom.',b:'The sand vanished this time!',same:'Both are still there!'}},
+    xoil:{say:'Oil at the bottom, water on top. Which one ends up on top?',q:'🛢️ 💧 ⬆️ ❓',ch:[['a','🛢️'],['b','💧']],
+      build(J){J(.3,.7,.35);fillShape((x,y)=>x>.315&&x<.685&&y>.65&&y<.915,OIL);fillShape((x,y)=>x>.315&&x<.685&&y>.4&&y<=.65,WATER);return{a:OIL,b:WATER,layers:true}},
+      msg:{a:'Oil floats on top! It is lighter than water, so the water sinks under it.',b:'The water stayed on top this time!'}},
+    xice:{say:'Two ice blocks. One gets salt. Which one melts first?',q:'🧊 🧂 🧊 ❓',ch:[['a','🧂'],['b','🧊'],['same','🤝']],
+      build(J){J(.1,.45,.55);J(.55,.9,.55);fillShape((x,y)=>x>.18&&x<.37&&y>.7&&y<.915,ICE);fillShape((x,y)=>x>.63&&x<.82&&y>.7&&y<.915,ICE);
+        fillShape((x,y)=>x>.18&&x<.37&&y>.58&&y<.66,SALT,.8);return{a:ICE,b:ICE}},tie:.02,
+      win:(fa,fb)=>fa<.7&&fb>.9?'a':fb<.7&&fa>.9?'b':null,
+      msg:{a:'The salty ice melts! Salt makes ice melt even when it is cold. That is why we put salt on icy roads.',b:'The plain ice melted first this time!',same:'They melted the same!'}},
+    xburn:{say:'Fire under wood and fire under stone. Which one burns?',q:'🪵 🪨 🔥 ❓',ch:[['a','🪵'],['b','🪨'],['same','🤝']],
+      build(J){fillShape((x,y)=>y>.93,STONE);fillShape((x,y)=>x>.15&&x<.4&&y>.5&&y<.62,WOOD);fillShape((x,y)=>x>.6&&x<.85&&y>.5&&y<.62,STONE);
+        fillShape((x,y)=>x>.15&&x<.4&&y>.62&&y<.67,FIRE,.8,200);fillShape((x,y)=>x>.6&&x<.85&&y>.62&&y<.67,FIRE,.8,200);return{a:WOOD,b:STONE}},tie:.03,
+      win:(fa,fb)=>fa<.75&&fb>.95?'a':null,
+      msg:{a:'Wood burns! It is a fuel. Stone is not, so fire cannot burn it.',b:'The stone burned? What a surprise!',same:'Both burned!'}}};
+  function setPause(v){paused=v;const b=$('#pause');if(!b)return;b.classList.toggle('on',v);b.innerHTML=v?'<span class="ti">▶️</span><span class="eb-l">Play</span>':'<span class="ti">⏸️</span><span class="eb-l">Freeze</span>';$('#stepbtn').disabled=!v}
+  function exCount(t,left){let n=0;const h=cols>>1;for(let y=0;y<rows;y++){const r=y*cols,x0=left?0:h,x1=left?h:cols;for(let x=x0;x<x1;x++)if(T[r+x]===t)n++}return n}
+  function exMeanY(t){let s=0,n=0;for(let i=0;i<N;i++)if(T[i]===t){s+=(i/cols)|0;n++}return n?s/n:0}
+  function exStop(){ex=null;if(expEl)expEl.hidden=true}
+  function buildExp(k){const X=EXPS[k];fillShape((x,y)=>y>.93,STONE);
+    const J=(x0,x1,top)=>fillShape((x,y)=>x>x0&&x<x1&&y>top&&y<=.93&&!(x>x0+.015&&x<x1-.015&&y<.915),GLASS);
+    const e=X.build(J);e.k=k;e.X=X;e.guess=null;e.on=false;e.out=null;
+    if(!e.layers){e.na=exCount(e.a,true)||1;e.nb=exCount(e.b,false)||1}ex=e;setPause(true);
+    if(!expEl){expEl=document.createElement('div');expEl.className='eb-exp';$('.simarea').appendChild(expEl);
+      ['pointerdown','touchstart'].forEach(t=>expEl.addEventListener(t,ev=>ev.stopPropagation(),{passive:true}));
+      expEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!ex)return;
+        if(b.dataset.g){if(ex.on)return;ex.guess=b.dataset.g;expEl.querySelectorAll('.eb-xc').forEach(x=>x.classList.toggle('on',x===b));tone(700,.08,'triangle');return}
+        if(b.classList.contains('eb-xgo')){if(ex.on)return;ex.on=true;ex.s0=stepN;setPause(false);b.disabled=true;tone(520,.1,'triangle');tone(780,.12,'triangle',.12,.08)}
+        if(b.classList.contains('eb-xre')){remember();scene(ex.k)}})}
+    expEl.hidden=false;expEl.innerHTML=`<span class="eb-xq">${X.q}</span><span class="eb-xch">${X.ch.map(c=>`<button class="eb-xc" data-g="${c[0]}">${c[1]}</button>`).join('')}</span><button class="eb-xgo" aria-label="Go">▶</button><button class="eb-xre" aria-label="Again">↺</button>`;
+    hint(X.say,6000,true);say(X.say)}
+  function expTick(){if(!ex||!ex.on||ex.out||frame%10)return;const s=(stepN-ex.s0)/60;let o=null;if(!ex.layers){ex.fa=exCount(ex.a,true)/ex.na;ex.fb=exCount(ex.b,false)/ex.nb}if(s<4)return;
+    if(ex.layers){if(exMeanY(ex.a)<exMeanY(ex.b)-rows*.06)o='a';else if(s>15)o='b'}
+    else{o=ex.X.win(ex.fa,ex.fb);if(!o&&s>12)o=Math.abs(ex.fa-ex.fb)<(ex.X.tie??.1)?'same':ex.fa<ex.fb?'a':'b'}
+    if(!o)return;ex.out=o;const right=ex.guess?ex.guess===o:null;learn.saw('sand','think.cause',ex.k);if(right!=null)learn.tried('sand','think.predict',right,ex.k);
+    const ch=ex.X.ch.find(c=>c[0]===o);expEl.querySelector('.eb-xq').textContent=`${ch?ch[1]:'🤝'} ${right?'🎯':right===false?'😮':''}`;
+    if(right){addStar();g.later(()=>say('You guessed it!'),3000)}const m=ex.X.msg[o];g.later(()=>{if(ex&&ex.out===o){say(m);hint(m,7000,true)}},300);rewards.discover('sand.'+ex.k,'🔬',m)}
+  function drawExp(){if(!ex||ex.layers)return;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    const fa=ex.fa??1,fb=ex.fb??1;for(const [f,x] of [[fa,dims.w*.275],[fb,dims.w*.725]]){const t=`${Math.round(f*100)}%`,w=ctx.measureText(t).width+14;
+      ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x-w/2,dims.h*.42-18,w,24);ctx.fillStyle='#1D1842';ctx.fillText(t,x,dims.h*.42)}}
   let sceneId=0;
   function scene(k){
-    T.fill(0);L.fill(0);Q.fill(0);V.fill(0);wakeAll();const my=++sceneId;const asp=cols/rows;
+    T.fill(0);L.fill(0);Q.fill(0);V.fill(0);wakeAll();const my=++sceneId;const asp=cols/rows;exStop();
+    if(EXPS[k]){buildExp(k);tone(440,.1,'triangle');return}
     if(k==='volcano'){fillShape((x,y)=>y>.9,SAND);fillShape((x,y)=>y>.4&&Math.abs(x-.6)<(y-.32)*.55&&y<=.9,STONE);fillShape((x,y)=>Math.abs(x-.6)<.035&&y>.45&&y<.86,LAVA);
       fillShape((x,y)=>y>.34&&y<.46&&Math.abs(x-.6)<.06,LAVA);fillShape((x,y)=>x<.28&&y>.7&&y<=.9,WATER);fillShape((x,y)=>x>.9&&y>.75&&y<=.9,WOOD);
       hint('Lava flows down to the water. Watch!');say('A volcano! What happens when lava touches water?')}
@@ -636,8 +685,8 @@ init(stage,g){
       if(tool==='draw'||tool==='erase')paintAt(f.x,f.y);else if(tool==='heat'||tool==='cool')heatCool(f.x,f.y,tool==='heat');else if(tool==='wind')windAt(f);
       if(frame%6===0)elSound()}
     if(!paused){const s=SPEEDS[speedI][2];if(s<1){if(half^=1)step()}else for(let k=0;k<s;k++)step()}else frame++;
-    render()});
-  GAMES.sand._debug={get T(){return T},get L(){return L},get Q(){return Q},get found(){return found},scene,get cols(){return cols},get rows(){return rows},get cs(){return cs},get paused(){return paused},
+    render();expTick();drawExp()});
+  GAMES.sand._debug={get T(){return T},get L(){return L},get Q(){return Q},get found(){return found},scene,get cols(){return cols},get rows(){return rows},get cs(){return cs},get paused(){return paused},get exp(){return ex},expGo(gs){if(!ex||ex.on)return;ex.guess=gs||null;ex.on=true;ex.s0=stepN;setPause(false)},
     get size(){return sizeI},get frame(){return frame},get tool(){return tool},get cur(){return cur},get speed(){return SPEEDS[speedI][1]},DISC,E:{EMPTY,SAND,WATER,STONE,WOOD,FIRE,LAVA,STEAM,PLANT,SEED,FLOWER,ICE,SNOW,OIL,SMOKE,CLOUD,GLASS,FISH,BUG,STEM,EMBER,SALT,SALTW,ACID,METAL,RUST,BOOM,SPARK,BATTERY,CLONE,DRAIN,WALL,DIRT,MUD,LAMP,FUSE,TNT,NITRO,FIREWORK,FWSPARK,THERMITE,GAS,COAL,ASH,LN2,HONEY,MERCURY,CONCRETE,GRAVEL,BHOLE,FAN,MAGNET,ANT,IRON},
     /* fill a box given as fractions of the world (test hook) */
     place(t,x0,y0,x1,y1,dense=1){for(let y=Math.floor(y0*rows);y<Math.ceil(y1*rows);y++)for(let x=Math.floor(x0*cols);x<Math.ceil(x1*cols);x++)if(x>=0&&y>=0&&x<cols&&y<rows&&rnd()<dense)set(y*cols+x,t,lifeOf(t))},
