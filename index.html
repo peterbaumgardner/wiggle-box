@@ -27,6 +27,7 @@
         <div class="pill" aria-label="Stars earned">⭐ <span class="starn">0</span></div>
       </div>
     </div>
+    <div id="players" class="players"></div>
     <nav class="jumps" id="jump" aria-label="Sections"></nav>
     <div id="sections"></div>
   </div>
@@ -36,6 +37,7 @@
   <div class="gbar">
     <button class="back" id="back" aria-label="Back to games">←</button>
     <h2 class="gtitle" id="gtitle"></h2>
+    <span id="gpet" class="gpet" aria-hidden="true" hidden></span>
     <button class="back snd2" id="snd2" aria-pressed="true" aria-label="Sound on">🔊</button>
     <div class="pill" aria-label="Stars earned">⭐ <span class="starn">0</span></div>
   </div>
@@ -45,16 +47,19 @@
 <!-- The platform: shared code every game can use (see js/README.md). Games themselves load on demand. -->
 <script src="js/util.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/players.js"></script>
 <script src="js/effects.js"></script>
 <script src="js/input.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/data.js"></script>
 <script src="js/learn.js"></script>
+<script src="js/rewards.js"></script>
 <script src="js/grownups.js"></script>
 <script src="js/games.js"></script>
 <!-- The game list: add games here with  npm run new-game -- <key> "Title"  -->
 <script src="games/registry.js"></script>
 <script src="js/app.js"></script>
+<script src="js/kids.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>

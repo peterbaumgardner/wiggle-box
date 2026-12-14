@@ -6,14 +6,17 @@ app runs from any static host and offline.
 | file | what's in it |
 |---|---|
 | `util.js` | `$(sel)`, `clamp`, `lerp`, `rint(a,b)`, `pick(list)`, `shuffle(list)`, `inRect(x,y,el)`, `center(el)` |
+| `players.js` | the children who play on this device: `players.kids`, `players.active` (who is playing now, one child or several together), `players.rec(kid)` (their stars, pet, loot, stickers), `players.gamesFor(kid)`, player files (`exportKid` / `importKid`), bedtime. With no players everything works as a guest, as before. |
 | `sound.js` | `tone(freq, dur, type, vol, when, freqEnd)`, `noise(...)`, `pop()`, `cheer()`, `buzz()`, `say(text)`, `soundOn`, `soundHooks`. The sound buttons. |
 | `effects.js` | `addStar()`, `burst(x, y, n, colours)`, `party()`, `floaty(stage, x, y, html)`, `shakeEl(el)`, `win(stage, x, y, label)` (confetti + cheer + star) |
 | `input.js` | `fingers(el, {down, move, up})` tracks every finger (returns a Map of live fingers), `twoFinger(map)` pinch/twist, `draggable(el, {onTap, onDrop...})`, `fitCanvas(canvas)` sharp canvas sizing, `kbPointer(g, canvas)` keyboard finger |
 | `ui.js` | `labShell` (canvas + info panel), `compactBar` (toolbars that fold instead of wrapping), `infoDock`, `fxOverlay`, `chips`/`bindChips`, `slider`, `plane` (graph paper), `arrow`, `popMenu(anchor, html, onPick)`, `makeHint(el)`, `fmt`, `frac` |
 | `data.js` | `LETTERS` (A is for Apple 🍎), `ANIMALS`, `NUMW` (number words) |
 | `learn.js` | the learning layer: `learn.saw`, `learn.tried`, `learn.level` (adaptive difficulty), `learn.say` (spoken words, grown-up switch), `learn.talk` ("Talk about it" questions), `learn.variant` (research A/B). Skill ids and rules: `docs/LEARNING_FRAMEWORK.md` |
+| `rewards.js` | the pet (hatches, cheers and grows; drawn in SVG), loot that matches what a game teaches, the sticker book, hats and colours. Fed by `learn.saw` / `learn.tried` and `addStar()`, so games need no changes. A game may add its own sticker: `rewards.discover(id, emoji, text)` |
 | `grownups.js` | the grown-ups view (hold the home ⭐ counter for two seconds): practice per area, voice and talk switches, export, reset |
 | `games.js` | `GAMES`, `SECTIONS`, `registerSections`, `registerGames`, `defineGame(key, {init})`, `loadGame(key)` |
+| `kids.js` | "Who's playing?" on the home screen, the first-run welcome, the add-a-player form, each child's own set of game tiles, bedtime. Loaded after `app.js`. |
 | `app.js` | home screen, `open(key)` / `home()`, the play session `g`, keyboard routing, `window.WiggleBox` test hook. Loaded last. |
 
 ## The play session `g`

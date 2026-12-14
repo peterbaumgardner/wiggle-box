@@ -1,4 +1,5 @@
-/* Wiggle Box app: home screen, game sessions (open/close), keyboard and the test hook. Loaded last. */
+/* Wiggle Box app: home screen, game sessions (open/close), keyboard and the test hook. Loaded after the platform;
+   js/kids.js (who's playing, each child's games, bedtime) comes after it and filters the tiles built here. */
 /* ---------- home screen: built from games/registry.js ---------- */
 const tileHTML=([k,v])=>`<button class="tile" data-g="${k}" style="--c:${v.c}"><span class="age">Ages ${v.age}</span><span class="ico" aria-hidden="true">${v.icon}</span><h3>${v.title}</h3><p>${v.blurb}</p></button>`;
 $('#jump').innerHTML=`<button class="jump" data-j="all">⭐ All</button>`+SECTIONS.map(s=>`<button class="jump" data-j="${s.key}">${s.icon} ${s.title}</button>`).join('');
@@ -43,6 +44,7 @@ function open(k){
   stage.innerHTML=typeof G.init==='function'?'':'<div class="loading">Getting the game ready…</div>';
   tone(520,.12,'triangle');tone(780,.15,'triangle',.2,.08);
   try{history.replaceState(null,'','#'+k)}catch(e){}
+  if(typeof rewards!=='undefined')rewards.enter(k);   /* the players' pets ride along in the top bar */
   const oops=(e,what)=>{console.error(e);if(g.alive&&cur===g)stage.innerHTML=`<div class="loading">Oops! This game ${what}. Tap ← and try again.</div>`};
   loadGame(k).then(()=>requestAnimationFrame(()=>{if(!g.alive||cur!==g)return;
     stage.innerHTML='';
@@ -50,9 +52,9 @@ function open(k){
     stage.querySelectorAll('.dock .drow.els').forEach(compactBar);try{stage.setAttribute('tabindex','-1');stage.focus({preventScroll:true})}catch(e){}if(window.WiggleBox)WiggleBox.ready=k}),
     e=>oops(e,'could not load'));
 }
-function home(){closePop();if(window.WiggleBox)WiggleBox.ready=null;if(cur){cur.stop();cur=null}$('#stage').innerHTML='';$('#game').dataset.layout='';$('#game').hidden=true;$('#home').hidden=false;$('#home').scrollTop=homeScroll;tone(400,.12,'triangle');
+function home(){closePop();if(window.WiggleBox)WiggleBox.ready=null;if(cur){cur.stop();cur=null}if(typeof rewards!=='undefined')rewards.leave();$('#stage').innerHTML='';$('#game').dataset.layout='';$('#game').hidden=true;$('#home').hidden=false;$('#home').scrollTop=homeScroll;tone(400,.12,'triangle');
   const t=lastTile&&document.querySelector(`.tile[data-g="${lastTile}"]`);if(t)try{t.focus({preventScroll:true})}catch(e){}
-  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(typeof kids!=='undefined')kids.onHome()}
 $('#sections').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)open(t.dataset.g)});
 $('#back').addEventListener('click',home);
 addEventListener('keyup',e=>{if(cur)for(const fn of cur.ku)fn(e)});
@@ -65,7 +67,7 @@ addEventListener('keydown',e=>{
     if((e.key==='Enter'||e.key===' ')&&tag==='BUTTON'&&!e.target.closest('.stage canvas'))return;
     for(const fn of cur.kl){if(fn(e)===true){e.preventDefault();return}}return}
   /* home: arrow keys move between game tiles */
-  if(/^Arrow/.test(e.key)){const tiles=[...document.querySelectorAll('.tile')],i=tiles.indexOf(document.activeElement);if(i<0){tiles[0].focus();e.preventDefault();return}
+  if(/^Arrow/.test(e.key)){const tiles=[...document.querySelectorAll('.tile')].filter(t=>t.offsetParent),i=tiles.indexOf(document.activeElement);if(i<0){tiles[0].focus();e.preventDefault();return}
     const r=tiles[i].getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
     for(const t of tiles){if(t===tiles[i])continue;const q=t.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
       const ok={ArrowLeft:dx<-5&&Math.abs(dy)<r.height*.6,ArrowRight:dx>5&&Math.abs(dy)<r.height*.6,ArrowUp:dy<-5,ArrowDown:dy>5}[e.key];if(!ok)continue;const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=t}}

@@ -2,8 +2,15 @@
 /* ---------- stars ---------- */
 let stars=0;
 try{stars=Math.max(0,parseInt(localStorage.getItem('wb-stars')||'0',10)||0)}catch(e){}
-function drawStars(b){document.querySelectorAll('.starn').forEach(n=>{n.textContent=stars;if(b){const p=n.parentElement;p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}})}
-function addStar(){stars++;try{localStorage.setItem('wb-stars',stars)}catch(e){};drawStars(true)}
+/* with players (js/players.js) each child has their own stars; children playing together see their stars added up */
+const starTotal=()=>{const a=players.active;return a.length?a.reduce((n,k)=>n+players.rec(k).stars,0):stars};
+function drawStars(b){const n0=starTotal();document.querySelectorAll('.starn').forEach(n=>{n.textContent=n0;if(b){const p=n.parentElement;p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}})}
+function addStar(){const a=players.active;
+  if(a.length)for(const k of a){players.rec(k).stars++;players.touch(k)}else{stars++;try{localStorage.setItem('wb-stars',stars)}catch(e){}}
+  drawStars(true);if(typeof rewards!=='undefined')try{rewards.star()}catch(e){console.warn('rewards',e)}}
+/* the first player takes over the stars earned before players were set up */
+function takeGuestStars(){const n=stars;stars=0;try{localStorage.setItem('wb-stars','0')}catch(e){}return n}
+document.addEventListener('wb-players',()=>drawStars());
 drawStars();
 
 /* ---------- confetti ---------- */
