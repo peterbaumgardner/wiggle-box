@@ -93,7 +93,7 @@ init(stage,g){
   }
   function step(){if(!ride||ride.done)return;const F=FAM[fam],y0=F.f(q,ride.x),nx=ride.x+(isFinite(y0)&&Math.abs(y0)<7.4?.09:.3);const x0=ride.x;area+=(F.f(q,x0)+F.f(q,nx))/2*(nx-x0);ride.x=nx;
     for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&Math.abs(F.f(q,s.x)-s.y)<.26){s.got=true;tone(700+stars.filter(t=>t.got).length*120,.15,'triangle',.18);const r=cv.getBoundingClientRect();burst(r.left+P.X(s.x),r.top+P.Y(s.y),20)}
-    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){win(stage,null,null,'All stars!');lvl++;const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{ui.hint('Some stars were missed. Bend the track and try again!');buzz()}}}
+    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){win(stage,null,null,'All stars!',true);lvl++;const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{ui.hint('Some stars were missed. Bend the track and try again!');buzz()}}}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   setFam('line');ui.hint('Make the yellow track pass through every star, then press Ride!',5000);
   /* keyboard: arrows slide the track, +/- bend it, Space rides, 1-5 pick a family */

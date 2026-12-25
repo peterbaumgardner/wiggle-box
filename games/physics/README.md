@@ -9,7 +9,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
   swing, seesaw, fan, trampoline), pin, boom, erase,
   draw (solid shapes) and ramp (static lines).
 - Gravity menu: Earth, Moon (1.62 m/s², no air), space (floats), upside down. Freeze and slow-mo.
-- Scenes: Playground, Dominoes, Tower, Race, Empty. Plus five puzzles: draw ramps so the ball reaches the star, then Go.
+- Scenes: Playground, Dominoes, Tower, Race, Empty. Plus twelve puzzles: draw ramps so the ball reaches the star, then Go.
 - Experiments (in Scenes, Dec 2026): Drop race (brick vs ball), Ramp race (ice vs crate), Swings (short vs long),
   Bounce (ball, brick, crate). Each one sets up, asks for a picture guess, runs on ▶, shows times or bounce heights and
   says what happened. ↺ runs it again.
@@ -23,6 +23,8 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - Test hook: `GAMES.physics._debug` (engine, world, spawn, scene, startPuzzle, LEVELS, tool...).
 
 ## Done (covered by tests, `15-laser-physics`)
+- **Dec 25:** seven more puzzles (twelve in all: cave, gap, hill, stairs, two walls, middle start, long trip); solving one
+  plays a fanfare with a star burst and records `think.plan`.
 - Calmer look (Dec 2026, not yet in the test suite): soft lit wall, metre grid and a ruler up the left edge, a solid floor,
   soft shadows under things, shading on shapes and a shine on balls, fading motion trails that show the curved path of a throw.
 - Experiments checked in a headless run of the same engine settings (Dec 2026): brick and ball land together (0.85 s from
@@ -52,7 +54,8 @@ held becomes a twist handle for that body.
 ## Not done / known gaps
 - The experiments aren't in the Playwright suite yet. Sizes follow the screen, so on very short screens the Swings
   experiment has short strings.
-- Only 5 puzzles.
+- The seven puzzles added Dec 25 (cave, gap, hill, stairs, two walls, middle start, long trip) were checked by layout only, not
+  solved in the suite; `PUZZLE_RAMPS` in the test covers the first five.
 
 ## Keep it this way
 - Top speed is capped (~16 m/s) so nothing tunnels through a wall in one frame; keep that cap if you add faster things.
@@ -81,4 +84,4 @@ Upgrades, most learning first:
 - Which is heavier, the brick or the balloon? How can you tell?
 
 ---
-_Checked against the code on 2026-12-14 (experiments, forces view and new look)._
+_Checked against the code on 2026-12-25._

@@ -87,7 +87,7 @@ init(stage,g){
 
   /* ---------- ⏺ record a tune, ▶ play it back with the keys lighting up ---------- */
   let rec=null,recT=0,tune=null;const recBtn=stage.querySelector('[data-rec]'),playBtn=stage.querySelector('[data-play]');
-  recBtn.addEventListener('click',()=>{if(rec){tune=rec.slice(0,80);rec=null;recBtn.classList.remove('on','mus-recording');playBtn.disabled=!tune.length;if(tune.length){sparkle();learn.saw('music','create.make','tune')}}
+  recBtn.addEventListener('click',()=>{if(rec){tune=rec.slice(0,80);rec=null;recBtn.classList.remove('on','mus-recording');playBtn.disabled=!tune.length;if(tune.length){sparkle();learn.saw('music','create.make','tune');rewards.discover('music.tune','🎼','You made up your own tune and played it back.')}}
     else{rec=[];recT=performance.now();recBtn.classList.add('on','mus-recording');tone(880,.1,'sine',.1);g.later(()=>{if(rec)recBtn.click()},30000)}});
   playBtn.addEventListener('click',()=>{if(!tune||locked)return;locked=true;const t0=tune[0][1];
     tune.forEach(([i,t])=>g.later(()=>{voiceNote(N[i][2],.55);sing(i);flash(i,300)},t-t0+200));g.later(()=>{locked=false;cheer()},tune[tune.length-1][1]-t0+900)});

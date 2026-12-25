@@ -270,7 +270,14 @@ function physicsLab(stage,g){
     {t:'Build a bridge over the gap!',ball:[.08,.42],star:[.86,.62],walls:[[[0,.5],[.36,.7]],[[.62,.7],[1,.7]]]},
     {t:'Get the ball over the wall.',ball:[.16,.1],star:[.82,.9],walls:[[[.5,1],[.5,.45]]]},
     {t:'The star is up high. Make the ball zoom up!',ball:[.08,.1],star:[.84,.36],walls:[[[.7,.46],[1,.46]]]},
-    {t:'Zig-zag down to the star!',ball:[.88,.24],star:[.12,.9],walls:[[[.25,.42],[.75,.42]],[[.4,.68],[1,.68]]]}];
+    {t:'Zig-zag down to the star!',ball:[.88,.24],star:[.12,.9],walls:[[[.25,.42],[.75,.42]],[[.4,.68],[1,.68]]]},
+    {t:'Roll into the cave!',ball:[.1,.1],star:[.86,.88],walls:[[[.55,.72],[1,.72]],[[.55,.72],[.55,.62]]]},
+    {t:'Find the gap in the wall.',ball:[.1,.14],star:[.86,.86],walls:[[[.5,0],[.5,.44]],[[.5,.64],[.5,1]]]},
+    {t:'Over the hill and down the other side!',ball:[.08,.12],star:[.88,.9],walls:[[[.32,1],[.5,.58],[.68,1]]]},
+    {t:'Climb the stairs to the star!',ball:[.08,.08],star:[.9,.42],walls:[[[.58,.72],[.76,.72]],[[.76,.52],[1,.52]]]},
+    {t:'Jump two walls!',ball:[.08,.1],star:[.88,.9],walls:[[[.36,1],[.36,.62]],[[.64,1],[.64,.62]]]},
+    {t:'Start in the middle. Which way will you go?',ball:[.5,.08],star:[.9,.9],walls:[[[.28,.34],[.72,.34]],[[0,.6],[.6,.6]]]},
+    {t:'A long trip, far and high!',ball:[.06,.06],star:[.92,.24],walls:[[[.8,.32],[1,.32]]]}];
   let puzzle=null;
   function startPuzzle(i){
     clearWorld();const L=LEVELS[i];puzzle={i,done:false,go:false,t0:0};puzEl.hidden=false;ov.el.classList.add('closed');
@@ -285,7 +292,7 @@ function physicsLab(stage,g){
   stage.querySelector('#preset').addEventListener('click',()=>{resetBall();tone(400,.1,'triangle')});
   stage.querySelector('#pnext').addEventListener('click',()=>{if(puzzle)startPuzzle((puzzle.i+1)%LEVELS.length)});
   function puzzleTick(){if(!puzzle||!puzzle.go||puzzle.done)return;const b=puzzle.ball,s=puzzle.star;
-    if(Math.hypot(b.position.x-s.x,b.position.y-s.y)<u*1.45){puzzle.done=true;const r=cv.getBoundingClientRect();burst(r.left+s.x,r.top+s.y,60);cheer();addStar();say('You did it! Great building!');
+    if(Math.hypot(b.position.x-s.x,b.position.y-s.y)<u*1.45){puzzle.done=true;const r=cv.getBoundingClientRect();burst(r.left+s.x,r.top+s.y,60);burst(r.left+s.x,r.top+s.y,30,['#FFC83D','#fff'],7,'star');fanfare();addStar();say('You did it! Great building!');learn.tried('physics','think.plan',true,'puzzle '+(puzzle.i+1));
       stage.querySelector('#pnext').hidden=false;wbOf(b).happy=200;return}
     const sp=Vector.magnitude(b.velocity);if(b.position.y>H+u||b.position.x<-u||b.position.x>W+u||(frame-puzzle.t0>120&&sp<.08)){if(!puzzle.miss){puzzle.miss=true;g.later(()=>{puzzle.miss=false;if(puzzle&&!puzzle.done){resetBall();say('So close! Try changing your ramp.')}},900)}}
   }

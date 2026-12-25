@@ -19,6 +19,13 @@ function notePlay(k){const a=players.active;if(a.length)for(const kid of a){cons
 function paintMedals(){document.querySelectorAll('#sections .tile').forEach(t=>{const k=t.dataset.g,n=gameStars(k),m=[1,5,15].filter(x=>n>=x).length,el=t.querySelector('.medals');
   if(el)el.innerHTML=(playsOf(k)?'':'<i class="tnew">✨</i>')+[0,1,2].map(i=>`<i class="${i<m?'on':''}">★</i>`).join('');t.classList.toggle('t-gold',m===3)})}
 paintMedals();document.addEventListener('wb-players',paintMedals);
+/* ▶ Keep playing: one big button back into the game this child played last */
+const againEl=document.createElement('button');againEl.className='keepgo';againEl.hidden=true;$('#sections').before(againEl);
+const lastKey=()=>'wb-last-'+(players.active.length?players.active.map(k=>k.id).sort().join('+'):'guest');
+function paintAgain(){let k=null;try{k=localStorage.getItem(lastKey())}catch(e){}const G=k&&GAMES[k],t=G&&document.querySelector(`#sections .tile[data-g="${k}"]`);
+  againEl.hidden=!G||!t||t.classList.contains('kid-off')||document.body.classList.contains('wb-picking');if(G){againEl.dataset.g=k;againEl.style.setProperty('--c',G.c);againEl.innerHTML=`<span class="keepgo-ico" aria-hidden="true">${G.icon}</span><span class="keepgo-t"><small>▶ Keep playing</small><b>${G.title}</b></span>`}}
+againEl.addEventListener('click',()=>{if(againEl.dataset.g)open(againEl.dataset.g)});
+document.addEventListener('wb-players',()=>setTimeout(paintAgain,0));setTimeout(paintAgain,0);
 function animIn(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),900)}
 let cur=null,homeScroll=0,lastTile=null;
 /* One game session. Everything a game starts (timers, frames, listeners, observers, sounds) is registered here,
@@ -49,7 +56,7 @@ function open(k){
   const G=GAMES[k];if(!G)return;
   if(cur){closePop();cur.stop();cur=null}   /* a second tap while a game is still starting: start it once, cleanly */
   homeScroll=$('#home').scrollTop;lastTile=k;$('#home').hidden=true;$('#game').hidden=false;$('#gtitle').textContent=G.title;
-  $('#game').dataset.layout=G.layout||'';$('#game').dataset.g=k;animIn($('#game'),'enter');notePlay(k);
+  $('#game').dataset.layout=G.layout||'';$('#game').dataset.g=k;animIn($('#game'),'enter');notePlay(k);try{localStorage.setItem(lastKey(),k)}catch(e){}
   if(typeof bgm==='object')bgm.mood(G.music==='off'?'off':G.music||G.section);
   const stage=$('#stage');stage.className='stage'+(G.stageClass?' '+G.stageClass:'');
   const g=cur=session();
@@ -64,7 +71,7 @@ function open(k){
     stage.querySelectorAll('.dock .drow.els').forEach(compactBar);if(typeof coach==='object')try{coach.start(k,stage,g)}catch(e){console.warn('coach',e)}try{stage.setAttribute('tabindex','-1');stage.focus({preventScroll:true})}catch(e){}if(window.WiggleBox)WiggleBox.ready=k}),
     e=>oops(e,'could not load'));
 }
-function home(){closePop();if(window.WiggleBox)WiggleBox.ready=null;if(cur){cur.stop();cur=null}if(typeof rewards!=='undefined')rewards.leave();$('#stage').innerHTML='';$('#game').dataset.layout='';$('#game').dataset.g='';$('#game').hidden=true;$('#home').hidden=false;animIn($('#home'),'enter');paintMedals();if(typeof bgm==='object')bgm.mood('home');$('#home').scrollTop=homeScroll;tone(400,.12,'triangle');
+function home(){closePop();if(window.WiggleBox)WiggleBox.ready=null;if(cur){cur.stop();cur=null}if(typeof rewards!=='undefined')rewards.leave();$('#stage').innerHTML='';$('#game').dataset.layout='';$('#game').dataset.g='';$('#game').hidden=true;$('#home').hidden=false;animIn($('#home'),'enter');paintMedals();paintAgain();if(typeof bgm==='object')bgm.mood('home');$('#home').scrollTop=homeScroll;tone(400,.12,'triangle');
   const t=lastTile&&document.querySelector(`.tile[data-g="${lastTile}"]`);if(t)try{t.focus({preventScroll:true})}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(typeof kids!=='undefined')kids.onHome()}
 $('#sections').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)open(t.dataset.g)});

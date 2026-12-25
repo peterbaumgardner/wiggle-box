@@ -78,7 +78,7 @@ init(stage,g){
   function patLaunch(x,y,power){if(!patPick){hint('Pick the next colour first!',2500,true);shakeEl(patEl);return}
     const ok=patPick===pat.want;learn.tried('fireworks','math.patterns',ok,pat.want[0]);
     if(launch(x,y,power,patPick)){if(ok){pat.shown.push(patPick);patPick=null;pat.want=pat.unit[pat.shown.length%pat.unit.length];chime(pat.shown.length%8);
-        if(pat.shown.length>=pat.unit.length*4){g.later(()=>{const r=patEl.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+30,'🔁',true);say('You made the pattern!')},1200);g.later(newPattern,3200)}else drawPat()}
+        if(pat.shown.length>=pat.unit.length*4){g.later(()=>{const r=patEl.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+30,'🔁',true);say('You made the pattern!');rewards.discover('fireworks.pattern','🔁','A pattern repeats: red, blue, red, blue...')},1200);g.later(newPattern,3200)}else drawPat()}
       else{patPick=null;drawPat();g.later(()=>say('Hmm, look at the pattern again.'),900)}}}
 
   /* ---------- 🔢 How many? After counting well, sometimes a burst of dots asks the child to count it ---------- */

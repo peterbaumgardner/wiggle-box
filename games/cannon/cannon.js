@@ -49,7 +49,7 @@ init(stage,g){
     if(frame%3===0)info();
     if(hitT||hitW||s.y<0){s.done=true;if(s.y<0){s.y=0;s.x=s.v*s.v*Math.sin(2*r)/grav}trails.push(s);if(trails.length>5)trails.shift();
       for(let i=0;i<30;i++){const a=Math.random()*6.28,sp=Math.random()*5;boom.push({x:M.X(s.x),y:M.Y(s.y),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,l:1,c:hitT?pick(['#FFC83D','#FF4F7B','#FF8A2B']):'#C9B48A'})}
-      if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!');if(!showPath)addStar();lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
+      if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!',true);if(!showPath)addStar();lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
       else{noise(.3,300,1,.2);ui.hint(hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${target.x} m.`,3500)}info()}}
   function draw(){const W=dims.w,H=dims.h;view();ctx.setTransform(dims.d,0,0,dims.d,0,0);
     const sky=ctx.createLinearGradient(0,0,0,H),bgs={earth:['#9FD8FF','#E8F7FF'],moon:['#14102E','#3B3770'],mars:['#E39A6B','#F7D3B5'],jup:['#C98B4F','#F4D9B0']}[PLANETS[gi][0]];

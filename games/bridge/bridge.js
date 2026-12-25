@@ -135,7 +135,7 @@ init(stage,g){
     truck.y=(truck.wy[0]+truck.wy[1])/2;truck.a=Math.atan2(truck.wy[1]-truck.wy[0],grid*1.8);
     const sunk=Math.max(sinkAt(truck.wb[0])??0,sinkAt(truck.wb[1])??0);
     if(truck.fall>4||sunk>.8||truck.y>ground+grid*3)return failTruck('Splash! The bridge was not strong enough. Add triangles or steel!');
-    if(truck.x>Math.min(L.W+grid*1.5,L.x1+grid*5)){result='win';judge(true);const lv=L.lv,stars=spent<lv.budget*.7?'Cheap and strong!':'It held!',was=li;win(stage,null,null,stars);g.later(()=>{if(li===was&&result==='win')load(li+1)},2600)}
+    if(truck.x>Math.min(L.W+grid*1.5,L.x1+grid*5)){result='win';judge(true);const lv=L.lv,stars=spent<lv.budget*.7?'Cheap and strong!':'It held!',was=li;win(stage,null,null,stars,true);g.later(()=>{if(li===was&&result==='win')load(li+1)},2600)}
     if(frame%8===0)noise(.1,120+truck.v/PS()*30,.6,.05)}
   /* ---------- draw ---------- */
   function draw(){const W=L.W,H=L.H;ctx.setTransform(dims.d,0,0,dims.d,0,0);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8FD3FF');sky.addColorStop(1,'#E8F7FF');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);

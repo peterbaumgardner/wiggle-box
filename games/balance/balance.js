@@ -17,7 +17,8 @@ init(stage,g){
   const sideStr=s=>{const p=[];if(s.b)p.push(s.b===1?V('x',xC):`<span class="num">${s.b}</span>${V('x',xC)}`);if(s.u||!s.b)p.push(`<span class="num">${s.u}</span>`);return p.join(' + ')};
   const weight=s=>s.b*x+s.u;
   /* ---------- algebra mode ---------- */
-  function loadAlg(i){li=i;const lv=LEVELS[i]||(()=>{const xx=rint(2,9),a=rint(2,5),c=rint(0,a-1),b=rint(0,9);return[a,b,c,(a-c)*xx+b]})();
+  function loadAlg(i){li=i;/* past the ten fixed levels the puzzles keep growing: bigger x, more boxes, boxes on both sides more often */
+    const lv=LEVELS[i]||(()=>{const k=i-LEVELS.length,xx=rint(2,Math.min(15,9+k)),a=rint(2,Math.min(8,5+(k>>1))),c=k>2&&Math.random()<.6?rint(1,a-1):rint(0,a-1),b=rint(0,Math.min(20,9+k));return[a,b,c,(a-c)*xx+b]})();
     let [a,b,c,d]=lv;x=(d-b)/(a-c);if(!Number.isInteger(x)||x<=0){x=rint(2,8);d=(a-c)*x+b}
     L={b:a,u:b};R={b:c,u:d};hist=[];steps=[];solved=false;tilt=0;stage.querySelector('#lv').textContent=`Level ${li+1}`;log();sync()}
   function log(){if(weight(L)===weight(R))steps.push(`${sideStr(L)} = ${sideStr(R)}`)}
@@ -28,7 +29,7 @@ init(stage,g){
     const canSplit=bal&&!solved&&((L.u===0&&L.b>1&&R.b===0&&R.u%L.b===0)||(R.u===0&&R.b>1&&L.b===0&&L.u%R.b===0));
     stage.querySelector('#split').hidden=!canSplit;
     if(bal&&!solved&&((L.b===1&&L.u===0&&R.b===0)||(R.b===1&&R.u===0&&L.b===0))){solved=true;
-      const lv=li;g.later(()=>{if(mode!=='alg'||li!==lv||!solved)return;panel.querySelector('#steps').innerHTML+=`<div class="row"><b>${V('x',xC)} = <span class="num">${x}</span></b> 🎉</div>`;win(stage,null,null,`x = ${x}`);g.later(()=>{if(mode==='alg'&&li===lv)loadAlg(li+1)},3400);noise(.3,1200,1,.1)},500)}}
+      const lv=li;g.later(()=>{if(mode!=='alg'||li!==lv||!solved)return;panel.querySelector('#steps').innerHTML+=`<div class="row"><b>${V('x',xC)} = <span class="num">${x}</span></b> 🎉</div>`;win(stage,null,null,`x = ${x}`,true);learn.tried('balance','math.algebra',true,'x='+x);g.later(()=>{if(mode==='alg'&&li===lv)loadAlg(li+1)},3400);noise(.3,1200,1,.1)},500)}}
   function take(side,kind){learn.played('balance','math.algebra');if(solved)return;const s=side==='L'?L:R;if(!s[kind])return;hist.push(JSON.stringify([L,R,steps.length]));s[kind]--;
     const was=steps.length;log();if(steps.length>was){/* balanced again: good move */tone(660,.1,'triangle');tone(880,.12,'triangle',.15,.06)}else tone(300,.12,'sine',.12);sync()}
   function split(){const n=L.u===0?L.b:R.b;hist.push(JSON.stringify([L,R,steps.length]));

@@ -96,8 +96,8 @@ init(stage,g){
   /* a giant bubble splits into little ones that teach something: A into a's, 3 into three 1's, purple into red and blue */
   function splitGiant(b){const c=b.content,cx=b.x+b.s/2,cy=b.y+b.s/2,small=Math.max(64,b.s*.42);let kids=[];
     if(mode==='num'&&+c.key>=2){const n=Math.min(+c.key,5);kids=Array.from({length:n},()=>({key:'1',label:1,speak:'One!',show:'1 ⭐'}));if(+c.key<=5)g.later(()=>say(`${cap(NUMW[n])}!`),400)}
-    else if(mode==='col'&&MIX[c.key]){kids=MIX[c.key].map(k=>{const q=colBy(k);return{key:k,label:q[2],hue:q[1],speak:cap(k)+'!',show:`${q[2]} ${k}`}});g.later(()=>floaty(stage,stage.getBoundingClientRect().left+cx,stage.getBoundingClientRect().top+cy-60,`${colBy(MIX[c.key][0])[2]} + ${colBy(MIX[c.key][1])[2]} = ${c.label}`),300);learn.saw('bubbles','think.cause',c.key+' mix')}
-    else if(mode==='abc')kids=[0,1,2].map(()=>({key:c.key,label:String(c.key).toLowerCase(),speak:c.speak,show:`${c.key} ${String(c.key).toLowerCase()}`}));
+    else if(mode==='col'&&MIX[c.key]){kids=MIX[c.key].map(k=>{const q=colBy(k);return{key:k,label:q[2],hue:q[1],speak:cap(k)+'!',show:`${q[2]} ${k}`}});g.later(()=>floaty(stage,stage.getBoundingClientRect().left+cx,stage.getBoundingClientRect().top+cy-60,`${colBy(MIX[c.key][0])[2]} + ${colBy(MIX[c.key][1])[2]} = ${c.label}`),300);learn.saw('bubbles','think.cause',c.key+' mix');rewards.discover('bubbles.mix.'+c.key,c.label,`${cap(MIX[c.key][0])} and ${MIX[c.key][1]} make ${c.key}.`)}
+    else if(mode==='abc'&&(rewards.discover('bubbles.lower','🔡','Big A and little a are the same letter.'),true))kids=[0,1,2].map(()=>({key:c.key,label:String(c.key).toLowerCase(),speak:c.speak,show:`${c.key} ${String(c.key).toLowerCase()}`}));
     else kids=[0,1,2].map(()=>({...c}));
     kids.forEach((k,i)=>{const a=-Math.PI/2+(i-(kids.length-1)/2)*.8;spawn({content:k,s:small,x:cx-small/2+Math.cos(a)*20,y:cy-small/2,vx:Math.cos(a)*120,vy:60+Math.random()*30,side:b.side})})}
 

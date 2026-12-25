@@ -53,7 +53,7 @@ init(stage,g){let pend=null;
       if(jn(A)===jn(B)){st.par=true;continue}
       if(!st.series&&Math.abs(Math.abs(edges.get(A).I)-Math.abs(edges.get(B).I))<.02&&currentIn(B,nodal(A))<.01&&currentIn(A,nodal(B))<.01)st.series=true}
     st.short=st.bats.some(b=>Math.abs(b.I)>4);st.switchUsed=switchUsed;sol=st;
-    TASKS.forEach(([id,,test])=>{if(!done.has(id)&&test(st)){done.add(id);win(stage,null,null,'Challenge done!')}});drawTasks();showSel()}
+    TASKS.forEach(([id,,test])=>{if(!done.has(id)&&test(st)){done.add(id);win(stage,null,null,'Challenge done!',true)}});drawTasks();showSel()}
   function drawTasks(){panel.querySelector('#tasks').innerHTML=TASKS.map(([id,t])=>`<div class="txt">${done.has(id)?'✅':'⬜'} ${t}</div>`).join('')}
   function showSel(){const el=panel.querySelector('#sel');const c=sel&&edges.get(sel);
     if(!c){el.innerHTML=`<div class="fx hot"><span class="tag">Meter</span><div class="row">Tap a part with 🔍 Meter to measure it.</div></div>`;return}

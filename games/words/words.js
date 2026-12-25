@@ -84,7 +84,7 @@ init(stage,g){
       famEl.querySelector(`[data-w="${w[0]}"]`).innerHTML=w[1];famEl.querySelector(`[data-w="${w[0]}"]`).classList.add('on');
       chime(fam.found.size);say(`${w[0]}! ${fam.base[0]}, ${w[0]}.`);learn.tried('words','reading.sounds',true,w[0]);collect(w[0]);
       const c=center(picEl);burst(c.x,c.y,24);
-      if(fam.found.size===fam.words.length){busy=true;const my=rid;g.later(()=>{if(my!==rid)return;win(stage,c.x,c.y,`-${fam.end}`,true);say('They all rhyme!')},700);g.later(()=>{if(my===rid)round()},3600)}}
+      if(fam.found.size===fam.words.length){busy=true;const my=rid;g.later(()=>{if(my!==rid)return;win(stage,c.x,c.y,`-${fam.end}`,true);say('They all rhyme!');rewards.discover('words.rhyme','🎵','Words that end the same way rhyme: cat, hat, bat.')},700);g.later(()=>{if(my===rid)round()},3600)}}
     else{/* not a word we know: hear the made-up word, no buzz, it's fine to play with sounds */
       boing();shakeEl(onset);learn.tried('words','reading.sounds',false,l+fam.end);floaty(stage,center(onset).x,center(onset).y-50,`${l}${fam.end}? 🤔`)}}
 

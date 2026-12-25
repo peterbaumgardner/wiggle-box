@@ -329,7 +329,7 @@ test.describe('20 Physics Lab', () => {
     await openPhysics(page);
     await sceneMenu(page, 'puzzle');
     for (let lv = 0; lv < 5; lv++) {
-      await expect(page.locator('#plv')).toHaveText(`Puzzle ${lv + 1} of 5`);
+      await expect(page.locator("#plv")).toHaveText(new RegExp(`^Puzzle ${lv + 1} of \\d+$`));
       for (const r of PUZZLE_RAMPS[lv]) await drawRamp(page, r);
       expect(await Pdbg(page, d => d.world.bodies.filter(x => x.plugin.wb && x.plugin.wb.kind === 'ink' && !x.plugin.wb.fixed).length)).toBe(PUZZLE_RAMPS[lv].length);
       await page.locator('#pgo').click();

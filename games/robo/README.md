@@ -5,7 +5,7 @@ gems.
 **Home tile:** Think Lab · ages 6+ · "Snap code blocks together. Loops make it shorter!"
 
 ## How it plays
-- Seven hand-made levels, then endless made-up levels (level 8 on) whose winding paths grow longer with each level.
+- Nine hand-made levels (8 and 9 use the 🧱↪️ sensor), then endless made-up levels (level 10 on) whose winding paths grow longer with each level.
   Tap blocks to add them to the program, Run, and watch the running block light up step by step.
 - Walls bonk; leftover gems are reported; Reset stops a running robot; blocks can be deleted.
 - Solving within the level's best block count (par) earns a star; otherwise a hint says how many blocks it could take.
@@ -17,6 +17,10 @@ gems.
   (setProg, go, load, gems, run, LV, li, prog, fnBody, rob).
 
 ## Done (covered by tests, `14-think-lab` › 23 Robo Code)
+- **Dec 25 (not yet in the test suite):** 🧱↪️ sensor block ("if a wall is ahead, turn right"), checked as the robot runs, with
+  two spiral levels (8 and 9, par 4: repeat inside repeat around [🧱↪️ ⬆️]); made-up levels now start at level 10. New world
+  art (grass, rock blocks, glowing gems that sparkle), a robot with wheels, blinking eyes, an antenna light, a squash on each
+  step, a hop and a rising chime for each gem, dizzy stars after a bonk and a spin dance at the end.
 - Level 8 on: `makeLevel(i)` builds a path from the level number (same level every time), gems at each corner and the
   end, par = the plain program with 🔁 for straight runs of 3 or more. Checked by running it in node; not in the suite.
 - All seven levels can be programmed in the best number of blocks.
@@ -32,7 +36,7 @@ Tap-based on one shared program.
   all fixed (⭐ inside My move refused, 2,000-move cap, 30-block limit).
 
 ## Not done / known gaps
-- Blocks are moves, a repeat loop and My move: there is no condition block ("if wall ahead").
+- The only condition is "if wall ahead, turn right"; no left-turn or "if gem" sensor, and no if/else.
 
 ## Keep it this way
 - Keep the move cap and block limit: they stop runaway programs on a child's device.
@@ -59,4 +63,4 @@ Upgrades, most learning first:
 - Give someone at home directions to the kitchen like a robot.
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

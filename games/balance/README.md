@@ -14,6 +14,8 @@ and a seesaw mode that teaches torque (weight × distance).
   (L, R, x, take, split, solved, setMode, tq, items, li).
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 02 Balance Scale)
+- **Dec 25 (not yet in the test suite):** past level 10 the made-up equations keep growing (x up to 15, up to 8 boxes,
+  boxes on both sides more often); solving plays a fanfare and records `math.algebra`.
 - Every move feeds the pet. (Dec 2026, not yet in the test suite.)
 - All ten mystery-box levels can be solved by tapping, and x is right.
 - Unbalanced moves show ≠ and the scale tilts; Undo puts things back.
@@ -27,7 +29,6 @@ Tap-based: every tap is one move on the shared scale. There is no per-finger dra
   in a panel that was always hidden: all fixed.
 
 ## Not done / known gaps
-- After the ten fixed levels, `loadAlg` makes a random equation each time (x from 2 to 9); it does not grow harder.
 - Every answer is a positive whole number (x = 3, 4 or 5): no negatives or fractions yet.
 
 ## Keep it this way
@@ -54,4 +55,4 @@ Upgrades, most learning first:
 - What makes the seesaw tip?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

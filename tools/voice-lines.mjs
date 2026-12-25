@@ -94,4 +94,18 @@ for (const m of rw.matchAll(/:\['[^']+','([^']+)','(?:grow|plant|feed|build|deco
 const spl = readFileSync(join(root, 'games/splash/splash.js'), 'utf8');
 for (const m of spl.matchAll(/n:'([^']+)'/g)) { add(m[1] + '.'); add(`Tap the water to drop the ${m[1]}.`) }
 
+/* Dec 25 overhaul: Shape Sorter colours and sizes, Rainbow Piano songs, Word Builder rhymes and reading, Bubble Pop finds */
+const sorterCols = ['red', 'blue', 'yellow', 'green', 'purple', 'orange', 'pink'], sizes = ['tiny', 'small', 'medium', 'big'];
+for (const c of sorterCols) { for (const s of shapes) add(`${cap(c)} ${s}!`); }
+for (const z of sizes) for (const s of ['circle', 'square', 'triangle', 'star', 'heart', 'diamond']) add(`${cap(z)} ${s}!`);
+const pianoSrc = readFileSync(join(root, 'games/music/music.js'), 'utf8');
+for (const m of pianoSrc.matchAll(/\['[^']+','([A-Z][^']+)',\[/g)) { add(m[1] + '!'); add(`Tap the glowing color to play ${m[1]}!`); add(`Bravo! You played ${m[1]}!`) }
+const wordsSrc = readFileSync(join(root, 'games/words/words.js'), 'utf8');
+const allWords = [...wordsSrc.matchAll(/\['([a-z]{3,4})','/g)].map(m => m[1]);
+for (const w of allWords) { add(w + '.'); add(w + '!'); add(`Can you spell ${w}?`); add(`${[...w].map(x => x.toUpperCase()).join(', ')}. ${w}!`) }
+for (const m of wordsSrc.matchAll(/\['([a-z]{2})',\[((?:\['[a-z]+','[^']+'\],?)+)\]\]/g)) {
+  const end = m[1], ws = [...m[2].matchAll(/'([a-z]+)','/g)].map(x => x[1]);
+  add(`What else ends in ${end}?`);
+  for (const a of ws) for (const b of ws) if (a !== b) add(`${a}, ${b}.`);
+}
 for (const [k, t] of out) process.stdout.write(`${k}\t${t}\n`);
