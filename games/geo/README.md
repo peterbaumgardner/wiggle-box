@@ -17,6 +17,7 @@ unit circle with exact trig values.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
 
 ## Done (covered by tests, `13-math-lab` › 16 Shape Lab)
+- **Dec 25 (not yet in the test suite):** 🔢 Guess the area (Polygon): three answers for how many squares fit inside (the area in the panel hides as ?); right is a party and a sticker, wrong shows the area with a tip about half squares; moving a corner cancels the question (`math.measure`).
 - **Dec 25 (not yet in the test suite):** 🎯 Shape hunt (Polygon): a target (right or isosceles triangle, square, rectangle, rhombus, parallelogram, trapezoid, kite) and a jumbled shape with the right number of corners; drag the corners until the name matches for a fanfare and a sticker (`math.geometry`).
 - Every drag of a shape feeds the pet. (Dec 2026, not yet in the test suite.)
 - Dragging corners: names, area, perimeter and angle sum match independent geometry.
@@ -48,7 +49,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. ~~Shape hunt~~ (done Dec 25 for quadrilaterals and triangles) (`math.shapes`, younger layer): "make a shape with 5 corners"; the shape is named when it matches.
-2. **Estimate area** (`math.measure`, `think.predict`): guess the area by counting squares, then reveal.
+2. ~~Estimate area~~ (done Dec 25: 🔢 Guess the area).
 3. **Symmetry lines** (`math.spatial`): show and count lines of symmetry as corners move.
 4. **Make a picture from shapes** (`create.design`).
 

@@ -22,9 +22,10 @@ init(stage,g){
     return['','','','','','Pentagon','Hexagon','Heptagon','Octagon'][n]}
   /* ---------- panels ---------- */
   function extraUI(){const ex=stage.querySelector('#extra');
-    ex.innerHTML=mode==='poly'?`<button class="pbtn small" id="addc">➕ Corner</button><button class="pbtn small" id="subc">➖ Corner</button><button class="pbtn small" id="reg">✨ Make it perfect</button><button class="pbtn small go" id="hunt">🎯 Shape hunt</button>`
+    ex.innerHTML=mode==='poly'?`<button class="pbtn small" id="addc">➕ Corner</button><button class="pbtn small" id="subc">➖ Corner</button><button class="pbtn small" id="reg">✨ Make it perfect</button><button class="pbtn small go" id="hunt">🎯 Shape hunt</button><button class="pbtn small" id="garea">🔢 Guess the area</button>`
       :mode==='circ'?`<button class="pbtn small go" id="unroll">🛞 Unroll it</button>`:mode==='unit'?`<button class="pbtn small" id="snap">🎯 Special angles</button>`:`<span class="note" id="trip">Find whole-number triangles: 0 found</span>`}
   stage.querySelector('#extra').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
+    if(id==='garea'){askArea();return}
     if(id==='addc'&&poly.length<8){let bi=0,bl=0;for(let i=0;i<poly.length;i++){const l=dist(poly[i],poly[(i+1)%poly.length]);if(l>bl){bl=l;bi=i}}const a=poly[bi],b=poly[(bi+1)%poly.length];poly.splice(bi+1,0,[Math.round((a[0]+b[0])/2),Math.round((a[1]+b[1])/2)])}
     if(id==='subc'&&poly.length>3)poly.pop();
     /* 🎯 Shape hunt: a target shape to make by dragging the corners; corner count is set, the child finds the shape */
@@ -36,14 +37,22 @@ init(stage,g){
     if(id==='snap'){const S=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];const d=((unit.t*180/Math.PI)%360+360)%360;const nx=S.find(v=>v>d+.5)??0;unit.t=nx*Math.PI/180}panelHTML()});
   const sqrtStr=v=>{const r=Math.round(v);if(Math.abs(Math.sqrt(r)-Math.round(Math.sqrt(r)))<1e-9)return `<span class="num">${Math.round(Math.sqrt(r))}</span>`;return `√<span class="num">${r}</span> ≈ <span class="num">${fmt(Math.sqrt(v),2)}</span>`};
   const EX={0:['1','0'],30:['√3/2','1/2'],45:['√2/2','√2/2'],60:['1/2','√3/2'],90:['0','1'],120:['−1/2','√3/2'],135:['−√2/2','√2/2'],150:['−√3/2','1/2'],180:['−1','0'],210:['−√3/2','−1/2'],225:['−√2/2','−√2/2'],240:['−1/2','−√3/2'],270:['0','−1'],300:['1/2','−√3/2'],315:['√2/2','−√2/2'],330:['√3/2','−1/2']};
-  let hunt=null;
-  function panelHTML(){const pn=panel.querySelector('#pn');
+  let hunt=null,areaQ=null;
+  /* 🔢 Guess the area: count the squares inside (two half squares make one), pick a number, then see */
+  function askArea(){stage.querySelector('.geo-guess')?.remove();if(!simple(poly)){ui.hint('Untangle the shape first!');return}
+    const A=Math.abs(area(poly)),opts=shuffle([A,...shuffle([-3,-2,-1.5,-1,1,1.5,2,3]).map(d=>A+d).filter(v=>v>0&&v!==A).slice(0,2)]);
+    areaQ={A,key:JSON.stringify(poly)};const el=document.createElement('div');el.className='geo-guess';
+    el.innerHTML=`<b>How many squares inside?</b><div>${opts.map(v=>`<button data-av="${v}">${fmt(v,1)}</button>`).join('')}</div>`;ui.area.appendChild(el);panelHTML();
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b||!areaQ)return;const v=+b.dataset.av,right=Math.abs(v-areaQ.A)<1e-9;learn.tried('geo','math.measure',right);
+      el.innerHTML=right?`<b>✅ ${fmt(areaQ.A,1)} squares!</b>`:`<b>It's ${fmt(areaQ.A,1)} squares.</b><span>Count the whole squares, then put the half squares together.</span>`;
+      if(right){win(stage,null,null,'Good counting!',true);rewards.discover('geo.area','🔢','Area is how many squares fit inside.')}else chime(2);areaQ=null;panelHTML();g.later(()=>el.isConnected&&el.remove(),3500)})}
+  function panelHTML(){const pn=panel.querySelector('#pn');if(areaQ&&(mode!=='poly'||JSON.stringify(poly)!==areaQ.key)){areaQ=null;stage.querySelector('.geo-guess')?.remove()}
     if(mode==='poly'&&hunt&&simple(poly)&&nameOf(poly)===hunt){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
     if(mode==='poly'){const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
       pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b></div></div>
        <div class="fx"><span class="tag">Corners add up to</span><div class="row">(${V('n',PUR)} − 2) × 180° = (<span class="num" style="color:${PUR}">${n}</span> − 2) × 180° = <span class="num">${(n-2)*180}°</span></div>
          <div class="row note">${an.map(a=>Math.round(a)+'°').join(' + ')} = ${Math.round(an.reduce((s,a)=>s+a,0))}°</div></div>
-       <div class="fx"><span class="tag">Area (squares inside)</span><div class="row"><span class="num" style="color:${GRN}">${fmt(A,2)}</span> square units</div>
+       <div class="fx"><span class="tag">Area (squares inside)</span><div class="row"><span class="num" style="color:${GRN}">${areaQ?'?':fmt(A,2)}</span> square units</div>
          ${n===3?`<div class="row note">triangle: ${frac('1','2')} × base × height</div>`:''}${nameOf(poly)==='Rectangle'||nameOf(poly)==='Square'?`<div class="row note">length × width = ${fmt(dist(poly[0],poly[1]),2)} × ${fmt(dist(poly[1],poly[2]),2)}</div>`:''}</div>
        <div class="fx"><span class="tag">Perimeter (walk around)</span><div class="row"><span class="num" style="color:${ORG}">${fmt(per,2)}</span> units</div></div>
        <p class="note">Drag the corners. Twist two fingers to spin the shape. The angles and area stay the same!</p>`}

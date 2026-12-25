@@ -58,7 +58,7 @@ registerGames([
    blurb:'Bend the track with equations. Ride through the stars.'},
   {key:'balance', skill:'math.algebra', pick:'big', title:'Balance Scale', icon:'⚖️', color:'var(--sun)', age:'6+', section:'math', order:2,
    blurb:'Find the mystery box. Keep the scale level.'},
-  {key:'geo', skill:'math.geometry', title:'Shape Lab', icon:'📐', color:'var(--leaf)', age:'7+', section:'math', order:3,
+  {key:'geo', css:true, skill:'math.geometry', title:'Shape Lab', icon:'📐', color:'var(--leaf)', age:'7+', section:'math', order:3,
    blurb:'Stretch shapes. Watch area, angles and π come alive.'},
   {key:'potion', skill:'math.fractions', title:'Potion Lab', icon:'🧪', color:'var(--grape)', age:'6+', section:'math', order:4,
    blurb:'Pour fraction bottles to hit the magic line.'},

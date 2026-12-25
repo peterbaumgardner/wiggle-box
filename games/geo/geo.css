@@ -1,0 +1,7 @@
+/* Geometry board: guess the area */
+.geo-guess{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,.96);border:var(--edge);border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 var(--ink);max-width:calc(100% - 20px);text-align:center;animation:geoIn .3s ease-out}
+.geo-guess b{font-family:var(--font-display);font-size:clamp(16px,2.4vw,21px)}
+.geo-guess div{display:flex;gap:10px}
+.geo-guess button{min-width:64px;min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--sun);font-weight:900;font-size:clamp(18px,2.6vw,24px);box-shadow:0 3px 0 var(--ink)}
+@keyframes geoIn{from{transform:translate(-50%,16px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.geo-guess{animation:none}}
