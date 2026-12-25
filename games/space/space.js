@@ -18,10 +18,24 @@ init(stage,g){
   const ORDER=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
   stage.innerHTML=`<div class="simwrap"><div class="simarea"><canvas class="simcv" aria-label="Space"></canvas><div class="simhint" id="hint"></div></div>
     <div class="dock"><div class="drow wrap" id="tools"><button class="tool" id="planet" aria-haspopup="menu"><span class="ti pdot2"></span><span id="pname">Earth</span><span class="caret">▾</span></button><span class="sep"></span><button class="tool scene" data-a="system"><span class="ti">☀️</span>Solar system</button><button class="tool" data-a="hole"><span class="ti">🕳️</span>Black hole</button>
-      <button class="tool" data-a="fast"><span class="ti">⏩</span>Fast</button><button class="tool on" data-a="names"><span class="ti">🏷️</span>Names</button><button class="tool" data-a="paths"><span class="ti">〰️</span>Paths</button><button class="tool" data-a="see"><span class="ti">👁️</span>Forces</button><button class="tool scene" data-a="race"><span class="ti">🏁</span>Near or far?</button><button class="tool scene" data-a="clear"><span class="ti">🧹</span>Clear</button>
+      <button class="tool" id="sporder"><span class="ti">🔢</span>Order</button><button class="tool" data-a="fast"><span class="ti">⏩</span>Fast</button><button class="tool on" data-a="names"><span class="ti">🏷️</span>Names</button><button class="tool" data-a="paths"><span class="ti">〰️</span>Paths</button><button class="tool" data-a="see"><span class="ti">👁️</span>Forces</button><button class="tool scene" data-a="race"><span class="ti">🏁</span>Near or far?</button><button class="tool scene" data-a="clear"><span class="ti">🧹</span>Clear</button>
       </div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const ov=fxOverlay(stage.querySelector('.simarea'));let focus=null;
+  /* ---------- 🔢 Order: put the eight planets in order from the Sun, then see how far apart they really are ---------- */
+  const ordEl=document.createElement('div');ordEl.className='sp-ord';ordEl.hidden=true;stage.querySelector('.simarea').appendChild(ordEl);let ordN=0;
+  const ball=k=>{const q=P[k];return`<span class="sp-ball${q.rings?' rings':''}" style="--a:${q.c[0]};--b:${q.c[1]};--s:${Math.round(18+q.r*2.6)}px"></span>`};
+  function orderOpen(){ordN=0;ordEl.hidden=false;
+    ordEl.innerHTML=`<div class="sp-ord-in"><button class="back sp-ord-x" aria-label="Close">✕</button><p class="sp-ord-t">Which planet comes next from the Sun?</p>
+      <div class="sp-row"><span class="sp-sun">☀️</span>${ORDER.map((k,i)=>`<span class="sp-slot" data-i="${i}"></span>`).join('')}</div>
+      <div class="sp-pile">${shuffle(ORDER.slice()).map(k=>`<button class="sp-pick" data-k="${k}" aria-label="${P[k].n}">${ball(k)}<small>${P[k].n}</small></button>`).join('')}</div>
+      <div class="sp-line" hidden></div></div>`;say('Which planet comes next from the Sun?')}
+  ordEl.addEventListener('click',e=>{if(e.target.closest('.sp-ord-x')){ordEl.hidden=true;return}const b=e.target.closest('.sp-pick');if(!b||b.disabled)return;const k=b.dataset.k;
+    if(k===ORDER[ordN]){const slot=ordEl.querySelector(`.sp-slot[data-i="${ordN}"]`);slot.innerHTML=ball(k);slot.classList.add('on');b.disabled=true;b.classList.add('used');chime(ordN);say(P[k].n+'.');learn.tried('space','think.sort',true,k);ordN++;
+      if(ordN===ORDER.length){const line=ordEl.querySelector('.sp-line');line.hidden=false;line.innerHTML=`<b>Real distances</b><div class="sp-au">${ORDER.map(q=>`<i style="left:${(AU[q]/30.1*100).toFixed(1)}%;--a:${P[q].c[0]};--b:${P[q].c[1]}" title="${P[q].n}"></i>`).join('')}<span class="sp-au-sun">☀️</span></div><small>Neptune is 30 times as far from the Sun as Earth!</small>`;
+        const r=ordEl.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+60,'☀️ 🪐',true);rewards.discover('space.order','🔢','Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune: the planets in order from the Sun.')}}
+    else{shakeEl(b);boing();learn.tried('space','think.sort',false,k);const want=P[ORDER[ordN]];floaty(stage,center(b).x,center(b).y-40,ordN?'Farther out? Closer in?':'The closest one is small and grey')}});
+  stage.querySelector('#sporder').addEventListener('click',()=>{tone(600,.08,'triangle');orderOpen()});
   const AU={mercury:0.39,venus:0.72,earth:1,mars:1.52,jupiter:5.2,saturn:9.6,uranus:19.2,neptune:30.1};
   function ovUpdate(){const b=focus&&bodies.includes(focus)&&!focus.parent?focus:bodies.find(x=>x.kind==='earth'&&!x.parent);const GM=gm(),U=(Math.min(W,H)/2-26*S)*(.2+.8*2/7);  /* Earth's orbit radius in the solar system layout = 1 */
     if(!b){ov.set(`<div class="fx hot"><span class="tag">Gravity</span><div class="row">${V('F','#E8384F')} = ${V('G','#1D1842')}${frac(V('M','#FF8A2B')+V('m','#2F6FE0'),V('r','#1FA463')+'²')}</div><div class="row note">Twice as far away, only a quarter of the pull.</div></div>`);return}
