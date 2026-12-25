@@ -179,8 +179,8 @@ init(stage, g) {
       wish.got++; drawWish();
       const w = wish, n = w.got;
       learn.saw('feed', w.kind==='colour' ? 'talk.vocab' : w.kind==='letter' ? 'reading.letters' : w.kind==='two' ? 'think.sort' : 'math.count', f.name);
-      if (w.kind==='two') return `${f.icon} <b>${f.name}</b>!`;
       if (w.got>=w.need) { wish = null; pause(() => wishDone(w), 450); }
+      if (w.kind==='two') return `${f.icon} <b>${f.name}</b>!`;
       if (w.kind==='count'||w.kind==='add') { say(word(n)); return `<span class="feed-big">${n}</span> ${nameOf(f,n)}!`; }
       if (w.kind==='colour') { say(`${f.name} is ${w.colour}!`); return `${f.icon} <b>${f.name}</b> is <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour}</b>!${w.got<w.need?` <b>${w.need-w.got}</b> more!`:''}`; }
       say(`${f.name[0]} is for ${f.name}!`); return `<b class="feed-letter">${f.name[0]}</b> is for ${f.name}!`;
