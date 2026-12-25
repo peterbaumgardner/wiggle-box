@@ -22,19 +22,25 @@ init(stage,g){
     return['','','','','','Pentagon','Hexagon','Heptagon','Octagon'][n]}
   /* ---------- panels ---------- */
   function extraUI(){const ex=stage.querySelector('#extra');
-    ex.innerHTML=mode==='poly'?`<button class="pbtn small" id="addc">➕ Corner</button><button class="pbtn small" id="subc">➖ Corner</button><button class="pbtn small" id="reg">✨ Make it perfect</button>`
+    ex.innerHTML=mode==='poly'?`<button class="pbtn small" id="addc">➕ Corner</button><button class="pbtn small" id="subc">➖ Corner</button><button class="pbtn small" id="reg">✨ Make it perfect</button><button class="pbtn small go" id="hunt">🎯 Shape hunt</button>`
       :mode==='circ'?`<button class="pbtn small go" id="unroll">🛞 Unroll it</button>`:mode==='unit'?`<button class="pbtn small" id="snap">🎯 Special angles</button>`:`<span class="note" id="trip">Find whole-number triangles: 0 found</span>`}
   stage.querySelector('#extra').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
     if(id==='addc'&&poly.length<8){let bi=0,bl=0;for(let i=0;i<poly.length;i++){const l=dist(poly[i],poly[(i+1)%poly.length]);if(l>bl){bl=l;bi=i}}const a=poly[bi],b=poly[(bi+1)%poly.length];poly.splice(bi+1,0,[Math.round((a[0]+b[0])/2),Math.round((a[1]+b[1])/2)])}
     if(id==='subc'&&poly.length>3)poly.pop();
+    /* 🎯 Shape hunt: a target shape to make by dragging the corners; corner count is set, the child finds the shape */
+    if(id==='hunt'){const T=pick([['Right triangle',3],['Isosceles triangle',3],['Square',4],['Rectangle',4],['Rhombus',4],['Parallelogram',4],['Trapezoid',4],['Kite',4]].filter(t=>t[0]!==hunt));
+      hunt=T[0];const n=T[1];poly=[...Array(n)].map((_,i)=>{const t=-Math.PI/2+i*2*Math.PI/n+.37;return[Math.round(3.2*Math.cos(t)+rint(-1,1)),Math.round(-3.2*Math.sin(t)+rint(-1,1))]});
+      ui.hint(`Drag the corners to make a ${hunt.toLowerCase()}!`,5000,true);say(`Can you make a ${hunt.toLowerCase()}?`)}
     if(id==='reg'){const n=poly.length,R=n===4?3*Math.SQRT2:3.5;poly=[...Array(n)].map((_,i)=>{const t=-Math.PI/2+i*2*Math.PI/n+(n===4?Math.PI/4:0);return[+(R*Math.cos(t)).toFixed(3),+(-R*Math.sin(t)).toFixed(3)]})}
     if(id==='unroll'){circ.roll=true;circ.unroll=0;noise(1.2,300,.5,.08)}
     if(id==='snap'){const S=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];const d=((unit.t*180/Math.PI)%360+360)%360;const nx=S.find(v=>v>d+.5)??0;unit.t=nx*Math.PI/180}panelHTML()});
   const sqrtStr=v=>{const r=Math.round(v);if(Math.abs(Math.sqrt(r)-Math.round(Math.sqrt(r)))<1e-9)return `<span class="num">${Math.round(Math.sqrt(r))}</span>`;return `√<span class="num">${r}</span> ≈ <span class="num">${fmt(Math.sqrt(v),2)}</span>`};
   const EX={0:['1','0'],30:['√3/2','1/2'],45:['√2/2','√2/2'],60:['1/2','√3/2'],90:['0','1'],120:['−1/2','√3/2'],135:['−√2/2','√2/2'],150:['−√3/2','1/2'],180:['−1','0'],210:['−√3/2','−1/2'],225:['−√2/2','−√2/2'],240:['−1/2','−√3/2'],270:['0','−1'],300:['1/2','−√3/2'],315:['√2/2','−√2/2'],330:['√3/2','−1/2']};
+  let hunt=null;
   function panelHTML(){const pn=panel.querySelector('#pn');
+    if(mode==='poly'&&hunt&&simple(poly)&&nameOf(poly)===hunt){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
     if(mode==='poly'){const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
-      pn.innerHTML=`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b></div></div>
+      pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b></div></div>
        <div class="fx"><span class="tag">Corners add up to</span><div class="row">(${V('n',PUR)} − 2) × 180° = (<span class="num" style="color:${PUR}">${n}</span> − 2) × 180° = <span class="num">${(n-2)*180}°</span></div>
          <div class="row note">${an.map(a=>Math.round(a)+'°').join(' + ')} = ${Math.round(an.reduce((s,a)=>s+a,0))}°</div></div>
        <div class="fx"><span class="tag">Area (squares inside)</span><div class="row"><span class="num" style="color:${GRN}">${fmt(A,2)}</span> square units</div>

@@ -17,6 +17,7 @@ unit circle with exact trig values.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
 
 ## Done (covered by tests, `13-math-lab` › 16 Shape Lab)
+- **Dec 25 (not yet in the test suite):** 🎯 Shape hunt (Polygon): a target (right or isosceles triangle, square, rectangle, rhombus, parallelogram, trapezoid, kite) and a jumbled shape with the right number of corners; drag the corners until the name matches for a fanfare and a sticker (`math.geometry`).
 - Every drag of a shape feeds the pet. (Dec 2026, not yet in the test suite.)
 - Dragging corners: names, area, perimeter and angle sum match independent geometry.
 - "Make it perfect" gives regular polygons for 3 to 8 corners.
@@ -46,7 +47,7 @@ What it teaches now:
 - Polygons with live names, area, perimeter and angle sums; Pythagoras; circles and π; the unit circle with exact values.
 
 Upgrades, most learning first:
-1. **Shape hunt** (`math.shapes`, younger layer): "make a shape with 5 corners"; the shape is named when it matches.
+1. ~~Shape hunt~~ (done Dec 25 for quadrilaterals and triangles) (`math.shapes`, younger layer): "make a shape with 5 corners"; the shape is named when it matches.
 2. **Estimate area** (`math.measure`, `think.predict`): guess the area by counting squares, then reveal.
 3. **Symmetry lines** (`math.spatial`): show and count lines of symmetry as corners move.
 4. **Make a picture from shapes** (`create.design`).
@@ -57,4 +58,4 @@ Upgrades, most learning first:
 - Which shape has the most corners you can think of?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._
