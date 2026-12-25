@@ -71,7 +71,7 @@ init(stage,g){
           if(!best||best.t==='wall')continue;
           let ex=best.x2-best.x1,ey=best.y2-best.y1,el=Math.hypot(ex,ey),Nx=-ey/el,Ny=ex/el;
           if(best.t==='mirror'||best.t==='split'){if(Nx*r.dx+Ny*r.dy>0){Nx=-Nx;Ny=-Ny}const dd=r.dx*Nx+r.dy*Ny,rx=r.dx-2*dd*Nx,ry=r.dy-2*dd*Ny;
-            const inc=Math.acos(Math.min(1,Math.abs(dd)))*180/Math.PI;events.push({p:best.p,type:'reflect',in:inc,out:inc});
+            const inc=Math.acos(Math.min(1,Math.abs(dd)))*180/Math.PI;events.push({p:best.p,type:'reflect',in:inc,out:inc,x:nx,y:ny,Nx,Ny,dx:r.dx,dy:r.dy});
             q.push({x:nx,y:ny,dx:rx,dy:ry,inside:r.inside,depth:r.depth+1,pw:best.t==='split'?r.pw*.5:r.pw});if(best.t==='split')q.push({x:nx+r.dx*1e-4,y:ny+r.dy*1e-4,dx:r.dx,dy:r.dy,inside:r.inside,depth:r.depth+1,pw:r.pw*.5});continue}
           // refraction: outward normal of the piece
           const pc=best.p,cx=pc.i+.5,cy=pc.j+.5;if((nx-cx)*Nx+(ny-cy)*Ny<0){Nx=-Nx;Ny=-Ny}
@@ -135,6 +135,14 @@ init(stage,g){
       if(sel===p){ctx.restore();ctx.save();ctx.translate(cx,cy);ctx.strokeStyle='#FFC83D';ctx.lineWidth=3;ctx.strokeRect(-cs/2+1,-cs/2+1,cs-2,cs-2)}
       ctx.restore()}}
   function resize(){dims=fitCanvas(cv);layout()}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
-  layout();load(0);g.loop(()=>{frame++;draw()});
+  /* angle in = angle out: on the mirror you last touched, a dashed line straight out of the mirror and the two equal angles */
+  function drawAngles(){const p=sel;if(!p||(p.k!=='mirror'&&p.k!=='split'))return;const seen=new Set();
+    for(const e of events){if(e.type!=='reflect'||e.p!==p||e.x==null)continue;const key=Math.round(e.x*20)+','+Math.round(e.y*20);if(seen.has(key))continue;seen.add(key);
+      const hx=ox+e.x*cs,hy=oy+e.y*cs,dd=e.dx*e.Nx+e.dy*e.Ny,rx=e.dx-2*dd*e.Nx,ry=e.dy-2*dd*e.Ny,L=cs*.62;
+      ctx.save();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+e.Nx*L,hy+e.Ny*L);ctx.stroke();ctx.setLineDash([]);
+      const lab=(vx,vy)=>{const m=Math.hypot(vx,vy)||1,x=hx+vx/m*cs*.5,y=hy+vy/m*cs*.5,t=Math.round(e.in)+'°';ctx.font='900 13px Nunito,system-ui';const w=ctx.measureText(t).width+10;
+        ctx.fillStyle='rgba(255,200,61,.95)';ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,20,8);ctx.fill();ctx.fillStyle='#1D1842';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1)};
+      lab(-e.dx+e.Nx,-e.dy+e.Ny);lab(rx+e.Nx,ry+e.Ny);ctx.restore()}}
+  layout();load(0);g.loop(()=>{frame++;draw();drawAngles()});
   GAMES.laser._debug={get rays(){return rays},get pieces(){return pieces},trace,get lit(){return lit},load,get events(){return events},add(k,i,j,a){pieces.push({k,i,j,a,fixed:false});if(inv[k])inv[k]--;trace()},setMode(m){mode=m;m==='puz'?load(li):free()}};
 }});
