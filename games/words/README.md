@@ -16,6 +16,10 @@
 - Test hook: `GAMES.words._debug` (W3, W4, word, posn).
 
 ## Done (covered by tests, `12-play-and-learn` › 12 Word Builder)
+- **Dec 25 overhaul (not yet in the test suite):** letters fly into their slots, the word is sounded out slot by slot
+  and the picture dances; 🎵 Rhyme (word families: 🐱 cat → pick the first letter to make hat, bat, rat; `reading.sounds`);
+  👀 Read (read the word, tap the matching picture among look-alikes; `reading.words`); 📚 a shelf of every word made, kept
+  per player in `wb-words-<id>`, a star every ten words. Styles in `words.css`.
 - Every word in both lists is a real lowercase word with a picture.
 - Spelling rounds in both lengths: right letters fill, wrong ones shake, two misses show a hint.
 - The picture button lights the next letter; the keyboard can spell.
@@ -55,4 +59,4 @@ Upgrades, most learning first:
 - Where have you seen this thing?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-25 (Dec 25 overhaul)._

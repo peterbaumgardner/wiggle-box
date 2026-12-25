@@ -14,6 +14,11 @@
 - Styles in the shared `css/app.css` (`.holes`, `.hole`, `.piece`, `.pile`).
 
 ## Done (covered by tests)
+- **Dec 25 overhaul (not yet in the test suite):** wooden toy look, recessed holes, shapes with faces that blink and smile
+  when placed; holes glow and pull a shape in when it is close (magnet for small hands); new shapes (oval, rectangle,
+  hexagon, pentagon, moon) at level 2; turned holes at level 3 (tap a shape to turn it 45°, R on the keyboard); 🎨 Colours
+  mode (sort mixed shapes into coloured baskets, `think.sort`) and 📏 Sizes mode (3-4 sizes into nests, smallest to
+  biggest). A full board makes the pieces dance with a fanfare. Styles moved to `shapes.css`.
 - `12-play-and-learn` › 10: every shape fits only its own hole, whatever its tilt; a full board gives a star and a new
   round; keyboard pick-and-drop works.
 - `20-layout-touch`: a shape dragged by a finger drops into its hole.
@@ -55,4 +60,4 @@ Upgrades, most learning first:
 - What would a house look like made only of triangles?
 
 ---
-_Checked against the code on 2026-11-28 (learning plan added). Update this file in the same commit as any change to the game._
+_Checked against the code on 2026-12-25 (Dec 25 overhaul)._

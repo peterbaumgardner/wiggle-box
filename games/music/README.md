@@ -15,6 +15,11 @@
 - Styles in the shared `css/app.css` (`.pads`, `.pad`). Test hook: `GAMES.music._debug` (N, SONG, seq, pos, mode, locked).
 
 ## Done (covered by tests, `12-play-and-learn` › 11 Rainbow Piano)
+- **Dec 25 overhaul (not yet in the test suite):** night-sky stage, notes float up as coloured ♪, Pip the bird sings and
+  bobs; five sounds (🎹 piano, 🔔 bells, 🪈 flute, 🎸 guitar, 🐱 kitty; piano unchanged so the tuning test holds); 🥁 a soft
+  beat with a walking bass to play over; ⏺ record and ▶ play back a tune; five songs (Twinkle, Mary, Old MacDonald, Jingle
+  Bells, Hot Cross Buns) with a 👂 listen button and the next notes shown as dots; Copy me records `think.memory`. The Duet
+  keyboard uses `data-k` so `.pad[data-i]` matches one key.
 - 👫 Duet: a second keyboard turned to face a child across the screen; a key played on one side glows on the other so they can echo each other. (Dec 2026, not yet in the test suite.)
 - All eight keys play the right C-major notes (equal temperament, A4 = 440 Hz).
 - Learn a song plays Twinkle Twinkle to the end for a star.
@@ -58,4 +63,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25 (Dec 25 overhaul)._

@@ -4,3 +4,30 @@
 .music.mus-two .mus-duet{order:1}.music.mus-two .msg{order:2}.music.mus-two #pads{order:3}
 .music.mus-two .pads{flex:1 1 0;min-height:0}
 .music .pad.echo{outline:6px dashed #fff;outline-offset:-10px;filter:brightness(1.25)}
+/* Rainbow Piano: the sky where notes float up, Pip the singing bird, the song lane, jelly keys */
+.mus-stage{background:linear-gradient(#2b2464,#5b3fb5 45%,#8e6bf0);gap:8px}
+.mus-stage .msg{color:#fff;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+.mus-sky{position:absolute;left:0;right:0;top:0;height:46%;pointer-events:none;overflow:hidden;
+  background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 60%,#fff,transparent),radial-gradient(2px 2px at 85% 55%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 70%,#fff,transparent)}
+.mus-pip{position:absolute;right:3%;top:42%;width:clamp(70px,11vw,120px);transform-origin:50% 100%}
+.mus-pip svg{width:100%;display:block;overflow:visible}
+.mus-pip.sing .pip-beak{animation:pipBeak .3s ease-out}
+.mus-pip.sing .pip-body{animation:pipHop .35s ease-out}
+.mus-pip.bob{animation:pipBob .3s ease-out}
+.pip-beak{transform-origin:60px 66px}
+@keyframes pipBeak{40%{transform:scaleY(1.7) translateY(2px)}}
+@keyframes pipHop{40%{transform:translateY(-10px) rotate(-6deg)}}
+@keyframes pipBob{50%{transform:scale(1.06,.94)}}
+.mus-note{position:absolute;bottom:0;font-size:clamp(28px,4vw,46px);font-weight:900;-webkit-text-stroke:1.5px #fff;animation:musFloat 2.1s ease-out forwards}
+@keyframes musFloat{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.2)}100%{transform:translate(var(--dx),-300px) rotate(var(--r)) scale(.9);opacity:0}}
+.mus-tools .chip,.mus-songs .chip{font-size:22px;padding:2px 12px}
+.mus-tools .chip:disabled{opacity:.4}
+.mus-inst{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.mus-recording{background:#FF4F5E!important;color:#fff;animation:pulse 1s infinite}
+.mus-songs[hidden]{display:none}
+.mus-lane{position:relative;width:100%;height:clamp(40px,8vh,80px);flex:none;margin-bottom:-6px}
+.mus-lane i{position:absolute;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 12px var(--c);transition:all .3s}
+.mus-stage .pad{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%),var(--c);transition:transform .08s,box-shadow .08s,filter .08s}
+.mus-stage .pad::after{content:"";position:absolute;left:12%;right:12%;top:6%;height:18%;border-radius:999px;background:rgba(255,255,255,.45)}
+.mus-stage .pad.lit{transform:translateY(6px) scaleY(.96);filter:brightness(1.3) saturate(1.3);box-shadow:0 2px 0 var(--ink),0 0 30px var(--c)}
+.mus-stage .pad.next{z-index:1}

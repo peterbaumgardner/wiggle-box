@@ -1,0 +1,28 @@
+/* Word Builder: flying letters, the sounding-out glow, rhyme family row, picture choices, the word shelf */
+.wd-stage{background:linear-gradient(#fff6e0,#ffe7b8);gap:10px}
+.wd-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.wd-fam{display:flex;gap:8px;background:#fff;border:var(--edge);border-radius:20px;padding:6px 12px;box-shadow:0 5px 0 var(--ink)}
+.wd-fam[hidden]{display:none}
+.wd-famw{font-size:clamp(34px,6vw,56px);line-height:1.1;opacity:.45;transition:transform .3s,opacity .3s}
+.wd-famw.on{opacity:1;animation:bump .5s}
+.wd-stage .slot{font-family:var(--font-display);font-weight:800;font-size:clamp(40px,7vw,64px);transition:transform .15s,background .15s}
+.wd-stage .slot.incoming{color:transparent}
+.wd-stage .slot.land{animation:wdLand .35s ease-out}
+.wd-stage .slot.read{transform:translateY(-10px) scale(1.12);background:#fff;box-shadow:0 0 0 5px var(--sun)}
+.wd-stage .slot.wd-onset{background:#fff;border-color:var(--berry);border-style:dashed}
+.wd-stage .slot.wd-rime{background:#d8f7e8}
+@keyframes wdLand{40%{transform:scale(1.2,0.85)}70%{transform:scale(.95,1.08)}}
+.wd-stage .lt{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,6vw,54px);animation:wdIn .4s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:var(--d,0ms)}
+@keyframes wdIn{0%{opacity:0;transform:translateY(30px) scale(.6) rotate(-10deg)}}
+.wd-fly{position:fixed;z-index:60;margin:0;pointer-events:none;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:clamp(34px,6vw,54px);border:var(--edge);border-radius:20px;background:var(--c);box-shadow:0 10px 10px rgba(29,24,66,.3)}
+.wd-stage .lt.wd-pic{width:clamp(90px,16vw,150px);font-size:clamp(54px,10vw,96px);background:#fff}
+.wd-pic.wd-right{background:var(--leaf)!important;animation:bump .5s}
+.wd-pic.wd-no{opacity:.45}
+.pic.wd-dance{animation:wdDance .8s ease-in-out 2}
+@keyframes wdDance{25%{transform:rotate(-12deg) scale(1.15)}50%{transform:translateY(-14px)}75%{transform:rotate(10deg) scale(1.1)}}
+.wd-shelf{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,255,255,.75);border:3px solid var(--ink);border-radius:18px;padding:4px 10px;min-height:44px;overflow:hidden}
+.wd-book{font-family:var(--font-display);font-weight:800;font-size:22px;flex:none}
+.wd-row{display:flex;gap:4px;font-size:26px;overflow:hidden;flex-wrap:nowrap}
+.wd-row i{font-style:normal}
+.wd-row i.wd-new{animation:medalIn .7s both}
+.wd-stage[data-mode=read] .slots .slot{background:#fff;border-style:solid}

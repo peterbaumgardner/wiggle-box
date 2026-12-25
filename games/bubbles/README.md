@@ -15,6 +15,11 @@ the box, for the youngest children.
 - Styles in the shared `css/app.css` (`.bubble`). Test hook: `GAMES.bubbles._debug` (bubs, pops).
 
 ## Done (covered by tests, `12-play-and-learn` › 07 Bubble Pop)
+- **Dec 25 overhaul (not yet in the test suite):** a sunny sky over the sea (sun, drifting clouds, waves); real-looking
+  wobbly bubbles that nudge each other and burst with drops and a note of a rising tune; 🌈 Colours mode; 🔍 Find it (a
+  target card, five finds for a star; glow hints at first, then lower-case letters, dots to count and no glow, adaptive with
+  `learn.level`); hold a finger on the sky to blow your own bubble; rare golden bubbles (a star), rainbow bubbles (chain
+  pops) and giant bubbles that split (A into a's, 3 into three 1's, purple into red and blue). Helping hand points at a bubble.
 - 👫 Two-kid zones: a line down the middle, bubbles alternate sides, each side fills its own ten dots for a star. (Dec 2026, not yet in the test suite.)
 - Bubbles float up; a tap on a bubble pops it, a tap just outside its round edge doesn't.
 - ABC, 123 and Animals modes; ten pops earn a star; rapid taps all count.
@@ -59,4 +64,4 @@ Upgrades, most learning first:
 - Which animal would you like to be? Why?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25 (Dec 25 overhaul)._
