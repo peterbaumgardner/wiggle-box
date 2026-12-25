@@ -40,6 +40,9 @@ init(stage,g){
   const TABS=[['powder','⏳','Powders',[SAND,SALT,DIRT,GRAVEL,SNOW,ASH,IRON,SEED]],['liquid','💧','Liquids',[WATER,SALTW,OIL,ACID,LAVA,MUD,HONEY,MERCURY,LN2,CONCRETE]],
     ['solid','🧱','Solids',[STONE,WOOD,METAL,ICE,GLASS,COAL,WALL]],['boom','💥','Boom',[BOOM,TNT,NITRO,FUSE,FIREWORK,THERMITE,GAS]],['air','🔥','Fire & air',[FIRE,STEAM,CLOUD,GAS]],
     ['life','🌱','Life',[PLANT,SEED,FISH,BUG,ANT]],['power','⚡','Power',[BATTERY,METAL,LAMP,SPARK,SALTW,MERCURY]],['force','🧲','Forces',[BHOLE,FAN,MAGNET,CLONE,DRAIN]]];
+  /* little players (under 6) get a first tab of eight friendly elements, opened by default */
+  const little=(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<6:false})();
+  if(little)TABS.unshift(['easy','⭐','Favourites',[SAND,WATER,FIRE,PLANT,SEED,ICE,LAVA,STONE]]);
   const KEYS=[SAND,WATER,STONE,WOOD,FIRE,LAVA,ICE,OIL,SEED,SALT];
   const TOOLS=[['draw','✏️','Draw'],['line','📏','Line'],['box','⬛','Box'],['erase','🧽','Eraser'],['heat','🔥','Heat'],['cool','❄️','Cool'],['wind','💨','Wind'],['pick','👆','Copy what I tap']];
   const SIZES=[['Tiny',3],['Small',8],['Medium',16],['Big',30],['Huge',55]];
@@ -539,7 +542,7 @@ init(stage,g){
     const tl=TOOLS.find(x=>x[0]===tool);$('#tooli').textContent=tl[1];$('#tooll').textContent=tl[0]==='pick'?'Copy':tl[2];
     $('#toolbtn').classList.toggle('on',tool!=='draw');const px=Math.min(26,Math.max(5,SIZES[sizeI][1]*.5));$('#sized').style.cssText=`width:${px}px;height:${px}px`;$('#sizel').textContent=SIZES[sizeI][0];
     $('#elbtn').classList.toggle('dim',tool==='erase'||tool==='heat'||tool==='cool'||tool==='wind'||tool==='pick')}
-  let tab='powder';
+  let tab=little?'easy':'powder';
   function elMenu(){const tb=TABS.find(x=>x[0]===tab);return `<div class="eb-tabs">${TABS.map(([k,i,n])=>`<button class="eb-tab${k===tab?' on':''}" data-tab="${k}">${i} ${n}</button>`).join('')}</div>
     <div class="popgrid">${tb[3].map(t=>{const e=EL[t];return `<button class="popitem${t===cur&&tool!=='erase'?' on':''}" data-e="${t}" title="${e[2]}"><span class="pe">${e[1][0]==='#'?`<span class="eb-dot" style="background:${e[1]}"></span>`:e[1]}</span>${e[0]}</button>`}).join('')}</div>`}
   const bar=$('#bar');
@@ -549,7 +552,7 @@ init(stage,g){
   bar.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');if(b&&!b.disabled)barPress(b)}});
   bar.addEventListener('contextmenu',e=>e.preventDefault());
   function barPress(b){
-    if(b.id==='elbtn'){const tb=TABS.find(x=>x[3].includes(cur));if(tb)tab=tb[0];popMenu(b,elMenu(),x=>{if(x.dataset.tab){tab=x.dataset.tab;x.closest('.pop').innerHTML=elMenu();tone(700,.05,'triangle');return false}if(x.dataset.e){setEl(+x.dataset.e)}})}
+    if(b.id==='elbtn'){const tb=TABS.find(x=>x[3].includes(cur)&&(little||x[0]!=='easy'));if(tb)tab=tb[0];popMenu(b,elMenu(),x=>{if(x.dataset.tab){tab=x.dataset.tab;x.closest('.pop').innerHTML=elMenu();tone(700,.05,'triangle');return false}if(x.dataset.e){setEl(+x.dataset.e)}})}
     else if(b.id==='toolbtn')popMenu(b,`<div class="popgrid">${TOOLS.map(([k,i,n])=>`<button class="popitem${k===tool?' on':''}" data-t="${k}"><span class="pe">${i}</span>${n}</button>`).join('')}</div>`,x=>{if(x.dataset.t)setTool(x.dataset.t)});
     else if(b.id==='sizebtn')popMenu(b,`<div class="popgrid">${SIZES.map(([n,p],k)=>`<button class="popitem${k===sizeI?' on':''}" data-b="${k}"><span class="pe"><span class="eb-dot ink" style="width:${Math.min(40,Math.max(6,p*.7))}px;height:${Math.min(40,Math.max(6,p*.7))}px"></span></span>${n}</button>`).join('')}</div>`,
       x=>{if(x.dataset.b){sizeI=+x.dataset.b;syncUI();tone(300+sizeI*120,.08,'triangle')}});

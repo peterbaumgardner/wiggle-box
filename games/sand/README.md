@@ -23,7 +23,7 @@ star).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
-- **Dec 25 (not yet in the test suite):** the element's name (with its picture) rides above the painting finger while you paint, then fades (`reading.words`).
+- **Dec 25 (not yet in the test suite):** the element's name (with its picture) rides above the painting finger while you paint, then fades (`reading.words`). When a player under 6 is playing, the element menu opens on a ⭐ Favourites tab of eight (sand, water, fire, plant, seed, ice, lava, stone).
 - The four tests, checked in a headless run of `sand.js` with a stubbed page (Dec 2026, not yet in the Playwright suite):
   salt dissolves to about 11% left while sand stays, oil rises above water, salted ice drops to about 66% while plain ice
   stays, wood burns to about 74% while stone stays. Each answer comes after about 2 seconds of play.
@@ -71,7 +71,7 @@ Upgrades, most learning first:
 2. **Discovery cards** (`think.cause`): each discovery shows "A + B = C" with pictures and a sentence, kept in a book.
 3. **Predict mode** (`think.predict`): "what happens if lava touches water?" with three picture choices before trying.
 4. **Challenges** (`think.plan`, `create.design`): "put out the fire", "grow a garden", "make a circuit light up".
-5. **First layer for 3-5s**: a simple menu of 8 elements before the full 50.
+5. ~~First layer for 3-5s~~ (done Dec 25: ⭐ Favourites tab for players under 6).
 
 "Talk about it" questions (`learn.talk`):
 - What happened when the water touched the lava?
