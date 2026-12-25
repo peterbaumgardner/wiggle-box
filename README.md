@@ -61,6 +61,17 @@ a building, bring animal friends with fruit, decorate and light it up. Plants gr
 picture challenge cards (🌋 + 💧 = ❓), some games ask "what will happen?" before you see, Bridge Builder, Circuit Lab,
 Physics Lab and Math Art keep a child's makes (💾), and Bubble Pop and Rainbow Piano have two-kid zones (👫).
 
+## Music, feel and flow
+
+Every screen has soft background music made on the fly (no files): a calm mood on the home screen and one for each
+section, a key, a tempo and a loop of chords with a little tune that repeats with small changes. It ducks under the voice,
+stops in a hidden tab and at bedtime, and the 🎵 buttons switch it off (games with their own sound, Rainbow Piano and
+Wave Lab, have none). Every tap in a game gets a soft ring; stars fly from the finger to the counter and stars in a row
+climb a happy scale (×3, ×6...); level wins get a fanfare. When a little one stops touching, a 👆 helping hand shows
+what to do, with no words. Home tiles show up to three medal stars per game (1, 5 and 15 stars won there) and a ✨ on
+games a child has never opened, a big ▶ Keep playing button goes back to the last game, and each child has a level that
+grows forever with a fanfare at each new one. Tap your pet in the game bar for a hop and a heart.
+
 ## The voice
 
 Words the games say are played from recorded clips in `audio/voice/` (MP3, 32 kbps mono), made with the open

@@ -57,6 +57,10 @@ with `learn.saw` / `learn.tried`, pick difficulty with `learn.level`, ask with `
 
 ## 4. The registry line
 
+New optional fields: `music` (the background mood, or `'off'` for a game with its own sound), `ripple:false` (no ring on
+every tap, for drawing games) and `coach:false` (no helping hand). Point the helping hand with `g.hint = () => element`,
+`{x, y}` or `{from, to}` (js/coach.js). Use `win(stage, x, y, label, true)` at the end of a level for a fanfare.
+
 ```js
 {key:'bugs', title:'Bug Hunt', icon:'🐞', color:'var(--leaf)', age:'3+', section:'play', order:9,
  blurb:'Find the hiding bugs', css:true},
