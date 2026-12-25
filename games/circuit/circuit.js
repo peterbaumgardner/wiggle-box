@@ -12,7 +12,7 @@ init(stage,g){let pend=null;
     ['bright','Make a bulb shine extra bright (without popping it)',s=>s.bulbs.some(b=>b.lit&&b.P>4)],
     ['two','Light two bulbs with two batteries',s=>s.bats.length>=2&&s.bulbs.filter(b=>b.lit).length>=2]];
   let tool='wire',edges=new Map(),sel=null,NX=8,NY=6,sp=80,ox=0,oy=0,sol=null,frame=0,done=new Set(),switchUsed=false,dots=[];
-  const ui=labShell(stage,{label:'Circuit board',top:`${chips('ct',[...Object.entries(KIND).map(([k,v])=>[k,v.i+' '+v.n]),['meter','🔍 Meter'],['erase','🧽 Erase']],'wire')}<span class="sep"></span><button class="pbtn small" id="clr">🧹 Clear</button>`,
+  const ui=labShell(stage,{label:'Circuit board',top:`${chips('ct',[...Object.entries(KIND).map(([k,v])=>[k,v.i+' '+v.n]),['meter','🔍 Meter'],['erase','🧽 Erase']],'wire')}<span class="sep"></span><button class="pbtn small" id="clr">🧹 Clear</button><button class="pbtn small" id="fix">🔧 Fix it</button>`,
     panel:`<div id="sel"></div><div class="fx"><span class="tag">Challenges</span><div id="tasks"></div></div>
       <div class="fx"><span class="tag">The big rule (Ohm's law)</span><div class="row">${V('V','#E8384F')} = ${V('I','#FF8A2B')} × ${V('R','#2F6FE0')}</div><div class="row note">voltage push = current flow × resistance</div></div>
       <div class="fx"><span class="tag">Power (how bright)</span><div class="row">${V('P','#9A5BFF')} = ${V('V','#E8384F')} × ${V('I','#FF8A2B')}</div></div>
@@ -74,7 +74,7 @@ init(stage,g){let pend=null;
     tone(c.kind==='bat'?300+i*90:700-i*80,.08,'triangle',.12);solve();ui.hint(c.kind==='bat'?`${c.V} volts`:`${c.R} ohms`,1200,true)}
   cv.addEventListener('wheel',e=>{const c=sel&&edges.get(sel);if(!c||(c.kind!=='bat'&&c.kind!=='res'))return;e.preventDefault();bump(c,e.deltaY<0?1:-1)},{passive:false});
   bindChips(ui.top,'ct',k=>{tool=k;ui.hint({wire:'Drag between dots to draw wires.',bat:'Drag between two dots. The + end is where you finish.',bulb:'Drag between two dots to place a bulb.',res:'Resistors slow the current down.',sw:'Place a switch, then tap it to flip it.',motor:'Place a fan. Current makes it spin!',meter:'Tap any part to measure it.',erase:'Tap a part to remove it.'}[k],2600)});
-  stage.querySelector('#clr').addEventListener('click',()=>{edges.clear();sel=null;solve();tone(400,.08,'triangle')});
+  stage.querySelector('#clr').addEventListener('click',()=>{fixMode=null;edges.clear();sel=null;solve();tone(400,.08,'triangle')});
   /* ---------- input ---------- */
   const nodeAt=(x,y)=>{const i=Math.round((x-ox)/sp),j=Math.round((y-oy)/sp);if(i<0||j<0||i>=NX||j>=NY)return null;return Math.hypot(x-(ox+i*sp),y-(oy+j*sp))<sp*.32?[i,j]:null};
   const edgeAt=(x,y)=>{let best=null,bd=sp*.3;for(const k of edges.keys()){const[[ax,ay],[bx,by]]=ends(k),mx=ox+(ax+bx)/2*sp,my=oy+(ay+by)/2*sp,d=Math.hypot(x-mx,y-my);if(d<bd){bd=d;best=k}}return best};
@@ -126,10 +126,24 @@ init(stage,g){let pend=null;
   g.key(e=>{if(/^[1-8]$/.test(e.key)){ui.top.querySelector(`[data-ct="${CT[+e.key-1]}"]`).click();return true}
     if((e.key==='Delete'||e.key==='Backspace')&&sel){edges.delete(sel);sel=null;solve();return true}
     if(e.key.toLowerCase()==='t'&&sel){const c=edges.get(sel);if(c&&c.kind==='sw'){const before=sol&&sol.bulbs.some(b=>b.lit);c.on=!c.on;tone(c.on?900:500,.06,'square',.06);solve();if(before!==sol.bulbs.some(b=>b.lit)){switchUsed=true;solve()}}return true}return false});
+  /* 🔧 Fix it: a ready-made loop with one fault (a missing wire, an open switch or a burned-out bulb). Find it and fix it. */
+  let fixMode=null;
+  function fixPuzzle(){edges.clear();sel=null;const x0=1,y0=1,w=rint(3,5),h=rint(2,3),loop=[];
+    for(let x=x0;x<x0+w;x++)loop.push(key(x,y0,'h'));for(let y=y0;y<y0+h;y++)loop.push(key(x0+w,y,'v'));for(let x=x0+w-1;x>=x0;x--)loop.push(key(x,y0+h,'h'));for(let y=y0+h-1;y>=y0;y--)loop.push(key(x0,y,'v'));
+    for(const k of loop)edges.set(k,{kind:'wire'});edges.set(key(x0,y0,'v'),{kind:'bat',V:3,flip:true});
+    const nb=w>=4?2:1,tops=loop.slice(0,w),bulbAt=nb===2?[tops[1],tops[w-1]]:[tops[Math.floor(w/2)]];for(const k of bulbAt)edges.set(k,{kind:'bulb'});
+    const wires=loop.filter(k=>edges.get(k).kind==='wire'),fault=pick(nb===2?['gap','switch','pop']:['gap','switch','pop']);
+    if(fault==='gap')edges.delete(pick(wires));else if(fault==='switch')edges.set(pick(wires),{kind:'sw',on:false});else edges.get(pick(bulbAt)).broken=true;
+    fixMode={need:nb,fault};switchUsed=false;solve();tone(300,.12,'square',.06);tone(240,.14,'square',.05,.1);learn.saw('circuit','think.debug','fix');
+    ui.hint('This circuit is broken! Find the problem and fix it so every bulb lights.',5000)}
+  stage.querySelector('#fix').addEventListener('click',fixPuzzle);
+  function fixCheck(){if(!fixMode||!sol)return;const lit=sol.bulbs.filter(b=>b.lit).length;if(lit<fixMode.need)return;const f=fixMode.fault;fixMode=null;learn.tried('circuit','think.debug',true);
+    win(stage,null,null,'Fixed it!',true);rewards.discover('circuit.fix','🔧','Found and fixed a broken circuit');
+    g.later(()=>ui.hint(f==='gap'?'A gap stops the current. The loop has to be complete.':f==='switch'?'An open switch is a gap you can close.':'A burned-out bulb breaks the loop, so nothing in it lights.',4500),900)}
   // starter circuit with a gap to close
   edges.set(key(1,1,'v'),{kind:'bat',V:3,flip:true});edges.set(key(1,1,'h'),{kind:'wire'});edges.set(key(2,1,'h'),{kind:'bulb'});edges.set(key(3,1,'v'),{kind:'wire'});edges.set(key(1,2,'h'),{kind:'wire'});
   solve();drawTasks();ui.hint('Draw a wire to close the gap and light the bulb!',5000);
-  g.loop(()=>{frame++;draw()});
+  g.loop(()=>{frame++;draw();if(frame%15===0)fixCheck()});
   /* Keep and bring back circuits (js/makes.js): every part on the board, by its grid key. */
   makesBar(ui.top,{game:'circuit',canvas:ui.cv,get(){return edges.size?{e:[...edges].map(([k,c])=>[k,{...c}])}:null},
     put(d){edges.clear();sel=null;for(const [k,c] of d.e)if(c&&KIND[c.kind])edges.set(k,c);solve()}});

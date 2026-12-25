@@ -17,6 +17,7 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 - Styles in the shared `css/app.css`. Test hook: `GAMES.circuit._debug` (edges, solve, sol, setTool, place, geom).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 06 Circuit Lab)
+- **Dec 25 (not yet in the test suite):** 🔧 Fix it: builds a ready-made loop (one or two bulbs) with one fault: a missing wire, an open switch or a burned-out bulb; when every bulb lights it says "Fixed it!", gives a sticker and names what was wrong (`think.debug`).
 - **Dec 25 (not yet in the test suite):** four design challenges (`create.design`): fan + bulb together, dim bulb with a resistor (bulb power under 1.2 W), bright bulb (over 4 W, pops at 14 W), two bulbs on two batteries. Each finished challenge plays a fanfare.
 - Placing a part feeds the pet. (Dec 2026, not yet in the test suite.)
 - 💾 Keep / 📂 My makes (`js/makes.js`): saves every part on the board, per player, up to 8. (Dec 2026, not yet in the test suite.)
@@ -52,7 +53,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Predict the bulbs** (`think.predict`): before closing a switch, guess which bulbs light and how bright.
-2. **Fix the broken circuit** (`think.debug`): challenges with one wrong wire to find.
+2. ~~Fix the broken circuit~~ (done Dec 25: 🔧 Fix it).
 3. **Explain the flow** (`talk.explain`): a "why" button shows the current path animated with a one-sentence reason.
 4. **Younger layer** (ages 5-6): battery-bulb-wire only, with "a loop makes the light work".
 5. ~~Design challenges~~ (four added Dec 25) (`create.design`): "make a fan and a light that switch separately".
