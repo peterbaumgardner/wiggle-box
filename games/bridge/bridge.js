@@ -164,7 +164,17 @@ init(stage,g){
     if(truck){const s=grid/40;ctx.save();ctx.translate(truck.x,(truck.y??ground)-grid*.55);ctx.rotate(truck.a||0);ctx.fillStyle='#FF8A2B';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-grid*1.3,-grid*.9,grid*1.8,grid*.95,6*s);ctx.fill();ctx.stroke();
       ctx.fillStyle='#FFC83D';ctx.beginPath();ctx.roundRect(grid*.55,-grid*.7,grid*.75,grid*.75,6*s);ctx.fill();ctx.stroke();ctx.fillStyle='#BDEFFF';ctx.fillRect(grid*.75,-grid*.58,grid*.4,grid*.28);
       ctx.fillStyle='#1D1842';ctx.font=`900 ${grid*.38}px Nunito`;ctx.textAlign='center';ctx.fillText(`${L.lv.load} t`,-grid*.4,-grid*.25);ctx.textAlign='left';
-      for(const wx of [-grid*.9,grid*.9]){ctx.fillStyle='#2A2550';ctx.beginPath();ctx.arc(wx,grid*.15,grid*.26,0,7);ctx.fill()}ctx.restore()}}
+      for(const wx of [-grid*.9,grid*.9]){ctx.fillStyle='#2A2550';ctx.beginPath();ctx.arc(wx,grid*.15,grid*.26,0,7);ctx.fill()}ctx.restore()}
+    drawBudget()}
+  /* the money jar: every beam's cost adds up on a bar at the top, so the budget is maths you can see */
+  let shownSpent=0;
+  function drawBudget(){const b=L.lv.budget,W=L.W;shownSpent+=(spent-shownSpent)*.2;const f=shownSpent/b,bw=Math.min(220,W*.36),bh=22,x=W-bw-14,y=12;
+    ctx.save();ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-34,y-4,bw+42,bh+8,14);ctx.fill();ctx.stroke();
+    ctx.font='20px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText('💰',x-17,y+bh/2+1);
+    ctx.fillStyle='#E9E6F5';ctx.beginPath();ctx.roundRect(x,y,bw,bh,10);ctx.fill();
+    ctx.fillStyle=f>1?'#E8384F':f>.85?'#FF8A2B':f<.7?'#24C786':'#FFC83D';ctx.beginPath();ctx.roundRect(x,y,Math.max(0,Math.min(1,f))*bw,bh,10);ctx.fill();
+    ctx.strokeStyle='rgba(29,24,66,.5)';ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x+bw*.7,y);ctx.lineTo(x+bw*.7,y+bh);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#1D1842';ctx.font='900 13px Nunito,system-ui,sans-serif';ctx.fillText('$'+Math.round(spent)+' of $'+b,x+bw/2,y+bh/2+1);ctx.restore()}
   function resize(){const nd=fitCanvas(cv);const ch=Math.abs(nd.w-dims.w)>2||Math.abs(nd.h-dims.h)>2;dims=nd;if(!ch||!L)return;
     /* remember every dot in grid squares, rescale, put them back */
     const ox0=L.x0,og=ground,ogr=grid;const cellsOf=n=>[Math.round((n.ox-ox0)/ogr),Math.round((n.oy-og)/ogr)];const keep=nodes.map(cellsOf);
