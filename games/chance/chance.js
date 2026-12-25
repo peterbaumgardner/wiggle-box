@@ -11,7 +11,7 @@ init(stage,g){
   function ex(){const e=stage.querySelector('#ex');
     e.innerHTML=mode==='bean'?`<button class="pbtn small" id="guess">🤔 Guess</button><button class="pbtn small go" data-n="1">Drop 1</button><button class="pbtn small" data-n="10">Drop 10</button><button class="pbtn small" data-n="200">Drop 200</button><button class="pbtn small" data-n="0">🧹 Clear</button>`
       :mode==='dice'?`${chips('dn',[['1','1 die'],['2','2 dice'],['3','3 dice']],String(dice))}<span class="sep"></span><button class="pbtn small go" data-n="1">Roll</button><button class="pbtn small" data-n="100">Roll 100</button><button class="pbtn small" data-n="1000">Roll 1,000</button><button class="pbtn small" data-n="0">🧹</button>`
-      :`<button class="pbtn small go" data-n="1">Flip</button><button class="pbtn small" data-n="10">Flip 10</button><button class="pbtn small" data-n="1000">Flip 1,000</button><button class="pbtn small" data-n="0">🧹</button>`}
+      :`${secret?`<button class="pbtn small" data-fair="1">⚖️ Fair</button><button class="pbtn small" data-fair="0">🎭 Tricky</button><span class="sep"></span>`:`<button class="pbtn small" id="secret">🕵️ Secret coin</button>`}<button class="pbtn small go" data-n="1">Flip</button><button class="pbtn small" data-n="10">Flip 10</button><button class="pbtn small" data-n="1000">Flip 1,000</button><button class="pbtn small" data-n="0">🧹</button>`}
   function info(){const pn=panel.querySelector('#pn');
     if(mode==='bean'){const mean=total?bins.reduce((s,c,k)=>s+c*k,0)/total:0;
       patchPanel(pn,`
@@ -27,6 +27,7 @@ init(stage,g){
         <div class="fx"><span class="tag">Rolled</span><div class="row"><span class="num">${rolls}</span> times</div><div class="row note">Dots show what should happen. Bars show what did happen.</div></div>`}
     if(mode==='coin'){const r=coins.n?coins.h/coins.n:0;
       pn.innerHTML=`<div class="fx big hot"><span class="tag">Heads so far</span><div class="row">${frac(`<span class="num">${coins.h}</span>`,`<span class="num">${coins.n}</span>`)} = <span class="num">${fmt(r*100,1)}%</span></div></div>
+        ${secret?`<div class="fx hot"><span class="tag">🕵️ Secret coin</span><div class="row">Fair coins land heads about half the time. Is this one fair, or tricky? Flip it lots, then decide.</div><div class="row cf-ans"><button class="pbtn small" data-fair="1">⚖️ Fair</button><button class="pbtn small" data-fair="0">🎭 Tricky</button></div></div>`:''}
         <div class="fx"><span class="tag">Should be</span><div class="row">P(heads) = ${frac(1,2)} = <span class="num">50%</span></div><div class="row note">Flip more and the line hugs 50%. That is the law of large numbers.</div></div>
         <div class="fx"><span class="tag">Longest streak</span><div class="row"><span class="num">${coins.best}</span> in a row</div><div class="row note">Chance of 5 heads in a row: (½)<sup>5</sup> = ${frac(1,32)}</div></div>`}}
   /* Slide a finger left or right across the board to tilt it: that sets p, the chance each ball bounces right. A tap drops one ball. */
@@ -37,14 +38,23 @@ init(stage,g){
   cv.addEventListener('wheel',e=>{if(mode!=='bean')return;e.preventDefault();setP(p+(e.deltaY<0?.05:-.05))},{passive:false});
   /* 🤔 Guess: tap the bin where most balls will land, then 200 balls fall and the guess is checked */
   let guess=null;
+  /* 🕵️ Fair or not? A secret coin is either fair or tricky (lands heads 70% or 30% of the time). More flips, more evidence. */
+  let secret=null;
+  for(const el of [panel,stage.querySelector('#ex')])el.addEventListener('click',e=>{const b=e.target.closest('[data-fair]');if(b){e.stopPropagation();judgeCoin(b.dataset.fair==='1')}});
+  function judgeCoin(saysFair){if(!secret)return;const fair=secret.p===.5,right=saysFair===fair,n=coins.n,r=n?coins.h/n:0;learn.tried('chance','think.evidence',right);
+    const why=fair?`It was fair: heads half the time.`:`It was tricky: it landed heads ${secret.p*100}% of the time.`;
+    if(right){win(stage,null,null,n>=50?'Detective!':'Lucky guess!',n>=50);if(n>=50)rewards.discover('chance.fair','🕵️','More flips give better evidence.');ui.hint(`${why} After ${n} flips you saw ${fmt(r*100,0)}% heads.`,5000)}
+    else{buzz();ui.hint(`${why} ${n<50?'Try more flips before deciding!':'Close calls happen. Flip more next time.'}`,5000)}
+    secret=null;ex();info()}
   function checkGuess(){if(!guess||guess.k==null||queue>0||balls.length||total-guess.start<200)return;const best=bins.indexOf(Math.max(...bins)),k=guess.k;guess=null;learn.tried('chance','think.predict',Math.abs(best-k)<=0,k);
     if(best===k){win(stage,null,null,'You predicted it! 🤔',true);rewards.discover('chance.predict','🤔','Most balls land in the middle because there are the most paths there.')}else if(Math.abs(best-k)===1){ui.hint(`So close! Most landed in bin ${best}.`,3500,true);cheer()}else ui.hint(`Most landed in bin ${best}. Can you guess why?`,3500,true)}
-  stage.querySelector('#ex').addEventListener('click',e=>{if(e.target.closest('#guess')){if(mode!=='bean')return;bins.fill(0);total=0;balls=[];queue=0;info();guess={k:null};ui.hint('Where will most balls land? Tap a bin!',4000,true);tone(600,.08,'triangle');return}const d=e.target.closest('[data-dn]');if(d){stage.querySelectorAll('[data-dn]').forEach(x=>x.classList.toggle('on',x===d));dice=+d.dataset.dn;sums={};rolls=0;showDice=[];info();tone(560,.07,'triangle');return}
+  stage.querySelector('#ex').addEventListener('click',e=>{if(e.target.closest('#secret')){if(secret)return;secret={p:pick([.5,.5,.7,.3])};coins={n:0,h:0,hist:[],streak:0,best:0,last:null};ex();info();tone(500,.1,'triangle');ui.hint('A secret coin! Is it fair, or tricky? Flip it lots, then press Fair or Tricky.',4500);return}
+    if(e.target.closest('#guess')){if(mode!=='bean')return;bins.fill(0);total=0;balls=[];queue=0;info();guess={k:null};ui.hint('Where will most balls land? Tap a bin!',4000,true);tone(600,.08,'triangle');return}const d=e.target.closest('[data-dn]');if(d){stage.querySelectorAll('[data-dn]').forEach(x=>x.classList.toggle('on',x===d));dice=+d.dataset.dn;sums={};rolls=0;showDice=[];info();tone(560,.07,'triangle');return}
     learn.played('chance','math.probability');const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;tone(520,.07,'triangle');
     if(mode==='bean'){if(!n){bins.fill(0);total=0;balls=[];queue=0;info();return}queue+=n}
     if(mode==='dice'){if(!n){sums={};rolls=0;showDice=[];info();return}for(let i=0;i<n;i++){const f=[...Array(dice)].map(()=>rint(1,6)),s=f.reduce((a,b)=>a+b,0);sums[s]=(sums[s]||0)+1;rolls++;if(i===n-1)showDice=f}
       if(n===1){showDice.spin=20;noise(.3,2500,.8,.12)}else noise(.5,1500,.5,.1);info()}
-    if(mode==='coin'){if(!n){coins={n:0,h:0,hist:[],streak:0,best:0,last:null};info();return}for(let i=0;i<n;i++){const h=Math.random()<.5;coins.n++;if(h)coins.h++;coins.streak=coins.last===h?coins.streak+1:1;coins.last=h;coins.best=Math.max(coins.best,coins.streak);if(coins.n%Math.max(1,Math.floor(coins.n/400))===0)coins.hist.push(coins.h/coins.n)}
+    if(mode==='coin'){if(!n){coins={n:0,h:0,hist:[],streak:0,best:0,last:null};secret=null;ex();info();return}for(let i=0;i<n;i++){const h=Math.random()<(secret?secret.p:.5);coins.n++;if(h)coins.h++;coins.streak=coins.last===h?coins.streak+1:1;coins.last=h;coins.best=Math.max(coins.best,coins.streak);if(coins.n%Math.max(1,Math.floor(coins.n/400))===0)coins.hist.push(coins.h/coins.n)}
       if(n===1){coins.spin=24;tone(1400,.08,'sine',.1);tone(1800,.08,'sine',.08,.12)}info()}});
   bindChips(ui.top,'cm',m=>{mode=m;guess=null;ex();info()});
   /* ---------- drawing ---------- */

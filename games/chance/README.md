@@ -14,6 +14,7 @@
 - `chance.js`. Styles in the shared `css/app.css`. Test hook: `GAMES.chance._debug` (bins, total, sums, rolls, coins, p).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 05 Chance Machine)
+- **Dec 25 (not yet in the test suite):** 🕵️ Secret coin (Coins): the coin is secretly fair or tricky (70% or 30% heads); flip it, then press ⚖️ Fair or 🎭 Tricky; the answer says which it was and what you saw; a right call after 50+ flips is "Detective!" with a sticker, before that it is a lucky guess (`think.evidence`).
 - **Dec 25 (not yet in the test suite):** 🤔 Guess in the bean machine: tap the bin where most balls will land, 200 balls fall, and the guess is checked (`think.predict`; right = fanfare, star and a sticker; one off = "So close!").
 - Every bean drop feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
 - 1,000 balls make a binomial bell curve (chi-square); average and chart agree.
@@ -44,7 +45,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Bet first** (`think.predict`): before dropping 100 balls, place three counters where most will land.
-2. **Fair or not?** (`think.evidence`): a secret weighted coin; how many flips until you can tell?
+2. ~~Fair or not?~~ (done Dec 25: 🕵️ Secret coin).
 3. **Younger layer** (ages 5-6): one die, "which number comes up most?" with tally marks.
 4. **Bar charts as graphs** (`math.graphs`): name the tallest bar and compare two bars.
 
