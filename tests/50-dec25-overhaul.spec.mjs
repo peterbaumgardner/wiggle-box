@@ -98,3 +98,56 @@ test.describe('Dec 25 game modes', () => {
     await expect(page.locator('.sp-line')).toBeVisible();
   });
 });
+
+/* Second wave: guess first, fix it, see the numbers. Smoke checks that each new control does its job without errors. */
+test.describe('Dec 25 second wave', () => {
+  test('Puzzle Box: Tower hint glows the best move; Number grid hint and Pictures work', async ({ page }) => {
+    await home(page); await openGame(page, 'puzzles');
+    await page.locator('#ex [data-hn="2"]').click();
+    await page.locator('#hhint').click();
+    await expect(page.locator('.peg.pz-hint')).toHaveCount(1);
+    expect(await dbg(page, 'puzzles', d => d.hanoiNext())).toEqual({ from: 0, to: 1 });
+    await page.locator('[data-pz="sudoku"]').click();
+    await page.locator('#spic').click();
+    await page.locator('#shint').click();
+    await expect(page.locator('.sc.pz-hint')).toHaveCount(1);
+  });
+
+  test('Robo Coder: Fix it loads a program that fails until it is fixed', async ({ page }) => {
+    await home(page); await openGame(page, 'robo');
+    await page.locator('#bug').click();
+    expect((await dbg(page, 'robo', d => d.prog.length))).toBeGreaterThan(2);
+  });
+
+  test('Circuit Lab: Fix it builds a loop whose bulbs are dark', async ({ page }) => {
+    await home(page); await openGame(page, 'circuit');
+    await page.locator('#fix').click();
+    expect(await dbg(page, 'circuit', d => d.sol.bulbs.filter(b => b.lit).length)).toBe(0);
+  });
+
+  test('Prime Garden: rectangles for a number, Chance Lab secret coin, Shape Lab area guess', async ({ page }) => {
+    await home(page); await openGame(page, 'primes');
+    await page.locator('[data-pm="array"]').click();
+    await page.locator('[data-rows="1"]').click();
+    await expect(page.locator('.pr-bed.ok')).toHaveCount(1);
+    await goBack(page); await openGame(page, 'chance');
+    await page.locator('[data-cm="coin"]').click();
+    await page.locator('#secret').click();
+    await expect(page.locator('#ex [data-fair="1"]')).toBeVisible();
+    await goBack(page); await openGame(page, 'geo');
+    await page.locator('#garea').click();
+    await expect(page.locator('.geo-guess button')).toHaveCount(3);
+  });
+
+  test('Letter Trace: lower-case letters load; Paint: idea card; Cannon: guess flag', async ({ page }) => {
+    await home(page); await openGame(page, 'trace');
+    await page.locator('[data-set="low"]').click();
+    expect(await dbg(page, 'trace', d => d.state.ch)).toBe('a');
+    await goBack(page); await openGame(page, 'paint');
+    await page.locator('.pp-idea').click();
+    await expect(page.locator('.pp-ideacard')).toBeVisible();
+    await goBack(page); await openGame(page, 'cannon');
+    await page.locator('#guess').click();
+    await expect(page.locator('#guess')).toHaveClass(/on/);
+  });
+});
