@@ -50,7 +50,7 @@ registerGames([
    blurb:'Build real atoms, snap them into molecules, then make them react.', css:true, files:['games/atoms/atoms-sci.js']},
   {key:'bridge', skill:'create.design', pick:'big', css:true, title:'Bridge Builder', icon:'🌉', color:'var(--tang)', age:'7+', section:'lab', order:9,
    blurb:'Build with triangles. Watch the stress, then send the truck.'},
-  {key:'waves', music:'off', skill:'think.cause', title:'Wave Lab', icon:'🌊', color:'var(--aqua)', age:'8+', section:'lab', order:10,
+  {key:'waves', music:'off', skill:'think.cause', css:true, title:'Wave Lab', icon:'🌊', color:'var(--aqua)', age:'8+', section:'lab', order:10,
    blurb:'Swing pendulums, make ripples, see sound.'},
 
   /* ---- Math Lab ---- */

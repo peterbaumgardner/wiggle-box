@@ -16,6 +16,7 @@ sound string you can hear.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.waves._debug` (PD, RP, ST, setMode, t, mode, dims).
 
 ## Done (covered by tests, `16-science-labs` › 28 Wave Lab)
+- **Dec 25 (not yet in the test suite):** 🤔 Guess (Pendulum): the string is about to get longer or shorter; guess 🐇 faster or 🐢 slower, then watch (`think.predict`; right = fanfare and a sticker).
 - Dropping a source or changing the tone feeds the pet. (Dec 2026, not yet in the test suite.)
 - Pendulum period matches T = 4√(L/g)·K(sin θ/2) on four worlds; big swings take longer by the right amount; energy is
   conserved.
@@ -45,7 +46,7 @@ What it teaches now:
 - Pendulum period on four worlds, pendulum waves, ripple interference, string harmonics you can hear.
 
 Upgrades, most learning first:
-1. **Predict the swing** (`think.predict`): longer or shorter string: faster or slower? Choose, then see the count.
+1. ~~Predict the swing~~ (done Dec 25) (`think.predict`): longer or shorter string: faster or slower? Choose, then see the count.
 2. **Count swings** (`math.count`, `math.measure`): a big swing counter and a timer; "10 swings in 20 seconds".
 3. **Make music with the string** (`create.music`): harmonics as notes children can play in order.
 4. **Calm and busy water** (`talk.vocab`): words for where waves add up and cancel.
@@ -57,4 +58,4 @@ Upgrades, most learning first:
 - How does a guitar make different notes?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

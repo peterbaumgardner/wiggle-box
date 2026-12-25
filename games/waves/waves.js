@@ -12,7 +12,7 @@ init(stage,g){
   const RED='#E8384F',BLUE='#2F6FE0',GRN='#1FA463',PUR='#9A5BFF',ORG='#FF8A2B';
   function ex(){const e=stage.querySelector('#ex');
     const gp=pickName(PLANETS,PD.g),dp=pickName(DRIPS,RP.f),np=pickName(NOTES,ST.f);
-    e.innerHTML=mode==='pend'?`<button class="pbtn small" id="gmenu">${gp[0]} ${gp[1]} <span class="caret">▾</span></button><button class="pbtn small" id="many">${PD.many?'1️⃣ One pendulum':'🎐 Pendulum wave'}</button><button class="pbtn small" id="rel">↺ Let go</button>`
+    e.innerHTML=mode==='pend'?`<button class="pbtn small" id="gmenu">${gp[0]} ${gp[1]} <span class="caret">▾</span></button><button class="pbtn small" id="many">${PD.many?'1️⃣ One pendulum':'🎐 Pendulum wave'}</button><button class="pbtn small" id="rel">↺ Let go</button>${PD.many?'':'<button class="pbtn small go" id="pguess">🤔 Guess</button>'}`
       :mode==='ripple'?`<button class="pbtn small" id="fmenu">${dp[0]} ${dp[1]} drips <span class="caret">▾</span></button><button class="pbtn small" id="two">💧💧 Two drips</button><button class="pbtn small" id="slit">🧱 ${RP.gap?'Remove wall':'Wall with gaps'}</button><button class="pbtn small" id="clr">🧹 Clear</button>`
       :`<button class="pbtn small go" id="play">${ST.on?'🔇 Stop sound':'🔊 Play sound'}</button><button class="pbtn small" id="nmenu">${np[0]} ${np[1]} note <span class="caret">▾</span></button><span class="hbar">${[1,2,3,4,5,6].map(n=>`<button class="pbtn small ${n===ST.n?'on':''}" data-hn="${n}" aria-label="${n} loops">${'〰'.repeat(1)}${n}</button>`).join('')}</span>`}
   function info(){const pn=panel.querySelector('#pn');
@@ -42,7 +42,13 @@ init(stage,g){
     if(id==='gmenu'){menuOf(e.target.closest('button'),PLANETS,PD.g,v=>{PD.g=v;PD.swings=0;release()});return}
     if(id==='fmenu'){menuOf(e.target.closest('button'),DRIPS,RP.f,v=>{RP.f=v});return}
     if(id==='nmenu'){menuOf(e.target.closest('button'),NOTES,ST.f,v=>{ST.f=v;if(ST.on)setOsc()});return}
-    if(id==='rel')release();if(id==='many'){PD.many=!PD.many;PD.bobs=null;release();ex()}
+    if(id==='rel')release();
+    /* 🤔 Guess: the string is about to get longer or shorter. Will it swing faster or slower? Then watch. */
+    if(id==='pguess'){const longer=PD.L<1.6?true:PD.L>2.4?false:Math.random()<.5,nl=clamp(+(PD.L*(longer?1.8:.5)).toFixed(2),.25,3);
+      const box=document.createElement('div');box.className='wv-guess';box.innerHTML=`<b>${longer?'A longer string!':'A shorter string!'} Faster or slower?</b><button data-g="fast" aria-label="Faster">🐇</button><button data-g="slow" aria-label="Slower">🐢</button>`;
+      cv.parentElement.appendChild(box);say(longer?'A longer string! Faster or slower?':'A shorter string! Faster or slower?');
+      box.addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(!b)return;const ok=(b.dataset.g==='slow')===longer;box.remove();PD.L=nl;PD.bobs=null;release();info();learn.tried('waves','think.predict',ok,longer?'longer':'shorter');
+        g.later(()=>{if(ok){win(stage,null,null,longer?'Longer = slower 🐢':'Shorter = faster 🐇',true);rewards.discover('waves.length','🕰️','A longer string swings slower. A shorter string swings faster.')}else ui.hint(longer?'Watch: the longer string swings slower!':'Watch: the shorter string swings faster!',4000)},3000)});return}if(id==='many'){PD.many=!PD.many;PD.bobs=null;release();ex()}
     if(id==='two'){RP.sources=[{x:.38,y:.35,ph:0},{x:.62,y:.35,ph:0}];RP.t0=t}if(id==='clr'){RP.sources=[]}if(id==='slit'){RP.gap=!RP.gap;if(RP.gap)RP.sources=[{x:.5,y:.12,ph:0}];ex()}
     if(id==='play'){ST.on=!ST.on;ST.on?setOsc():stopOsc();if(ST.on&&!soundOn)ui.hint('Sound is off. Tap 🔇 at the top to hear the string.',3500,true);ex()}});
   function setOsc(){learn.played('waves','create.music');const a=audio();if(!a||!soundOn)return;if(!ST.osc){ST.osc=a.createOscillator();ST.gain=a.createGain();ST.osc.type='triangle';ST.gain.gain.value=0;ST.osc.connect(ST.gain).connect(a.destination);ST.osc.start()}
