@@ -47,7 +47,13 @@ init(stage,g){
       const pool=L>=2?shuffle([...shuffle(BASIC).slice(0,3),...shuffle(MORE).slice(0,3)]):shuffle(BASIC);
       let names=pool.slice(0,[4,5,6,6][L]);if(turnRound&&names.includes('square')&&names.includes('diamond'))names=names.filter(n=>n!=='diamond');count=names.length;
       hint.textContent=turnRound?'Tap a shape to turn it. Then drag it home.':'Drag each shape to its home.';
-      names.forEach(n=>{const ang=turnRound&&SH[n][1]<360?pick([45,90,135,180,225,270,315].filter(a=>a%SH[n][1])):0;holesEl.appendChild(makeHole(n,n,n+' home',{angle:ang||0}))});
+      /* feel for it: from level 2 some rounds show only the outline of each home, and from level 3 (not turned) some show a clue in words */
+      const look=L>=3&&!turnRound&&Math.random()<.3?'clue':L>=2&&Math.random()<.4?'outline':'';holesEl.classList.toggle('sh-outline',look==='outline');
+      const CLUE={circle:'round, no corners',square:'4 equal sides',triangle:'3 sides',star:'5 points',heart:'a love shape',diamond:'4 sides, standing on a point',oval:'round and stretched',rectangle:'4 sides, 2 long',hexagon:'6 sides',pentagon:'5 sides',moon:'a curved crescent'};
+      if(look)hint.textContent=look==='clue'?'Read the clues! Which shape fits each home?':'Only the outlines! Which shape fits each home?';
+      names.forEach(n=>{const ang=turnRound&&SH[n][1]<360?pick([45,90,135,180,225,270,315].filter(a=>a%SH[n][1])):0;const h=makeHole(n,n,n+' home',{angle:ang||0});
+        if(look==='clue'){h.classList.add('sh-clue');h.innerHTML=`<span class="sh-cw">${CLUE[n]||n}</span>`}holesEl.appendChild(h)});
+      if(look==='clue')learn.saw('shapes','reading.words','clues');
       const cols=shuffle(COL);
       shuffle(names).forEach((n,i)=>{const c=cols[i%cols.length],h=holesEl.querySelector(`[data-k="${n}"]`);const start=turnRound&&SH[n][1]<360?(h._ang+pick([45,90,135]))%360:0;
         const p=makePiece(n,n,c[1],c[0]+' '+n,1,start);p._say=`${c[0]} ${n}`;p._col=c[1];pile.appendChild(p);wire(p)})}

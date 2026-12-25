@@ -30,3 +30,8 @@
 .bk-pop{animation:bump .4s}
 .shapes .piece.sh-small{width:clamp(66px,10vw,104px)}
 @media (max-height:520px){.shapes .hint{display:none}}
+/* feel for it: outline-only homes and word clues */
+.holes.sh-outline .hole svg *{fill:none!important;stroke:var(--ink);stroke-width:4;stroke-dasharray:8 6}
+.hole.sh-clue{display:grid;place-items:center;background:#FFF7DC;border:4px dashed var(--ink)}
+.sh-cw{font-family:var(--font-display);font-weight:800;font-size:clamp(14px,2.2vw,19px);text-align:center;padding:6px;line-height:1.15}
+.hole.sh-clue[data-f] .sh-cw{display:none}.hole.sh-clue[data-f]{border-style:solid;background:transparent}

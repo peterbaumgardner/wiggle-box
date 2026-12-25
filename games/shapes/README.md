@@ -14,6 +14,7 @@
 - Styles in the shared `css/app.css` (`.holes`, `.hole`, `.piece`, `.pile`).
 
 ## Done (covered by tests)
+- **Dec 25 (not yet in the test suite):** feel for it: from shapes level 2, some rounds show the homes as outlines only; from level 3 (when the holes are not turned) some rounds show a clue in words instead ("3 sides", "round, no corners") (`think.sort`, `reading.words`).
 - **Dec 25 overhaul (not yet in the test suite):** wooden toy look, recessed holes, shapes with faces that blink and smile
   when placed; holes glow and pull a shape in when it is close (magnet for small hands); new shapes (oval, rectangle,
   hexagon, pentagon, moon) at level 2; turned holes at level 3 (tap a shape to turn it 45°, R on the keyboard); 🎨 Colours
@@ -49,7 +50,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Bigger rotations and lookalikes** (`math.spatial`, rule 7): at higher levels shapes turn further and similar shapes appear (square vs rectangle, oval vs circle).
-2. **Feel-for-it holes** (`think.sort`): holes become shadows or outlines only, then a description ("3 sides").
+2. ~~Feel-for-it holes~~ (done Dec 25: outline and clue rounds).
 3. **Sort by two rules** (`think.sort`): later rounds sort by colour *and* shape into a 2×2 grid.
 4. **Build a picture** (`create.make`): shapes placed on a board make a house or a rocket, then the game names what each shape became.
 5. **Count the sides** (`math.count`): placing a shape counts its sides and corners out loud.
@@ -60,4 +61,4 @@ Upgrades, most learning first:
 - What would a house look like made only of triangles?
 
 ---
-_Checked against the code on 2026-12-25 (Dec 25 overhaul)._
+_Checked against the code on 2026-12-25._
