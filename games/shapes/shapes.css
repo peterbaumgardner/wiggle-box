@@ -29,3 +29,4 @@
 .shapes .sh-basket.sh-glow .sh-bk{box-shadow:0 0 0 6px #fff,0 0 24px 8px var(--bc)}
 .bk-pop{animation:bump .4s}
 .shapes .piece.sh-small{width:clamp(66px,10vw,104px)}
+@media (max-height:520px){.shapes .hint{display:none}}

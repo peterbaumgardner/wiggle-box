@@ -26,3 +26,4 @@
 .wd-row i{font-style:normal}
 .wd-row i.wd-new{animation:medalIn .7s both}
 .wd-stage[data-mode=read] .slots .slot{background:#fff;border-style:solid}
+@media (max-height:520px){.wd-shelf{display:none}.wd-stage{gap:6px}}
