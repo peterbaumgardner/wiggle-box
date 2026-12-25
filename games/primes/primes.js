@@ -7,7 +7,7 @@ init(stage,g){
   const pf=n=>{const o=[];for(let d=2;d*d<=n;d++)while(n%d===0){o.push(d);n/=d}if(n>1)o.push(n);return o};
   const powStr=fs=>{const c={};fs.forEach(p=>c[p]=(c[p]||0)+1);return Object.keys(c).map(Number).sort((a,b)=>a-b).map(p=>c[p]>1?`${p}<sup>${c[p]}</sup>`:p).join(' × ')};
   let mode='sieve',dead=new Set(),crowned=new Set(),busy=false,tree=null,pair=[12,18],done=false,rid=0;
-  const ui=labShell(stage,{label:'Garden',top:`${chips('pm',[['sieve','🌸 Sieve'],['tree','🌳 Factor tree'],['venn','🔗 Common']],'sieve')}<span class="sep"></span><button class="pbtn small" id="again">↺ New</button>`,panel:'<div id="pn"></div>'});
+  const ui=labShell(stage,{label:'Garden',top:`${chips('pm',[['sieve','🌸 Sieve'],['tree','🌳 Factor tree'],['venn','🔗 Common'],['array','🟦 Rectangles']],'sieve')}<span class="sep"></span><button class="pbtn small" id="again">↺ New</button>`,panel:'<div id="pn"></div>'});
   const {cv,panel,area}=ui;cv.hidden=true;area.insertAdjacentHTML('beforeend','<div class="garden" id="gd"></div>');const gd=area.querySelector('#gd');
   /* ---------- sieve ---------- */
   function sieveHTML(){gd.innerHTML=`<div class="sieve">${[...Array(100)].map((_,i)=>{const n=i+1;return `<button class="pot ${n===1?'one':''} ${dead.has(n)?'dead':''} ${crowned.has(n)?'crown':''}" data-n="${n}"><span>${n}</span></button>`}).join('')}</div>`;sievePanel()}
@@ -54,10 +54,27 @@ init(stage,g){
     panel.querySelector('#pn').innerHTML=`<div class="fx big hot"><span class="tag">Biggest shared (GCD)</span><div class="row">${common.length?common.join(' × ')+' = ':''}<span class="num">${gcdv}</span></div></div>
       <div class="fx big"><span class="tag">Smallest shared (LCM)</span><div class="row"><span class="num">${lcmv}</span></div><div class="row note">all the primes in both circles multiplied</div></div>
       <div class="fx"><span class="tag">Neat fact</span><div class="row">GCD × LCM = ${a} × ${b}</div><div class="row"><span class="num">${gcdv} × ${lcmv} = ${a*b}</span></div></div>`}
-  function setMode(m){mode=m;done=false;rid++;busy=false;if(m==='sieve'){dead.clear();crowned.clear();sieveHTML();ui.hint('Tap 2 to wilt all the numbers you get counting by 2!',4500)}
+  /* ---------- rectangles: line the flowers up in equal rows; a prime only ever makes one row ---------- */
+  const AR={n:12,rows:1,found:new Set(),won:false,streak:0};
+  const pairsOf=n=>{const o=[];for(let r=1;r*r<=n;r++)if(n%r===0)o.push(r);return o};
+  function arrNew(){const pool=[6,7,8,9,10,11,12,13,15,16,17,18,19,20,23,24,29,30,36];let n;do n=pick(pool);while(n===AR.n);AR.n=n;AR.rows=1;AR.found=new Set([1]);AR.won=false;arrHTML()}
+  function arrHTML(){const n=AR.n,r=AR.rows,c=Math.floor(n/r),left=n-r*c,ok=left===0,flowers=['🌷','🌸','🌼','🌻'];
+    gd.innerHTML=`<div class="pr-arr"><div class="pr-q"><b>${n}</b> flowers. How many ways can they make a rectangle?</div>
+      <div class="pr-bed ${ok?'ok':'bad'}" style="--c:${Math.max(c,left)}">${[...Array(n)].map((_,i)=>`<span class="pr-f ${i>=r*c?'extra':''}" style="--d:${(i%Math.max(1,c))*25+Math.floor(i/Math.max(1,c))*40}ms">${flowers[Math.floor(i/Math.max(1,c))%4]}</span>`).join('')}</div>
+      <div class="pr-say">${ok?`${r} row${r>1?'s':''} of ${c} = ${n} ✅`:`${r} rows of ${c}, and ${left} left over`}</div>
+      <div class="pr-rows"><span>Rows:</span>${[...Array(Math.min(n,12))].map((_,i)=>`<button class="pr-r ${i+1===r?'on':''} ${AR.found.has(i+1)||AR.found.has(n/(i+1))?'got':''}" data-rows="${i+1}">${i+1}</button>`).join('')}</div></div>`;
+    const all=pairsOf(n),got=all.filter(a=>AR.found.has(a)),prime=all.length===1;
+    patchPanel(pn(),`<div class="fx big hot"><span class="tag">Rectangles found</span><div class="row"><span class="num">${got.length} / ${all.length}</span></div><div class="row">${got.map(a=>`${a} × ${n/a}`).join(' · ')}</div></div>
+      <div class="fx"><span class="tag">Prime or not?</span><div class="row">${AR.won?(prime?`${n} is <b>prime</b>: it only makes one long row.`:`${n} is <b>not prime</b>: it makes ${all.length} different rectangles.`):'Find every rectangle to find out.'}</div><div class="row note">Rows × flowers in a row = all the flowers. That is multiplication.</div></div>`)}
+  const pn=()=>panel.querySelector('#pn');
+  gd.addEventListener('click',e=>{if(mode!=='array')return;const b=e.target.closest('[data-rows]');if(!b||AR.won)return;const r=+b.dataset.rows,n=AR.n;AR.rows=r;learn.played('primes','math.multiply');
+    if(n%r===0){const a=Math.min(r,n/r),fresh=!AR.found.has(a);AR.found.add(a);if(fresh){chime(Math.min(9,AR.found.size*2))}else tone(600,.06,'sine',.06)}else tone(260,.08,'triangle',.06);
+    arrHTML();const all=pairsOf(n);if(all.every(a=>AR.found.has(a))&&!AR.won){AR.won=true;arrHTML();const prime=all.length===1;learn.tried('primes','math.multiply',true);
+      g.later(()=>{if(mode!=='array')return;win(stage,null,null,prime?`${n} is prime!`:`${all.length} rectangles!`,true);if(prime)rewards.discover('primes.rect','🟦','A prime number only makes one row: no rectangles.');g.later(()=>{if(mode==='array'&&AR.won)arrNew()},2800)},500)}});
+  function setMode(m){mode=m;done=false;rid++;busy=false;if(m==='array'){arrNew();ui.hint('Tap a number of rows. Can all the flowers fit with none left over?',4500);return}if(m==='sieve'){dead.clear();crowned.clear();sieveHTML();ui.hint('Tap 2 to wilt all the numbers you get counting by 2!',4500)}
     if(m==='tree'){newTree();ui.hint('Tap the top number to split it!',3500)}if(m==='venn'){vennHTML()}}
   bindChips(ui.top,'pm',setMode);
-  stage.querySelector('#again').addEventListener('click',()=>{if(mode==='venn'){pair=Math.random()<.5?pick(PAIRS.filter(p=>p[0]!==pair[0]||p[1]!==pair[1])):newPair();vennHTML()}else setMode(mode);tone(500,.08,'triangle')});
+  stage.querySelector('#again').addEventListener('click',()=>{if(mode==='array'){arrNew();tone(500,.08,'triangle');return}if(mode==='venn'){pair=Math.random()<.5?pick(PAIRS.filter(p=>p[0]!==pair[0]||p[1]!==pair[1])):newPair();vennHTML()}else setMode(mode);tone(500,.08,'triangle')});
   setMode('sieve');
   let typed='';
   g.key(e=>{const k=e.key;if(/^[1-3]$/.test(k)&&e.altKey)return false;

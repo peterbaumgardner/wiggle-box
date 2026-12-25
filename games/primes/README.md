@@ -14,6 +14,7 @@ find the GCD and LCM of pairs.
   (setMode, dead, tree, pair, PAIRS, crowned).
 
 ## Done (covered by tests, `14-think-lab` › 21 Prime Garden)
+- **Dec 25 (not yet in the test suite):** 🟦 Rectangles: a bed of 6 to 36 flowers; tap a number of rows and the flowers line up (leftovers shown faded); find every rectangle (each new one chimes), then the game says whether the number is prime (only one row) or not; sticker for a prime (`math.multiply`).
 - **Dec 25:** 🔁 in GCD/LCM now makes a new pair half the time (a shared factor times two different numbers, both under 100).
 - Every sieve check feeds the pet. (Dec 2026, not yet in the test suite.)
 - Sieve leaves exactly the 25 primes up to 100.
@@ -43,7 +44,7 @@ What it teaches now:
 - The sieve of Eratosthenes to 100, factor trees, GCD and LCM of twelve pairs.
 
 Upgrades, most learning first:
-1. **Arrays** (`math.multiply`): a number shown as rows of dots; primes only make one row.
+1. ~~Arrays~~ (done Dec 25: 🟦 Rectangles).
 2. **Predict the next prime** (`think.predict`) before the sieve reaches it.
 3. **Skip-counting songs** (`math.patterns`): multiples light up with a rhythm.
 4. **Generated pairs** (`learn.level`) beyond the fixed twelve.
