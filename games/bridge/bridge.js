@@ -36,6 +36,9 @@ init(stage,g){
       <div class="fx"><span class="tag">Weight of the truck</span><div class="row">${V('W','#9A5BFF')} = ${V('m','#9A5BFF')} × ${V('g','#9A5BFF')} = ${fmt(lv.load*1000,0)} × 9.8 = <span class="num">${fmt(lv.load*9800,0)}</span> N</div></div>
       <div class="fx"><span class="tag">Colors</span><div class="row"><span style="color:#2F6FE0">■ blue = squeezed</span> &nbsp; <span style="color:#E8384F">■ red = stretched</span></div></div>
       <p class="note">Drag from a dot to make a beam. The truck drives on Road pieces only.</p>`)}
+  const triFlash=[];
+  function trisList(){const adj=new Map(),out=[];for(const b of beams){if(b.broken)continue;(adj.get(b.a)||adj.set(b.a,new Set()).get(b.a)).add(b.b);(adj.get(b.b)||adj.set(b.b,new Set()).get(b.b)).add(b.a)}
+    const seen=new Set();for(const b of beams){if(b.broken)continue;for(const n of adj.get(b.a))if(adj.get(b.b).has(n)){const T=[b.a,b.b,n],k=T.map(q=>nodes.indexOf(q)).sort((x,y)=>x-y).join(',');if(!seen.has(k)){seen.add(k);out.push(T)}}}return out}
   function countTris(){let c=0;const adj=new Map();for(const b of beams){(adj.get(b.a)||adj.set(b.a,new Set()).get(b.a)).add(b.b);(adj.get(b.b)||adj.set(b.b,new Set()).get(b.b)).add(b.a)}
     for(const b of beams){const A=adj.get(b.a),B=adj.get(b.b);for(const n of A)if(B.has(n))c++}return c/3}
   bindChips(ui.top,'bm',k=>{mat=k});
@@ -64,8 +67,11 @@ init(stage,g){
       pend=null;if(!dragN.from)return;addBeam(dragN.from,x,y)}});
   function addBeam(a,x,y){learn.played('bridge','create.design');if(x===a.ox&&y===a.oy)return;const len=Math.hypot(x-a.ox,y-a.oy)/grid;
       if(len>4.3){buzz();ui.hint('That beam is too long. Beams can be at most 4 squares.');return}if(y>ground+grid*2.1&&!(nodeAt(x,y)?.fixed)){ui.hint('That is underground!');return}
-      const b2=nodeAt(x,y)||mk(x,y);if(beams.some(b=>(b.a===a&&b.b===b2)||(b.a===b2&&b.b===a)))return;beams.push({a,b:b2,m:mat,rest:Math.hypot(b2.ox-a.ox,b2.oy-a.oy),s:0});
-      tone(mat==='steel'?700:mat==='road'?400:520,.06,'triangle');noise(.05,mat==='steel'?3000:900,2,.08);info()}
+      const b2=nodeAt(x,y)||mk(x,y);if(beams.some(b=>(b.a===a&&b.b===b2)||(b.a===b2&&b.b===a)))return;const t0=countTris();beams.push({a,b:b2,m:mat,rest:Math.hypot(b2.ox-a.ox,b2.oy-a.oy),s:0});
+      tone(mat==='steel'?700:mat==='road'?400:520,.06,'triangle');noise(.05,mat==='steel'?3000:900,2,.08);info();
+      /* a new triangle: it lights up, chimes and is counted (triangles keep their shape, that is the lesson) */
+      if(countTris()>t0){const T=trisList().find(t=>t.includes(a)&&t.includes(b2));if(T){const r=cv.getBoundingClientRect(),cx=(T[0].ox+T[1].ox+T[2].ox)/3,cy=(T[0].oy+T[1].oy+T[2].oy)/3;
+        triFlash.push({T,t:0});chime(Math.min(10,countTris()+1));burst(r.left+cx,r.top+cy,16,['#FFC83D','#fff','#24C786'],5,'star');floaty(stage,r.left+cx,r.top+cy-30,`▲ ${countTris()}`);learn.saw('bridge','math.shapes','triangle')}}}
   function mk(x,y){const n={x,y,ox:x,oy:y,px:x,py:y,ux:0,uy:0,vx:0,vy:0};nodes.push(n);return n}
   const nearBuilt=(x,y)=>!!nodeAt(x,y);
   function erase(x,y){const before=beams.length;beams=beams.filter(b=>{const ax=b.a.ox,ay=b.a.oy,bx=b.b.ox,by=b.b.oy,l2=(bx-ax)**2+(by-ay)**2,t=clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l2,0,1);return Math.hypot(x-(ax+(bx-ax)*t),y-(ay+(by-ay)*t))>10});
@@ -143,6 +149,10 @@ init(stage,g){
     ctx.fillStyle='#7A5A3A';ctx.fillRect(0,ground,L.x0,H-ground);ctx.fillRect(L.x1,ground,W-L.x1,H-ground);ctx.fillStyle='#5DBB63';ctx.fillRect(0,ground-8,L.x0,10);ctx.fillRect(L.x1,ground-8,W-L.x1,10);
     // build grid
     if(!running){ctx.fillStyle='rgba(29,24,66,.18)';for(let x=L.x0-grid*2;x<=L.x1+grid*2;x+=grid)for(let y=ground-grid*6;y<=ground+grid*2;y+=grid){ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill()}}
+    /* triangles glow softly; a brand-new one flashes */
+    for(const T of trisList()){const fl=triFlash.find(f=>f.T.every(q=>T.includes(q)));const a=fl?Math.max(.12,.6-fl.t/60):.12+Math.sin(frame*.05)*.04;
+      ctx.fillStyle=`rgba(255,200,61,${a})`;ctx.beginPath();ctx.moveTo(T[0].x,T[0].y);ctx.lineTo(T[1].x,T[1].y);ctx.lineTo(T[2].x,T[2].y);ctx.closePath();ctx.fill()}
+    for(let i=triFlash.length-1;i>=0;i--)if(++triFlash[i].t>60)triFlash.splice(i,1);
     for(const b of beams){if(b.broken)continue;const M=MATS[b.m],w=b.m==='road'?grid*.28:grid*.18;let col=M.c;
       if(running){const r=clamp(b.s/M.lim,-1,1);col=r>0?`rgb(${200+55*r},${120-100*r},${100-80*r})`:`rgb(${120+90*r},${150+30*r},${230})`}
       ctx.strokeStyle='#1D1842';ctx.lineCap='round';ctx.lineWidth=w+4;ctx.beginPath();ctx.moveTo(b.a.x,b.a.y);ctx.lineTo(b.b.x,b.b.y);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();

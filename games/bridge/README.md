@@ -15,6 +15,7 @@ working hardest, and the lesson is real: triangles win.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.bridge._debug` (nodes, beams, addBeam, go, result, peak).
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 03 Bridge Builder)
+- **Dec 25 (not yet in the test suite):** shape detective: every triangle in the bridge glows softly; a new triangle flashes, chimes up a scale, bursts stars and shows the count (▲ 3), recording `math.shapes`. A bridge that holds plays a fanfare.
 - Predict, then see: while the truck drives up, a 👍/👎 "will it hold?" bubble; a guess is checked against the result (`think.predict`). It never blocks the test. (Dec 2026, not yet in the test suite.)
 - 💾 Keep / 📂 My makes: nodes in grid squares and beams by index, rebuilt on the same level. (Dec 2026, not yet in the test suite.)
 - Levels keep coming after 5 (`lvAt`): gap up to 11 squares, truck up to 4 tonnes, budget +$250 a level. Not yet
@@ -54,7 +55,7 @@ What it teaches now:
 Upgrades, most learning first:
 1. **Predict then test** (`think.predict`): before Go, children tap the beam they think will break first.
 2. **Budget maths made visible** (`math.add`): costs add up on a bar as beams are placed.
-3. **Shape detective** (`math.shapes`): triangles in the bridge light up and are counted.
+3. ~~Shape detective~~ (done Dec 25: triangles glow and are counted as they form).
 4. ~~Generated levels~~ (done Dec 2026: after level 5 the gap grows to 11 squares and the truck to 4 tonnes).
 5. **Real bridges** (`talk.explain`): after a win, a picture of a real bridge with the same idea.
 
@@ -64,4 +65,4 @@ Upgrades, most learning first:
 - Which beam do you think works hardest? Why?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._
