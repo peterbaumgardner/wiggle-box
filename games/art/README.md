@@ -16,6 +16,7 @@ set.
 - `art.js`: four modes in `S`. Styles in the shared `css/app.css`. Test hook: `GAMES.art._debug` (S, setMode, orbit, mode).
 
 ## Done (covered by tests, `13-math-lab` › 18 Math Art)
+- **Dec 25 (not yet in the test suite):** 🤔 Guess the points (Spirograph): a new gear is picked, the child guesses how many points the star will have from three answers, then it draws and the guess is checked (`think.predict`; right = fanfare and a sticker). Golden angle plays a fanfare. Styles in `art.css`.
 - Every change of mode or zoom feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
 - 💾 Keep / 📂 My makes (`js/makes.js`): saves the mode and its numbers with a small picture, per player, up to 8. (Dec 2026, not yet in the test suite.)
 - Sunflower angle and seed count; the golden-angle button finds 137.5°.
@@ -47,7 +48,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Save to a gallery** (`create.make`): reuse Paint's picture book so math art is kept.
-2. **Predict the points** (`think.predict`): before drawing a spirograph, guess how many points it will have.
+2. ~~Predict the points~~ (done Dec 25) (`think.predict`): before drawing a spirograph, guess how many points it will have.
 3. **Patterns in nature** (`talk.explain`): a photo of a real sunflower or fern next to the art.
 4. **Younger layer** (ages 4-6): just turn and watch, colour by number of petals (counting).
 
@@ -57,4 +58,4 @@ Upgrades, most learning first:
 - What would you change to make your own pattern?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

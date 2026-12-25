@@ -66,7 +66,7 @@ registerGames([
    blurb:'Smash numbers together to make the target.'},
   {key:'primes', skill:'math.multiply', title:'Prime Garden', icon:'🌸', color:'var(--berry)', age:'7+', section:'math', order:6,
    blurb:'Wilt the multiples. Only the primes keep blooming.'},
-  {key:'art', skill:'math.patterns', title:'Math Art', icon:'🌻', color:'var(--sun)', age:'6+', section:'math', order:7,
+  {key:'art', skill:'math.patterns', css:true, title:'Math Art', icon:'🌻', color:'var(--sun)', age:'6+', section:'math', order:7,
    blurb:'Turn a formula into art. Find the golden angle.'},
   {key:'chance', skill:'math.probability', title:'Chance Machine', icon:'🎲', color:'var(--leaf)', age:'7+', section:'math', order:8,
    blurb:'Drop 1,000 balls. Watch a bell curve appear.'},

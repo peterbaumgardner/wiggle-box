@@ -15,7 +15,7 @@ init(stage,g){
         <div class="fx"><span class="tag">Where seed n goes</span><div class="row">angle = ${V('n','#2F6FE0')} × ${V('α','#E8384F')}</div><div class="row">distance = √${V('n','#2F6FE0')}</div></div>
         <div class="fx"><span class="tag">The golden ratio</span><div class="row">${V('φ','#9A5BFF')} = ${frac('1 + √5','2')} = <span class="num">1.618…</span></div><div class="row">360° ÷ ${V('φ','#9A5BFF')}² = <span class="num">137.5°</span></div></div>
         <div class="fx"><span class="tag">Count the spirals</span><div class="row num">1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89…</div><div class="row note">Each number is the two before it added up. Real sunflowers have 34 and 55 spirals!</div></div>`)}
-    if(mode==='spiro'){const q=S.spiro,R=q.R,r=q.r,k=R/gcd(R,r);ex.innerHTML=`<button class="pbtn small" id="ring">⭕ ${R<70?'Small':R<110?'Medium':'Big'} ring <span class="caret">▾</span></button><button class="pbtn small" id="clr">🧽 Clear</button>`;
+    if(mode==='spiro'){const q=S.spiro,R=q.R,r=q.r,k=R/gcd(R,r);ex.innerHTML=`<button class="pbtn small go" id="sguess">🤔 Guess the points</button><button class="pbtn small" id="ring">⭕ ${R<70?'Small':R<110?'Medium':'Big'} ring <span class="caret">▾</span></button><button class="pbtn small" id="clr">🧽 Clear</button>`;
       set(`
         <div class="fx big hot"><span class="tag">Points on the star</span><div class="row">${frac(V('R','#E8384F'),'gcd('+V('R','#E8384F')+', '+V('r','#2F6FE0')+')')} = <span class="num">${k}</span></div></div>
         <div class="fx"><span class="tag">Where the pen goes</span><div class="row">${V('x','#1D1842')} = (${V('R','#E8384F')} − ${V('r','#2F6FE0')}) cos ${V('t','#9A5BFF')} + ${V('d','#1FA463')} cos(${frac(V('R','#E8384F')+' − '+V('r','#2F6FE0'),V('r','#2F6FE0'))}${V('t','#9A5BFF')})</div>
@@ -45,6 +45,12 @@ init(stage,g){
     if(id==='gold'){const q=S.sun,from=q.a,t0=performance.now();const anim=()=>{const u=Math.min(1,(performance.now()-t0)/1500);q.a=from+(137.508-from)*(1-(1-u)**3);
         sunUI();showVals=40;if(u<1&&g.alive)requestAnimationFrame(anim);else goldCheck()};anim()}
     if(id==='clr'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}
+    /* 🤔 guess how many points the star will have before it is drawn (points = R ÷ gcd(R, r)) */
+    if(id==='sguess'){const q=S.spiro;let r,k;do{r=rint(8,q.R-4);k=q.R/gcd(q.R,r)}while(k<3||k>12);q.r=r;q.t=0;q.hold=true;ictx.clearRect(0,0,ink.width,ink.height);panelFor(true);
+      const opts=shuffle([...new Set([k,k+1>12?k-2:k+1,k-1<3?k+2:k-1])]);const box=document.createElement('div');box.className='art-guess';
+      box.innerHTML=`<b>How many points?</b>${opts.map(o=>`<button class="art-gb" data-k="${o}">${o}</button>`).join('')}`;(ui.area||cv.parentElement).appendChild(box);tone(600,.08,'triangle');
+      box.addEventListener('click',ev=>{const b=ev.target.closest('.art-gb');if(!b)return;const ok=+b.dataset.k===k;box.remove();q.t=0;q.hold=false;learn.tried('art','think.predict',ok,k);
+        g.later(()=>{if(ok){win(stage,null,null,`${k} points! 🤔`,true);rewards.discover('art.points','🌀','A spirograph star has R ÷ gcd(R, r) points.')}else ui.hint(`It has ${k} points. Count them!`,4000,true)},2600)})}
     if(id==='grow'){S.tree.seed=Math.random()*1000}
     if(id==='less'||id==='more'){const q=S.tree;q.depth=clamp(q.depth+(id==='more'?1:-1),1,12);panelFor();showVals=90}
     if(id==='ring'){popMenu(e.target.closest('button'),`<div class="popgrid">${[['Small',60],['Medium',96],['Big',130]].map(([n,v])=>`<button class="popitem ${S.spiro.R===v?'on':''}" data-r="${v}"><span class="pe">⭕</span>${n}</button>`).join('')}</div>`,b=>{const q=S.spiro;q.R=+b.dataset.r;q.r=Math.min(q.r,q.R-4);q.t=0;ictx.clearRect(0,0,ink.width,ink.height);panelFor()});return}
@@ -71,7 +77,7 @@ init(stage,g){
   function drawSpiro(){const W=dims.w,H=dims.h,q=S.spiro;if(ink.width!==cv.width||ink.height!==cv.height){ink.width=cv.width;ink.height=cv.height;ictx=ink.getContext('2d');q.t=0}
     const sc=Math.min(W,H)/2/(Math.abs(q.R-q.r)+q.d+4),cx=W/2,cy=H/2,k=(q.R-q.r)/q.r,P=t=>[cx+((q.R-q.r)*Math.cos(t)+q.d*Math.cos(k*t))*sc,cy+((q.R-q.r)*Math.sin(t)-q.d*Math.sin(k*t))*sc];
     const loops=q.r/gcd(q.R,q.r),tmax=2*Math.PI*loops;ictx.setTransform(dims.d,0,0,dims.d,0,0);ictx.lineWidth=2.4;ictx.lineCap='round';
-    for(let s=0;s<14&&q.t<tmax;s++){const a=P(q.t),nt=q.t+.03,b=P(nt);ictx.strokeStyle=`hsl(${q.t*12%360},85%,58%)`;ictx.beginPath();ictx.moveTo(...a);ictx.lineTo(...b);ictx.stroke();q.t=nt}
+    for(let s=0;s<14&&q.t<tmax&&!q.hold;s++){const a=P(q.t),nt=q.t+.03,b=P(nt);ictx.strokeStyle=`hsl(${q.t*12%360},85%,58%)`;ictx.beginPath();ictx.moveTo(...a);ictx.lineTo(...b);ictx.stroke();q.t=nt}
     ctx.fillStyle='#14102E';ctx.fillRect(0,0,W,H);ctx.drawImage(ink,0,0,W,H);
     if(q.t<tmax){const gx=cx+(q.R-q.r)*Math.cos(q.t)*sc,gy=cy+(q.R-q.r)*Math.sin(q.t)*sc;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,q.R*sc,0,7);ctx.stroke();
       ctx.beginPath();ctx.arc(gx,gy,q.r*sc,0,7);ctx.stroke();const p=P(q.t);ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(...p);ctx.stroke();ctx.fillStyle='#FFC83D';ctx.beginPath();ctx.arc(...p,5,0,7);ctx.fill()}}
