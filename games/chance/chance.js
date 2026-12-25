@@ -9,7 +9,7 @@ init(stage,g){
   const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
   const diceWays=(n)=>{let w={0:1};for(let d=0;d<n;d++){const nw={};for(const s in w)for(let f=1;f<=6;f++)nw[+s+f]=(nw[+s+f]||0)+w[s];w=nw}return w};
   function ex(){const e=stage.querySelector('#ex');
-    e.innerHTML=mode==='bean'?`<button class="pbtn small go" data-n="1">Drop 1</button><button class="pbtn small" data-n="10">Drop 10</button><button class="pbtn small" data-n="200">Drop 200</button><button class="pbtn small" data-n="0">🧹 Clear</button>`
+    e.innerHTML=mode==='bean'?`<button class="pbtn small" id="guess">🤔 Guess</button><button class="pbtn small go" data-n="1">Drop 1</button><button class="pbtn small" data-n="10">Drop 10</button><button class="pbtn small" data-n="200">Drop 200</button><button class="pbtn small" data-n="0">🧹 Clear</button>`
       :mode==='dice'?`${chips('dn',[['1','1 die'],['2','2 dice'],['3','3 dice']],String(dice))}<span class="sep"></span><button class="pbtn small go" data-n="1">Roll</button><button class="pbtn small" data-n="100">Roll 100</button><button class="pbtn small" data-n="1000">Roll 1,000</button><button class="pbtn small" data-n="0">🧹</button>`
       :`<button class="pbtn small go" data-n="1">Flip</button><button class="pbtn small" data-n="10">Flip 10</button><button class="pbtn small" data-n="1000">Flip 1,000</button><button class="pbtn small" data-n="0">🧹</button>`}
   function info(){const pn=panel.querySelector('#pn');
@@ -32,16 +32,21 @@ init(stage,g){
   /* Slide a finger left or right across the board to tilt it: that sets p, the chance each ball bounces right. A tap drops one ball. */
   function setP(np){np=clamp(Math.round(np*20)/20,.1,.9);if(np===p)return;p=np;bins.fill(0);total=0;balls=[];tone(300+p*500,.04,'sine',.08);info()}
   fingers(cv,{down(f){f.data.x0=f.x},move(f){if(mode!=='bean')return;if(!f.data.tilt&&Math.abs(f.x-f.data.x0)<14)return;f.data.tilt=true;setP(.5+(f.x-dims.w/2)/(dims.w*.7))},
-    up(f){if(mode==='bean'&&!f.data.tilt){queue+=1;learn.played('chance','math.probability');tone(700,.05,'sine',.08)}}});
+    up(f){if(mode==='bean'&&guess&&guess.k==null&&!f.data.tilt){const G=beanGeom(),k=clamp(Math.round((f.x-G.cx)/G.dx+ROWS/2),0,ROWS);guess.k=k;guess.start=total;tone(700,.1,'triangle');ui.hint('Now watch 200 balls fall!',2500,true);queue+=200;learn.played('chance','think.predict');return}
+      if(mode==='bean'&&!f.data.tilt){queue+=1;learn.played('chance','math.probability');tone(700,.05,'sine',.08)}}});
   cv.addEventListener('wheel',e=>{if(mode!=='bean')return;e.preventDefault();setP(p+(e.deltaY<0?.05:-.05))},{passive:false});
-  stage.querySelector('#ex').addEventListener('click',e=>{const d=e.target.closest('[data-dn]');if(d){stage.querySelectorAll('[data-dn]').forEach(x=>x.classList.toggle('on',x===d));dice=+d.dataset.dn;sums={};rolls=0;showDice=[];info();tone(560,.07,'triangle');return}
+  /* 🤔 Guess: tap the bin where most balls will land, then 200 balls fall and the guess is checked */
+  let guess=null;
+  function checkGuess(){if(!guess||guess.k==null||queue>0||balls.length||total-guess.start<200)return;const best=bins.indexOf(Math.max(...bins)),k=guess.k;guess=null;learn.tried('chance','think.predict',Math.abs(best-k)<=0,k);
+    if(best===k){win(stage,null,null,'You predicted it! 🤔',true);rewards.discover('chance.predict','🤔','Most balls land in the middle because there are the most paths there.')}else if(Math.abs(best-k)===1){ui.hint(`So close! Most landed in bin ${best}.`,3500,true);cheer()}else ui.hint(`Most landed in bin ${best}. Can you guess why?`,3500,true)}
+  stage.querySelector('#ex').addEventListener('click',e=>{if(e.target.closest('#guess')){if(mode!=='bean')return;bins.fill(0);total=0;balls=[];queue=0;info();guess={k:null};ui.hint('Where will most balls land? Tap a bin!',4000,true);tone(600,.08,'triangle');return}const d=e.target.closest('[data-dn]');if(d){stage.querySelectorAll('[data-dn]').forEach(x=>x.classList.toggle('on',x===d));dice=+d.dataset.dn;sums={};rolls=0;showDice=[];info();tone(560,.07,'triangle');return}
     learn.played('chance','math.probability');const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;tone(520,.07,'triangle');
     if(mode==='bean'){if(!n){bins.fill(0);total=0;balls=[];queue=0;info();return}queue+=n}
     if(mode==='dice'){if(!n){sums={};rolls=0;showDice=[];info();return}for(let i=0;i<n;i++){const f=[...Array(dice)].map(()=>rint(1,6)),s=f.reduce((a,b)=>a+b,0);sums[s]=(sums[s]||0)+1;rolls++;if(i===n-1)showDice=f}
       if(n===1){showDice.spin=20;noise(.3,2500,.8,.12)}else noise(.5,1500,.5,.1);info()}
     if(mode==='coin'){if(!n){coins={n:0,h:0,hist:[],streak:0,best:0,last:null};info();return}for(let i=0;i<n;i++){const h=Math.random()<.5;coins.n++;if(h)coins.h++;coins.streak=coins.last===h?coins.streak+1:1;coins.last=h;coins.best=Math.max(coins.best,coins.streak);if(coins.n%Math.max(1,Math.floor(coins.n/400))===0)coins.hist.push(coins.h/coins.n)}
       if(n===1){coins.spin=24;tone(1400,.08,'sine',.1);tone(1800,.08,'sine',.08,.12)}info()}});
-  bindChips(ui.top,'cm',m=>{mode=m;ex();info()});
+  bindChips(ui.top,'cm',m=>{mode=m;guess=null;ex();info()});
   /* ---------- drawing ---------- */
   function beanGeom(){const W=dims.w,H=dims.h,top=H*.06,bottom=H*.58,dy=(bottom-top)/ROWS,dx=Math.min(W*.8/(ROWS+1),dy*1.2);return{W,H,top,dy,dx,cx:W/2,binTop:bottom+dy*.5,binBot:H-8}}
   function drawBean(){const G=beanGeom();ctx.fillStyle='#14102E';ctx.fillRect(0,0,G.W,G.H);
@@ -53,7 +58,9 @@ init(stage,g){
     for(let k=0;k<=ROWS;k++){const x=G.cx+(k-ROWS/2)*G.dx,w=G.dx*.8;ctx.fillStyle=`hsl(${200+k*14},80%,60%)`;const h=bins[k]*scale;ctx.fillRect(x-w/2,G.binBot-h,w,h);
       ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='900 12px Nunito,system-ui';ctx.textAlign='center';ctx.fillText(k,x,G.binTop-4)}
     if(total>0){ctx.strokeStyle='#FFC83D';ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<=ROWS;k++){const x=G.cx+(k-ROWS/2)*G.dx,y=G.binBot-exp(k)*total*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
-    for(const b of balls){ctx.fillStyle='#FF9AD5';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()}}
+    for(const b of balls){ctx.fillStyle='#FF9AD5';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()}
+    if(guess){if(guess.k==null){ctx.fillStyle=`rgba(255,200,61,${.15+Math.sin(frame*.1)*.08})`;ctx.fillRect(0,G.binTop,G.W,G.binBot-G.binTop)}else{const x=G.cx+(guess.k-ROWS/2)*G.dx;ctx.font='28px serif';ctx.textAlign='center';ctx.fillText('🤔',x,G.binTop-22)}}
+    checkGuess()}
   function stepBean(){const G=beanGeom();if(queue>0&&frame%(queue>50?1:4)===0){const n=Math.min(queue,queue>50?6:1);for(let i=0;i<n;i++)balls.push({r:0,k:0,t:0,x:G.cx,y:G.top});queue-=n}
     for(let i=balls.length-1;i>=0;i--){const b=balls[i];b.t+=.12;if(b.t>=1){b.t=0;b.r++;if(b.r<=ROWS&&Math.random()<p)b.k++;if(b.r>ROWS){bins[b.k]++;total++;balls.splice(i,1);if(total%10===0||queue===0)info();tone(500+b.k*60,.03,'sine',.03);continue}if(balls.length<30)tone(1200+b.r*40,.02,'sine',.02)}
       const r0=Math.min(b.r,ROWS),x0=G.cx+(b.k-r0/2)*G.dx,y0=G.top+r0*G.dy+(b.r?G.dy*.5:0);

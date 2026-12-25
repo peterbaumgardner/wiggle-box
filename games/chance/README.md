@@ -14,6 +14,7 @@
 - `chance.js`. Styles in the shared `css/app.css`. Test hook: `GAMES.chance._debug` (bins, total, sums, rolls, coins, p).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 05 Chance Machine)
+- **Dec 25 (not yet in the test suite):** 🤔 Guess in the bean machine: tap the bin where most balls will land, 200 balls fall, and the guess is checked (`think.predict`; right = fanfare, star and a sticker; one off = "So close!").
 - Every bean drop feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
 - 1,000 balls make a binomial bell curve (chi-square); average and chart agree.
 - Sliding sideways tilts the machine; a tilted machine averages 10·p.
@@ -53,4 +54,4 @@ Upgrades, most learning first:
 - What games use chance?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._
