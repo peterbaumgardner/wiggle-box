@@ -1,0 +1,11 @@
+/* Number Forge: the anvil clang, the new card, the hot-and-cold meter */
+.forge{background:radial-gradient(circle at 50% 110%,#ffb36b 0,#ffe2bf 35%,transparent 70%)}
+.fheat{display:flex;align-items:center;gap:8px;font-size:26px}
+.fheat i{display:block;width:min(46vw,260px);height:18px;border:3px solid var(--ink);border-radius:999px;background:#e8f4ff;overflow:hidden}
+.fheat b{display:block;height:100%;width:8%;background:linear-gradient(90deg,#7cc8ff,#ffc83d,#ff4f5e);transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.fheat.hot span:last-child{animation:pulse .6s infinite}
+.fheat.bump{animation:bump .4s}
+.ffly{position:fixed;z-index:60;margin:0;pointer-events:none}
+.fcard.fnew{animation:fNew .45s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes fNew{0%{transform:scale(.2) rotate(-20deg);filter:brightness(2)}60%{transform:scale(1.15)}}
+.fcard.goal{box-shadow:0 7px 0 var(--ink),0 0 0 5px var(--sun),0 0 30px 6px rgba(255,200,61,.7)}

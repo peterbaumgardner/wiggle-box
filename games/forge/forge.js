@@ -13,8 +13,15 @@ init(stage,g){
       <div class="fx"><span class="tag">All in one line</span><div class="row" id="one"><span class="note">…</span></div></div>
       <div class="fx"><span class="tag">Order of operations</span><div class="row">( ) first → ^ → × ÷ → + −</div><div class="row note">Brackets tell you what to do first.</div></div>`});
   const {cv,panel,area}=ui;cv.hidden=true;
-  area.insertAdjacentHTML('beforeend',`<div class="forge"><div class="fcards" id="cards"></div><div class="fops" id="ops"></div></div>`);
-  const cardsEl=area.querySelector('#cards'),opsEl=area.querySelector('#ops');
+  area.insertAdjacentHTML('beforeend',`<div class="forge"><div class="fheat" id="heat" aria-hidden="true"><span>🧊</span><i><b></b></i><span>🔥</span></div><div class="fcards" id="cards"></div><div class="fops" id="ops"></div></div>`);
+  const cardsEl=area.querySelector('#cards'),opsEl=area.querySelector('#ops'),heatEl=area.querySelector('#heat');
+  /* hot and cold: how close the newest card is to the target */
+  function heat(v){const d=Math.abs(v-target)/Math.max(target,6),h=Math.max(0,Math.min(1,1-d));heatEl.querySelector('b').style.width=(8+h*92)+'%';heatEl.classList.toggle('hot',h>.85);heatEl.classList.remove('bump');void heatEl.offsetWidth;heatEl.classList.add('bump')}
+  /* the two cards fly together on the anvil, sparks fly and the new card pops out */
+  function clang(i,j){if(!document.body.animate)return;const A=cardsEl.children[i],B=cardsEl.children[j];if(!A||!B)return;const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),mx=(ra.left+rb.left)/2,my=(ra.top+rb.top)/2;
+    for(const[el,r]of[[A,ra],[B,rb]]){const c=el.cloneNode(true);c.classList.add('ffly');c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.appendChild(c);
+      c.animate([{transform:'none'},{transform:`translate(${mx-r.left}px,${my-r.top}px) scale(.8) rotate(${r===ra?-12:12}deg)`}],{duration:220,easing:'ease-in'}).onfinish=()=>c.remove();setTimeout(()=>c.remove(),400)}
+    setTimeout(()=>{burst(mx+ra.width/2,my+ra.height/2,26,['#FF8A2B','#FFC83D','#fff','#FF4F5E'],8,'glow');tone(1400,.25,'triangle',.08);tone(2100,.18,'sine',.05);thud()},210)}
   function exprOf(c,parentPrec=0,right=false,parentOp=''){if(c.leaf)return String(c.v);const p=PREC[c.op],s=`${exprOf(c.a,p,false,c.op)} ${c.op} ${exprOf(c.b,p,true,c.op)}`;
     return p<parentPrec||(p===parentPrec&&right&&(parentOp==='−'||parentOp==='÷'||parentOp==='^'))||(c.op==='^'&&parentPrec===3&&!right)?`(${s})`:s}
   function solve(nums,goal,ops,all=true){const S=nums.map(v=>({v,leaf:true}));const res=[];
@@ -29,10 +36,10 @@ init(stage,g){
         let arr=n.map(v=>({v,leaf:true}));while(arr.length>1){const i=rint(0,arr.length-1);let j=rint(0,arr.length-2);if(j>=i)j++;const o=pick(ops),v=OPS[o](arr[i].v,arr[j].v);if(v===null||v<0||v>200)continue;
           const c={v,op:o,a:arr[i],b:arr[j]};arr=arr.filter((_,x)=>x!==i&&x!==j);arr.push(c)}t=arr[0].v;ok=t>0&&!n.includes(t)}while(!ok);start=n;target=t}
     reset();stage.querySelector('#lv').textContent=mode==='24'?'Make 24':`Level ${lvl+1}`;panel.querySelector('#tg').textContent=target}
-  function reset(){cards=start.map((v,i)=>({v,leaf:true,id:i}));steps=[];hist=[];sel=null;op=null;done=false;rid++;render()}
+  function reset(){heatEl&&(heatEl.querySelector('b').style.width='8%',heatEl.classList.remove('hot'));cards=start.map((v,i)=>({v,leaf:true,id:i}));steps=[];hist=[];sel=null;op=null;done=false;rid++;render()}
   function opsFor(){return mode==='24'?['+','−','×','÷']:lvl<3?['+','−']:lvl<7?['+','−','×']:lvl<12?['+','−','×','÷']:['+','−','×','÷','^']}
   function render(){
-    cardsEl.innerHTML=cards.map((c,i)=>`<button class="fcard ${sel===i?'sel':''} ${c.v===target?'goal':''} ${c.leaf?'':'made'}" data-i="${i}"><span>${c.v}</span>${c.leaf?'':`<small>${exprOf(c)}</small>`}</button>`).join('');
+    cardsEl.innerHTML=cards.map((c,i)=>`<button class="fcard ${sel===i?'sel':''} ${c.v===target?'goal':''} ${c.leaf?'':'made'} ${c.fresh?'fnew':''}" data-i="${i}"><span>${c.v}</span>${c.leaf?'':`<small>${exprOf(c)}</small>`}</button>`).join('');
     opsEl.innerHTML=opsFor().map(o=>`<button class="fop ${op===o?'sel':''}" data-o="${o}">${o==='^'?'xʸ':o}</button>`).join('');
     panel.querySelector('#st').innerHTML=steps.length?steps.map(s=>`<div class="row">${s}</div>`).join(''):'<div class="row note">Tap a number, a sign, then another number.</div>';
     const best=cards.find(c=>c.v===target&&!c.leaf)||(cards.length===1&&!cards[0].leaf?cards[0]:null);
@@ -40,10 +47,10 @@ init(stage,g){
   function combine(i,j){learn.played('forge','math.add');const a=cards[i],b=cards[j],v=OPS[op](a.v,b.v);
     if(v===null){buzz();ui.hint(op==='÷'?'That does not split evenly. Try another pair!':'That number gets too big!',3200,true);shakeEl(cardsEl.children[j]);sel=null;op=null;render();return}
     if(v<0){buzz();ui.hint('No negative numbers here. Try the other order!',3200,true);sel=null;op=null;render();return}
-    hist.push(JSON.stringify(cards));const nc={v,op,a,b};cards=cards.filter((_,k)=>k!==i&&k!==j);cards.push(nc);steps.push(`<span class="num">${a.v} ${op==='^'?'^':op} ${b.v} = ${v}</span>`);
+    clang(i,j);hist.push(JSON.stringify(cards));const nc={v,op,a,b,fresh:true};cards=cards.filter((_,k)=>k!==i&&k!==j);cards.push(nc);steps.push(`<span class="num">${a.v} ${op==='^'?'^':op} ${b.v} = ${v}</span>`);
     sel=null;op=null;tone(300+Math.min(v,60)*12,.14,'triangle',.18);noise(.15,1800,1,.1);
     if(v===target&&!done){done=true;const all=cards.length===1,my=rid;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,all?'Used every number!':String(target),all);if(all&&mode!=='24')addStar();lvl++;g.later(()=>{if(my===rid)gen()},2400)},350)}
-    render()}
+    heat(v);render();cards.forEach(c=>delete c.fresh)}
   cardsEl.addEventListener('click',e=>{const b=e.target.closest('.fcard');if(!b||done)return;const i=+b.dataset.i;
     if(sel===null||op===null){sel=sel===i?null:i;op=null;tone(500,.06,'triangle')}else if(i!==sel)combine(sel,i);render()});
   opsEl.addEventListener('click',e=>{const b=e.target.closest('.fop');if(!b||sel===null)return ui.hint('Pick a number first!');op=b.dataset.o;tone(700,.06,'triangle');render()});
@@ -53,6 +60,7 @@ init(stage,g){
   stage.querySelector('#hintb').addEventListener('click',()=>{const s=solve(cards.map(c=>c.v),target,opsFor(),false);if(!s||s.leaf){ui.hint('Hmm, try Start over.');return}
     let c=s;while(!c.a.leaf||!c.b.leaf){c=!c.a.leaf?c.a:c.b}ui.hint(`Try ${c.a.v} ${c.op} ${c.b.v}`,4000);tone(880,.1,'sine')});
   bindChips(ui.top,'fm',m=>{mode=m;gen()});
+  g.hint=()=>cardsEl.children[0];
   gen();ui.hint('Tap a number, then a sign, then another number!',4500);
   /* keyboard: Tab/arrows pick cards, + - * / ^ pick a sign, Enter combines, Backspace undoes */
   let kc=0;
