@@ -5,7 +5,12 @@ defineGame('circuit',{
 init(stage,g){let pend=null;
   const KIND={wire:{n:'Wire',i:'〰️',R:.001},bat:{n:'Battery',i:'🔋'},bulb:{n:'Bulb',i:'💡',R:6},res:{n:'Resistor',i:'🟫',R:10},sw:{n:'Switch',i:'🔘',R:.001},motor:{n:'Fan',i:'🌀',R:4}};
   const TASKS=[['one','Light up one bulb',s=>s.bulbs.some(b=>b.lit)],['series','Light two bulbs in a single loop (series)',s=>s.series],['par','Light two bulbs side by side (parallel)',s=>s.par],
-    ['fan','Make the fan spin',s=>s.motors.some(m=>Math.abs(m.I)>.2)],['switch','Turn a bulb on and off with a switch',s=>s.switchUsed],['three','Light three bulbs at once',s=>s.bulbs.filter(b=>b.lit).length>=3]];
+    ['fan','Make the fan spin',s=>s.motors.some(m=>Math.abs(m.I)>.2)],['switch','Turn a bulb on and off with a switch',s=>s.switchUsed],['three','Light three bulbs at once',s=>s.bulbs.filter(b=>b.lit).length>=3],
+    /* design challenges: more than one part working together */
+    ['fanlight','Make a fan spin and a bulb shine at the same time',s=>s.motors.some(m=>Math.abs(m.I)>.2)&&s.bulbs.some(b=>b.lit)],
+    ['dim','Make a bulb glow softly with a resistor in its loop',s=>{const r=[...edges.values()].some(c=>c.kind==='res'&&Math.abs(c.I||0)>.01);return r&&s.bulbs.some(b=>b.lit&&b.P<1.2)}],
+    ['bright','Make a bulb shine extra bright (without popping it)',s=>s.bulbs.some(b=>b.lit&&b.P>4)],
+    ['two','Light two bulbs with two batteries',s=>s.bats.length>=2&&s.bulbs.filter(b=>b.lit).length>=2]];
   let tool='wire',edges=new Map(),sel=null,NX=8,NY=6,sp=80,ox=0,oy=0,sol=null,frame=0,done=new Set(),switchUsed=false,dots=[];
   const ui=labShell(stage,{label:'Circuit board',top:`${chips('ct',[...Object.entries(KIND).map(([k,v])=>[k,v.i+' '+v.n]),['meter','🔍 Meter'],['erase','🧽 Erase']],'wire')}<span class="sep"></span><button class="pbtn small" id="clr">🧹 Clear</button>`,
     panel:`<div id="sel"></div><div class="fx"><span class="tag">Challenges</span><div id="tasks"></div></div>

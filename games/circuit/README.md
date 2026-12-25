@@ -7,7 +7,7 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 ## How it plays
 - Parts: wire, battery, bulb, resistor, switch, fan (`motor` in code); plus meter and erase tools. Drag from dot to dot to place the chosen part, or tap one dot then a neighbour (no dragging needed).
 - Tap a selected battery or resistor again to step its value (no sliders).
-- Challenges: the starter circuit, series, parallel, three bulbs, fan and switch.
+- Challenges: the starter circuit, series, parallel, three bulbs, fan and switch; plus four design challenges (fan and bulb together, a soft glow through a resistor, an extra-bright bulb that doesn't pop, two bulbs on two batteries).
 - A meter shows voltage and current; short circuits warn; too much power pops a bulb.
 
 ## Code map
@@ -17,6 +17,7 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 - Styles in the shared `css/app.css`. Test hook: `GAMES.circuit._debug` (edges, solve, sol, setTool, place, geom).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 06 Circuit Lab)
+- **Dec 25 (not yet in the test suite):** four design challenges (`create.design`): fan + bulb together, dim bulb with a resistor (bulb power under 1.2 W), bright bulb (over 4 W, pops at 14 W), two bulbs on two batteries. Each finished challenge plays a fanfare.
 - Placing a part feeds the pet. (Dec 2026, not yet in the test suite.)
 - 💾 Keep / 📂 My makes (`js/makes.js`): saves every part on the board, per player, up to 8. (Dec 2026, not yet in the test suite.)
 - Closing the starter circuit lights the bulb; the meter agrees with Ohm's law.
@@ -54,7 +55,7 @@ Upgrades, most learning first:
 2. **Fix the broken circuit** (`think.debug`): challenges with one wrong wire to find.
 3. **Explain the flow** (`talk.explain`): a "why" button shows the current path animated with a one-sentence reason.
 4. **Younger layer** (ages 5-6): battery-bulb-wire only, with "a loop makes the light work".
-5. **Design challenges** (`create.design`): "make a fan and a light that switch separately".
+5. ~~Design challenges~~ (four added Dec 25) (`create.design`): "make a fan and a light that switch separately".
 
 "Talk about it" questions (`learn.talk`):
 - Why did the bulb go out when you opened the switch?
@@ -62,4 +63,4 @@ Upgrades, most learning first:
 - What things at home use circuits?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

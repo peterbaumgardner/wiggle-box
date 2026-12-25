@@ -16,14 +16,14 @@ app runs from any static host and offline.
 | `ui.js` | `labShell` (canvas + info panel), `compactBar` (toolbars that fold instead of wrapping), `infoDock`, `fxOverlay`, `chips`/`bindChips`, `slider`, `plane` (graph paper), `arrow`, `popMenu(anchor, html, onPick)`, `makeHint(el)`, `fmt`, `frac` |
 | `data.js` | `LETTERS` (A is for Apple 🍎), `ANIMALS`, `NUMW` (number words) |
 | `learn.js` | the learning layer: `learn.saw`, `learn.tried`, `learn.level` (adaptive difficulty), `learn.say` (spoken words through `voice.js`, on by default), `learn.played` (a light "they did something" for the pet, at most once every 6 s), `learn.talk` ("Talk about it" questions), `learn.variant` (research A/B). Skill ids and rules: `docs/LEARNING_FRAMEWORK.md` |
-| `rewards.js` | the pet (hatches, cheers and grows; drawn in SVG), loot that matches what a game teaches, the sticker book, hats and colours. Fed by `learn.saw` / `learn.tried` and `addStar()`, so games need no changes. A game may add its own sticker: `rewards.discover(id, emoji, text)` |
+| `rewards.js` | player levels (`levelOf(rec)`, `levelPart(rec)`: level n needs 15·n·(n+1) xp; a level-up gets a toast and a fanfare), tap-the-pet in the game bar, the pet (hatches, cheers and grows; drawn in SVG), loot that matches what a game teaches, the sticker book, hats and colours. Fed by `learn.saw` / `learn.tried` and `addStar()`, so games need no changes. A game may add its own sticker: `rewards.discover(id, emoji, text)` |
 | `challenges.js` | `challengeCards(host, g, {game, cards, isDone})`: a picture goal card in the corner of a sandbox (🌋 + 💧 = ❓); the game calls `hit(id)` when it happens |
 | `makes.js` | `makesBar(bar, {game, canvas, get, put})`: 💾 Keep and 📂 My makes buttons; up to 8 saved makes per player and game, with a small picture, in this browser |
 | `island.js` | the garden island (🏝️ in the sticker book): 24 squares per player where loot is planted, stacked (5 blocks make a building), watered and decorated; plants grow a step each new day |
 | `grownups.js` | the grown-ups view (hold the home ⭐ counter for two seconds): practice per area, voice and talk switches, export, reset |
 | `games.js` | `GAMES`, `SECTIONS`, `registerSections`, `registerGames`, `defineGame(key, {init})`, `loadGame(key)` |
 | `kids.js` | "Who's playing?" on the home screen, the first-run welcome, the add-a-player form, each child's own set of game tiles, bedtime. Loaded after `app.js`. |
-| `app.js` | home screen, `open(key)` / `home()`, the play session `g`, keyboard routing, `window.WiggleBox` test hook. Loaded last. |
+| `app.js` | home screen (tile medals: 1, 5 and 15 stars won in a game; ✨ on games never opened; ▶ Keep playing for the last game, per player in `wb-last-<ids>`), `open(key)` / `home()`, the play session `g`, keyboard routing, `window.WiggleBox` test hook. Loaded last. |
 
 ## The play session `g`
 
