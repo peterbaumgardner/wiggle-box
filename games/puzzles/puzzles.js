@@ -27,7 +27,7 @@ init(stage,g){
       <div class="fx"><span class="tag">How it works</span><div class="row">Each press flips a light and its four neighbors.</div></div>
       <div class="fx"><span class="tag">Clever fact</span><div class="row">Pressing twice = not pressing.</div><div class="row">on + 1 + 1 = on</div><div class="row note">So order never matters. Only which buttons you press an odd number of times.</div></div>
       <div class="fx"><span class="tag">Possible boards</span><div class="row">2<sup>${LO.n*LO.n}</sup> = <span class="num">${(2**(LO.n*LO.n)).toLocaleString('en-US')}</span></div></div>`);
-    if(on===0&&!LO.done){LO.done=true;win(stage,null,null,'Lights out!');g.later(()=>{if(mode==='lights'&&LO.done)lightsNew()},2400)}}
+    if(on===0&&!LO.done){LO.done=true;win(stage,null,null,'Lights out!',true);g.later(()=>{if(mode==='lights'&&LO.done)lightsNew()},2400)}}
   /* ---------- Binary ---------- */
   const BI={bits:Array(8).fill(0),target:0,lvl:0,done:false};
   function binNew(){const mx=BI.lvl<3?15:BI.lvl<6?63:255;BI.target=rint(1,mx);BI.bits.fill(0);BI.done=false;binary()}
@@ -58,13 +58,13 @@ init(stage,g){
       <div class="fx"><span class="tag">Rules</span><div class="row">Every row, every column and every box has 1 to ${n} exactly once.</div></div>
       <div class="fx"><span class="tag">Think like a detective</span><div class="row">Find a square where only one number can fit. Rule out, then fill in.</div></div>
       <div class="fx"><span class="tag">Every row adds to</span><div class="row">1 + 2 + … + ${n} = ${frac(`${n} × ${n+1}`,'2')} = <span class="num">${n*(n+1)/2}</span></div></div>`);
-    if(!empty&&!SU.done&&SU.grid.every((row,r)=>row.every((v,c)=>!clash(r,c)))){SU.done=true;win(stage,null,null,'Solved!');g.later(()=>{if(mode==='sudoku'&&SU.done)suNew()},2600)}}
+    if(!empty&&!SU.done&&SU.grid.every((row,r)=>row.every((v,c)=>!clash(r,c)))){SU.done=true;win(stage,null,null,'Solved!',true);g.later(()=>{if(mode==='sudoku'&&SU.done)suNew()},2600)}}
   /* ---------- events ---------- */
   pz.addEventListener('click',e=>{const t=e.target;
     const peg=t.closest('[data-peg]');if(peg&&mode==='hanoi'&&!H.done){const i=+peg.dataset.peg,p=H.pegs[i];
       if(!H.held){if(p.length){H.held={from:i};tone(500+p[p.length-1]*40,.06,'triangle')}}
       else{const fromP=H.pegs[H.held.from],d=fromP[fromP.length-1];if(i===H.held.from){H.held=null}else if(p.length&&p[p.length-1]<d){buzz();shakeEl(peg);ui.hint('A big disk cannot go on a smaller one!')}else{p.push(fromP.pop());H.moves++;H.held=null;tone(400+d*60,.1,'triangle',.15)}}
-      if(H.pegs[2].length===H.n){H.done=true;const best=H.moves===2**H.n-1;g.later(()=>{win(stage,null,null,best?'Fewest moves!':'Tower moved!');if(best)addStar()},250)}hanoi();return}
+      if(H.pegs[2].length===H.n){H.done=true;const best=H.moves===2**H.n-1;g.later(()=>{win(stage,null,null,best?'Fewest moves!':'Tower moved!',best);if(best)addStar()},250)}hanoi();return}
     const lamp=t.closest('[data-lamp]');if(lamp&&!LO.done){press(+lamp.dataset.lamp);tone(LO.b[+lamp.dataset.lamp]?800:400,.06,'square',.05);lights();return}
     const bit=t.closest('[data-bit]');if(bit&&!BI.done){const i=+bit.dataset.bit;BI.bits[i]^=1;tone(BI.bits[i]?300+(8-i)*80:200,.07,'square',.05);binary();return}
     const sc=t.closest('[data-sc]');if(sc){const[r,c]=sc.dataset.sc.split(',').map(Number);if(!SU.fixed[r][c]){SU.sel=[r,c];tone(600,.04,'sine');sudoku()}return}
