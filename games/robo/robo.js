@@ -32,7 +32,7 @@ init(stage,g){
     return LV[i%LV.length]}
   let L=LV[0];
   let li=0,map,rob,gems,prog=[],fnBody=[],target=null,run=null,frame=0,trail=[],speed=1;
-  const ui=labShell(stage,{label:'Robot world',top:`<span class="lvl" id="lv"></span><button class="pbtn go small" id="run">▶ Run</button><button class="pbtn small" id="stop">⏹ Reset</button><button class="pbtn small" id="fast">🐇 Fast</button><button class="pbtn small" id="clr">🧹 Clear code</button><button class="pbtn small" id="nx">➜ Next</button>`,
+  const ui=labShell(stage,{label:'Robot world',top:`<span class="lvl" id="lv"></span><button class="pbtn go small" id="run">▶ Run</button><button class="pbtn small" id="stop">⏹ Reset</button><button class="pbtn small" id="fast">🐇 Fast</button><button class="pbtn small" id="clr">🧹 Clear code</button><button class="pbtn small" id="bug">🐞 Fix it</button><button class="pbtn small" id="nx">➜ Next</button>`,
     panel:`<div class="keep rkeep"><div class="pal" id="pal"></div><div class="fx hot"><span class="tag">Your program</span><div id="code" class="code"></div></div><div id="fnwrap" hidden class="fx"><span class="tag">⭐ My move</span><div id="fcode" class="code"></div></div></div><div class="fx"><span class="tag">Code size</span><div class="row" id="size"></div></div>
       <div class="fx"><span class="tag">Big idea</span><div class="row" id="idea">A program is a list of steps the computer follows in order.</div></div>`});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
@@ -70,7 +70,25 @@ init(stage,g){
     if(steps.length>MAXSTEPS){steps.length=MAXSTEPS;ui.hint('That is a very long program! The robot will do the first 2,000 moves.',4000)}run={steps,i:0,t:0,done:false,did:0,cur:null};tone(660,.1,'triangle');render()});
   stage.querySelector('#stop').addEventListener('click',()=>{reset();render()});
   stage.querySelector('#fast').addEventListener('click',e=>{speed=speed===1?3:1;e.target.textContent=speed===1?'🐇 Fast':'🐢 Slow'});
-  stage.querySelector('#clr').addEventListener('click',()=>{prog=[];fnBody=[];target=null;reset();render()});
+  /* 🐞 Fix it: the robot gets a program that almost works (one block wrong, missing or extra). Run it, spot the bug, fix it. */
+  let bugMode=false;
+  function flatSolution(){const H=map.length,W=map[0].length,free=(x,y)=>y>=0&&x>=0&&y<H&&x<W&&map[y][x]!=='#';
+    let x=rob.sx,y=rob.sy,d=((rob.sd%4)+4)%4;const left=new Set();map.forEach((r,yy)=>r.forEach((c,xx)=>{if(c==='*')left.add(xx+','+yy)}));const out=[];
+    while(left.size){const prev=new Map([[x+','+y,null]]),q=[[x,y]];let goal=null;
+      while(q.length&&!goal){const[cx,cy]=q.shift();for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,k=nx+','+ny;if(!free(nx,ny)||prev.has(k))continue;prev.set(k,cx+','+cy);if(left.has(k)){goal=k;break}q.push([nx,ny])}}
+      if(!goal)return null;const path=[];for(let k=goal;k!==x+','+y;k=prev.get(k))path.unshift(k.split(',').map(Number));
+      for(const[nx,ny]of path){const want=DIRS.findIndex(([a,b])=>a===nx-x&&b===ny-y);const t=(want-d+4)%4;if(t===1)out.push('R');else if(t===3)out.push('L');else if(t===2)out.push('R','R');d=want;out.push('F');x=nx;y=ny;left.delete(x+','+y)}}
+    return out}
+  function simOK(p){const H=map.length,W=map[0].length;let x=rob.sx,y=rob.sy,d=((rob.sd%4)+4)%4;const left=new Set();map.forEach((r,yy)=>r.forEach((c,xx)=>{if(c==='*')left.add(xx+','+yy)}));
+    for(const k of p){if(k==='L')d=(d+3)%4;else if(k==='R')d=(d+1)%4;else{const nx=x+DIRS[d][0],ny=y+DIRS[d][1];if(ny<0||nx<0||ny>=H||nx>=W||map[ny][nx]==='#')return false;x=nx;y=ny;left.delete(x+','+y)}}return left.size===0}
+  function bugProgram(){const sol=flatSolution();if(!sol||sol.length<3)return null;
+    for(let t=0;t<40;t++){const p=sol.slice(),i=rint(1,p.length-1),kind=rint(0,2);
+      if(kind===0)p.splice(i,1);else if(kind===1){const j=p.findIndex((k,n)=>n>=i&&k!=='F');if(j<0)continue;p[j]=p[j]==='L'?'R':'L'}else p.splice(i,0,'F');
+      if(!simOK(p))return p}return null}
+  stage.querySelector('#bug').addEventListener('click',()=>{const p=bugProgram();if(!p){ui.hint('No bug to fix on this level. Try another level!');return}
+    prog=p;fnBody=[];target=null;bugMode=true;reset();render();tone(300,.12,'square',.06);tone(240,.14,'square',.05,.1);learn.saw('robo','think.debug','bug');
+    ui.hint('This program has one bug! Run it, watch where it goes wrong, then fix it.',5000)});
+  stage.querySelector('#clr').addEventListener('click',()=>{bugMode=false;prog=[];fnBody=[];target=null;reset();render()});
   stage.querySelector('#nx').addEventListener('click',()=>load(li+1));
   function reset(){run=null;rob.x=rob.sx;rob.y=rob.sy;rob.d=rob.sd;rob.ax=rob.x;rob.ay=rob.y;rob.ad=rob.d;gems=new Set();map.forEach((r,y)=>r.forEach((c,x)=>{if(c==='*')gems.add(x+','+y)}));trail=[]}
   function tick(){if(!run||run.done)return;run.t+=.06*speed;rob.ax=lerp(rob.ax,rob.x,.3);rob.ay=lerp(rob.ay,rob.y,.3);rob.ad=lerp(rob.ad,rob.d,.3);
@@ -81,7 +99,7 @@ init(stage,g){
       trail.push([rob.x,rob.y]);rob.x=nx;rob.y=ny;tone(300+run.i*10,.05,'triangle',.08);rob.squash=1;if(gems.delete(nx+','+ny)){run.got=(run.got||0)+1;chime(run.got);rob.joy=20;const sp=toScreen(nx,ny);burst(sp.x,sp.y,24,['#2FE0E8','#fff','#9AF7FF'],6,'star')}}
     if(!gems.size)finish()}
   function finish(){learn.played('robo','think.plan');run.done=true;run.cur=null;render();if(gems.size){ui.hint(`The program ended with ${gems.size} gem${gems.size>1?'s':''} left.`);buzz();return}
-    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par);if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par)addStar();else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
+    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);if(bugMode){bugMode=false;learn.tried('robo','think.debug',true);rewards.discover('robo.debug','🐞','Found and fixed a bug in a program');g.later(()=>ui.hint('Bug fixed! Programmers call this debugging.',3500),900)}win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par);if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par)addStar();else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
   let geo={ox:0,oy:0,cs:40};
   const toScreen=(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+geo.ox+(x+.5)*geo.cs,y:r.top+geo.oy+(y+.5)*geo.cs}};
   const hash=(x,y)=>((x*73856093)^(y*19349663))>>>0;

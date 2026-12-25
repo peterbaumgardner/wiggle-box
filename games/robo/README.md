@@ -17,6 +17,7 @@ gems.
   (setProg, go, load, gems, run, LV, li, prog, fnBody, rob).
 
 ## Done (covered by tests, `14-think-lab` › 23 Robo Code)
+- **Dec 25 (not yet in the test suite):** 🐞 Fix it: loads a program for the current level that almost works (one block missing, one turn the wrong way, or one extra step, checked to fail); run it, find the bug, fix it; a win says "Bug fixed!" with a sticker (`think.debug`). Works on every level, hand-made and made-up (the solution is found by searching the map).
 - **Dec 25 (not yet in the test suite):** 🧱↪️ sensor block ("if a wall is ahead, turn right"), checked as the robot runs, with
   two spiral levels (8 and 9, par 4: repeat inside repeat around [🧱↪️ ⬆️]); made-up levels now start at level 10. New world
   art (grass, rock blocks, glowing gems that sparkle), a robot with wheels, blinking eyes, an antenna light, a squash on each
@@ -52,7 +53,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. ~~Generated levels~~ (done Dec 2026, by level number; could use `learn.level` to skip ahead).
-2. **Find the bug** (`think.debug`): levels that start with a program that almost works.
+2. ~~Find the bug~~ (done Dec 25: 🐞 Fix it).
 3. **Turn left / right blocks** (`math.spatial`): relative turns for older children.
 4. **Teach Robo** (research #15): Robo "remembers" the child's My move and uses it in later levels.
 5. **Younger layer** (ages 4-5): two-step programs with big arrows.
