@@ -80,7 +80,7 @@ registerGames([
   /* ---- Play & Learn ---- */
   {key:'bubbles', skill:'reading.letters', pick:'little', css:true, title:'Bubble Pop', icon:'🫧', color:'var(--aqua)', age:'2+', section:'play', order:1,
    blurb:'Pop letters, numbers and animals'},
-  {key:'fireworks', skill:'math.count', pick:'little', title:'Firework Sky', icon:'🎆', color:'var(--berry)', age:'2+', section:'play', order:2,
+  {key:'fireworks', skill:'math.count', pick:'little', css:true, title:'Firework Sky', icon:'🎆', color:'var(--berry)', age:'2+', section:'play', order:2,
    blurb:'Tap for colors, shapes and counting fireworks'},
   {key:'paint', skill:'create.make', pick:'little', ripple:false, title:'Magic Paint', icon:'🎨', color:'var(--tang)', age:'2+', section:'play', order:3,
    blurb:'Paint, stamp, mix colors and color in pictures', files:['games/paint/paint-book.js'], css:true, layout:'full'},
