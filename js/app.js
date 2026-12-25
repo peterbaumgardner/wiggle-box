@@ -19,6 +19,9 @@ function notePlay(k){const a=players.active;if(a.length)for(const kid of a){cons
 function paintMedals(){document.querySelectorAll('#sections .tile').forEach(t=>{const k=t.dataset.g,n=gameStars(k),m=[1,5,15].filter(x=>n>=x).length,el=t.querySelector('.medals');
   if(el)el.innerHTML=(playsOf(k)?'':'<i class="tnew">✨</i>')+[0,1,2].map(i=>`<i class="${i<m?'on':''}">★</i>`).join('');t.classList.toggle('t-gold',m===3)})}
 paintMedals();document.addEventListener('wb-players',paintMedals);
+/* a little seasonal magic on the home screen: snow in December and January */
+{const m=new Date().getMonth();if(m===11||m===0){const sn=document.createElement('div');sn.className='snow';sn.setAttribute('aria-hidden','true');
+  sn.innerHTML=Array.from({length:22},(_,i)=>`<i style="left:${(i*4.6+Math.random()*3).toFixed(1)}%;animation-delay:${(-Math.random()*14).toFixed(1)}s;animation-duration:${(9+Math.random()*8).toFixed(1)}s;font-size:${(10+Math.random()*16).toFixed(0)}px">❄</i>`).join('');$('#home').prepend(sn)}}
 /* ▶ Keep playing: one big button back into the game this child played last */
 const againEl=document.createElement('button');againEl.className='keepgo';againEl.hidden=true;$('#sections').before(againEl);
 const lastKey=()=>'wb-last-'+(players.active.length?players.active.map(k=>k.id).sort().join('+'):'guest');
