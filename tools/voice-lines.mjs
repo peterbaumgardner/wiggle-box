@@ -64,7 +64,7 @@ const { LETTERS, ANIMALS, NUMW } = data;
 const NUM = n => n <= 10 ? NUMW[n] : ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n - 11] || String(n);
 const cap = s => s[0].toUpperCase() + s.slice(1);
 for (const [L, word] of LETTERS) {
-  add(`${L}.`); add(`${L}!`); add(`${L} is for ${word}!`); add(`Let's trace ${L}.`); add(`Find ${L}.`); add(`Try ${L}.`);
+  add(`${L}.`); add(`${L}!`); add(`${L} is for ${word}!`); add(`Let's trace ${L}.`); add(`Let's trace little ${L}.`); add(`Find ${L}.`); add(`Try ${L}.`);
   add(`Look for the letter ${L}.`); add(`I want something that starts with ${L}!`); add(`What letter starts ${word}?`);
 }
 for (let n = 0; n <= 20; n++) { add(cap(NUM(n)) + '!'); add(String(n)); }

@@ -193,7 +193,7 @@ init(stage,g){
     L.k=Math.min(dims.h*.7/140,L.w*(two?.62:.5)/100);L.ox=L.x0+L.w*(two?.5:.5)-50*L.k;L.oy=dims.h/2-70*L.k-dims.h*.02}}
   function dens(poly){const o=[];for(let i=1;i<poly.length;i++){const a=poly[i-1],b=poly[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/2));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}o.push(poly[poly.length-1]);return o}
   function load(i,L=lanes[0],quiet){const n=SETS[set].length;L.idx=(i+n)%n;L.ch=SETS[set][L.idx];L.strokes=GL[L.ch].map(dens);L.si=0;L.p=0;L.done=false;L.celebrate=0;L.rid++;L.tracing=null;L.pop=0;
-    layout();if(!quiet)say(set==='abc'?`Let's trace ${L.ch}`:set==='low'?`Let's trace little ${L.ch.toUpperCase()}`:`Let's trace the number ${NUMW[+L.ch]}`);}
+    layout();if(!quiet)say(set==='abc'?`Let's trace ${L.ch}.`:set==='low'?`Let's trace little ${L.ch.toUpperCase()}.`:`Let's trace the number ${NUMW[+L.ch]}`);}
   const toPxL=(L,q)=>[L.ox+q[0]*L.k,L.oy+q[1]*L.k],tolL=L=>Math.max(16,L.k*15);
   const laneAt=x=>two&&x>=dims.w/2?lanes[1]:lanes[0];
   function startTrace(f){learn.played('trace','motor.trace');const L=laneAt(f.x);if(L.done)return;const s=L.strokes[L.si],q=toPxL(L,s[L.p]);
