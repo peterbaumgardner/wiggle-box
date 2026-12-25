@@ -36,7 +36,8 @@ const kids=(()=>{
           :`<button class="who-skip who-tog" data-p="together">👫 Together</button>`}</div>`:''}</div>`;
       filter();return}
     box.innerHTML=`<div class="who-bar">${A.map(k=>`<button class="who-me" data-book="${k.id}" aria-label="${esc(k.name)}'s pet and stickers" style="--kc:${k.color}">
-        <span class="who-pet">${rewards.petSVG(k,players.rec(k),{sleep:players.isBedtime()})}</span>${face(k)}<b>${esc(k.name)}</b></button>`).join('')}
+        <span class="who-pet">${rewards.petSVG(k,players.rec(k),{sleep:players.isBedtime()})}</span>${face(k)}<b>${esc(k.name)}</b>
+        <span class="who-lv" aria-label="Level ${rewards.levelOf(players.rec(k))}"><i>${rewards.levelOf(players.rec(k))}</i><u><s style="width:${Math.round(rewards.levelPart(players.rec(k))*100)}%"></s></u></span></button>`).join('')}
       <button class="back who-switch" data-p="switch" aria-label="Change player">👥</button></div>`;
     filter()}
 

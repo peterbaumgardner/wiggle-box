@@ -118,6 +118,7 @@ init(stage,g){
     ctx.restore();
     if(rob.dizzy){for(let k=0;k<3;k++){const a=frame*.15+k*2.1;ctx.font=`${Math.round(cs*.22)}px serif`;ctx.textAlign='center';ctx.fillText('⭐',cx+Math.cos(a)*cs*.35,cy-cs*.45+Math.sin(a)*cs*.12)}}}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
+  g.hint=()=>panel.querySelector('[data-add="F"]');
   load(0);g.loop(()=>{frame++;tick();draw()});
   /* keyboard: arrows add moves, R adds a repeat, Enter runs, Backspace removes the last block */
   g.key(e=>{if(run&&!run.done&&e.key!=='Enter')return false;const add=k=>{const b=panel.querySelector(`[data-add="${k}"]`);if(b){b.click();return true}return false};

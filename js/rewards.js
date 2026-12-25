@@ -14,6 +14,8 @@ const rewards=(()=>{
   const stageOf=r=>!r.pet.born?0:1+STAGES.filter(x=>r.xp>=x).length;
   const HATS=[['bow','🎀',2],['cap','🧢',4],['flower','🌸',6],['party','🥳',8],['tophat','🎩',10],['crown','👑',14],['star','🌟',18],['grad','🎓',24]];
   const COLOURS=[['#FF8A2B',0],['#3E67F0',0],['#24C786',10],['#9A5BFF',25],['#FF4F7B',50],['#18BFD6',80],['#FFC83D',120],['#8B5A2B',200]];
+  /* the player's level: every bit of play adds up, forever. Level n needs 15·n·(n+1) xp in all (30, 90, 180, 300...). */
+  const xpFor=n=>15*n*(n+1),levelOf=r=>{let n=0;while(r.xp>=xpFor(n+1))n++;return n+1},levelPart=r=>{const n=levelOf(r)-1,a=xpFor(n),b=xpFor(n+1);return(r.xp-a)/(b-a)};
   const stickerCount=r=>Object.keys(r.stickers).length;
   const hatsFor=r=>HATS.filter(h=>stickerCount(r)>=h[2]);
   const coloursFor=r=>COLOURS.filter(c=>r.stars>=c[1]);
@@ -152,7 +154,8 @@ const rewards=(()=>{
       const m=Math.floor(Date.now()/60000),q=xpMin.get(kid.id);const used=q&&q[0]===m?q[1]:0,gain=Math.max(0,Math.min(xp,30-used));xpMin.set(kid.id,[m,used+gain]);
       if(!r.pet.born){r.pet.born=Date.now();r.pet.kind=Math.floor(Math.random()*4);redraw=true;
         toast(petSVG(kid,r),`${esc(kid.name)}'s egg hatched!`);burst(innerWidth-60,40,50)}
-      r.xp+=gain;const after=stageOf(r);
+      const lv0=levelOf(r);r.xp+=gain;const after=stageOf(r);
+      if(levelOf(r)>lv0){redraw=true;toast(`<span class="wbtoast-lv">${levelOf(r)}</span>`,`${esc(kid.name)} is now level ${levelOf(r)}!`,false);learn.say('Level up!');setTimeout(()=>{try{fanfare()}catch(e){}party()},300)}
       if(after>before&&before>0){redraw=true;toast(petSVG(kid,r),`${esc(kid.name)}'s pet grew bigger!`);party()}
       /* loot: a surprise now and then, never a box to open or pay for */
       let loot='';const now=Date.now(),last=lastLoot.get(kid.id)||0;
@@ -200,7 +203,7 @@ const rewards=(()=>{
     el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
     el.querySelector('.book-x').focus({preventScroll:true})}
 
-  return{learned,star,discover,petSVG,stageOf,openBook,toast,ITEMS,STICKERS,HATS,COLOURS,
+  return{levelOf,levelPart,learned,star,discover,petSVG,stageOf,openBook,toast,ITEMS,STICKERS,HATS,COLOURS,
     enter(k){game=k;drawBar()},leave(){game=null},
     sleepy(on){sleepy=!!on;drawBar()},redraw:drawBar};
 })();

@@ -742,3 +742,10 @@ button:not(:disabled):active{transition:transform .06s}
 .keepgo-t small{font-weight:900;font-size:15px}
 .keepgo-t b{font-family:var(--font-display);font-weight:800;font-size:clamp(22px,3vw,30px)}
 @keyframes keepIn{0%{opacity:0;transform:translateX(-30px) scale(.9)}}
+/* the player's level on the home screen: a number in a star and a bar that fills as they play */
+.who-lv{display:flex;align-items:center;gap:6px}
+.who-lv i{font-style:normal;font-family:var(--font-display);font-weight:800;font-size:16px;line-height:1;width:34px;height:34px;display:grid;place-items:center;
+  background:var(--sun);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.who-lv u{display:block;width:64px;height:10px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;text-decoration:none}
+.who-lv s{display:block;height:100%;background:linear-gradient(90deg,#24C786,#FFC83D);text-decoration:none}
+.wbtoast-lv{display:grid;place-items:center;width:1.6em;height:1.6em;font-family:var(--font-display);font-weight:800;background:var(--sun);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
