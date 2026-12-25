@@ -15,6 +15,7 @@ height and flight time.
   time. Styles in the shared `css/app.css`. Test hook: `GAMES.cannon._debug` (target, wall, set, fire, range, hmax, tof).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 04 Cannon Launch)
+- **Dec 25 (not yet in the test suite):** 🚩 Guess: tap the button, then the ground, to plant a flag where you think the ball will land; after the shot the hint says how far off the guess was (within 3 m is a great guess, with a chime; three great guesses earn a sticker) (`think.predict`).
 - **Dec 25 (not yet in the test suite):** from level 10 the challenge changes every level: a castle up on a cliff, a balloon
   that drifts side to side, a balloon behind a wall. A hit plays a fanfare.
 - Every shot feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
@@ -47,7 +48,7 @@ What it teaches now:
 - Projectile motion with live formulas for range, height and time on several planets; aiming by drag; endless levels.
 
 Upgrades, most learning first:
-1. **Estimate first** (`think.predict`, `math.measure`): before firing, drag a flag to where you think it will land; the gap is shown in metres.
+1. ~~Estimate first~~ (done Dec 25: 🚩 Guess flag).
 2. **Adaptive levels** (`learn.level`): wall height and target distance grow with success instead of the fixed three kinds.
 3. **Angle words and a protractor** (`math.geometry`): the angle shown on a protractor arc while aiming.
 4. **Younger layer** (ages 5-6): no formulas, just "more power" / "higher" words and a picture target.

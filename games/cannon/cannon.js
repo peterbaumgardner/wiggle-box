@@ -7,7 +7,7 @@ init(stage,g){
   let th=45,v=20,gi=0,grav=9.8,lvl=0,target=null,wall=null,shot=null,trails=[],showPath=true,frame=0,dragA=null,boom=[];
   const RED='#E8384F',BLUE='#2F6FE0',GRN='#1FA463',PUR='#9A5BFF',ORG='#FF8A2B';
   const ui=labShell(stage,{label:'Cannon range',top:`<button class="pbtn small" id="plm">🌍 Earth <span class="caret">▾</span></button><span class="sep"></span><span class="lvl" id="lv"></span>
-    <button class="pbtn go small" id="fire">💥 Fire!</button><button class="pbtn small" id="path">👁️ Path: on</button><button class="pbtn small" id="skip">➜ Next</button>`,
+    <button class="pbtn go small" id="fire">💥 Fire!</button><button class="pbtn small" id="guess">🚩 Guess</button><button class="pbtn small" id="path">👁️ Path: on</button><button class="pbtn small" id="skip">➜ Next</button>`,
     panel:`<div id="info"></div>`});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
   const rad=d=>d*Math.PI/180;
@@ -35,15 +35,21 @@ init(stage,g){
   function syncSl(){}
   function fire(){learn.played('cannon','think.predict');if(shot&&!shot.done)return;shot={t:0,x:0,y:0,done:false,th,v,pts:[]};noise(.6,200,.5,.5,0,60,'lowpass');tone(90,.4,'sine',.4,0,40)}
   stage.querySelector('#fire').addEventListener('click',fire);
+  /* 🚩 Guess first: tap the ground where you think the ball will land, then aim and fire; the gap is measured in metres */
+  let guessMode=false,guessX=null,goodGuesses=0;
+  stage.querySelector('#guess').addEventListener('click',e=>{guessMode=!guessMode;e.currentTarget.classList.toggle('on',guessMode);tone(620,.07,'triangle');if(guessMode)ui.hint('Tap the ground where you think the ball will land.',3500)});
+  function judgeGuess(x){if(guessX==null)return '';const off=Math.abs(x-guessX),g0=guessX;guessX=null;learn.tried('cannon','think.predict',off<=3);
+    if(off<=3){chime(7);goodGuesses++;if(goodGuesses===3)rewards.discover('cannon.guess','🚩','Guessed where the ball would land, three times');return ` You guessed ${fmt(g0,0)} m: only ${fmt(off,1)} m off. Great guess!`}
+    return ` You guessed ${fmt(g0,0)} m: ${fmt(off,1)} m ${x>g0?'short':'too far'}.`}
   stage.querySelector('#path').addEventListener('click',e=>{showPath=!showPath;e.target.textContent=`👁️ Path: ${showPath?'on':'off'}`;if(!showPath)ui.hint('Use the formula to aim. Hit it with the path hidden for a bonus star!')});
   stage.querySelector('#skip').addEventListener('click',()=>{lvl++;newLevel()});
   /* ---------- view: meters to pixels ---------- */
   let M;function view(){const W=dims.w,H=dims.h,span=Math.max(80,(target?target.x:50)+15,range()+10),sc=Math.max(1,Math.min((W-60)/span,(H-60)/Math.max(30,span*.55)));M={sc,ox:40,oy:H-34,X:x=>40+x*sc,Y:y=>H-34-y*sc,IX:px=>(px-40)/sc,IY:py=>(H-34-py)/sc}}
   /* Aim with your finger: drag anywhere. The cannon points at your finger and the farther you pull, the faster the shot. Let go to fire. A quick tap just fires. */
-  fingers(cv,{down(f){f.data.x0=f.x;f.data.y0=f.y},
-    move(f){if(!dragA&&Math.hypot(f.x-f.data.x0,f.y-f.data.y0)<12)return;dragA=true;const dx=Math.max(1,f.x-M.X(0)),dy=M.Y(0)-f.y,reach=Math.min(dims.w,dims.h*1.6)*.55;
+  fingers(cv,{down(f){f.data.x0=f.x;f.data.y0=f.y;if(guessMode&&M){f.data.guess=true;guessMode=false;stage.querySelector('#guess').classList.remove('on');guessX=clamp(Math.round(M.IX(f.x)),1,500);plink();ui.hint(`Your flag is at ${guessX} m. Now aim and fire!`,3000)}},
+    move(f){if(f.data.guess)return;if(!dragA&&Math.hypot(f.x-f.data.x0,f.y-f.data.y0)<12)return;dragA=true;const dx=Math.max(1,f.x-M.X(0)),dy=M.Y(0)-f.y,reach=Math.min(dims.w,dims.h*1.6)*.55;
       const nth=clamp(Math.round(Math.atan2(dy,dx)*180/Math.PI),5,85),nv=clamp(Math.round(Math.hypot(dx,dy)/reach*40*2)/2,5,40);if(nth!==th)tone(200+nth*6,.03,'sine',.04);th=nth;v=nv;info()},
-    up(){if(dragA){dragA=null;fire()}else fire()}});
+    up(f){if(f.data.guess)return;if(dragA){dragA=null;fire()}else fire()}});
   /* The ball's position is the exact formula at each moment. Collisions are checked every 4 ms of flight time,
      so a fast ball on a slow screen can no longer skip through the wall or the target between frames. */
   function step(dt){if(target&&target.drift&&!target.hit)target.x=target.x0+Math.sin(frame*.012)*target.drift;if(!shot||shot.done)return;const s=shot,r=rad(s.th),T1=s.t+dt*1.4;let hitT=false,hitW=false;
@@ -54,8 +60,9 @@ init(stage,g){
     if(frame%3===0)info();
     if(hitT||hitW||s.y<0){s.done=true;if(s.y<0){s.y=0;s.x=s.v*s.v*Math.sin(2*r)/grav}trails.push(s);if(trails.length>5)trails.shift();
       for(let i=0;i<30;i++){const a=Math.random()*6.28,sp=Math.random()*5;boom.push({x:M.X(s.x),y:M.Y(s.y),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,l:1,c:hitT?pick(['#FFC83D','#FF4F7B','#FF8A2B']):'#C9B48A'})}
+      const gl=judgeGuess(s.x);if(gl&&hitT)ui.hint(gl.trim(),3500);
       if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!',true);if(!showPath)addStar();lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
-      else{noise(.3,300,1,.2);ui.hint(hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${target.x} m.`,3500)}info()}}
+      else{noise(.3,300,1,.2);ui.hint((hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${target.x} m.`)+gl,4500)}info()}}
   function draw(){const W=dims.w,H=dims.h;view();ctx.setTransform(dims.d,0,0,dims.d,0,0);
     const sky=ctx.createLinearGradient(0,0,0,H),bgs={earth:['#9FD8FF','#E8F7FF'],moon:['#14102E','#3B3770'],mars:['#E39A6B','#F7D3B5'],jup:['#C98B4F','#F4D9B0']}[PLANETS[gi][0]];
     sky.addColorStop(0,bgs[0]);sky.addColorStop(1,bgs[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -77,6 +84,10 @@ init(stage,g){
         for(let k=-1;k<=1;k+=2){ctx.fillRect(x+k*R*.66-R*.3,y-R*2.1,R*.6,R*.5);ctx.strokeRect(x+k*R*.66-R*.3,y-R*2.1,R*.6,R*.5)}ctx.fillStyle='#FFC83D';ctx.beginPath();ctx.moveTo(x,y-R*2.6);ctx.lineTo(x+R*.7,y-R*2.35);ctx.lineTo(x,y-R*2.1);ctx.fill();ctx.strokeStyle='#1D1842';ctx.beginPath();ctx.moveTo(x,y-R*1.6);ctx.lineTo(x,y-R*2.6);ctx.stroke()}}
       else if(!target.hit){ctx.strokeStyle='#1D1842';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y+R);ctx.lineTo(x+Math.sin(frame*.05)*4,y+R*3);ctx.stroke();ctx.fillStyle='#FF4F7B';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,R,R*1.15,0,0,7);ctx.fill();ctx.stroke()}
       ctx.fillStyle='#1D1842';ctx.font='900 12px Nunito';ctx.fillText(target.kind==='balloon'?`(${target.x} m, ${target.y} m)`:`${target.x} m`,x,M.Y(target.y)+(target.kind==='balloon'?-R*1.5:18))}
+    // guess flag
+    if(guessX!=null){const fx=M.X(guessX),fy=M.Y(0);ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy-34);ctx.stroke();
+      ctx.fillStyle='#FF4F5E';ctx.beginPath();ctx.moveTo(fx,fy-34);ctx.lineTo(fx+20,fy-28);ctx.lineTo(fx,fy-21);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#1D1842';ctx.font='900 12px Nunito';ctx.textAlign='center';ctx.fillText(`${guessX} m?`,fx,fy-40)}
     // cannon
     const cx=M.X(0),cy=M.Y(0),r=rad(th);ctx.save();ctx.translate(cx,cy-6);ctx.rotate(-r);ctx.fillStyle='#2A2550';ctx.beginPath();ctx.roundRect(-6,-11,56,22,8);ctx.fill();ctx.restore();
     ctx.fillStyle='#8B5A2B';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy-6,16,0,7);ctx.fill();ctx.stroke();
