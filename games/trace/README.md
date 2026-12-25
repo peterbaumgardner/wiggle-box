@@ -15,6 +15,7 @@ activities: discover, find, match and simple words.
   check. Styles in the shared `css/app.css`. Test hook: `GAMES.trace._debug` (state, toPx, strokes, literacy, tol, SETS).
 
 ## Done (covered by tests)
+- **Dec 25 (not yet in the test suite):** 🔡 abc: all 26 lower-case letters with the same tracing engine, drawn on writing lines (top line, dashed middle line, baseline, tail line) so tall letters, small letters and tails sit where they do in books; each says its capital and word ("A is for…"); sticker for tracing z (`reading.letters`).
 - **Dec 25 (not yet in the test suite):** 👫 Two: the board splits into two lanes, each child traces their own letter at the
   same time (per-lane stroke state, `_debug.lanes`); a ladybug walks the line from the start dot and a flower waits at the
   end; strokes paint as rainbow ribbons; each finished line chimes up a scale with a star burst; a finished letter wobbles,
@@ -55,7 +56,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Letter sounds** (`reading.sounds`): with voice on, every letter says its sound and a word that starts with it; Find mode can ask for a sound instead of a name.
-2. **Lower-case letters** (`reading.letters`): the most common letters in books are lower case; add a–z with the same tracing engine.
+2. ~~Lower-case letters~~ (done Dec 25: 🔡 abc set).
 3. **Two tracers** (rule 9): a two-child mode with two letters side by side (today one finger takes over the other).
 4. **Adaptive tolerance** (`motor.precision`): `learn.level('motor.trace')` narrows the path as tracing becomes steady.
 5. **Own name** (`reading.letters`): trace the letters of a name typed by a grown-up in the grown-ups view.

@@ -5,6 +5,33 @@ defineGame('trace',{
 init(stage,g){
   const arc=(cx,cy,rx,ry,a0,a1)=>{const n=Math.max(8,Math.ceil(Math.abs(a1-a0)/7)),o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry])}return o};
   const GL={
+    /* lower case: tall parts start at 0, the small letters sit between the dashed line (55) and the baseline (110); tails go to 140 */
+    a:[arc(45,83,27,28,-20,-380),[[72,55],[72,110]]],
+    b:[[[20,0],[20,110]],arc(46,83,26,27,180,540)],
+    c:[arc(50,83,28,28,-35,-325)],
+    d:[arc(45,83,27,28,-20,-380),[[72,0],[72,110]]],
+    e:[[[22,83],[78,83],...arc(50,83,28,28,0,-320)]],
+    f:[[...arc(54,22,18,20,-20,-180),[36,110]],[[18,56],[62,56]]],
+    g:[arc(45,80,26,25,-20,-380),[[71,55],[71,122],...arc(48,122,23,18,0,160)]],
+    h:[[[20,0],[20,110]],[[20,82],...arc(46,82,26,24,180,360),[72,110]]],
+    i:[[[50,55],[50,110]],[[50,26],[50,38]]],
+    j:[[[58,55],[58,122],...arc(38,122,20,18,0,160)],[[58,26],[58,38]]],
+    k:[[[20,0],[20,110]],[[68,55],[20,90]],[[38,78],[72,110]]],
+    l:[[[50,0],[50,110]]],
+    m:[[[12,55],[12,110]],[[12,74],...arc(31,74,19,17,180,360),[50,110]],[[50,74],...arc(69,74,19,17,180,360),[88,110]]],
+    n:[[[18,55],[18,110]],[[18,80],...arc(45,80,27,23,180,360),[72,110]]],
+    o:[arc(50,83,28,28,-90,-450)],
+    p:[[[20,55],[20,140]],arc(46,83,26,27,180,540)],
+    q:[arc(45,83,27,28,-20,-380),[[72,55],[72,140]]],
+    r:[[[22,55],[22,110]],[[22,82],...arc(48,82,26,22,180,300)]],
+    s:[[...arc(50,69,22,14,-20,-270),...arc(50,96,24,14,-90,140)]],
+    t:[[[45,18],[45,110]],[[24,56],[68,56]]],
+    u:[[[20,55],[20,84],...arc(46,84,26,26,180,0),[72,55]],[[72,55],[72,110]]],
+    v:[[[18,55],[50,110],[82,55]]],
+    w:[[[8,55],[29,110],[50,70],[71,110],[92,55]]],
+    x:[[[20,55],[80,110]],[[80,55],[20,110]]],
+    y:[[[18,55],[50,110]],[[82,55],[34,140]]],
+    z:[[[20,55],[80,55],[20,110],[80,110]]],
     A:[[[50,0],[8,140]],[[50,0],[92,140]],[[24,92],[76,92]]],
     B:[[[15,0],[15,140]],[[15,0],[50,0],...arc(50,35,32,35,-90,90),[15,70]],[[15,70],[55,70],...arc(55,105,33,35,-90,90),[15,140]]],
     C:[arc(58,70,46,68,-40,-320)],
@@ -41,7 +68,7 @@ init(stage,g){
     7:[[[12,0],[88,0],[38,140]]],
     8:[[...arc(50,35,30,35,90,-270),...arc(50,105,35,35,-90,270)]],
     9:[[...arc(50,40,34,38,0,-360),[84,40],[80,140]]]};
-  const SETS={abc:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),num:'0123456789'.split('')};
+  const SETS={abc:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),low:'abcdefghijklmnopqrstuvwxyz'.split(''),num:'0123456789'.split('')};
   const PAINTS=['#FF4F7B','#FF8A2B','#FFC83D','#24C786','#18BFD6','#3E67F0','#9A5BFF'];
   stage.innerHTML=`<div class="simwrap"><style>
   .abc-play{position:absolute;inset:0;overflow:auto;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(9px,2vh,18px);padding:clamp(10px,2.5vw,22px);background:radial-gradient(circle at 50% 28%,#fff3cf,#fdfbf4 78%);text-align:center}
@@ -66,7 +93,7 @@ init(stage,g){
       <button class="opt" data-mode="match">🧩 Match</button>
       <button class="opt" data-mode="words">🐱 Words</button>
       <button class="opt" id="abc-voice" aria-pressed="true">🔊 Voice</button>
-    </div><div class="drow" id="abc-trace-controls"><button class="opt on" data-set="abc"><span class="oe">🔤</span>ABC</button><button class="opt" data-set="num"><span class="oe">🔢</span>123</button><span class="sep"></span>
+    </div><div class="drow" id="abc-trace-controls"><button class="opt on" data-set="abc"><span class="oe">🔤</span>ABC</button><button class="opt" data-set="low"><span class="oe">🔡</span>abc</button><button class="opt" data-set="num"><span class="oe">🔢</span>123</button><span class="sep"></span>
       <button class="tool" id="prev"><span class="ti">◀️</span>Back</button><button class="tool" id="again"><span class="ti">🔁</span>Again</button><button class="tool" id="next"><span class="ti">▶️</span>Next</button><button class="tool" id="two" aria-pressed="false"><span class="ti">👫</span>Two</button>
       <span class="otext">Start at the green dot and follow the arrows.</span></div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
@@ -166,7 +193,7 @@ init(stage,g){
     L.k=Math.min(dims.h*.7/140,L.w*(two?.62:.5)/100);L.ox=L.x0+L.w*(two?.5:.5)-50*L.k;L.oy=dims.h/2-70*L.k-dims.h*.02}}
   function dens(poly){const o=[];for(let i=1;i<poly.length;i++){const a=poly[i-1],b=poly[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/2));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}o.push(poly[poly.length-1]);return o}
   function load(i,L=lanes[0],quiet){const n=SETS[set].length;L.idx=(i+n)%n;L.ch=SETS[set][L.idx];L.strokes=GL[L.ch].map(dens);L.si=0;L.p=0;L.done=false;L.celebrate=0;L.rid++;L.tracing=null;L.pop=0;
-    layout();if(!quiet)say(set==='abc'?`Let's trace ${L.ch}`:`Let's trace the number ${NUMW[+L.ch]}`);}
+    layout();if(!quiet)say(set==='abc'?`Let's trace ${L.ch}`:set==='low'?`Let's trace little ${L.ch.toUpperCase()}`:`Let's trace the number ${NUMW[+L.ch]}`);}
   const toPxL=(L,q)=>[L.ox+q[0]*L.k,L.oy+q[1]*L.k],tolL=L=>Math.max(16,L.k*15);
   const laneAt=x=>two&&x>=dims.w/2?lanes[1]:lanes[0];
   function startTrace(f){learn.played('trace','motor.trace');const L=laneAt(f.x);if(L.done)return;const s=L.strokes[L.si],q=toPxL(L,s[L.p]);
@@ -182,8 +209,8 @@ init(stage,g){
     L.tracing=null;L.si++;L.p=0;chime(L.si+1);burst(r.left+e[0],r.top+e[1],18,[PAINTS[(L.si-1)%PAINTS.length],'#fff','#FFC83D'],5,'star');
     if(L.si>=L.strokes.length){L.done=true;finish(L)}else{hint(`Great! Now line ${L.si+1}.`,1600)}}
   function finish(L){L.celebrate=1;addStar();cheer();const r=cv.getBoundingClientRect();burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,70);burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,16,['#fff','#FFE27A'],3,'glow');
-    if(set==='abc'){const X=LETTERS.find(l=>l[0]===L.ch);say(`${L.ch}! ${L.ch} is for ${X[1]}!`)}else say(`${NUMW[+L.ch]}! You traced ${NUMW[+L.ch]}!`);
-    learn.saw('trace',set==='abc'?'reading.letters':'math.count',L.ch);
+    if(set!=='num'){const U=L.ch.toUpperCase(),X=LETTERS.find(l=>l[0]===U);say(`${U}! ${U} is for ${X[1]}!`);if(set==='low'&&L.idx===25)rewards.discover('trace.low','🔡','Traced every little letter from a to z')}else say(`${NUMW[+L.ch]}! You traced ${NUMW[+L.ch]}!`);
+    learn.saw('trace',set!=='num'?'reading.letters':'math.count',L.ch);
     const my=L.rid;g.later(()=>{if(g.alive&&L.done&&my===L.rid)load(L.idx+(two?2:1),L)},3800)}
   fingers(cv,{down(f){startTrace(f)},move(f){follow(f)},up(f){const L=lanes.find(l=>l.tracing===f.id);if(L)L.tracing=null}});
   traceControls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=lanes[0];
@@ -196,6 +223,7 @@ init(stage,g){
     const sc=L.celebrate?1+Math.sin(Math.min(L.celebrate,30)/30*Math.PI)*.1:1;if(L.celebrate)L.celebrate++;
     ctx.save();ctx.translate(cxL,cyL);ctx.scale(sc,sc);if(L.celebrate)ctx.rotate(Math.sin(L.celebrate*.25)*.06*Math.max(0,1-L.celebrate/60));ctx.translate(-cxL,-cyL);
     ctx.lineCap='round';ctx.lineJoin='round';
+    if(set==='low'){ctx.save();ctx.strokeStyle='rgba(29,24,66,.18)';ctx.lineWidth=2;for(const [y,d] of [[0,0],[55,1],[110,0],[140,0]]){ctx.setLineDash(d?[10,10]:[]);ctx.beginPath();ctx.moveTo(ox-20*k,oy+y*k);ctx.lineTo(ox+120*k,oy+y*k);ctx.stroke()}ctx.restore()}
     // guide: a soft groove, then the dotted centre line
     for(const s of L.strokes){polyPath(L,s,1e9);ctx.strokeStyle='#E4E7FA';ctx.lineWidth=tol*1.9;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=tol*.5;ctx.stroke()}
     for(const s of L.strokes){polyPath(L,s,1e9);ctx.strokeStyle='rgba(29,24,66,.28)';ctx.lineWidth=3;ctx.setLineDash([2,10]);ctx.stroke();ctx.setLineDash([])}
@@ -215,7 +243,7 @@ init(stage,g){
       ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(tol*.6)}px Nunito,system-ui,sans-serif`;ctx.fillText(L.si+1,q[0]+tol*.8,q[1]-tol*.8)}
     ctx.restore();
     // picture helper: beside the letter, or (when done) it hops up over the letter
-    const X=set==='abc'?LETTERS.find(l=>l[0]===L.ch):null;ctx.textAlign='center';ctx.textBaseline='middle';
+    const X=set!=='num'?LETTERS.find(l=>l[0]===L.ch.toUpperCase()):null;ctx.textAlign='center';ctx.textBaseline='middle';
     const side=two?L.x0+L.w-(L.w-100*k)/4:ox+100*k+(L.x0+L.w-(ox+100*k))/2,hop=L.done?Math.max(0,Math.sin(Math.min(L.celebrate,60)/60*Math.PI))*k*30:0;
     if(X){ctx.font=`${Math.round(k*(two?24:34)*(L.done?1.3:1))}px serif`;ctx.fillText(X[2],L.done?cxL+k*(two?0:70):side,cyL-hop-(L.done&&two?k*80:0));ctx.font=`900 ${Math.round(k*11)}px Nunito,system-ui,sans-serif`;ctx.fillStyle='#1D1842';if(!two)ctx.fillText(X[1],L.done?cxL+k*70:side,cyL+k*30-hop)}
     else if(!two){const n=+L.ch,sd=W-(ox+100*k),cell=Math.min(k*15,sd/5.6),cx0=ox+100*k+sd/2;ctx.font=`${Math.round(cell*.9)}px serif`;for(let i=0;i<n;i++){const col=i%5,row=(i/5)|0;ctx.fillText('⭐',cx0+(col-2)*cell,cyL+(row-.5)*cell*1.15-(L.done?Math.sin((frame+i*6)*.2)*4:0))}}
@@ -240,7 +268,7 @@ init(stage,g){
   g.key(e=>{const L=lanes[0];if(mode!=='trace'){if(/^[a-z]$/i.test(e.key)){const b=[...play.querySelectorAll('[data-choice]')].find(x=>x.dataset.choice===e.key.toUpperCase());if(b){selectLetter(b.dataset.choice,b);return true}}return false}if(e.key==='ArrowRight'){load(L.idx+1);return true}if(e.key==='ArrowLeft'){load(L.idx-1);return true}
     if((e.key===' '||e.key==='Enter')&&!L.done){const s=L.strokes[L.si];L.p=Math.min(s.length-1,L.p+6);const q=toPxL(L,s[L.p]);trail.push({x:q[0],y:q[1],l:1});tone(400+L.si*90+L.p*2,.05,'triangle',.06);
       if(L.p>=s.length-3)strokeDone(L);return true}
-    if(/^[a-z0-9]$/i.test(e.key)){const c=e.key.toUpperCase(),inSet=SETS[set].indexOf(c);if(inSet<0){set=set==='abc'?'num':'abc';stage.querySelectorAll('[data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set===set))}load(SETS[set].indexOf(c));return true}return false});
+    if(/^[a-z0-9]$/i.test(e.key)){const c=set==='low'&&/[a-z]/i.test(e.key)?e.key.toLowerCase():e.key.toUpperCase(),inSet=SETS[set].indexOf(c);if(inSet<0){set=set!=='num'?'num':'abc';stage.querySelectorAll('[data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set===set))}load(SETS[set].indexOf(c));return true}return false});
   load(0);g.loop(()=>{frame++;draw()});
   g.hint=()=>{if(mode!=='trace')return play.querySelector('[data-choice]');const L=lanes[0];if(L.done)return null;const r=cv.getBoundingClientRect(),s=L.strokes[L.si],a=toPxL(L,s[L.p]),b=toPxL(L,s[Math.min(s.length-1,L.p+40)]);return{from:{x:r.left+a[0],y:r.top+a[1]},to:{x:r.left+b[0],y:r.top+b[1]}}};
   GAMES.trace._debug={get state(){const L=lanes[0];return{ch:L.ch,si:L.si,p:L.p,done:L.done,n:L.strokes.map(s=>s.length)}},toPx:q=>toPxL(lanes[0],q),get strokes(){return lanes[0].strokes},get literacy(){return {mode,goal,successes,solved,tries,wordRound}},tol:()=>tolL(lanes[0]),SETS,lanes,get two(){return two}};
