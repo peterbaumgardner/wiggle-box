@@ -14,6 +14,7 @@ find the GCD and LCM of pairs.
   (setMode, dead, tree, pair, PAIRS, crowned).
 
 ## Done (covered by tests, `14-think-lab` › 21 Prime Garden)
+- **Dec 25:** 🔁 in GCD/LCM now makes a new pair half the time (a shared factor times two different numbers, both under 100).
 - Every sieve check feeds the pet. (Dec 2026, not yet in the test suite.)
 - Sieve leaves exactly the 25 primes up to 100.
 - Tapping 1, a wilted number or a composite first all behave sensibly.
@@ -27,7 +28,7 @@ Tap-based on a shared board.
 - A mode switch mid-sieve kept wilting; the common-factor pair could repeat: both fixed.
 
 ## Not done / known gaps
-- The sieve stops at 100; the GCD/LCM pairs are a fixed list of twelve.
+- The sieve stops at 100; the GCD/LCM pairs are twelve hand-picked ones plus made-up pairs under 100.
 
 ## Keep it this way
 - Animated wilting steps are tied to the mode; keep them stopping on a mode switch.
@@ -53,4 +54,4 @@ Upgrades, most learning first:
 - Is 1 a prime? Why or why not?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

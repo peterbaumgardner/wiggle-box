@@ -38,6 +38,9 @@ init(stage,g){
     const opts=[];for(let d=2;d*d<=t.v;d++)if(t.v%d===0)opts.push(d);
     gd.querySelector('#splits').innerHTML=`<span class="note">Split ${t.v} into:</span>`+opts.map(d=>`<button class="opt" data-split="${b.dataset.p}:${d}">${d} × ${t.v/d}</button>`).join('');tone(600,.07,'triangle')});
   /* ---------- GCD / LCM ---------- */
+  /* after the twelve hand-picked pairs, new pairs are made: a shared factor times two different small numbers, so the
+     GCD is never 1 and both numbers stay under 100 */
+  const newPair=()=>{let a,b;do{const g0=pick([2,3,4,5,6,7,8,9,10,12]),x=rint(2,9),y=rint(2,9);a=g0*x;b=g0*y}while(a===b||a>99||b>99);return a<b?[a,b]:[b,a]};
   const PAIRS=[[12,18],[8,12],[6,10],[15,20],[24,36],[9,12],[14,21],[18,30],[16,24],[20,30],[12,30],[45,60]];
   function vennHTML(){const[a,b]=pair,fa=pf(a),fb=pf(b),common=[],ra=fa.slice(),rb=fb.slice();
     for(let i=ra.length-1;i>=0;i--){const j=rb.indexOf(ra[i]);if(j>=0){common.push(ra[i]);rb.splice(j,1);ra.splice(i,1)}}
@@ -54,7 +57,7 @@ init(stage,g){
   function setMode(m){mode=m;done=false;rid++;busy=false;if(m==='sieve'){dead.clear();crowned.clear();sieveHTML();ui.hint('Tap 2 to wilt all the numbers you get counting by 2!',4500)}
     if(m==='tree'){newTree();ui.hint('Tap the top number to split it!',3500)}if(m==='venn'){vennHTML()}}
   bindChips(ui.top,'pm',setMode);
-  stage.querySelector('#again').addEventListener('click',()=>{if(mode==='venn'){pair=pick(PAIRS.filter(p=>p[0]!==pair[0]||p[1]!==pair[1]));vennHTML()}else setMode(mode);tone(500,.08,'triangle')});
+  stage.querySelector('#again').addEventListener('click',()=>{if(mode==='venn'){pair=Math.random()<.5?pick(PAIRS.filter(p=>p[0]!==pair[0]||p[1]!==pair[1])):newPair();vennHTML()}else setMode(mode);tone(500,.08,'triangle')});
   setMode('sieve');
   let typed='';
   g.key(e=>{const k=e.key;if(/^[1-3]$/.test(k)&&e.altKey)return false;

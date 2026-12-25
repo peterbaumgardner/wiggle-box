@@ -749,3 +749,4 @@ button:not(:disabled):active{transition:transform .06s}
 .who-lv u{display:block;width:64px;height:10px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;text-decoration:none}
 .who-lv s{display:block;height:100%;background:linear-gradient(90deg,#24C786,#FFC83D);text-decoration:none}
 .wbtoast-lv{display:grid;place-items:center;width:1.6em;height:1.6em;font-family:var(--font-display);font-weight:800;background:var(--sun);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.gpet{pointer-events:auto}.gpet-one{cursor:pointer;touch-action:none}

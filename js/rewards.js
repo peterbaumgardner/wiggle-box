@@ -135,6 +135,9 @@ const rewards=(()=>{
   function pop(kid,html,cls){if(!gpet)return;const one=gpet.querySelector(`[data-id="${kid.id}"]`);if(!one)return;
     if(cls){one.classList.remove(cls);void one.offsetWidth;one.classList.add(cls)}
     if(html){const s=document.createElement('span');s.className='gpet-pop';s.innerHTML=html;one.appendChild(s);setTimeout(()=>s.remove(),1300)}}
+  /* tap your pet in the top bar: it hops and sends a heart */
+  if(gpet)gpet.addEventListener('pointerdown',e=>{const one=e.target.closest('.gpet-one');if(!one)return;e.preventDefault();const kid=players.find(one.dataset.id);if(!kid)return;
+    pop(kid,pick(['💖','✨','🎵','😄','⭐']),'cheer');tone(700+Math.random()*400,.12,'sine',.12);tone(1100+Math.random()*300,.1,'sine',.06,.08);burst(e.clientX,e.clientY,10,['#FF4F7B','#FFC83D','#fff'],4,'glow')});
   const toastBox=document.createElement('div');toastBox.className='wbtoast';toastBox.setAttribute('role','status');toastBox.setAttribute('aria-live','polite');document.body.appendChild(toastBox);
   const queue=[];let showing=false;
   function toast(pic,text,say=true){queue.push([pic,text,say]);if(!showing)next()}
