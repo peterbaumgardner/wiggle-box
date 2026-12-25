@@ -28,6 +28,13 @@ init(stage,g){
     const rec=arr=>{if(res.length)return;for(const c of arr)if(c.v===goal&&(!all||arr.length===1)){res.push(c);return}
       for(let i=0;i<arr.length;i++)for(let j=0;j<arr.length;j++){if(i===j)continue;for(const o of ops){const v=OPS[o](arr[i].v,arr[j].v);if(v===null||v<0||!Number.isInteger(v)||v>2000)continue;
         if((o==='+'||o==='×')&&i>j)continue;const rest=arr.filter((_,k)=>k!==i&&k!==j);rec([...rest,{v,op:o,a:arr[i],b:arr[j]}]);if(res.length)return}}};rec(S);return res[0]}
+  /* many ways: after a win, look for a different way to make the same number and show it */
+  const canon=c=>c.leaf?String(c.v):(c.op==='+'||c.op==='×')?c.op+'('+[canon(c.a),canon(c.b)].sort().join(',')+')':c.op+'('+canon(c.a)+','+canon(c.b)+')';
+  function otherWay(mineC){const ops=opsFor(),mine=canon(mineC);let found=null,tries=0;
+    const rec=arr=>{if(found||++tries>40000)return;for(const c of arr)if(c.v===target&&!c.leaf&&canon(c)!==mine){found=exprOf(c);return}
+      for(let i=0;i<arr.length;i++)for(let j=0;j<arr.length;j++){if(i===j)continue;for(const o of ops){const v=OPS[o](arr[i].v,arr[j].v);if(v===null||v<0||!Number.isInteger(v)||v>2000)continue;
+        if((o==='+'||o==='×')&&i>j)continue;rec([...arr.filter((_,k)=>k!==i&&k!==j),{v,op:o,a:arr[i],b:arr[j]}]);if(found)return}}};
+    rec(start.map(v=>({v,leaf:true})));return found}
   function gen(){
     if(mode==='24'){let n;do{n=[...Array(4)].map(()=>rint(1,9))}while(!solve(n,24,['+','−','×','÷']));start=n;target=24}
     else{const k=lvl<3?2:lvl<7?3:4,ops=lvl<3?['+','−']:lvl<7?['+','−','×']:lvl<12?['+','−','×','÷']:['+','−','×','÷','^'];
@@ -49,7 +56,7 @@ init(stage,g){
     if(v<0){buzz();ui.hint('No negative numbers here. Try the other order!',3200,true);sel=null;op=null;render();return}
     clang(i,j);hist.push(JSON.stringify(cards));const nc={v,op,a,b,fresh:true};cards=cards.filter((_,k)=>k!==i&&k!==j);cards.push(nc);steps.push(`<span class="num">${a.v} ${op==='^'?'^':op} ${b.v} = ${v}</span>`);
     sel=null;op=null;tone(300+Math.min(v,60)*12,.14,'triangle',.18);noise(.15,1800,1,.1);
-    if(v===target&&!done){done=true;const all=cards.length===1,my=rid;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,all?'Used every number!':String(target),all);if(all&&mode!=='24')addStar();lvl++;g.later(()=>{if(my===rid)gen()},2400)},350)}
+    if(v===target&&!done){done=true;const all=cards.length===1,my=rid,mineC=cards.find(c=>c.v===target&&!c.leaf),alt=mineC?otherWay(mineC):null;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,all?'Used every number!':String(target),all);if(alt){ui.hint(`Another way to make ${target}: ${alt}`,2300);learn.saw('forge','create.remix','another way')}if(all&&mode!=='24')addStar();lvl++;g.later(()=>{if(my===rid)gen()},2400)},350)}
     heat(v);render();cards.forEach(c=>delete c.fresh)}
   cardsEl.addEventListener('click',e=>{const b=e.target.closest('.fcard');if(!b||done)return;const i=+b.dataset.i;
     if(sel===null||op===null){sel=sel===i?null:i;op=null;tone(500,.06,'triangle')}else if(i!==sel)combine(sel,i);render()});

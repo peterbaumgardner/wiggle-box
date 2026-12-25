@@ -14,6 +14,7 @@
   `css/app.css`. Test hook: `GAMES.forge._debug` (cards, target, solve, pick, opsFor).
 
 ## Done (covered by tests, `13-math-lab` › 14 Number Forge)
+- **Dec 25 (not yet in the test suite):** many ways: after a win, the hint shows a different way to make the same number from the starting cards (`create.remix`).
 - **Dec 25 (not yet in the test suite):** the two cards fly together on the anvil with sparks and a clang, the new card pops
   out; a 🧊→🔥 meter shows how close the newest card is to the target; making the target with every card plays a fanfare.
   Styles in `forge.css`.
@@ -44,7 +45,7 @@ What it teaches now:
 - Combining numbers with + − × ÷ to hit a target; fifteen climbing levels and a Make 24 mode; refused moves explained.
 
 Upgrades, most learning first:
-1. **Many ways** (`create.remix`, rule 3): after a win, show another way to make the same target; a star for finding a second way.
+1. **Many ways** (`create.remix`, rule 3): showing another way after a win is done (Dec 25); still to do: a star for finding a second way yourself.
 2. **Adaptive targets** (`learn.level('math.add')`): sizes and operations follow the child.
 3. **Younger layer** (ages 5-6): two cards, plus only, dots shown on each card (rule 6).
 4. **Say the sum** (`talk.explain`): the one-line formula read aloud with voice on.
