@@ -108,4 +108,6 @@ for (const m of wordsSrc.matchAll(/\['([a-z]{2})',\[((?:\['[a-z]+','[^']+'\],?)+
   add(`What else ends in ${end}?`);
   for (const a of ws) for (const b of ws) if (a !== b) add(`${a}, ${b}.`);
 }
+for (const h of ['right triangle', 'isosceles triangle', 'square', 'rectangle', 'rhombus', 'parallelogram', 'trapezoid', 'kite']) add(`Can you make a ${h}?`);
+for (const p of ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']) add(p + '.');
 for (const [k, t] of out) process.stdout.write(`${k}\t${t}\n`);

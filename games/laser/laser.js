@@ -82,6 +82,8 @@ init(stage,g){
           if(!L.white||ci===0)events.push({p:pc,type:'refract',n1,n2,in:th1,out:th2});
           q.push({x:nx,y:ny,dx:tx/tl,dy:ty/tl,inside:entering?pc:null,depth:r.depth+1,pw:r.pw*.96})}}}
     showEv();
+    /* a crystal that just lit chimes and sparkles (once until it goes dark again) */
+    for(const t of pieces.filter(p=>p.k==='target')){if(lit.has(t)&&!t.wasLit){t.wasLit=true;const r=cv.getBoundingClientRect();chime(pieces.filter(p=>p.k==='target'&&p.wasLit).length+2);burst(r.left+ox+(t.i+.5)*cs,r.top+oy+(t.j+.5)*cs,18,['#9AF7FF','#fff','#FF7FC8'],5,'star')}else if(!lit.has(t))t.wasLit=false}
     if(mode==='puz'&&!done){const ts=pieces.filter(p=>p.k==='target');if(ts.length&&ts.every(t=>lit.has(t))){done=true;g.later(()=>{win(stage,null,null,'All crystals lit!',true);g.later(()=>load(li+1),2500)},300)}}}
   function showEv(){const el=panel.querySelector('#ev'),p=sel;const ev=events.filter(e=>!p||e.p===p).slice(-1)[0];
     if(!ev){el.innerHTML=`<div class="fx hot"><span class="tag">Measure</span><div class="row">Tap a mirror or glass the laser touches to see its angles.</div></div>`;return}
