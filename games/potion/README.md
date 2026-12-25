@@ -13,6 +13,9 @@ line; the beaker shows the sum as a fraction, decimal and percent.
   `css/app.css`. Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
 
 ## Done (covered by tests, `13-math-lab` › 15 Potion Lab)
+- **Dec 25 (not yet in the test suite):** from level 13 targets go up to three wholes with 3-5 pours (a line for each
+  whole); bubbles rise through the potion; a perfect potion glows and a magic surprise (🐸 🦄 🐉 🧚...) rises out of it with a
+  fanfare.
 - Every pour feeds the pet. (Dec 2026, not yet in the test suite.)
 - Twelve levels: the target can always be poured exactly by tapping bottles; the beaker shows the right sums.
 - Too much warns; Undo and Empty fix it.
@@ -24,7 +27,7 @@ Tap-based: every tap pours one bottle into the shared beaker.
 - A win's delayed timers kept running after Start over or a level change and could jump to the wrong level: fixed.
 
 ## Not done / known gaps
-- After the last bottle set the levels keep using that set (no further progression).
+- After the last bottle set the bottles stay the same; only the target size and the number of pours keep growing.
 
 ## Keep it this way
 - Every target must be exactly pourable from the bottles offered (the test checks twelve levels).
@@ -50,4 +53,4 @@ Upgrades, most learning first:
 - How many quarters make a whole?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

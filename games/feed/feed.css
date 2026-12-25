@@ -114,3 +114,20 @@
   .feed-v2 .feed-monster-area{inset:0 22% 15%}
 }
 @keyframes feed-wish-pop-side{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:none}}
+/* Hungry Monster: surprises */
+.feed-ev{position:absolute;z-index:3;border:0;background:none;padding:0;font-size:clamp(34px,6vw,54px);line-height:1;touch-action:none;cursor:pointer;min-width:56px;min-height:56px}
+.feed-bfly{left:-70px;animation:feedFly 9s linear forwards}
+.feed-bfly::after{content:"";position:absolute;inset:-12px}
+@keyframes feedFly{0%{left:-70px;transform:translateY(0) rotate(-8deg)}25%{transform:translateY(-30px) rotate(8deg)}50%{transform:translateY(10px) rotate(-6deg)}75%{transform:translateY(-24px) rotate(10deg)}100%{left:110%;transform:translateY(0)}}
+.feed-bfly.landed{transition:left 1s ease-in-out,top 1s ease-in-out;animation:feedFlap .3s ease-in-out infinite alternate}
+@keyframes feedFlap{to{transform:scaleX(.75)}}
+.feed-rain{width:90px;text-align:center;animation:feedRainIn .5s ease-out;pointer-events:none}
+.feed-drop{position:absolute;top:46px;width:4px;height:12px;border-radius:2px;background:#3E9BF0;animation:feedDrop .6s linear infinite}
+@keyframes feedDrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(110px);opacity:0}}
+@keyframes feedRainIn{0%{opacity:0;transform:translateY(-20px)}}
+.feed-rainbow{font-size:clamp(50px,9vw,90px);pointer-events:none;animation:feedRainIn .6s ease-out}
+.feed-balloon{bottom:-70px;animation:feedRise 8s linear forwards}
+@keyframes feedRise{0%{bottom:-70px;transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{bottom:110%;transform:rotate(-4deg)}}
+.feed-bird{pointer-events:none;animation:feedLand .6s ease-out}
+.feed-bird.away{transition:transform 1s ease-in,opacity 1s;transform:translate(160px,-120px) rotate(-20deg);opacity:0}
+@keyframes feedLand{0%{transform:translate(-120px,-80px)}}

@@ -34,6 +34,10 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
   every push to main that touches `games/feed/**`, then refreshes the offline cache version.
 
 ## Done (covered by tests, `12-play-and-learn` › 09 Hungry Monster)
+- **Dec 25 (not yet in the test suite):** surprises in Munch's world, at most one every 36-56 s and only while children are
+  playing: a 🦋 butterfly (tap it and it lands on Munch's horn), 🌧️ rain that waters the garden (one sprout) and leaves a
+  🌈, a 🎈 balloon (pop it and a food falls out), a 🐦 bird that tweets on Munch's head, and a sneeze. `_debug.surprise(kind)`.
+  Helping hand drags a shelf food to Munch.
 - Each new recipe becomes a sticker (`rewards.discover`). (Dec 2026, not yet in the test suite.)
 - Feeding never waits for a round and accepts every food once.
 - Independent food actions: mix two ingredients, then plant a third.
@@ -60,7 +64,7 @@ Yes, by design (the whole point of version 2): separate fingers move separate fo
 
 ## Not done / known gaps (compared with `docs/HUNGRY_MONSTER_2_PLAN.md`)
 The plan's phases 4-7 are only partly built. Not found in the code:
-- weather and the garden's world reactions beyond planting; surprise events; the discovery book screen; decorating;
+- the garden's world reactions beyond planting and rain; the discovery book screen; decorating;
 - monster invitations and idle behaviours from the plan's personality table (moods exist, but in a reduced form);
 - full keyboard play: Enter or Space on a focused food feeds Munch, but food can't be moved into the bowl or garden
   without a finger or mouse;
@@ -99,4 +103,4 @@ Upgrades, most learning first:
 - How many things did Munch eat? Let's count.
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

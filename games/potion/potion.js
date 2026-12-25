@@ -9,7 +9,7 @@ init(stage,g){
   const simp=n=>{if(n===0)return[0,1];const g2=gcd(n,U);return[n/g2,U/g2]};
   const fr=n=>{const[a,b]=simp(n);return b===1?`<span class="num">${a}</span>`:frac(a,b)};
   const mixed=n=>{if(n<=U)return fr(n);const w=Math.floor(n/U),r=n%U;return r?`<span class="num">${w}</span>${fr(r)}`:`<span class="num">${w}</span>`};
-  let lvl=0,target=0,pours=[],cap=U,bottles=[],level=0,show=0,done=false,frame=0,anim=[],rid=0;
+  let magic=0,magicPic='',lvl=0,target=0,pours=[],cap=U,bottles=[],level=0,show=0,done=false,frame=0,anim=[],rid=0;
   const ui=labShell(stage,{label:'Potion beaker',top:`<span class="lvl" id="lv">Level 1</span><button class="pbtn small" id="undo">↩ Undo</button><button class="pbtn small" id="empty">🫗 Empty</button><button class="pbtn small" id="next">➜ Next</button>`,
     panel:`<div class="fx big hot"><span class="tag">Fill to the line</span><div class="row" id="tg"></div><div class="row note">Tap a bottle to pour it in. Hit the line exactly!</div></div>
       <div class="fx"><span class="tag">In the beaker</span><div class="row" id="sum"></div></div>
@@ -17,9 +17,9 @@ init(stage,g){
       <div class="fx"><span class="tag">Twins (equivalent)</span><div class="row" id="eqv"></div></div>`});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv),hits=[];
   function gen(){const pools=[[12,6],[12,6,3],[8,4,12],[6,4,3,12],[8,6,4,3,2],[12,8,6,4,3,2,16,18,9]],pool=pools[Math.min(lvl>>1,pools.length-1)];
-    let need,tries=0;do{const k=lvl<2?2:lvl<6?pick([2,3]):pick([2,3,4]);need=[...Array(k)].map(()=>pick(pool));target=need.reduce((a,b)=>a+b,0)}while((target>(lvl>=6?2*U:U)||target===0)&&++tries<200);
-    if(target>(lvl>=6?2*U:U)||target===0){need=[pool[0]];target=pool[0]}
-    cap=target>U?2*U:U;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])];
+    const maxT=lvl>=12?3*U:lvl>=6?2*U:U;let need,tries=0;do{const k=lvl<2?2:lvl<6?pick([2,3]):lvl<12?pick([2,3,4]):pick([3,4,5]);need=[...Array(k)].map(()=>pick(pool));target=need.reduce((a,b)=>a+b,0)}while((target>maxT||target===0)&&++tries<200);
+    if(target>maxT||target===0){need=[pool[0]];target=pool[0]}
+    cap=Math.max(U,Math.ceil(target/U)*U);magic=0;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])];
     show=lvl<4?0:pick([0,0,1,2]);pours=[];level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;sync()}
   function tgHTML(){const[a,b]=simp(target);if(show===1)return `<span class="num">${fmt(target/U,3)}</span>`;if(show===2)return `<span class="num">${fmt(target/U*100,1)}%</span>`;return mixed(target)}
   function sync(){const sum=pours.reduce((a,b)=>a+b,0);
@@ -27,7 +27,7 @@ init(stage,g){
     panel.querySelector('#sum').innerHTML=pours.length?pours.map(fr).join(' + ')+' = '+mixed(sum)+(sum===target?' ✅':sum>target?' <b style="color:#E8384F">too much!</b>':''):'<span class="note">nothing yet</span>';
     panel.querySelector('#alt').innerHTML=`<span class="num">${fmt(sum/U,3)}</span> &nbsp;=&nbsp; <span class="num">${fmt(sum/U*100,1)}%</span>`;
     const[a,b]=simp(sum);panel.querySelector('#eqv').innerHTML=sum?[1,2,3,4].map(k=>frac(a*k,b*k)).join(' = '):'<span class="note">pour something!</span>';
-    if(sum===target&&!done){done=true;const my=rid;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,'Perfect potion!',true);lvl++;g.later(()=>{if(my===rid)gen()},2400)},700)}}
+    if(sum===target&&!done){done=true;const my=rid;g.later(()=>{if(my!==rid||!done)return;magic=1;magicPic=pick(['🐸','🦄','🐉','🧚','🦋','🐲','🌈','🦕','👑','🍄']);const rb=cv.getBoundingClientRect();burst(rb.left+dims.w/2,rb.top+dims.h*.1,40,['#FFC83D','#fff',BOT[pours[pours.length-1]][2]],8,'glow');win(stage,null,null,'Perfect potion! '+magicPic,true);lvl++;g.later(()=>{if(my===rid)gen()},2400)},700)}}
   function pourB(n,i){learn.played('potion','math.fractions');if(done)return;pours.push(n);anim.push({i,t:0,c:BOT[n][2]});noise(.5,700,1.5,.12,0,300);tone(330+n*25,.2,'sine',.12,.15);sync();
     if(pours.reduce((a,b)=>a+b,0)>target){g.later(()=>{buzz();ui.hint('Too much! Undo or empty the beaker.')},500)}}
   stage.querySelector('#undo').addEventListener('click',()=>{pours.pop();if(done){done=false;rid++}sync();tone(400,.08,'triangle')});
@@ -51,7 +51,11 @@ init(stage,g){
     const ty=by+bh-target*unitH;ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.lineDashOffset=-frame*.5;ctx.beginPath();ctx.moveTo(bx-30,ty);ctx.lineTo(bx+bw+30,ty);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#FFC83D';ctx.font='900 18px Nunito,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('★',bx+bw+36,ty);
     ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,by-6);ctx.lineTo(bx,by+bh);ctx.lineTo(bx+bw,by+bh);ctx.lineTo(bx+bw,by-6);ctx.stroke();
-    if(cap>U){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx-12,by+bh/2);ctx.lineTo(bx+bw+12,by+bh/2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 15px Nunito';ctx.textAlign='right';ctx.fillText('1 whole',bx-16,by+bh/2)}
+    for(let w=1;w<cap/U;w++){const yw=by+bh-w*U*unitH;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx-12,yw);ctx.lineTo(bx+bw+12,yw);ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 15px Nunito';ctx.textAlign='right';ctx.fillText(w===1?'1 whole':w+' wholes',bx-16,yw)}
+    /* bubbles rise through the potion; a perfect potion glows and something magic pops out */
+    if(level>.5){for(let k=0;k<6;k++){const t=((frame*.6+k*37)%(level*unitH))/(level*unitH);ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(bx+bw*(.2+((k*29)%60)/100)+Math.sin(frame*.05+k)*4,by+bh-t*level*unitH,2+(k%3),0,7);ctx.fill()}}
+    if(magic){magic++;const a=Math.max(0,1-magic/120);ctx.fillStyle=`rgba(255,240,160,${.45*a})`;ctx.beginPath();ctx.ellipse(W/2,by+bh-level*unitH,bw*.8*(1+magic/80),24+magic*.6,0,0,7);ctx.fill();
+      ctx.font=`${Math.round(bw*.45)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=Math.min(1,magic/10)*Math.max(0,1-(magic-90)/30);ctx.fillText(magicPic,W/2,by+bh-level*unitH-Math.min(90,magic*2.2));ctx.globalAlpha=1}
     // bottles
     hits=[];const n=bottles.length,gap=Math.min(W/(n+.5),130),r=Math.min(gap*.36,46),y0=H*.82;
     bottles.forEach((v,i)=>{const x=W/2+(i-(n-1)/2)*gap,c=BOT[v][2];hits.push({x,y:y0,r:r*1.3,n:v,i});
@@ -62,6 +66,7 @@ init(stage,g){
     for(let k=anim.length-1;k>=0;k--){const a=anim[k];a.t+=.04;if(a.t>1){anim.splice(k,1);continue}const h=hits[a.i];if(!h)continue;ctx.strokeStyle=a.c;ctx.lineWidth=8*(1-a.t)+2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h.x,h.y-r);ctx.quadraticCurveTo((h.x+W/2)/2,by-40,W/2,by+bh-level*unitH);ctx.stroke()}
   }
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
+  g.hint=()=>{const h=hits[0];if(!h)return null;const r=cv.getBoundingClientRect();return{x:r.left+h.x,y:r.top+h.y}};
   gen();ui.hint('Tap bottles to pour. Fill exactly to the gold line!',4500);
   g.key(e=>{const k=e.key.toLowerCase();if(/^[1-9]$/.test(k)&&bottles[+k-1]!=null){pourB(bottles[+k-1],+k-1);return true}
     if(k==='z'||k==='backspace'){stage.querySelector('#undo').click();return true}if(k==='e'||k==='0'){stage.querySelector('#empty').click();return true}if(k==='n'){stage.querySelector('#next').click();return true}return false});

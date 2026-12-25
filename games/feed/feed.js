@@ -407,6 +407,59 @@ init(stage, g) {
       items.clear(); bowlContents.length = 0;
     });
 
+    /* ---------- surprises: every so often something lovely happens in Munch's world (never a task, never in the way) ---------- */
+    let lastTouch = performance.now(), lastSurprise = performance.now(), surprises = 0;
+    g.listen(stage,'pointerdown',() => { lastTouch = performance.now(); }, { capture:true });
+    const evEl = (cls, icon, label) => { const b = document.createElement('button'); b.type='button'; b.className = 'feed-ev ' + cls; b.textContent = icon; b.setAttribute('aria-label', label); world.appendChild(b); return b; };
+    function rainGrow() {
+      sprouts++; const k = (sprouts-1)%3+1; gardenCount.textContent = k+' of 3';
+      garden.classList.remove('feed-grow'); void garden.offsetWidth; garden.classList.add('feed-grow');
+      const r = centreOf(garden); sparkle('🌱', r, 3);
+      if (k===3) { const f = INGREDIENTS[(sprouts/3-1)%INGREDIENTS.length]; const it = createItem(f, { x:r.x, y:r.y-80 }); position(it, { x:it.x, y:it.y }, true); }
+    }
+    function surprise(kind) {
+      surprises++; lastSurprise = performance.now();
+      kind = kind || pick(['butterfly','rain','balloon','bird','sneeze','butterfly','balloon']);
+      const w = rectOf(world), m = rectOf(mon), wl = w.l, wt = w.t;
+      if (kind==='butterfly') {
+        const b = evEl('feed-bfly','🦋','Butterfly'); b.style.top = (w.h*(.12+Math.random()*.25))+'px';
+        b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (b.dataset.land) return; b.dataset.land = 1;
+          const st = getComputedStyle(b), x0 = b.offsetLeft, y0 = b.offsetTop; b.style.animation = 'none'; b.style.left = x0+'px'; b.style.top = y0+'px'; void b.offsetWidth;
+          b.classList.add('landed'); b.style.left = (m.l-wl+m.w*.72)+'px'; b.style.top = (m.t-wt-10)+'px';
+          setMood('giggle', 1400); setCaption('A BUTTERFLY LANDED ON MUNCH!'); say('A butterfly!'); tone(880,.1,'sine',.08); tone(1175,.12,'sine',.07,.1);
+          learn.saw('feed','talk.vocab','butterfly'); pause(() => b.remove(), 4200); });
+        pause(() => { if (!b.dataset.land) b.remove(); }, 9500);
+      }
+      if (kind==='rain') {
+        const g0 = rectOf(garden), c = evEl('feed-rain','🌧️','Rain cloud'); c.style.left = (g0.l-wl+g0.w/2-40)+'px'; c.style.top = '6px';
+        for (let i=0;i<10;i++) { const d = document.createElement('i'); d.className='feed-drop'; d.style.left = (10+i*7)+'px'; d.style.animationDelay = (i*.13)+'s'; c.appendChild(d); }
+        setCaption('RAIN! THE GARDEN IS DRINKING.'); noise(2.4,1800,.6,.05,0,1200);
+        pause(() => { rainGrow(); say('Rain helps the garden grow!'); learn.saw('feed','think.cause','rain');
+          const rb = evEl('feed-rainbow','🌈','Rainbow'); rb.style.left = (g0.l-wl+g0.w/2-50)+'px'; rb.style.top = '10px'; pause(() => rb.remove(), 3500); }, 2600);
+        pause(() => c.remove(), 3200);
+      }
+      if (kind==='balloon') {
+        const b = evEl('feed-balloon','🎈','Balloon'); b.style.left = (w.w*(.1+Math.random()*.8))+'px';
+        b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); const r = b.getBoundingClientRect(), s = bounds();
+          pop(); burst(r.left+r.width/2, r.top+r.height/2, 30); const f = pick(INGREDIENTS); const it = createItem(f, { x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 });
+          position(it, restInWorld({ x:it.x, y:it.y+40 }), true); setCaption(`POP! A ${f.name.toUpperCase()} FELL OUT!`); say(f.name+'.'); b.remove(); });
+        pause(() => b.remove(), 8500);
+      }
+      if (kind==='bird') {
+        const b = evEl('feed-bird','🐦','Bird'); b.style.left = (m.l-wl+m.w*.2)+'px'; b.style.top = (m.t-wt-26)+'px';
+        for (let i=0;i<3;i++) pause(() => { tone(2200,.06,'sine',.06,0,2800); tone(2600,.05,'sine',.05,.08,3200); }, 600+i*500);
+        setMood('bounce', 900); setCaption('TWEET TWEET! A BIRD SAYS HELLO.'); pause(() => b.classList.add('away'), 2600); pause(() => b.remove(), 3600);
+      }
+      if (kind==='sneeze') {
+        setCaption('AH... AH...'); setMood('sour', 900);
+        pause(() => { setMood('giggle', 900); setCaption('ACHOO! BLESS YOU, MUNCH!'); noise(.35,900,.8,.18,0,300); sparkle('💨', mouthCenter(), 4); say('Bless you!'); }, 1000);
+      }
+    }
+    const surpriseCheck = () => { const now = performance.now();
+      if (now-lastTouch < 60000 && now-lastSurprise > 36000 + Math.random()*20000 && !heldItems.size) surprise();
+      g.later(surpriseCheck, 4000); };
+    g.later(surpriseCheck, 4000);
+    g.hint = () => ({ from: stage.querySelector('.feed-source'), to: mon });
     newWish(1800);
 
     GAMES.feed._debug = {
@@ -414,7 +467,7 @@ init(stage, g) {
       get simultaneous(){return stats.simultaneous}, get activePointers(){return pointerActions.size}, get looseFood(){return items.size},
       get recipes(){return discoveries.size}, get bowlItems(){return bowlContents.length}, get mood(){return monsterMood},
       get wish(){return wish && { kind:wish.kind, food:wish.food&&wish.food.id, colour:wish.colour, letter:wish.letter, need:wish.need, got:wish.got, a:wish.a, b:wish.b }},
-      get wishes(){return stats.wishes},
+      get wishes(){return stats.wishes}, surprise, get surprises(){return surprises},
       /* where a food is drawn, in page coordinates (tests check it sits under the finger) */
       foodAt(id){ const it = items.get(id) || [...items.values()].find(x => x.state==='held'); if (!it) return null; const r = bounds(); return { x:it.x+r.left, y:it.y+r.top, held:it.state==='held' }; },
       sampleWish(){ const w = pickWish(); return { kind:w.kind, need:w.need }; },
