@@ -74,7 +74,7 @@ registerGames([
   /* ---- Think Lab ---- */
   {key:'robo', skill:'think.plan', pick:'big', title:'Robo Code', icon:'🤖', color:'var(--leaf)', age:'6+', section:'think', order:1,
    blurb:'Snap code blocks together. Loops make it shorter!'},
-  {key:'puzzles', skill:'think.plan', title:'Puzzle Box', icon:'🧠', color:'var(--grape)', age:'6+', section:'think', order:2,
+  {key:'puzzles', skill:'think.plan', css:true, title:'Puzzle Box', icon:'🧠', color:'var(--grape)', age:'6+', section:'think', order:2,
    blurb:'Towers, lights, binary and number grids.'},
 
   /* ---- Play & Learn ---- */

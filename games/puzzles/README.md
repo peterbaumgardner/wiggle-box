@@ -11,7 +11,7 @@
 
 ## Code map
 - `puzzles.js`: state objects `H`, `LO`, `BI`, `SU`; `countSol` checks uniqueness. Sizing uses container queries
-  (`.pzl` in the shared `css/app.css`). Test hook: `GAMES.puzzles._debug` (H, LO, BI, SU, press, setMode, countSol).
+  (`.pzl` in the shared `css/app.css`; new hint and animation styles in `puzzles.css`). Test hook: `GAMES.puzzles._debug` (H, LO, BI, SU, press, setMode, countSol).
 
 ## Done (covered by tests, `14-think-lab` › 22 Puzzle Box)
 - Every press feeds the pet. (Dec 2026, not yet in the test suite.)
@@ -19,6 +19,12 @@
 - Lights Out 3×3, 4×4, 5×5 can be cleared; a new board follows (solvability checked over GF(2)).
 - Binary targets made by lighting bits.
 - Number grids always have one solution; clashes turn red; Erase works; solving wins.
+
+- **Dec 25 (not yet in the test suite):**
+  - 💡 Hint in every puzzle: Tower glows the peg to move from and to (best move from any position, `hanoiNext`); Lights Out glows one light from the answer; Number grid glows a square where only one number fits (`suHint`).
+  - Tower: 2-disk start for little ones, disks drop with a bounce, a 🏁 marks the home peg, a chime as the tower grows there, ➡️ Try n+1 after a fewest-moves win; stickers for 4+ disks.
+  - Number grid: 🐾 Pictures mode (animals in place of numbers, on by default when a player is under 6); each finished row, column and box sparkles with a chime.
+  - Lights Out: each light switched off climbs a chime ladder; sticker for 4×4 and up. The helping hand points at the next useful tap.
 
 ## Several children at once
 Tap-based on one shared board.
@@ -42,7 +48,7 @@ What it teaches now:
 - Tower of Hanoi (fewest moves), Lights Out, binary place value, 4×4 and 6×6 Sudoku with one solution.
 
 Upgrades, most learning first:
-1. **Younger layer** (ages 4-6): picture Sudoku (animals instead of numbers), 2-disk towers.
+1. ~~Younger layer~~ (done Dec 25: picture grids, 2-disk towers).
 2. **Plan aloud** (`think.plan`, `talk.explain`): before the tower, the game asks "which disk moves first?".
 3. **Adaptive** (`learn.level`): disks, board sizes and grids follow the child.
 4. **Binary to the real world** (`math.place`): show binary next to fingers counting (5 = 101).
@@ -53,4 +59,4 @@ Upgrades, most learning first:
 - How would you explain Sudoku to a friend?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._
