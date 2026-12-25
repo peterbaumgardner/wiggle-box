@@ -14,6 +14,8 @@ init(stage,g){
   const FAM=[['at',[['cat','🐱'],['hat','🎩'],['bat','🦇'],['rat','🐀']]],['og',[['dog','🐶'],['log','🪵'],['hog','🐗'],['jog','🏃']]],['un',[['sun','☀️'],['bun','🥯'],['run','🏃‍♀️']]],
     ['ig',[['pig','🐷'],['dig','⛏️'],['wig','💇']]],['en',[['hen','🐔'],['pen','🖊️'],['ten','🔟']]],['ug',[['bug','🐛'],['mug','☕'],['hug','🤗']]],['ox',[['fox','🦊'],['box','📦']]],
     ['et',[['jet','✈️'],['net','🥅'],['pet','🐕']]],['an',[['van','🚐'],['fan','🪭'],['pan','🍳'],['can','🥫']]],['ed',[['bed','🛏️'],['red','🟥']]]];
+  /* other real words in each family (no picture): their first letters are never used as decoys, so a made-up word is never a real one */
+  const REAL={at:'fmpsv',og:'bcfn',un:'fgnp',ig:'bfjr',en:'dmty',ug:'djlprt',ox:'lps',et:'bglmsvwy',an:'bmrt',ed:'flwz'};
   const PICS=Object.fromEntries([...W3,...W4,...FAM.flatMap(f=>f[1])]);
   const TC=['#FFC83D','#24C786','#18BFD6','#FF8A2B','#9A5BFF','#FF7FC8','#7BE07B'];
   stage.innerHTML=`<div class="words wd-stage"><div class="chips"><button class="chip on" data-l="3">3 letters</button><button class="chip" data-l="4">4 letters</button>
@@ -75,7 +77,7 @@ init(stage,g){
     picEl.textContent=base[1];famEl.hidden=false;
     slots.innerHTML=`<div class="slot fill wd-onset">${base[0][0]}</div>`+[...f[0]].map(l=>`<div class="slot fill wd-rime">${l}</div>`).join('');
     famEl.innerHTML=f[1].map(w=>`<span class="wd-famw${w[0]===base[0]?' on':''}" data-w="${w[0]}">${w[0]===base[0]?w[1]:'❔'}</span>`).join('');
-    const onsets=f[1].map(w=>w[0][0]),decoys=shuffle([...'bcdfghjklmnprstvw'].filter(l=>!onsets.includes(l)&&!FAM.find(x=>x[0]===f[0])[1].some(w=>w[0][0]===l))).slice(0,3);
+    const onsets=f[1].map(w=>w[0][0]),decoys=shuffle([...'bcdfghjklmnprstvw'].filter(l=>!onsets.includes(l)&&!(REAL[f[0]]||'').includes(l)&&!FAM.find(x=>x[0]===f[0])[1].some(w=>w[0][0]===l))).slice(0,3);
     newTiles(shuffle([...onsets.filter(l=>l!==base[0][0]),...decoys]));
     say(`${base[0]}. What else ends in ${f[0]}?`);learn.saw('words','reading.sounds',f[0])}
   function rhymeTap(t){const l=t.dataset.l,w=fam.words.find(x=>x[0][0]===l);const onset=slots.querySelector('.wd-onset');
