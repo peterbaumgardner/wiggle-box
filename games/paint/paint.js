@@ -46,6 +46,7 @@ init(stage,g){
     <div class="pp-board">
       <canvas class="pp-ink" aria-label="Drawing paper"></canvas><canvas class="pp-lines" aria-hidden="true"></canvas><canvas class="pp-guide" aria-hidden="true"></canvas>
       <div class="pp-say" aria-live="polite"></div>
+      <button class="pp-idea" aria-label="Give me an idea" title="Give me an idea">💡</button><div class="pp-ideacard" hidden></div>
       <div class="pp-shade" hidden></div>
       <div class="pp-menu" hidden role="dialog"></div>
     </div>
@@ -504,6 +505,18 @@ init(stage,g){
     if(hist.length||pts.size){book.add({...rec,id:newId(),t:Date.now()-1});return}
     return loadImage(rec.ink).then(img=>{if(!g.alive||hist.length||pts.size)return;applyRec(rec,img);openedFrom=rec.openedFrom||null;changed=!!rec.changed})}).catch(()=>{});
   /* the welcome waits for the fonts and the slide-in; a child who is already busy keeps their own caption */
+  /* 💡 an idea to draw: no right answer, tap again for another */
+  const IDEAS=[['🐟🏠','Draw a house for a fish!'],['🦖🎂','Draw a dinosaur birthday party!'],['🌈🚗','Draw a rainbow car!'],['🐱👑','Draw a cat who is a king!'],
+    ['🚀🌙','Draw a rocket going to the moon!'],['🌳🍎','Draw a tree full of apples!'],['🐛🦋','Draw a caterpillar and a butterfly!'],['☔🐸','Draw a frog in the rain!'],
+    ['🏰🐉','Draw a castle with a dragon!'],['👾🍕','Draw a monster eating pizza!'],['🐝🌻','Draw a bee visiting flowers!'],['🌊🐙','Draw an octopus waving hello!'],
+    ['😀😢','Draw a happy face and a sad face!'],['🏃💨','Draw someone running really fast!'],['🌙⭐','Draw the night sky!'],['🎈🐘','Draw an elephant holding balloons!'],
+    ['🍦','Draw the biggest ice cream ever!'],['🧑‍🚀','Draw yourself as an astronaut!'],['🏡','Draw your family at home!'],['🐞','Draw a ladybug with lots of spots!'],
+    ['🦄☁️','Draw a unicorn on a cloud!'],['🚂','Draw a train with lots of cars!'],['🐢🏁','Draw a turtle winning a race!'],['🎃😄','Draw a pumpkin with a funny face!']];
+  let ideaN=-1,ideaT=0;const ideaBtn=$s('.pp-idea'),ideaCard=$s('.pp-ideacard');
+  ideaBtn.addEventListener('click',()=>{let i;do i=rint(0,IDEAS.length-1);while(i===ideaN&&IDEAS.length>1);ideaN=i;const[e,t]=IDEAS[i];
+    ideaCard.innerHTML=`<span class="pp-ie">${e}</span><span>${t}</span>`;ideaCard.hidden=false;ideaCard.classList.remove('show');void ideaCard.offsetWidth;ideaCard.classList.add('show');
+    sparkle();learn.say(t);learn.tried('paint','create.design');clearTimeout(ideaT);ideaT=g.later(()=>{ideaCard.classList.remove('show');g.later(()=>{if(!ideaCard.classList.contains('show'))ideaCard.hidden=true},400)},9000)});
+  ideaCard.addEventListener('click',()=>{ideaCard.classList.remove('show');ideaCard.hidden=true});
   g.later(()=>{if(!sayEl.textContent)tell('🎨 Draw anything! Tap a colour, then paint — lots of fingers can paint at once.')},400);
 
   /* test hook: read the picture as the child sees it (paper + ink + outlines) */

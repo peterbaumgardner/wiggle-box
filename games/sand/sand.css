@@ -35,3 +35,6 @@
 .eb-xc:active,.eb-xgo:active,.eb-xre:active{transform:scale(.93)}
 @media (max-height:520px){.eb-xc,.eb-xgo,.eb-xre{min-width:52px;min-height:52px;font-size:26px}.eb-xq{font-size:22px}}
 @keyframes ebxIn{from{opacity:0;transform:translate(-50%,-16px)}}
+/* the element's name under the painting finger */
+.eb-name{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:rgba(255,255,255,.94);border:3px solid var(--ink);border-radius:999px;padding:3px 12px;font-family:var(--font-display);font-weight:800;font-size:clamp(15px,2.2vw,19px);white-space:nowrap;opacity:0;transition:opacity .2s;box-shadow:0 3px 0 var(--ink)}
+.eb-name.show{opacity:1}

@@ -41,6 +41,7 @@
   pictures in the book once saves finish, flush()).
 
 ## Done (covered by tests, `12-play-and-learn` › 08 Magic Paint and `20-layout-touch`)
+- **Dec 25 (not yet in the test suite):** 💡 idea button on the paper (top right): a card with a picture and a drawing idea ("Draw a house for a fish!", 24 ideas, spoken), no right answer, tap again for another (`create.design`).
 - Speech uses the recorded voice (`js/voice.js`); each new colour mix becomes a sticker. (Dec 2026, not yet in the test suite.)
 - The paper gets most of the screen; every category opens a menu, a pick closes it, a tap outside closes it without painting.
 - A stroke paints the picked colour exactly under the finger, right up to every edge.
@@ -107,7 +108,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Story from the picture book** (`talk.narrate`, rule 8): flipping through the book, the game asks "what happened next?" between two pictures, for a grown-up to talk through.
-2. **Draw-to-a-prompt invitations** (`create.design`, rule 13): an optional card "draw a house for a fish" with no right answer; tapping it again gives another idea.
+2. ~~Draw-to-a-prompt invitations~~ (done Dec 25: the 💡 idea button).
 3. **Symmetry challenges** (`math.spatial`): half a butterfly is drawn; the child completes the other side, then mirror magic shows the match.
 4. **Pattern borders** (`math.patterns`): stamps along a line repeat a pattern; the game continues it if the child stops.
 5. **Name the coloured parts** (`reading.words`): colouring pages label each part with its word as it's filled (incidental print, rule 2).
@@ -119,4 +120,4 @@ Upgrades, most learning first:
 - What is the same on both sides of your mirror picture?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

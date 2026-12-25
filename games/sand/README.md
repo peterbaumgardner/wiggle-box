@@ -23,6 +23,7 @@ star).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- **Dec 25 (not yet in the test suite):** the element's name (with its picture) rides above the painting finger while you paint, then fades (`reading.words`).
 - The four tests, checked in a headless run of `sand.js` with a stubbed page (Dec 2026, not yet in the Playwright suite):
   salt dissolves to about 11% left while sand stays, oil rises above water, salted ice drops to about 66% while plain ice
   stays, wood burns to about 74% while stone stays. Each answer comes after about 2 seconds of play.
@@ -66,7 +67,7 @@ What it teaches now:
 - Freeze, single step and undo for watching causes.
 
 Upgrades, most learning first:
-1. **Element names as print** (`reading.words`): the element's name appears under the finger while painting.
+1. ~~Element names as print~~ (done Dec 25: name tag above the painting finger).
 2. **Discovery cards** (`think.cause`): each discovery shows "A + B = C" with pictures and a sentence, kept in a book.
 3. **Predict mode** (`think.predict`): "what happens if lava touches water?" with three picture choices before trying.
 4. **Challenges** (`think.plan`, `create.design`): "put out the fire", "grow a garden", "make a circuit light up".
@@ -78,4 +79,4 @@ Upgrades, most learning first:
 - How could we stop the fire spreading?
 
 ---
-_Checked against the code on 2026-12-14 (guess-then-see tests)._
+_Checked against the code on 2026-12-25._
