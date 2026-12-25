@@ -23,6 +23,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - Test hook: `GAMES.physics._debug` (engine, world, spawn, scene, startPuzzle, LEVELS, tool...).
 
 ## Done (covered by tests, `15-laser-physics`)
+- **Dec 25 (not yet in the test suite):** 🏁 How tall? In free play, the highest thing standing still is measured on the ruler; a new record (10 cm or more higher) draws a gold flag line with its height in metres, chimes and says "Taller!"; sticker at 2 m (`math.measure`). Resets with each scene; off in puzzles, experiments and zero or upside-down gravity.
 - **Dec 25:** seven more puzzles (twelve in all: cave, gap, hill, stairs, two walls, middle start, long trip); solving one
   plays a fanfare with a star burst and records `think.plan`.
 - Calmer look (Dec 2026, not yet in the test suite): soft lit wall, metre grid and a ruler up the left edge, a solid floor,
@@ -75,7 +76,7 @@ Upgrades, most learning first:
 1. ~~Predict the fall~~ done as the four experiments.
 2. **More puzzles, adaptive** (`think.plan`): generate puzzles from `learn.level('think.plan')` instead of five fixed ones.
 3. **Words for forces** (`talk.vocab`): push, pull, heavy, bounce, balance said as things happen.
-4. **Build a tower challenge** (`create.design`, `math.spatial`): how tall can you build before it falls? Height on a ruler (number line).
+4. ~~Build a tower challenge~~ (done Dec 25: 🏁 record height on the ruler).
 5. **Fair test helper** (`think.evidence`, ages 7+): change one thing (gravity) and compare two runs side by side.
 
 "Talk about it" questions (`learn.talk`):

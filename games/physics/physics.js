@@ -279,6 +279,19 @@ function physicsLab(stage,g){
     {t:'Start in the middle. Which way will you go?',ball:[.5,.08],star:[.9,.9],walls:[[[.28,.34],[.72,.34]],[[0,.6],[.6,.6]]]},
     {t:'A long trip, far and high!',ball:[.06,.06],star:[.92,.24],walls:[[[.8,.32],[1,.32]]]}];
   let puzzle=null;
+  /* 🏁 how tall? Whatever stands still the highest above the floor is the tower; a new record gets a flag and a chime */
+  const tall={best:0,quiet:0,top:0,x:0};
+  function towerTick(){if(puzzle||ex)return;
+    const held=new Set(Composite.allConstraints(world).filter(c=>c.plugin&&c.plugin.wb&&c.plugin.wb.kind==='grab').map(c=>c.bodyB&&c.bodyB.id));
+    let top=0,tx=0;for(const b of Composite.allBodies(world)){if(!showable(b)||held.has(b.id)||b.speed>.18||b.angularSpeed>.04)continue;const h=(H-10-b.bounds.min.y)/PXM;if(h>top){top=h;tx=b.position.x}}
+    if(engine.gravity.y<=0)return;
+    if(frame<tall.quiet){tall.best=Math.max(tall.best,top);return}
+    if(top>tall.best+.1&&top>.35){const first=tall.best<.35;tall.best=top;tall.top=top;tall.x=tx;
+      if(!first){chime(Math.min(9,Math.round(top*3)));const r=cv.getBoundingClientRect();floaty(stage,r.left+tx,r.top+H-10-top*PXM,`🏁 Taller! ${top.toFixed(1)} m`);
+        if(top>=2)rewards.discover('physics.tower','🏁','Built a tower 2 metres tall');learn.tried('physics','math.measure')}}}
+  function drawTower(){if(puzzle||ex||tall.best<.35||engine.gravity.y<=0)return;const y=H-10-tall.best*PXM;if(y<10)return;
+    ctx.save();ctx.strokeStyle='rgba(255,200,61,.8)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(22,y);ctx.lineTo(W,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#FFC83D';ctx.font='bold 14px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(`🏁 ${tall.best.toFixed(1)} m`,28,y-3);ctx.restore()}
   function startPuzzle(i){
     clearWorld();const L=LEVELS[i];puzzle={i,done:false,go:false,t0:0};puzEl.hidden=false;ov.el.classList.add('closed');
     for(const w of L.walls){const pts=w.map(([x,y])=>({x:x*W,y:y*H}));const b=makeInk(pts,false,'#7E8BB8');wbOf(b).fixed=true}
@@ -301,6 +314,7 @@ function physicsLab(stage,g){
   function clearWorld(){for(const b of Composite.allBodies(world))if(wbOf(b).kind!=='bound')Composite.remove(world,b);for(const c of Composite.allConstraints(world))Composite.remove(world,c);
     pins.length=0;grabs.clear();parts.length=0;puzzle=null;puzEl.hidden=true;exStop()}
   function scene(k){
+    tall.best=0;tall.quiet=frame+150;
     clearWorld();tool='grab';mkLog=[['c',k]];if(EXPS&&EXPS[k]){buildExp(k);syncTools();return}
     if(k==='play'){makeInk([{x:0,y:H*.55},{x:W*.18,y:H*.62},{x:W*.34,y:H*.8}],false,'#FFC83D');seesaw(W*.66,H*.5);
       for(let i=0;i<3;i++)addOne('crate',W*.1+i*u*1.4,H*.3);buddy(W*.86,H*.4);addOne('ball',W*.22,H*.2);addOne('balloon',W*.45,H*.75);
@@ -445,7 +459,7 @@ function physicsLab(stage,g){
     drawShadows(all);
     for(const b of all)if(wbOf(b).kind==='ink'||wbOf(b).kind==='base')drawBodyOrBase(b);
     for(const b of all){const k=wbOf(b).kind;if(k!=='ink'&&k!=='base')drawBody(b)}
-    drawExtras(all);
+    drawExtras(all);drawTower();
     for(const c of pins){const a=c.pointA;ctx.fillStyle='#FFC83D';ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.beginPath();ctx.arc(a.x,a.y,u*.2,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(a.x,a.y,u*.06,0,7);ctx.fill()}
     // particles
     for(const p of parts){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;
@@ -479,7 +493,7 @@ function physicsLab(stage,g){
     if(frame%6===0)ovUpdate();
     frame++;sndBudget=3;if(eraseTick>0)eraseTick--;
     for(const b of Composite.allBodies(world)){const w=wbOf(b);if(w.ouch>0)w.ouch--;if(w.happy>0)w.happy--}
-    if(!paused){engine.timing.timeScale=slow?.28:1;acc+=dt;let n=0;while(acc>=1000/60&&n<3){forces();Engine.update(engine,1000/60);spinRollers();acc-=1000/60;n++}if(n===3)acc=0;puzzleTick();expTick()}
+    if(!paused){engine.timing.timeScale=slow?.28:1;acc+=dt;let n=0;while(acc>=1000/60&&n<3){forces();Engine.update(engine,1000/60);spinRollers();acc-=1000/60;n++}if(n===3)acc=0;puzzleTick();expTick();if(frame%15===0)towerTick()}
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*(slow?.3:1);p.y+=p.vy*(slow?.3:1);p.vx*=.95;p.vy=p.vy*.95+(p.streak?0:.05);p.l-=p.d;if(p.l<=0)parts.splice(i,1)}
     if(parts.length>500)parts.splice(0,parts.length-500);
     // keep the lab tidy
