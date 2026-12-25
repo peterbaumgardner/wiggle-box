@@ -22,7 +22,12 @@ init(stage,g){
   function newLevel(){shot=null;trails=[];wall=null;const k=lvl;
     if(k<3)target={x:rint(15,45)+(k?rint(0,15):0),y:0,r:2.2,kind:'castle'};
     else if(k<6)target={x:rint(20,50),y:rint(6,20),r:2,kind:'balloon'};
-    else{target={x:rint(35,60),y:0,r:2.2,kind:'castle'};wall={x:target.x*rint(40,60)/100,h:rint(8,18)}}
+    else if(k<9){target={x:rint(35,60),y:0,r:2.2,kind:'castle'};wall={x:target.x*rint(40,60)/100,h:rint(8,18)}}
+    /* from level 10 the challenges change every level: a castle up on a cliff, a balloon that drifts, a balloon behind a wall */
+    else{const v=(k-9)%3;
+      if(v===0)target={x:rint(30,55),y:rint(6,16),r:2.2,kind:'castle',cliff:true};
+      else if(v===1){const x0=rint(28,50);target={x:x0,x0,y:rint(8,18),r:2,kind:'balloon',drift:rint(4,8)}}
+      else{target={x:rint(40,60),y:rint(5,12),r:2,kind:'balloon'};wall={x:target.x*rint(45,65)/100,h:target.y+rint(4,10)}}}
     if(k>=9&&k%3===0){const pl=pick(PLANETS.slice(1));setPlanet(pl[0])}
     stage.querySelector('#lv').textContent=`Level ${lvl+1}`;info()}
   function setPlanet(k){gi=PLANETS.findIndex(p=>p[0]===k);grav=PLANETS[gi][2];stage.querySelector('#plm').innerHTML=`${PLANETS[gi][1]} <span class="caret">▾</span>`;info()}
@@ -41,7 +46,7 @@ init(stage,g){
     up(){if(dragA){dragA=null;fire()}else fire()}});
   /* The ball's position is the exact formula at each moment. Collisions are checked every 4 ms of flight time,
      so a fast ball on a slow screen can no longer skip through the wall or the target between frames. */
-  function step(dt){if(!shot||shot.done)return;const s=shot,r=rad(s.th),T1=s.t+dt*1.4;let hitT=false,hitW=false;
+  function step(dt){if(target&&target.drift&&!target.hit)target.x=target.x0+Math.sin(frame*.012)*target.drift;if(!shot||shot.done)return;const s=shot,r=rad(s.th),T1=s.t+dt*1.4;let hitT=false,hitW=false;
     while(s.t<T1&&!hitT&&!hitW&&s.y>=0){s.t=Math.min(T1,s.t+.004);s.x=s.v*Math.cos(r)*s.t;s.y=s.v*Math.sin(r)*s.t-.5*grav*s.t*s.t;
       hitT=Math.hypot(s.x-target.x,s.y-(target.y+(target.kind==='castle'?target.r*.8:0)))<target.r+.6;
       hitW=!!wall&&Math.abs(s.x-wall.x)<.6&&s.y<wall.h}
@@ -66,6 +71,7 @@ init(stage,g){
       ctx.fillStyle='rgba(29,24,66,.7)';ctx.font='800 11px Nunito';ctx.fillText(`${s.th}°`,M.X(s.pts[s.pts.length-1][0]),M.Y(0)-6)});
     // wall + target
     if(wall){ctx.fillStyle='#8A8FA8';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.fillRect(M.X(wall.x)-6,M.Y(wall.h),12,wall.h*M.sc);ctx.strokeRect(M.X(wall.x)-6,M.Y(wall.h),12,wall.h*M.sc)}
+    if(target&&target.cliff){ctx.fillStyle='#9C7A54';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;const cw=target.r*3.2*M.sc;ctx.beginPath();ctx.moveTo(M.X(target.x)-cw,M.Y(0));ctx.lineTo(M.X(target.x)-cw*.7,M.Y(target.y));ctx.lineTo(M.X(target.x)+cw*.7,M.Y(target.y));ctx.lineTo(M.X(target.x)+cw,M.Y(0));ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6FCF6A';ctx.fillRect(M.X(target.x)-cw*.7,M.Y(target.y)-4,cw*1.4,6)}
     if(target){const x=M.X(target.x),y=M.Y(target.y),R=target.r*M.sc;
       if(target.kind==='castle'){if(!target.hit){ctx.fillStyle='#E0664F';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.fillRect(x-R,y-R*1.6,R*2,R*1.6);ctx.strokeRect(x-R,y-R*1.6,R*2,R*1.6);
         for(let k=-1;k<=1;k+=2){ctx.fillRect(x+k*R*.66-R*.3,y-R*2.1,R*.6,R*.5);ctx.strokeRect(x+k*R*.66-R*.3,y-R*2.1,R*.6,R*.5)}ctx.fillStyle='#FFC83D';ctx.beginPath();ctx.moveTo(x,y-R*2.6);ctx.lineTo(x+R*.7,y-R*2.35);ctx.lineTo(x,y-R*2.1);ctx.fill();ctx.strokeStyle='#1D1842';ctx.beginPath();ctx.moveTo(x,y-R*1.6);ctx.lineTo(x,y-R*2.6);ctx.stroke()}}

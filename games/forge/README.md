@@ -14,6 +14,9 @@
   `css/app.css`. Test hook: `GAMES.forge._debug` (cards, target, solve, pick, opsFor).
 
 ## Done (covered by tests, `13-math-lab` › 14 Number Forge)
+- **Dec 25 (not yet in the test suite):** the two cards fly together on the anvil with sparks and a clang, the new card pops
+  out; a 🧊→🔥 meter shows how close the newest card is to the target; making the target with every card plays a fanfare.
+  Styles in `forge.css`.
 - Every combine feeds the pet. (Dec 2026, not yet in the test suite.)
 - Fifteen climbing levels: every puzzle is solvable with all its cards; the one-line formula is right.
 - Make 24: every deal can make 24, and playing the solution wins.
@@ -52,4 +55,4 @@ Upgrades, most learning first:
 - Make 10 with the fingers on your hands in two different ways.
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

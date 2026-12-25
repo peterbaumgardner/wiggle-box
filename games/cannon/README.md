@@ -15,6 +15,8 @@ height and flight time.
   time. Styles in the shared `css/app.css`. Test hook: `GAMES.cannon._debug` (target, wall, set, fire, range, hmax, tof).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 04 Cannon Launch)
+- **Dec 25 (not yet in the test suite):** from level 10 the challenge changes every level: a castle up on a cliff, a balloon
+  that drifts side to side, a balloon behind a wall. A hit plays a fanfare.
 - Every shot feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
 - Panel formulas match independent projectile math on every planet.
 - A fired ball follows the parabola exactly and lands at R unless it hits something.
@@ -30,7 +32,7 @@ One cannon: any finger aims it, the last one to let go fires. It's a take-turns 
 
 ## Not done / known gaps
 - No air resistance (by design: the formulas shown are the no-drag ones).
-- Levels after 7 are all the same kind (castle behind a wall); there is no further progression.
+- The cliff under a raised castle is only drawn: the ball passes through it (only the castle and walls are hit-tested).
 
 ## Keep it this way
 - The panel formulas and the ball must agree: the test compares both against its own math.
@@ -57,4 +59,4 @@ Upgrades, most learning first:
 - Where would you aim to get over a tall wall?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._
