@@ -34,7 +34,7 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
   every push to main that touches `games/feed/**`, then refreshes the offline cache version.
 
 ## Done (covered by tests, `12-play-and-learn` › 09 Hungry Monster)
-- **Dec 25 (not yet in the test suite):** taste words: each food has one (crunchy, sour, juicy, sweet, soft); the caption shows it after a bite and Munch says it now and then (once per food every 15 s, never over a wish line) (`talk.vocab`).
+- **Dec 25 (not yet in the test suite):** taste words: each food has one (crunchy, sour, juicy, sweet, soft); the caption shows it after a bite and Munch says it now and then (once per food every 15 s, never over a wish line) (`talk.vocab`). From counting level 2, Munch also wishes for two things at once: a colour and a taste word that one food has ("I want something red and crunchy!") (`think.sort`).
 - **Dec 25 (not yet in the test suite):** surprises in Munch's world, at most one every 36-56 s and only while children are
   playing: a 🦋 butterfly (tap it and it lands on Munch's horn), 🌧️ rain that waters the garden (one sprout) and leaves a
   🌈, a 🎈 balloon (pop it and a food falls out), a 🐦 bird that tweets on Munch's head, and a sneeze. `_debug.surprise(kind)`.
@@ -92,7 +92,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Done (2026-11-28):** counting wishes with visible dots, colour and letter wishes, adding.
-2. **Two-property wishes and favourites** (`think.sort`, research #15): "something red *and* round"; Munch remembers
+2. **Two-property wishes and favourites** (`think.sort`, research #15): colour-and-taste wishes done Dec 25; still to do: Munch remembers
    which foods the children gave him most and says so (teach-a-character).
 3. **Food words and feelings** (`talk.vocab`): taste words done Dec 25; still to do: Munch's face names a feeling.
 4. **Recipe cards as print** (`reading.words`): discovered recipes get a card with the words and pictures.

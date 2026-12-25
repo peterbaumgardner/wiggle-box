@@ -115,6 +115,7 @@ init(stage, g) {
       if (lv<=1) kinds.push('colour');
       if (lv>=1 && lv<=3) kinds.push('letter');
       if (lv>=4) kinds.push('add','add');
+      if (lv>=2) kinds.push('two');
       const kind = pick(kinds), last = wish && wish.food;
       const food = pick(COUNTABLE.filter(f => f!==last));
       if (kind==='count') {
@@ -123,20 +124,25 @@ init(stage, g) {
       }
       if (kind==='add') { const a = rint(1,5), b = rint(1,5); return { kind, food, a, b, need:a+b, skill:'math.add' }; }
       if (kind==='colour') { const colour = pick(['red','yellow','orange','green','purple']); return { kind, colour, need:lv===0?1:2, skill:'talk.vocab' }; }
+      /* two things at once: a colour and a taste word that one food has ("something red and crunchy") */
+      if (kind==='two') { const f = pick(INGREDIENTS.filter(x => x.taste && x.colour)), feel = pick(TASTES.filter(t => f.taste.toLowerCase().includes(t))); return { kind, colour:f.colour, feel, need:1, skill:'think.sort' }; }
       const letters = [...new Set(INGREDIENTS.map(f => f.name[0]))];
       return { kind, letter:pick(letters), need:1, skill:'reading.letters' };
     }
-    const fits = f => wish && (wish.kind==='count'||wish.kind==='add' ? f.id===wish.food.id : wish.kind==='colour' ? f.colour===wish.colour : f.name[0]===wish.letter);
+    const TASTES = ['crunchy','sour','juicy','sweet','soft'];
+    const fits = f => wish && (wish.kind==='count'||wish.kind==='add' ? f.id===wish.food.id : wish.kind==='colour' ? f.colour===wish.colour : wish.kind==='two' ? f.colour===wish.colour && !!f.taste && f.taste.toLowerCase().includes(wish.feel) : f.name[0]===wish.letter);
     function wishWords(w) {
       if (w.kind==='count') return `I want <b>${w.need}</b> ${w.food.icon}`;
       if (w.kind==='add') return `I want <b>${w.a}</b> ${w.food.icon} + <b>${w.b}</b> ${w.food.icon}`;
       if (w.kind==='colour') return `I want something <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour.toUpperCase()}</b>`;
+      if (w.kind==='two') return `I want something <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour.toUpperCase()}</b> and <b>${w.feel.toUpperCase()}</b>`;
       return `I want something that starts with <b class="feed-letter">${w.letter}</b>`;
     }
     function wishSpoken(w) {
       if (w.kind==='count') return `I want ${word(w.need)} ${nameOf(w.food,w.need)}!`;
       if (w.kind==='add') return `I want ${word(w.a)} ${nameOf(w.food,w.a)} plus ${word(w.b)} more!`;
       if (w.kind==='colour') return `I want something ${w.colour}!`;
+      if (w.kind==='two') return `I want something ${w.colour} and ${w.feel}!`;
       return `I want something that starts with ${w.letter}!`;
     }
     function drawWish() {
@@ -172,7 +178,8 @@ init(stage, g) {
       }
       wish.got++; drawWish();
       const w = wish, n = w.got;
-      learn.saw('feed', w.kind==='colour' ? 'talk.vocab' : w.kind==='letter' ? 'reading.letters' : 'math.count', f.name);
+      learn.saw('feed', w.kind==='colour' ? 'talk.vocab' : w.kind==='letter' ? 'reading.letters' : w.kind==='two' ? 'think.sort' : 'math.count', f.name);
+      if (w.kind==='two') return `${f.icon} <b>${f.name}</b>!`;
       if (w.got>=w.need) { wish = null; pause(() => wishDone(w), 450); }
       if (w.kind==='count'||w.kind==='add') { say(word(n)); return `<span class="feed-big">${n}</span> ${nameOf(f,n)}!`; }
       if (w.kind==='colour') { say(`${f.name} is ${w.colour}!`); return `${f.icon} <b>${f.name}</b> is <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour}</b>!${w.got<w.need?` <b>${w.need-w.got}</b> more!`:''}`; }
@@ -183,7 +190,7 @@ init(stage, g) {
       learn.tried('feed', w.skill, w.misses<=Math.max(2,w.need), wishText.textContent);
       const said = w.kind==='count' ? `${w.need} ${nameOf(w.food,w.need)}! Yum yum!`
         : w.kind==='add' ? `${w.a} + ${w.b} = ${w.need}! Yum yum!`
-        : w.kind==='colour' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)}! Thank you!` : `${w.letter} is for… yum!`;
+        : w.kind==='colour' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)}! Thank you!` : w.kind==='two' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)} and ${w.feel}! Thank you!` : `${w.letter} is for… yum!`;
       setCaption(w.kind==='add' ? `<b>${w.a} + ${w.b} = ${w.need}</b> ${w.food.icon} Yum yum!` : said);
       say(w.kind==='add' ? `${word(w.a)} plus ${word(w.b)} is ${word(w.need)}! Yum yum!` : said);
       wishEl.hidden = true;

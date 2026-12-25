@@ -68,6 +68,9 @@ for (const [L, word] of LETTERS) {
   add(`Look for the letter ${L}.`); add(`I want something that starts with ${L}!`); add(`What letter starts ${word}?`);
 }
 for (let n = 0; n <= 20; n++) { add(cap(NUM(n)) + '!'); add(String(n)); }
+/* Feed Munch: two-thing wishes (colour and taste) */
+for (const [c, t] of [['red','crunchy'],['red','sweet'],['red','juicy'],['yellow','soft'],['yellow','sweet'],['yellow','sour'],['yellow','crunchy'],['orange','crunchy'],['orange','sour'],['orange','juicy'],['purple','juicy'],['green','juicy'],['brown','sweet'],['pink','sweet']]) {
+  add(`I want something ${c} and ${t}!`); add(`${c[0].toUpperCase() + c.slice(1)} and ${t}! Thank you!`) }
 for (let n = 0; n <= 10; n++) { add(`Let's trace the number ${NUM(n)}.`); add(`You traced ${NUM(n)}!`); add(`You counted ${NUM(n)}!`) }
 for (let n = 2; n <= 20; n++) add(`Wow! You remembered ${n} notes!`);
 for (const [, a] of ANIMALS) { add(a + '!'); add(a + '.') }
