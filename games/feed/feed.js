@@ -14,18 +14,18 @@ defineGame('feed',{
 init(stage, g) {
     /* name, plural, colour word, first letter: the learning content of each food */
     const INGREDIENTS = [
-      { id:'apple', icon:'🍎', name:'Apple', many:'apples', colour:'red', color:'#FF5965', effect:'crunch' },
-      { id:'banana', icon:'🍌', name:'Banana', many:'bananas', colour:'yellow', color:'#FFD65E', effect:'bounce' },
-      { id:'berry', icon:'🍓', name:'Strawberry', many:'strawberries', colour:'red', color:'#F94E8B', effect:'giggle' },
-      { id:'lemon', icon:'🍋', name:'Lemon', many:'lemons', colour:'yellow', color:'#FFF06D', effect:'sour' },
-      { id:'carrot', icon:'🥕', name:'Carrot', many:'carrots', colour:'orange', color:'#FF964D', effect:'crunch' },
-      { id:'grape', icon:'🍇', name:'Grapes', many:'bunches of grapes', colour:'purple', color:'#A274FF', effect:'bubble' },
-      { id:'melon', icon:'🍉', name:'Watermelon', many:'watermelons', colour:'green', color:'#62D48C', effect:'bounce' },
-      { id:'cookie', icon:'🍪', name:'Cookie', many:'cookies', colour:'brown', color:'#D8A46D', effect:'giggle' },
-      { id:'cherry', icon:'🍒', name:'Cherries', many:'pairs of cherries', colour:'red', color:'#E45378', effect:'bubble' },
-      { id:'orange', icon:'🍊', name:'Orange', many:'oranges', colour:'orange', color:'#FFAD53', effect:'sour' },
-      { id:'corn', icon:'🌽', name:'Corn', many:'corn cobs', colour:'yellow', color:'#F2DB68', effect:'crunch' },
-      { id:'cake', icon:'🧁', name:'Cupcake', many:'cupcakes', colour:'pink', color:'#D69CF9', effect:'giggle' }
+      { id:'apple', icon:'🍎', name:'Apple', many:'apples', colour:'red', color:'#FF5965', effect:'crunch' , taste:'Crunchy!' },
+      { id:'banana', icon:'🍌', name:'Banana', many:'bananas', colour:'yellow', color:'#FFD65E', effect:'bounce' , taste:'Soft and sweet!' },
+      { id:'berry', icon:'🍓', name:'Strawberry', many:'strawberries', colour:'red', color:'#F94E8B', effect:'giggle' , taste:'Sweet and juicy!' },
+      { id:'lemon', icon:'🍋', name:'Lemon', many:'lemons', colour:'yellow', color:'#FFF06D', effect:'sour' , taste:'So sour!' },
+      { id:'carrot', icon:'🥕', name:'Carrot', many:'carrots', colour:'orange', color:'#FF964D', effect:'crunch' , taste:'Crunchy!' },
+      { id:'grape', icon:'🍇', name:'Grapes', many:'bunches of grapes', colour:'purple', color:'#A274FF', effect:'bubble' , taste:'Juicy!' },
+      { id:'melon', icon:'🍉', name:'Watermelon', many:'watermelons', colour:'green', color:'#62D48C', effect:'bounce' , taste:'Juicy and cold!' },
+      { id:'cookie', icon:'🍪', name:'Cookie', many:'cookies', colour:'brown', color:'#D8A46D', effect:'giggle' , taste:'Sweet!' },
+      { id:'cherry', icon:'🍒', name:'Cherries', many:'pairs of cherries', colour:'red', color:'#E45378', effect:'bubble' , taste:'Juicy!' },
+      { id:'orange', icon:'🍊', name:'Orange', many:'oranges', colour:'orange', color:'#FFAD53', effect:'sour' , taste:'Sour and juicy!' },
+      { id:'corn', icon:'🌽', name:'Corn', many:'corn cobs', colour:'yellow', color:'#F2DB68', effect:'crunch' , taste:'Crunchy!' },
+      { id:'cake', icon:'🧁', name:'Cupcake', many:'cupcakes', colour:'pink', color:'#D69CF9', effect:'giggle' , taste:'So sweet!' }
     ];
     const BY_ID = new Map(INGREDIENTS.map(food => [food.id, food]));
     const COUNTABLE = INGREDIENTS.filter(f => !/ of /.test(f.many) && f.id!=='corn');
@@ -241,6 +241,7 @@ init(stage, g) {
       pause(() => mon.classList.remove('chomp'), 360);
       return label;
     }
+    const tasteSaid = {};
     function feed(item) {
       if (!item || !removeItem(item)) return false;
       stats.fed++;
@@ -248,7 +249,10 @@ init(stage, g) {
       totalLabel.setAttribute('aria-label', stats.fed+' foods eaten');
       const label = reaction(item);
       const line = item.spec.colour ? wishBite(item.spec) : null;
-      setCaption(line || (item.spec.colour ? `${label} <small>${item.spec.colour} ${item.name.toLowerCase()}</small>` : label));
+      const tw=item.spec.taste;
+      setCaption(line || (item.spec.colour ? `${label} <small>${item.spec.colour} ${item.name.toLowerCase()}${tw?` · <b>${tw.replace(/!$/,'')}</b>`:''}</small>` : label));
+      /* food words: Munch says how it tastes, now and then (never over a wish line) */
+      if (tw && !line && !wish && performance.now()-(tasteSaid[item.spec.id]||-1e9) > 15000) { tasteSaid[item.spec.id]=performance.now(); pause(() => say(tw), 500); learn.saw('feed','talk.vocab',tw); }
       return true;
     }
     function mixFood(item) {
