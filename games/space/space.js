@@ -181,12 +181,20 @@ init(stage,g){
   const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   solar();
   let simT=0,loopN=0;
+  /* count laps round the sun: when Earth finishes one, say how many times a faster planet went round meanwhile */
+  const NAME=k=>k[0].toUpperCase()+k.slice(1);
+  function lapTick(){if(hole)return;for(const b of bodies){if(b.kind==='moon'||b.parent)continue;const a=Math.atan2(b.y-cy,b.x-cx);
+      if(b.prevA!=null){let d=a-b.prevA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;b.sweep=(b.sweep||0)+d;const laps=Math.floor(Math.abs(b.sweep)/(2*Math.PI));
+        if(laps>(b.laps||0)){b.laps=laps;if(b.kind==='earth'){let best=null;for(const o of bodies)if(o!==b&&o.kind!=='moon'&&!o.parent){const n=(o.laps||0)-(o.mark||0);if(n>=2&&(!best||n>best.n))best={o,n}}
+            for(const o of bodies)o.mark=o.laps||0;
+            if(best&&(b.laps<=3||b.laps%5===0)){const r=cv.getBoundingClientRect();floaty(stage,r.left+b.x,r.top+b.y-30,`🌍 Earth went around once. ${NAME(best.o.kind)} went around <b>${best.n}</b> times!`);chime(5);learn.saw('space','math.compare','laps')}}}}
+      b.prevA=a}}
   GAMES.space._debug={get bodies(){return bodies},get simT(){return simT},get loopN(){return loopN},gm,get cx(){return cx},get cy(){return cy},get hole(){return hole},get fast(){return fast},get names(){return names},get paths(){return paths},get pick(){return pick_},get focus(){return focus},sunR,get W(){return W},get H(){return H},get S(){return S}};
   kbPointer(g,cv);
   const PK=Object.keys(P);
   g.key(e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)){const i=k==='0'?9:+k-1;if(PK[i]){pick_=PK[i];syncOpts();return true}}
     const a={s:'system',h:'hole',f:'fast',c:'clear',n:'names',p:'paths'}[k];if(a){stage.querySelector(`[data-a="${a}"]`).click();return true}return false});
-  g.loop(dt=>{frame++;if(frame%8===0)ovUpdate();const sub=fast?6:3,h=Math.min(dt,40)/1000/3;for(let i=0;i<sub;i++){step(h);simT+=h;raceTick()}loopN++;
+  g.loop(dt=>{frame++;if(frame%8===0)ovUpdate();const sub=fast?6:3,h=Math.min(dt,40)/1000/3;for(let i=0;i<sub;i++){step(h);simT+=h;raceTick()}loopN++;lapTick();
     if(frame%2===0)for(const b of bodies){if(b.parent)continue;b.trail.push([b.x,b.y]);if(b.trail.length>90)b.trail.shift()}
     draw()});
 }});

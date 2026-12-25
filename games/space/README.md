@@ -19,6 +19,7 @@
 - Test hook: `GAMES.space._debug` (bodies, simT, gm, hole, fast, names, paths, focus...).
 
 ## Done (covered by tests, `16-science-labs` › 25 Space Orbits)
+- **Dec 25 (not yet in the test suite):** laps are counted round the sun; each time Earth finishes one, a note (the first three laps, then every fifth) says how many times a faster planet went round meanwhile ("Earth went around once. Mercury went around 4 times!") (`math.compare`).
 - **Dec 25 (not yet in the test suite):** 🔢 Order: tap the eight planets in order from the Sun (balls sized to the real planets' relative sizes, a chime up the scale for each), then a line shows the real distances; a wrong pick gets a gentle nudge (`think.sort`, a sticker at the end).
 - Adding a body feeds the pet; each planet fact becomes a sticker (`rewards.discover`). (Dec 2026, not yet in the test suite.)
 - Kepler's third law: T²/a³ is the same for all eight planets and equals 4π²/GM.
@@ -48,9 +49,9 @@ What it teaches now:
 - Several children throw planets at once.
 
 Upgrades, most learning first:
-1. **Planet names as print** (`reading.words`): names shown next to planets by default for readers.
+1. ~~Planet names as print~~ (names are on by default; the 🏷 button hides them).
 2. ~~Order the planets~~ (done Dec 25) (`think.sort`, `math.numberline`): drag the eight planets into order from the Sun, then see the real distances on a line.
-3. **Size and speed comparisons** (`math.compare`): closer planets go faster; the game says "Mercury went around 4 times while Earth went once".
+3. ~~Speed comparisons~~ (done Dec 25: lap notes when Earth goes round). Size comparisons still to do.
 4. **Make a moon** (`think.plan`): a challenge to put a moon around a planet.
 5. **Facts read aloud** (voice switch) and short fact cards kept in a collection.
 
