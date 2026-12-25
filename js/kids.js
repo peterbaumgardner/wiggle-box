@@ -87,7 +87,7 @@ const kids=(()=>{
   sleep.addEventListener('pointerdown',e=>{if(!e.target.closest('.sleep-moon'))return;clearTimeout(holdT);holdT=setTimeout(()=>{players.snooze(20);check()},2000)});
   for(const t of['pointerup','pointercancel','pointerleave'])sleep.addEventListener(t,()=>clearTimeout(holdT));
   sleep.addEventListener('contextmenu',e=>e.preventDefault());
-  function check(){const b=players.isBedtime();rewards.sleepy(b);
+  function check(){const b=players.isBedtime();rewards.sleepy(b);if(typeof bgm==='object')bgm.stop(b);
     if(!b){bed=false;clearTimeout(windT);sleep.hidden=true;return}
     if(!$('#game').hidden){if(!bed)rewards.toast('🌙','Getting sleepy. Time to say goodnight soon.');bed=true;
       if(!windT)windT=setTimeout(()=>{windT=0;if(players.isBedtime()&&!$('#game').hidden)home()},180000)}

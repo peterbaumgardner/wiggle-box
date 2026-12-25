@@ -1,7 +1,7 @@
 /* Wiggle Box app: home screen, game sessions (open/close), keyboard and the test hook. Loaded after the platform;
    js/kids.js (who's playing, each child's games, bedtime) comes after it and filters the tiles built here. */
 /* ---------- home screen: built from games/registry.js ---------- */
-const tileHTML=([k,v])=>`<button class="tile" data-g="${k}" style="--c:${v.c}"><span class="age">Ages ${v.age}</span><span class="ico" aria-hidden="true">${v.icon}</span><h3>${v.title}</h3><p>${v.blurb}</p></button>`;
+const tileHTML=([k,v])=>`<button class="tile" data-g="${k}" style="--c:${v.c}"><span class="age">Ages ${v.age}</span><span class="medals" aria-hidden="true"></span><span class="ico" aria-hidden="true">${v.icon}</span><h3>${v.title}</h3><p>${v.blurb}</p></button>`;
 $('#jump').innerHTML=`<button class="jump" data-j="all">⭐ All</button>`+SECTIONS.map(s=>`<button class="jump" data-j="${s.key}">${s.icon} ${s.title}</button>`).join('');
 let homeTab='all';try{homeTab=localStorage.getItem('wb-tab')||'all'}catch(e){}
 function setTab(k,save){homeTab=k;document.querySelectorAll('#jump .jump').forEach(b=>b.classList.toggle('on',b.dataset.j===k));document.querySelectorAll('#sections .sec').forEach(s=>s.hidden=k!=='all'&&!s.classList.contains('sec-'+k));if(save){try{localStorage.setItem('wb-tab',k)}catch(e){}$('#home').scrollTop=0}}
@@ -9,6 +9,17 @@ $('#jump').addEventListener('click',e=>{const a=e.target.closest('[data-j]');if(
 $('#sections').innerHTML=SECTIONS.map(({key:k,title:t,blurb:d})=>`<section class="sec sec-${k}" id="sec-${k}"><div class="sec-h"><h2>${t}</h2><p>${d}</p></div>
   <div class="grid grid-${k}">${Object.entries(GAMES).filter(([,v])=>v.section===k).sort((a,b)=>a[1].order-b[1].order).map(tileHTML).join('')}</div></section>`).join('');
 setTab(SECTIONS.some(x=>x.key===homeTab)?homeTab:'all');
+document.querySelectorAll('#sections .tile').forEach((t,i)=>t.style.setProperty('--i',i%12));
+/* ---------- progress on the tiles: up to three medal stars per game (1, 5 and 15 stars won there) and a ✨ on
+   games this child has never opened. Growth only: nothing on a tile ever goes down. ---------- */
+let guestPlays={};try{guestPlays=JSON.parse(localStorage.getItem('wb-plays')||'{}')||{}}catch(e){}
+const playsOf=k=>{const a=players.active;return a.length?Math.max(...a.map(kid=>(players.rec(kid).plays||{})[k]||0)):(guestPlays[k]||0)};
+function notePlay(k){const a=players.active;if(a.length)for(const kid of a){const r=players.rec(kid);r.plays=r.plays||{};r.plays[k]=(r.plays[k]||0)+1;players.touch(kid)}
+  else{guestPlays[k]=(guestPlays[k]||0)+1;try{localStorage.setItem('wb-plays',JSON.stringify(guestPlays))}catch(e){}}}
+function paintMedals(){document.querySelectorAll('#sections .tile').forEach(t=>{const k=t.dataset.g,n=gameStars(k),m=[1,5,15].filter(x=>n>=x).length,el=t.querySelector('.medals');
+  if(el)el.innerHTML=(playsOf(k)?'':'<i class="tnew">✨</i>')+[0,1,2].map(i=>`<i class="${i<m?'on':''}">★</i>`).join('');t.classList.toggle('t-gold',m===3)})}
+paintMedals();document.addEventListener('wb-players',paintMedals);
+function animIn(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),900)}
 let cur=null,homeScroll=0,lastTile=null;
 /* One game session. Everything a game starts (timers, frames, listeners, observers, sounds) is registered here,
    so leaving the game stops all of it, even if the child taps Back before the game has finished starting. */
@@ -38,7 +49,8 @@ function open(k){
   const G=GAMES[k];if(!G)return;
   if(cur){closePop();cur.stop();cur=null}   /* a second tap while a game is still starting: start it once, cleanly */
   homeScroll=$('#home').scrollTop;lastTile=k;$('#home').hidden=true;$('#game').hidden=false;$('#gtitle').textContent=G.title;
-  $('#game').dataset.layout=G.layout||'';
+  $('#game').dataset.layout=G.layout||'';$('#game').dataset.g=k;animIn($('#game'),'enter');notePlay(k);
+  if(typeof bgm==='object')bgm.mood(G.music==='off'?'off':G.music||G.section);
   const stage=$('#stage');stage.className='stage'+(G.stageClass?' '+G.stageClass:'');
   const g=cur=session();
   stage.innerHTML=typeof G.init==='function'?'':'<div class="loading">Getting the game ready…</div>';
@@ -49,10 +61,10 @@ function open(k){
   loadGame(k).then(()=>requestAnimationFrame(()=>{if(!g.alive||cur!==g)return;
     stage.innerHTML='';
     try{G.init(stage,g)}catch(e){oops(e,'got stuck');return}
-    stage.querySelectorAll('.dock .drow.els').forEach(compactBar);try{stage.setAttribute('tabindex','-1');stage.focus({preventScroll:true})}catch(e){}if(window.WiggleBox)WiggleBox.ready=k}),
+    stage.querySelectorAll('.dock .drow.els').forEach(compactBar);if(typeof coach==='object')try{coach.start(k,stage,g)}catch(e){console.warn('coach',e)}try{stage.setAttribute('tabindex','-1');stage.focus({preventScroll:true})}catch(e){}if(window.WiggleBox)WiggleBox.ready=k}),
     e=>oops(e,'could not load'));
 }
-function home(){closePop();if(window.WiggleBox)WiggleBox.ready=null;if(cur){cur.stop();cur=null}if(typeof rewards!=='undefined')rewards.leave();$('#stage').innerHTML='';$('#game').dataset.layout='';$('#game').hidden=true;$('#home').hidden=false;$('#home').scrollTop=homeScroll;tone(400,.12,'triangle');
+function home(){closePop();if(window.WiggleBox)WiggleBox.ready=null;if(cur){cur.stop();cur=null}if(typeof rewards!=='undefined')rewards.leave();$('#stage').innerHTML='';$('#game').dataset.layout='';$('#game').dataset.g='';$('#game').hidden=true;$('#home').hidden=false;animIn($('#home'),'enter');paintMedals();if(typeof bgm==='object')bgm.mood('home');$('#home').scrollTop=homeScroll;tone(400,.12,'triangle');
   const t=lastTile&&document.querySelector(`.tile[data-g="${lastTile}"]`);if(t)try{t.focus({preventScroll:true})}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(typeof kids!=='undefined')kids.onHome()}
 $('#sections').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)open(t.dataset.g)});

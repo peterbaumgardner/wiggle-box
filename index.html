@@ -24,6 +24,7 @@
       </h1>
       <div class="hud">
         <button class="pill btn" id="snd" aria-pressed="true">🔊 Sound on</button>
+        <button class="pill btn bgm-btn" aria-pressed="true" aria-label="Music on">🎵</button>
         <div class="pill" aria-label="Stars earned">⭐ <span class="starn">0</span></div>
       </div>
     </div>
@@ -39,6 +40,7 @@
     <h2 class="gtitle" id="gtitle"></h2>
     <span id="gpet" class="gpet" aria-hidden="true" hidden></span>
     <button class="back snd2" id="snd2" aria-pressed="true" aria-label="Sound on">🔊</button>
+    <button class="back snd2 bgm-btn" aria-pressed="true" aria-label="Music on">🎵</button>
     <div class="pill" aria-label="Stars earned">⭐ <span class="starn">0</span></div>
   </div>
   <div class="stage" id="stage"></div>
@@ -47,6 +49,7 @@
 <!-- The platform: shared code every game can use (see js/README.md). Games themselves load on demand. -->
 <script src="js/util.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/music.js"></script>
 <script src="audio/voice/clips.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/players.js"></script>
@@ -60,6 +63,7 @@
 <script src="js/makes.js"></script>
 <script src="js/island.js"></script>
 <script src="js/grownups.js"></script>
+<script src="js/coach.js"></script>
 <script src="js/games.js"></script>
 <!-- The game list: add games here with  npm run new-game -- <key> "Title"  -->
 <script src="games/registry.js"></script>

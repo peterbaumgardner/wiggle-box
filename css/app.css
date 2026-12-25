@@ -701,3 +701,36 @@ body:not(.wb-more) .tile.kid-more{display:none}
 .isl-i{position:relative;width:64px;height:64px;font-size:34px;border:var(--edge);border-radius:18px;background:var(--paper);box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .isl-i b{position:absolute;right:-6px;bottom:-6px;min-width:24px;padding:0 4px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;line-height:24px}
 .isl-i.on{outline:5px solid #FFD23F;transform:translateY(-4px)}
+
+/* ---------- juice: flying stars, runs, the helping hand, tile medals, screen transitions ---------- */
+.flystar{position:fixed;left:0;top:0;z-index:60;font-size:34px;line-height:1;margin:-17px 0 0 -17px;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(29,24,66,.35));will-change:transform}
+.pill{position:relative}
+.starrun{position:absolute;right:-10px;bottom:-14px;background:var(--berry);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 7px;font-size:15px;line-height:1.3;opacity:0;pointer-events:none}
+.starrun.go{animation:runPop 1.8s ease-out forwards}
+@keyframes runPop{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.35) rotate(-8deg)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+.coach{position:fixed;left:0;top:0;z-index:55;pointer-events:none;font-size:56px;line-height:1;filter:drop-shadow(0 5px 0 rgba(29,24,66,.3));opacity:0}
+.coach span{display:block;transform:rotate(-12deg)}
+.coach::after{content:"";position:absolute;left:4px;top:-6px;width:28px;height:28px;border-radius:50%;border:4px solid rgba(255,255,255,.9);animation:coachRing 1.2s ease-out infinite}
+@keyframes coachRing{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.medals{position:absolute;z-index:2;top:12px;left:14px;display:flex;gap:2px;font-style:normal;pointer-events:none}
+.medals i{font-style:normal;font-size:18px;line-height:1;color:rgba(255,255,255,.55);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.medals i.on{color:var(--sun);animation:medalIn .6s both}
+.medals i.tnew{-webkit-text-stroke:0;font-size:20px;animation:twinkle 1.6s ease-in-out infinite;margin-right:4px}
+@keyframes medalIn{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4)}}
+@keyframes twinkle{50%{transform:scale(1.3) rotate(15deg);opacity:.7}}
+.tile.t-gold{box-shadow:0 8px 0 var(--ink),0 0 0 4px var(--sun) inset}
+.tile .ico{animation:icoBob 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0) * -.27s);transform-origin:50% 90%}
+@keyframes icoBob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-4deg)}75%{transform:translateY(-2px) rotate(3deg)}}
+.tile:hover .ico,.tile:focus-visible .ico{animation:icoWiggle .5s ease-in-out}
+@keyframes icoWiggle{25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(10deg) scale(1.1)}}
+#home.enter .tile{animation:tileIn .45s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i,0) * 28ms)}
+@keyframes tileIn{0%{opacity:0;transform:translateY(18px) scale(.92)}}
+#game.enter .stage{animation:stageIn .38s cubic-bezier(.2,.9,.3,1.15) both}
+#game.enter .gbar{animation:barIn .3s ease-out both}
+@keyframes stageIn{0%{opacity:0;transform:scale(.94)}}
+@keyframes barIn{0%{opacity:0;transform:translateY(-12px)}}
+.bgm-btn.off{opacity:.45;filter:grayscale(1)}
+button:not(:disabled):active{transition:transform .06s}
+.chip:not(:disabled):active,.opt:not(:disabled):active,.tool:not(:disabled):active,.pbtn:not(:disabled):active{transform:scale(.94)}
+@media (max-width:600px){.gbar .bgm-btn{display:none}}
+@media (prefers-reduced-motion:reduce){.tile .ico,.medals i.tnew,.logo span{animation:none}#home.enter .tile,#game.enter .stage,#game.enter .gbar{animation:none}}

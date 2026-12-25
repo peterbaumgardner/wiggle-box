@@ -13,7 +13,7 @@ const voice=(()=>{
   const keyOf=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
   const idsFor=t=>{const ids=sentences(t).map(s=>clips[keyOf(s)]);return ids.length&&ids.every(Boolean)?ids:null};
 
-  const bufs=new Map();let gen=0,playing=[],out=null;
+  const bufs=new Map();let gen=0,playing=[],out=null,until=0;
   function load(id){let p=bufs.get(id);if(!p){p=fetch(DIR+id+'.mp3').then(r=>{if(!r.ok)throw new Error('clip '+r.status);return r.arrayBuffer()})
       .then(b=>new Promise((res,rej)=>audio().decodeAudioData(b,res,rej)));p.catch(()=>bufs.delete(id));bufs.set(id,p);
       if(bufs.size>80)bufs.delete(bufs.keys().next().value)}return p}
@@ -29,11 +29,11 @@ const voice=(()=>{
   function device(text,rate){try{const s=window.speechSynthesis;if(!s)return;if(best===undefined)best=pick();
     const u=new SpeechSynthesisUtterance(sentences(text).join(' '));if(best)u.voice=best;u.lang=best?best.lang:'en-US';u.rate=.92*rate;u.pitch=1.05;s.speak(u)}catch(e){}}
 
-  function stop(){gen++;for(const s of playing)try{s.stop()}catch(e){}playing=[];try{speechSynthesis.cancel()}catch(e){}}
+  function stop(){gen++;until=0;for(const s of playing)try{s.stop()}catch(e){}playing=[];try{speechSynthesis.cancel()}catch(e){}}
   function speak(text,{rate=1}={}){if(typeof soundOn!=='undefined'&&!soundOn||!text)return;stop();const my=gen,ids=idsFor(text),a=typeof audio==='function'&&audio();
     if(!ids||!a){device(text,rate);return}
     Promise.all(ids.map(load)).then(list=>{if(my!==gen)return;let t=a.currentTime+.03;
-      for(const b of list){const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(bus(a));s.start(t);playing.push(s);t+=b.duration/rate+.12}
+      for(const b of list){const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(bus(a));s.start(t);playing.push(s);t+=b.duration/rate+.12}until=t;
     }).catch(()=>{if(my===gen)device(text,rate)})}
 
   /* fetch every clip once, slowly, so the service worker keeps them for offline play */
@@ -44,5 +44,6 @@ const voice=(()=>{
     setTimeout(step,8000)}
   addEventListener('load',warm);
 
-  return{speak,stop,has:t=>!!idsFor(t),sentences,keyOf,warm,get count(){return Object.keys(clips).length}};
+  function busy(){try{if(window.speechSynthesis&&speechSynthesis.speaking)return true}catch(e){}return !!(until&&typeof actx!=='undefined'&&actx&&actx.currentTime<until)}
+  return{speak,stop,busy,has:t=>!!idsFor(t),sentences,keyOf,warm,get count(){return Object.keys(clips).length}};
 })();

@@ -44,6 +44,19 @@ function noise(d=.2,f=1200,q=1,vol=.2,when=0,f2,type='bandpass'){
 const pop=(p=1)=>{tone(620*p,.1,'sine',.2,0,260*p);tone(1240*p,.05,'sine',.05)};
 const cheer=()=>[523,659,784,1047].forEach((f,i)=>{tone(f,.35,'sine',.13,i*.085);tone(f*2,.2,'triangle',.03,i*.085)});
 const buzz=()=>{if(tooSoon('buzz',300))return;tone(392,.16,'triangle',.11,0);tone(311,.26,'triangle',.11,.13)};
+/* A small kit of feel-good sounds every game can use. chime(step) climbs a pentatonic ladder, so a run of successes
+   sounds like a rising tune (js/effects.js uses it for stars in a row). */
+const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5,1568,1760,2093];
+const chime=(step=0)=>{const f=PENTA[Math.max(0,Math.min(PENTA.length-1,step))];tone(f,.45,'sine',.14);tone(f*2,.25,'sine',.035,.012);tone(f*1.5,.3,'triangle',.03,.06)};
+const sparkle=()=>{for(let i=0;i<5;i++)tone(1400+Math.random()*1600,.12,'sine',.05,.01+i*.045)};
+const whoosh=(up=true)=>noise(.35,up?500:2500,1.2,.1,0,up?3000:400);
+const boing=()=>{tone(220,.35,'sine',.18,0,520);tone(330,.25,'triangle',.05,.02,700)};
+const sfxClick=()=>tone(1800,.03,'sine',.07);
+const plink=(p=1)=>{tone(1047*p,.18,'sine',.12);tone(2093*p,.08,'sine',.03,.01)};
+const fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f,w],i)=>{tone(f,i>4?.7:.2,'triangle',.13,w+.01);tone(f/2,.22,'sine',.06,w+.01)});
+const sfxSlide=(up=true)=>tone(up?300:900,.25,'sine',.12,0,up?900:300);
+const thud=()=>{tone(90,.2,'sine',.25,0,45);noise(.08,300,1,.08)};
+const squish=()=>{tone(300,.12,'sine',.12,0,180);noise(.1,900,2,.05)};
 /* Spoken words: every game's narration goes through learn.say (js/learn.js), which speaks only when a grown-up has
    left Spoken words on in the grown-ups view (hold the ⭐ counter on the home screen for two seconds). On by default;
    the voice itself is js/voice.js (recorded clips, the device's voice for anything not recorded). */

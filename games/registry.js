@@ -18,6 +18,9 @@
      files     extra scripts to load first (shared data, an engine), e.g. ['games/atoms/atoms-sci.js']
      skill     the main skill a win in this game practises (docs/LEARNING_FRAMEWORK.md section 3); stars grow it
      pick      'little' or 'big': shown first on that player's home shelf (age under 5 = little); other games are under More
+     music     background music mood ('play' | 'lab' | 'math' | 'think'; default: the section) or 'off' for games with their own sound
+     ripple    false: no soft ring on every tap (drawing games)
+     coach     false: no helping hand (js/coach.js)
      layout    'full': a slim top bar and an edge-to-edge stage, for games that need every pixel (Magic Paint)
    ============================================================================================================ */
 registerSections([
@@ -33,7 +36,7 @@ registerGames([
    blurb:'Pour water, mix colors, see what floats'},
   {key:'physics', skill:'think.plan', pick:'big', css:true, title:'Physics Lab', icon:'🧲', color:'var(--sun)', age:'3+', section:'lab', order:2,
    blurb:'Build, crash, launch and solve puzzles'},
-  {key:'sand', skill:'think.cause', pick:'big', title:'Element Box', icon:'🌋', color:'var(--tang)', age:'3+', section:'lab', order:3,
+  {key:'sand', ripple:false, skill:'think.cause', pick:'big', title:'Element Box', icon:'🌋', color:'var(--tang)', age:'3+', section:'lab', order:3,
    blurb:'50 elements: TNT, fuses, fireworks, circuits, black holes and more!', css:true},
   {key:'space', skill:'think.cause', css:true, title:'Space Orbits', icon:'🪐', color:'var(--grape)', age:'4+', section:'lab', order:4,
    blurb:'Fling planets around the Sun and learn about them'},
@@ -47,7 +50,7 @@ registerGames([
    blurb:'Build real atoms, snap them into molecules, then make them react.', css:true, files:['games/atoms/atoms-sci.js']},
   {key:'bridge', skill:'create.design', pick:'big', css:true, title:'Bridge Builder', icon:'🌉', color:'var(--tang)', age:'7+', section:'lab', order:9,
    blurb:'Build with triangles. Watch the stress, then send the truck.'},
-  {key:'waves', skill:'think.cause', title:'Wave Lab', icon:'🌊', color:'var(--aqua)', age:'8+', section:'lab', order:10,
+  {key:'waves', music:'off', skill:'think.cause', title:'Wave Lab', icon:'🌊', color:'var(--aqua)', age:'8+', section:'lab', order:10,
    blurb:'Swing pendulums, make ripples, see sound.'},
 
   /* ---- Math Lab ---- */
@@ -79,15 +82,15 @@ registerGames([
    blurb:'Pop letters, numbers and animals'},
   {key:'fireworks', skill:'math.count', pick:'little', title:'Firework Sky', icon:'🎆', color:'var(--berry)', age:'2+', section:'play', order:2,
    blurb:'Tap for colors, shapes and counting fireworks'},
-  {key:'paint', skill:'create.make', pick:'little', title:'Magic Paint', icon:'🎨', color:'var(--tang)', age:'2+', section:'play', order:3,
+  {key:'paint', skill:'create.make', pick:'little', ripple:false, title:'Magic Paint', icon:'🎨', color:'var(--tang)', age:'2+', section:'play', order:3,
    blurb:'Paint, stamp, mix colors and color in pictures', files:['games/paint/paint-book.js'], css:true, layout:'full'},
   {key:'feed', skill:'math.count', pick:'little', title:'Hungry Monster', icon:'🍎', color:'var(--grape)', age:'3+', section:'play', order:4,
    blurb:'Feed Munch, mix silly snacks, and make discoveries together.', css:true},
   {key:'shapes', skill:'math.shapes', pick:'little', title:'Shape Sorter', icon:'🔺', color:'var(--leaf)', age:'2+', section:'play', order:5,
    blurb:'Drag each shape to its home'},
-  {key:'music', skill:'create.music', pick:'little', css:true, title:'Rainbow Piano', icon:'🎹', color:'var(--sun)', age:'2+', section:'play', order:6,
+  {key:'music', music:'off', skill:'create.music', pick:'little', css:true, title:'Rainbow Piano', icon:'🎹', color:'var(--sun)', age:'2+', section:'play', order:6,
    blurb:'Play, copy me, and learn a song'},
-  {key:'trace', skill:'motor.trace', title:'Letter Trace', icon:'✍️', color:'var(--leaf)', age:'2+', section:'play', order:7,
+  {key:'trace', ripple:false, skill:'motor.trace', title:'Letter Trace', icon:'✍️', color:'var(--leaf)', age:'2+', section:'play', order:7,
    blurb:'Discover letters, find matches, trace shapes, and grow into words'},
   {key:'words', skill:'reading.spelling', title:'Word Builder', icon:'🔤', color:'var(--berry)', age:'5+', section:'play', order:8,
    blurb:'Spell the picture, letter by letter'},

@@ -35,13 +35,15 @@ const players=(()=>{
 
   /* ---------- one player's rewards record (batched saves, like js/learn.js) ---------- */
   const recs=new Map(),dirty=new Set();let saveT=0;
-  const blankRec=()=>({v:1,stars:0,xp:0,pet:{born:0,kind:0,hat:'',color:''},inv:{},stickers:{},island:[]});
+  const blankRec=()=>({v:1,stars:0,xp:0,pet:{born:0,kind:0,hat:'',color:''},inv:{},stickers:{},island:[],gs:{},plays:{}});
   function cleanRec(s){const r=blankRec();if(!s||typeof s!=='object')return r;
     r.stars=Math.max(0,Math.floor(+s.stars)||0);r.xp=Math.max(0,Math.floor(+s.xp)||0);
     const p=s.pet||{};r.pet={born:+p.born||0,kind:Math.max(0,Math.min(3,Math.floor(+p.kind)||0)),hat:typeof p.hat==='string'?p.hat.slice(0,12):'',color:typeof p.color==='string'&&/^#[0-9a-f]{6}$/i.test(p.color)?p.color:''};
     for(const[k,n]of Object.entries(s.inv||{}))if(/^[a-z]{1,16}$/.test(k)&&+n>0)r.inv[k]=Math.floor(+n);
     for(const[k,v]of Object.entries(s.stickers||{}))if(/^[a-z0-9.:_-]{1,40}$/i.test(k)){
       const x=v&&typeof v==='object'?v:{t:+v||Date.now()};r.stickers[k]={t:+x.t||Date.now(),...(x.i?{i:String(x.i).slice(0,8),x:String(x.x||'').slice(0,120)}:{})}}
+    /* stars won in each game (home-tile medals) and how many times each game was opened */
+    for(const f of['gs','plays'])for(const[k,n]of Object.entries(s[f]||{}))if(/^[a-z][a-z0-9-]{0,20}$/.test(k)&&+n>0)r[f][k]=Math.floor(+n);
     /* the garden island (js/island.js): 24 squares, each empty or {k: item, n: count or growth, d: day planted} */
     if(Array.isArray(s.island))r.island=s.island.slice(0,24).map(t=>t&&typeof t==='object'&&/^[a-z]{1,16}$/.test(t.k)?{k:t.k,n:Math.max(0,Math.min(5,Math.floor(+t.n)||0)),...(+t.d?{d:Math.floor(+t.d)}:{})}:null);
     return r}
