@@ -384,7 +384,12 @@ init(stage,g){
     say('Will it float or sink? Tap up for float, or down for sink.')}
   guessEl.addEventListener('click',e=>{const b=e.target.closest('.spl-gb');if(!b)return;guesses[guessEl.dataset.n]=b.dataset.g;guessEl.hidden=true;tone(700,.08,'triangle');say('Now drop it in the water!')});
   ['pointerdown','touchstart'].forEach(t=>guessEl.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
-  function checkGuess(b){const t=b.t,gs=guesses[t.n];if(t.fish)return;rewards.discover('splash.toy.'+t.n,t.e,t.f);if(!gs||gs==='done')return;guesses[t.n]='done';
+  /* the sorting tray: every toy tested goes on the Floats shelf or the Sinks shelf, so the children build a record */
+  const tray=document.createElement('div');tray.className='spl-tray';tray.hidden=true;tray.innerHTML='<div class="spl-trow" data-r="up"><b>⬆️🌊</b><span></span></div><div class="spl-trow" data-r="down"><b>🌊⬇️</b><span></span></div>';
+  stage.querySelector('.simarea').appendChild(tray);const sorted=new Set();
+  function sortToy(t){if(sorted.has(t.n))return;sorted.add(t.n);tray.hidden=false;const row=tray.querySelector(`[data-r="${t.d<1?'up':'down'}"] span`),i=document.createElement('i');i.textContent=t.e;i.title=t.n;row.appendChild(i);
+    tone(t.d<1?880:440,.12,'sine',.1);learn.saw('splash','think.sort',t.n);if(sorted.size===6)rewards.discover('splash.sorted','🗂️','Floaters are light for their size. Sinkers are heavy for their size.')}
+  function checkGuess(b){const t=b.t,gs=guesses[t.n];if(t.fish)return;sortToy(t);rewards.discover('splash.toy.'+t.n,t.e,t.f);if(!gs||gs==='done')return;guesses[t.n]='done';
     const right=(t.d<1)===(gs==='up');learn.tried('splash','think.predict',right,t.n);
     if(right){addStar();g.later(()=>say('You guessed it!'),2600)}else g.later(()=>say('A surprise! Scientists love surprises.'),2600)}
   stage.querySelector('#tools').addEventListener('click',e=>{const c=e.target.closest('.cdot');if(c){paint=+c.dataset.p;if(tool!=='pour'&&tool!=='spring')tool='pour';syncTools();tone(500+paint*120,.08,'triangle');return}

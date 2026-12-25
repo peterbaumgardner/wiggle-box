@@ -20,6 +20,7 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 - Test hook: `GAMES.splash._debug` (sim, perf, scene, TOYS, tool, springs, addToy).
 
 ## Done (covered by tests)
+- **Dec 25 (not yet in the test suite):** sorting tray: every toy tested lands on a ⬆️🌊 Floats or 🌊⬇️ Sinks shelf in the corner (`think.sort`); six toys sorted gives a sticker.
 - Picture challenge cards for the four colour mixes (🟥 + 🟦 = ❓). (Dec 2026, not yet in the test suite.)
 - Predict, then see: the first time a toy is picked, a ⬆️ float / ⬇️ sink bubble asks for a guess; a right guess earns a star, a wrong one is a happy surprise. Every toy and colour mix becomes a sticker. (Dec 2026, not yet in the test suite.)
 - Archimedes: a floating toy sits with the fraction under water equal to its density (`16-science-labs` › 26 Splash Lab).
@@ -60,7 +61,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Predict, then drop** (`think.predict`, rules 3 and 6): before a toy drops, two buttons "float?" / "sink?"; the result is named ("heavy for its size").
-2. **Sorting tray** (`think.sort`): after a drop the toy goes into a Floats / Sinks shelf, building a record the children can talk about.
+2. ~~Sorting tray~~ (done Dec 25) (`think.sort`): after a drop the toy goes into a Floats / Sinks shelf, building a record the children can talk about.
 3. **Fill and measure** (`math.measure`): a jug with lines; "fill it to 3"; more and less water words.
 4. **Name the mixes** (`talk.vocab`, `create.remix`): each mix is named and kept in a colour collection.
 5. **First layer for 3-5s** (roadmap item 3): picture-only predictions, no numbers.
@@ -71,4 +72,4 @@ Upgrades, most learning first:
 - Can you find something at home that floats?
 
 ---
-_Checked against the code on 2026-12-14 (forces view; not yet in the test suite)._
+_Checked against the code on 2026-12-25._
