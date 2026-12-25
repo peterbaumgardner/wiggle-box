@@ -50,6 +50,14 @@ init(stage,g){
     // target line
     const ty=by+bh-target*unitH;ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.lineDashOffset=-frame*.5;ctx.beginPath();ctx.moveTo(bx-30,ty);ctx.lineTo(bx+bw+30,ty);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#FFC83D';ctx.font='900 18px Nunito,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('★',bx+bw+36,ty);
+    /* a number line beside the beaker: 0 at the bottom, 1 at each whole, the same fractions marked, and a pointer that rides the level */
+    {const nx=bx-Math.min(70,bx*.55),txt=n=>{if(!n)return '0';const w=Math.floor(n/U),r=n%U,[a2,b2]=simp(r);return (w?w+' ':'')+(r?a2+'/'+b2:'')||'0'};
+      ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(nx,by+bh);ctx.lineTo(nx,by);ctx.stroke();
+      ctx.font='800 11px Nunito,system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
+      for(let k=0;k<=den;k++){const v=k*cap/den,y=by+bh-v*unitH,whole=v%U===0;ctx.fillStyle='#fff';ctx.fillRect(nx-(whole?9:5),y-1,whole?18:10,2);
+        if(whole||den<=12*(cap/U)){ctx.fillStyle=whole?'#fff':'rgba(255,255,255,.75)';ctx.fillText(txt(v),nx-12,y)}}
+      const ly=by+bh-level*unitH;ctx.fillStyle=sum>target?'#FF8A8A':sum===target?'#7BE07B':'#FFC83D';ctx.beginPath();ctx.moveTo(nx+4,ly);ctx.lineTo(nx+16,ly-8);ctx.lineTo(nx+16,ly+8);ctx.closePath();ctx.fill();
+      if(sum){ctx.font='900 13px Nunito,system-ui';ctx.textAlign='left';ctx.fillText(txt(sum),nx+19,ly)}}
     ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,by-6);ctx.lineTo(bx,by+bh);ctx.lineTo(bx+bw,by+bh);ctx.lineTo(bx+bw,by-6);ctx.stroke();
     for(let w=1;w<cap/U;w++){const yw=by+bh-w*U*unitH;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx-12,yw);ctx.lineTo(bx+bw+12,yw);ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 15px Nunito';ctx.textAlign='right';ctx.fillText(w===1?'1 whole':w+' wholes',bx-16,yw)}
     /* bubbles rise through the potion; a perfect potion glows and something magic pops out */

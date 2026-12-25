@@ -13,6 +13,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
   `css/app.css`. Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
 
 ## Done (covered by tests, `13-math-lab` › 15 Potion Lab)
+- **Dec 25 (not yet in the test suite):** a number line beside the beaker: 0 at the bottom, each whole marked, the same fraction ticks labelled, and a pointer with the fraction riding up as you pour (yellow, green on target, red over) (`math.numberline`).
 - **Dec 25 (not yet in the test suite):** from level 13 targets go up to three wholes with 3-5 pours (a line for each
   whole); bubbles rise through the potion; a perfect potion glows and a magic surprise (🐸 🦄 🐉 🧚...) rises out of it with a
   fanfare.
@@ -42,7 +43,7 @@ What it teaches now:
 - Adding fractions by pouring to an exact line, with fraction, decimal and percent shown.
 
 Upgrades, most learning first:
-1. **Fraction number line** (`math.numberline`, research #5): the beaker's level also shown on a 0-1 line with the fractions marked.
+1. ~~Fraction number line~~ (done Dec 25: number line beside the beaker).
 2. **Younger layer** (`math.compare`, ages 4-6): halves and quarters only, "full", "half full" words.
 3. **Adaptive pools** (`learn.level('math.fractions')`): bottle sets move up and down with success instead of only up.
 4. **Recipes** (`create.design`): make your own potion recipe card that adds to 1.
