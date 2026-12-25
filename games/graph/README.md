@@ -15,6 +15,7 @@
   generator). Styles in the shared `css/app.css`. Test hook: `GAMES.graph._debug` (q, target, stars, setQ, ride, FAM...).
 
 ## Done (covered by tests, `13-math-lab` › 17 Graph Rider)
+- **Dec 25 (not yet in the test suite):** sky with drifting clouds and hills; the rider is a cart with spinning wheels and a rainbow trail, and a little gravity (slower uphill, faster downhill, a grin and speed lines when fast); stars collected climb a chime ladder with star bursts; ▶ Ride glows and chimes once every star is on the track; missed stars show a red line and "too high / too low by n"; sticker at level 4; the helping hand points at the pink dot or at Ride.
 - Every drag feeds the pet. (Dec 2026, not yet in the test suite.)
 - In every family the target track is reachable on the control grid and riding it collects every star.
 - Missing a star fails the ride with a hint; slope and area during the ride are right.
@@ -55,4 +56,4 @@ Upgrades, most learning first:
 - What does the number in front of x do?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

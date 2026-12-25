@@ -54,7 +54,7 @@ registerGames([
    blurb:'Swing pendulums, make ripples, see sound.'},
 
   /* ---- Math Lab ---- */
-  {key:'graph', skill:'math.graphs', title:'Graph Rider', icon:'🎢', color:'var(--aqua)', age:'8+', section:'math', order:1,
+  {key:'graph', skill:'math.graphs', css:true, title:'Graph Rider', icon:'🎢', color:'var(--aqua)', age:'8+', section:'math', order:1,
    blurb:'Bend the track with equations. Ride through the stars.'},
   {key:'balance', skill:'math.algebra', pick:'big', title:'Balance Scale', icon:'⚖️', color:'var(--sun)', age:'6+', section:'math', order:2,
    blurb:'Find the mystery box. Keep the scale level.'},

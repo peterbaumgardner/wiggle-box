@@ -35,9 +35,11 @@ init(stage,g){
     ride=null;area=0;rid++;stage.querySelector('#lv').textContent=`Level ${lvl}`;sync()}
   function sync(){const F=FAM[fam];
     panel.querySelector('#eq').innerHTML=F.eq(q);
-    const hit=stars.filter(s=>Math.abs(F.f(q,s.x)-s.y)<.26).length;panel.querySelector('#hits').innerHTML=`<span class="num">${hit} / ${stars.length}</span>${hit===stars.length?' ✅':''}`}
+    const hit=stars.filter(s=>Math.abs(F.f(q,s.x)-s.y)<.26).length;panel.querySelector('#hits').innerHTML=`<span class="num">${hit} / ${stars.length}</span>${hit===stars.length?' ✅':''}`;
+    const ready=hit===stars.length&&stars.length>0;stage.querySelector('#ride').classList.toggle('gr-ready',ready&&!ride);if(ready&&!wasReady&&!ride)chime(6);wasReady=ready}
+  let wasReady=false;
   bindChips(ui.top,'fam',k=>setFam(k));
-  stage.querySelector('#ride').addEventListener('click',()=>{ride={x:-10.5,trail:[],fell:false};area=0;stars.forEach(s=>s.got=false);noise(.6,800,.6,.08,0,2500)});
+  stage.querySelector('#ride').addEventListener('click',()=>{ride={x:-10.5,trail:[],fell:false,v:.09,spin:0};area=0;stars.forEach(s=>{s.got=false;s.miss=null});stage.querySelector('#ride').classList.remove('gr-ready');noise(.6,800,.6,.08,0,2500);sfxSlide&&sfxSlide()});
   stage.querySelector('#new').addEventListener('click',()=>{newLevel();tone(500,.1,'triangle')});
   // drag the track around
   /* one finger slides the track; two fingers twist (slope) or pinch (steepness) */
@@ -67,7 +69,10 @@ init(stage,g){
     up(f){for(const o of fm.values()){o.data.q={...q};o.data.x=o.x;o.data.y=o.y}},
     wheel(w){const k=MAIN[fam],st=FAM[fam].p[k][2];q[k]=snapP(k,q[k]-w.dy*st);if(q[k]===0)q[k]=-Math.sign(w.dy)*st;ride=null;sync()}});
   function draw(){
-    const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.fillStyle='#FDFDFF';ctx.fillRect(0,0,W,H);
+    const W=dims.w,H=dims.h,t=performance.now()/1000;ctx.setTransform(dims.d,0,0,dims.d,0,0);
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#E4F3FF');sky.addColorStop(1,'#FDFBF4');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){const cx=((i*W/3.3+t*(8+i*3))%(W+160))-80,cy=H*(.1+.07*(i%2));ctx.beginPath();ctx.ellipse(cx,cy,46,16,0,0,7);ctx.ellipse(cx+28,cy-9,30,15,0,0,7);ctx.ellipse(cx-26,cy-4,24,12,0,0,7);ctx.fill()}
+    ctx.fillStyle='rgba(36,199,134,.10)';ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=20)ctx.lineTo(x,H*.86-Math.sin(x/140+1)*H*.05);ctx.lineTo(W,H);ctx.fill();
     P=plane(ctx,W,H,[-10.5,10.5],[-7,7],{pad:8});const F=FAM[fam];
     // area under the ridden part
     if(ride){ctx.globalAlpha=.25;for(let x=-10.5;x<Math.min(ride.x,10.5);x+=.05){const y=F.f(q,x);if(!isFinite(y))continue;ctx.fillStyle=y>=0?'#3E67F0':'#FF4F7B';ctx.fillRect(P.X(x),Math.min(P.Y(0),P.Y(y)),P.s*.05+1,Math.abs(P.Y(y)-P.Y(0)))}ctx.globalAlpha=1}
@@ -80,21 +85,31 @@ init(stage,g){
       ctx.save();ctx.translate(x,y);ctx.rotate(performance.now()/900);ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();
       ctx.fillStyle=s.got?'#FFC83D':on?'#7BE07B':'#fff';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.fill();ctx.stroke();ctx.restore();
       ctx.fillStyle='#1D1842';ctx.font='900 12px Nunito,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(`(${fmt(s.x)}, ${fmt(s.y,2)})`,x,y-17)}
+    // missed stars: show how far off the track was
+    for(const s of stars)if(s.miss!=null&&!s.got){const x=P.X(s.x),y1=P.Y(s.y),y2=P.Y(s.y+s.miss);ctx.strokeStyle='#FF4F5E';ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#FF4F5E';ctx.font='900 13px Nunito,system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`${s.miss>0?'too high':'too low'} by ${fmt(Math.abs(s.miss),1)}`,x+8,(y1+y2)/2)}
     // rider
     if(ride){const x=ride.x,y=F.f(q,x),sl=F.d(q,x),px=P.X(x),py=P.Y(y);
       if(isFinite(y)&&Math.abs(y)<7.4){
         // tangent
         ctx.strokeStyle='rgba(154,91,255,.85)';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(P.X(x-2.5),P.Y(y-2.5*sl));ctx.lineTo(P.X(x+2.5),P.Y(y+2.5*sl));ctx.stroke();ctx.setLineDash([]);
-        const an=Math.atan2(-sl,1);ctx.save();ctx.translate(px,py);ctx.rotate(an);ctx.fillStyle='#FF4F7B';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;
-        ctx.beginPath();ctx.roundRect(-16,-24,32,18,6);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-34,11,0,7);ctx.fill();ctx.stroke();
-        ctx.fillStyle='#1D1842';ctx.beginPath();ctx.arc(-4,-35,2.2,0,7);ctx.arc(4,-35,2.2,0,7);ctx.fill();ctx.restore();
+        for(let i=0;i<ride.trail.length;i++){const p=ride.trail[i],a=i/ride.trail.length;ctx.fillStyle=`hsla(${(i*12+t*120)%360},90%,60%,${a*.8})`;ctx.beginPath();ctx.arc(P.X(p[0]),P.Y(p[1])-6,2+a*4,0,7);ctx.fill()}
+        const an=Math.atan2(-sl,1),fast=ride.v>.13;ctx.save();ctx.translate(px,py);ctx.rotate(an);ctx.strokeStyle='#1D1842';ctx.lineWidth=3;
+        for(const wx of [-11,11]){ctx.fillStyle='#3B3770';ctx.beginPath();ctx.arc(wx,-7,7,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='#FFC83D';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(wx+Math.cos(ride.spin)*5,-7+Math.sin(ride.spin)*5);ctx.lineTo(wx-Math.cos(ride.spin)*5,-7-Math.sin(ride.spin)*5);ctx.stroke();ctx.strokeStyle='#1D1842';ctx.lineWidth=3}
+        ctx.fillStyle='#FF4F7B';ctx.beginPath();ctx.roundRect(-18,-28,36,16,6);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-38,11,0,7);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#1D1842';ctx.beginPath();ctx.arc(-4,-39,2.2,0,7);ctx.arc(4,-39,2.2,0,7);ctx.fill();ctx.beginPath();if(fast)ctx.arc(0,-33,3.5,0,7),ctx.fill();else{ctx.lineWidth=2;ctx.arc(0,-35,4,.3,Math.PI-.3);ctx.stroke()}
+        if(fast){ctx.strokeStyle='rgba(29,24,66,.4)';ctx.lineWidth=2;for(const yy of [-34,-24,-14]){ctx.beginPath();ctx.moveTo(-26,yy);ctx.lineTo(-38,yy);ctx.stroke()}}ctx.restore();
         panel.querySelector('#slope').innerHTML=`${V('slope','#9A5BFF')} = <span class="num" style="color:#9A5BFF">${fmt(sl,2)}</span> <span class="note">${sl>.05?'uphill ↗':sl<-.05?'downhill ↘':'flat →'}</span>`;
         panel.querySelector('#area').innerHTML=`<span class="num" style="color:#3E67F0">${fmt(area,1)}</span>&nbsp;squares`}}
   }
-  function step(){if(!ride||ride.done)return;const F=FAM[fam],y0=F.f(q,ride.x),nx=ride.x+(isFinite(y0)&&Math.abs(y0)<7.4?.09:.3);const x0=ride.x;area+=(F.f(q,x0)+F.f(q,nx))/2*(nx-x0);ride.x=nx;
-    for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&Math.abs(F.f(q,s.x)-s.y)<.26){s.got=true;tone(700+stars.filter(t=>t.got).length*120,.15,'triangle',.18);const r=cv.getBoundingClientRect();burst(r.left+P.X(s.x),r.top+P.Y(s.y),20)}
-    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){win(stage,null,null,'All stars!',true);lvl++;const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{ui.hint('Some stars were missed. Bend the track and try again!');buzz()}}}
+  function step(){if(!ride||ride.done)return;const F=FAM[fam],y0=F.f(q,ride.x),on=isFinite(y0)&&Math.abs(y0)<7.4;
+    /* a little gravity: slower climbing, faster rolling downhill */
+    let nx;if(on){const sl=F.d(q,ride.x)||0;ride.v=clamp(ride.v-Math.atan(sl)*.006,.05,.2);nx=ride.x+Math.max(.045,ride.v/Math.hypot(1,sl));ride.spin+=ride.v*3;ride.trail.push([ride.x,y0]);if(ride.trail.length>26)ride.trail.shift()}else nx=ride.x+.3;const x0=ride.x;area+=(F.f(q,x0)+F.f(q,nx))/2*(nx-x0);ride.x=nx;
+    for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&!(Math.abs(F.f(q,s.x)-s.y)<.26))s.miss=F.f(q,s.x)-s.y;
+    for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&Math.abs(F.f(q,s.x)-s.y)<.26){s.got=true;chime(2+stars.filter(t=>t.got).length*2);const r=cv.getBoundingClientRect();burst(r.left+P.X(s.x),r.top+P.Y(s.y),20,undefined,undefined,'star')}
+    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){win(stage,null,null,'All stars!',true);lvl++;if(lvl===4)rewards.discover('graph.rider','🎢','Bent a track through every star three times');const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{ui.hint('Some stars were missed. The red lines show how far off the track was.',4000);buzz()}}}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
+  g.hint=()=>{if(ride&&!ride.done)return null;if(stage.querySelector('#ride.gr-ready'))return stage.querySelector('#ride');const h=P&&handle(),r=cv.getBoundingClientRect();return h?{x:r.left+P.X(h.x),y:r.top+P.Y(h.y)}:null};
   setFam('line');ui.hint('Make the yellow track pass through every star, then press Ride!',5000);
   /* keyboard: arrows slide the track, +/- bend it, Space rides, 1-5 pick a family */
   g.key(e=>{const k=e.key,F=FAM[fam];

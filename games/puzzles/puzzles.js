@@ -78,7 +78,7 @@ init(stage,g){
   function cheerUnits(r,c){const n=SU.n,bw=n===4?2:3,bh=2,r0=r-r%bh,c0=c-c%bw,G=SU.grid;
     const units=[['r'+r,[...Array(n)].map((_,i)=>[r,i])],['c'+c,[...Array(n)].map((_,i)=>[i,c])],['b'+r0+c0,[...Array(n)].map((_,i)=>[r0+((i/bw)|0),c0+i%bw])]];let k=0;
     for(const [id,cells] of units){if(SU.cheered.has(id))continue;const vals=cells.map(([y,x])=>G[y][x]);if(vals.includes(0)||new Set(vals).size!==n)continue;SU.cheered.add(id);
-      g.later(()=>{if(mode!=='sudoku')return;chime(4+SU.cheered.size%5);for(const [y,x] of cells){const el=pz.querySelector(`[data-sc="${y},${x}"]`);if(el){el.classList.add('pz-row');const b=el.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,4,null,3,'star')}}},140*k++)}}
+      g.later(()=>{if(mode!=='sudoku')return;chime(4+SU.cheered.size%5);for(const [y,x] of cells){const el=pz.querySelector(`[data-sc="${y},${x}"]`);if(el){el.classList.add('pz-row');const b=el.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,4,undefined,3,'star')}}},140*k++)}}
   function suHint(){const n=SU.n;for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(SU.grid[r][c])continue;const can=[];for(let v=1;v<=n;v++)if(ok(SU.grid,r,c,v))can.push(v);if(can.length===1)return[r,c,can[0]]}
     for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!SU.grid[r][c])return[r,c,SU.sol[r][c]];return null}
   ex.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;tone(560,.07,'triangle');

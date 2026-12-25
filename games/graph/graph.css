@@ -1,0 +1,4 @@
+/* Graph Rider: the Ride button calls when every star is on the track */
+@keyframes grReady{0%,100%{transform:scale(1);box-shadow:0 4px 0 var(--ink)}50%{transform:scale(1.1);box-shadow:0 4px 0 var(--ink),0 0 18px rgba(36,199,134,.8)}}
+#ride.gr-ready{animation:grReady .9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#ride.gr-ready{animation:none;outline:4px solid var(--sun)}}
