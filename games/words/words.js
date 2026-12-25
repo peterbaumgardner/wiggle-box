@@ -52,7 +52,7 @@ init(stage,g){
     say(`Can you spell ${word}?`);learn.saw('words','reading.words',word);
   }
   /* a letter tile flies into its slot */
-  function fly(t,s){if(!document.body.animate)return;const a=t.getBoundingClientRect(),b=s.getBoundingClientRect();const c=t.cloneNode(true);c.classList.add('wd-fly');c.style.cssText+=`;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.appendChild(c);
+  function fly(t,s){if(!document.body.animate)return;const a=t.getBoundingClientRect(),b=s.getBoundingClientRect();const c=t.cloneNode(true);c.classList.remove('used','glow');c.classList.add('wd-fly');c.style.cssText+=`;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.appendChild(c);
     s.classList.add('incoming');c.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(b.left-a.left)/2}px,${(b.top-a.top)/2-60}px) scale(1.25) rotate(-10deg)`},{transform:`translate(${b.left-a.left+(b.width-a.width)/2}px,${b.top-a.top+(b.height-a.height)/2}px) scale(.95)`}],{duration:320,easing:'ease-in-out'}).onfinish=()=>{c.remove();s.classList.remove('incoming');s.classList.remove('land');void s.offsetWidth;s.classList.add('land')};setTimeout(()=>c.remove(),600)}
   function sayOut(w,then){/* sound out: each slot lights as its letter is named, then the whole word */
     [...slots.children].forEach((s,i)=>g.later(()=>{s.classList.add('read');tone(523+i*130,.15,'sine',.1);g.later(()=>s.classList.remove('read'),380)},i*420));

@@ -570,5 +570,7 @@ function physicsLab(stage,g){
     if(e.k==='exbounce'){const drop=H-(e.top+u*.6);for(const k of ['a','b','c']){if(e.peak[k]==null)continue;const y=e.peak[k],x=e[k].position.x;ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-u,y);ctx.lineTo(x+u,y);ctx.stroke();
       tag(x,y-10,`${Math.round(clamp((H-y)/Math.max(1,drop),0,1)*100)}%`)}}
     if(e.on||e.out)tag(W/2,H-16,`⏱️ ${fmt(t,1)} s`)}
+  /* helping hand: draw a ramp across the play area */
+  g.hint=()=>{const c=stage.querySelector('canvas');if(!c)return null;const r=c.getBoundingClientRect();return{from:{x:r.left+r.width*.25,y:r.top+r.height*.4},to:{x:r.left+r.width*.65,y:r.top+r.height*.6}}};
   GAMES.physics._debug={engine,world,get frame(){return frame},spawn,scene,startPuzzle,boom,get puzzle(){return puzzle},makeInk,LEVELS,get W(){return W},get H(){return H},get u(){return u},get tool(){return tool},get paused(){return paused},get slow(){return slow},get gi(){return gi},PXM,GS,get pins(){return pins},get item(){return item}};
 }

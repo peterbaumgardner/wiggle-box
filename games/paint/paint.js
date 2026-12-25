@@ -507,6 +507,8 @@ init(stage,g){
   g.later(()=>{if(!sayEl.textContent)tell('🎨 Draw anything! Tap a colour, then paint — lots of fingers can paint at once.')},400);
 
   /* test hook: read the picture as the child sees it (paper + ink + outlines) */
+  /* helping hand: drag a finger across the middle of the play area */
+  g.hint=()=>{const c=stage.querySelector('canvas');if(!c)return null;const r=c.getBoundingClientRect();return{from:{x:r.left+r.width*.3,y:r.top+r.height*.45},to:{x:r.left+r.width*.7,y:r.top+r.height*.5}}};
   GAMES.paint._debug={
     pixel(x,y){const i=[Math.floor(x*D),Math.floor(y*D)],a=cx.getImageData(i[0],i[1],1,1).data,l=lx.getImageData(i[0],i[1],1,1).data,p=hexRGB(paper);
       const m=(u,v,t)=>u*(1-t)+v*t;let c=[0,1,2].map(j=>m(p[j],a[j],a[3]/255));c=[0,1,2].map(j=>Math.round(m(c[j],l[j],l[3]/255)));return c},
