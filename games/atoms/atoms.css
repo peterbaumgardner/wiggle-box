@@ -5,3 +5,11 @@
 .fx .row.atoms-steady{display:grid}
 .atoms-steady>*,.atoms-steady::after{grid-area:1/1}
 .atoms-steady::after{content:attr(data-longest);visibility:hidden;pointer-events:none}
+/* guess before the run */
+.atoms-guess{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,.96);border:var(--edge);border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 var(--ink);max-width:calc(100% - 20px);text-align:center}
+.atoms-guess b{font-family:var(--font-display);font-size:clamp(16px,2.4vw,21px)}
+.atoms-guess div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.atoms-guess button{min-height:48px;padding:6px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--sun);font-weight:800;font-size:clamp(14px,2vw,17px);box-shadow:0 3px 0 var(--ink)}
+.atoms-guess.picked{background:#F1ECFF}.atoms-guess.right{background:#DDF8EA}.atoms-guess.wrong{background:#FFF3C4}
+@keyframes atomsIn{from{transform:translate(-50%,-20px);opacity:0}}
+.atoms-guess{animation:atomsIn .3s ease-out}

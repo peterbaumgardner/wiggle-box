@@ -21,6 +21,7 @@ Three modes in the top bar:
 - Test hook: `GAMES.atoms._debug` (set, mol, add, bond, atom, found, chamber, sci...).
 
 ## Done (covered by tests)
+- **Dec 25 (not yet in the test suite):** 🤔 Guess first in every Reactions experiment: a card asks what will happen (2-3 picture answers); when the run shows it (the experiment's reaction fires), it says whether the guess was right, with a one-line why, a party and a 🔮 sticker (`think.predict`).
 - Adding or sending an atom feeds the pet; each new element and molecule becomes a sticker (`rewards.discover`). (Dec 2026, not yet in the test suite.)
 - `10-atoms-balance-bridge` › 01: all 20 elements built with the buttons (names, mass numbers, charge, shells,
   discoveries); ions, unstable nuclei, remove buttons; every molecule in the list built by dragging bonds; a full atom
@@ -61,7 +62,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Teach Robo-Atom** (research #15): the child explains to a character why an atom is an ion; the character asks one follow-up question.
-2. **Predict the reaction** (`think.predict`): before Spark, choose what will form from pictures.
+2. ~~Predict the reaction~~ (done Dec 25: Guess first card in each experiment).
 3. **Younger layer** (ages 6-7): build atoms by count only ("2 protons makes Helium"), names and pictures of where the element is found.
 4. **Element cards as print** (`reading.words`): each discovered element gets a card with its name and an everyday use.
 5. **Counting and balance** (`math.count`, `math.algebra`): show reaction equations as balanced piles of atoms.
@@ -72,4 +73,4 @@ Upgrades, most learning first:
 - What do you think happens to atoms when something burns?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

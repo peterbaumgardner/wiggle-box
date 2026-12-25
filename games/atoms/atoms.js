@@ -40,7 +40,7 @@ init(stage,g){
       if(a==='spark'){sparkAt(S.BOX.w/2,S.BOX.h/2);return}
       if(a==='hot'||a==='cold'){ch.set({T:ch.state.Tset+(a==='hot'?100:-100)});tone(a==='hot'?660:330,.08,'triangle');info();return}}
   });
-  bindChips(ui.top,'am',m=>{mode=m;grab=null;drags.clear();turn=null;if(m==='rx'&&!ch)newChamber();exUI();info()});
+  bindChips(ui.top,'am',m=>{mode=m;grab=null;drags.clear();turn=null;if(m!=='rx')stage.querySelector('.atoms-guess')?.remove();if(m==='rx'&&!ch)newChamber();exUI();info()});
 
   /* ================= ATOM MODE ================= */
   /* where everything sits on the canvas: the three particle bins, the atom's centre, nucleus and shell radii */
@@ -214,8 +214,26 @@ init(stage,g){
   /* ================= REACTION MODE ================= */
   function newChamber(keep){if(!keep)paused=false;seenEv=0;flashes=[];
     if(xp==='free'){ch=S.chamber({seed:1,T:298});for(const[k,c]of Object.entries(inv))ch.add(k,c);ch.mark()}
-    else ch=S.setup(S.EXPERIMENTS.find(x=>x.id===xp));
+    else{ch=S.setup(S.EXPERIMENTS.find(x=>x.id===xp));askGuess()}
     if(mode==='rx')setToggles()}   /* only the toggle labels change; rebuilding the toolbar would make it re-fold under a finger */
+  /* Guess first: each experiment asks what will happen; the answer is revealed when the run shows it (its reaction fires). */
+  const GUESS={pop:['What will hydrogen and oxygen make?',[['💧 Water',1],['🧂 Salt',0],['🌫️ Nothing, ever',0]],'Water! Two hydrogens join one oxygen: H₂O.'],
+    flame:['What comes out of a gas flame?',[['💨💧 Carbon dioxide and water',1],['🔥 Only heat',0],['🪨 Tiny rocks',0]],'Carbon dioxide and water, plus lots of heat.'],
+    lean:['Too little oxygen. What will be left over?',[['🔥 Some fuel',1],['🫧 Some oxygen',0],['✨ Nothing',0]],'Some methane is left: each one needs two oxygens, and they ran out.'],
+    fizz:['With a catalyst, what gas fizzes out?',[['🫧 Oxygen',1],['🔥 Fire',0],['🧊 Ice',0]],'Oxygen bubbles out, and water is left.'],
+    smoke:['Will these two need a spark?',[['🙅 No, they react when they meet',1],['⚡ Yes, a spark',0]],'No spark needed: they react the moment they bump.'],
+    light:['In the dark, will they react?',[['🌑 No, they need light',1],['💥 Yes, right away',0]],'Nothing in the dark. Light breaks chlorine apart, then it goes.'],
+    haber:['What will nitrogen and hydrogen make?',[['🌱 Ammonia',1],['💧 Water',0],['🧂 Salt',0]],'Ammonia, NH₃: plant food for farms.']};
+  let guess=null;
+  function askGuess(){stage.querySelector('.atoms-guess')?.remove();guess=null;const G=GUESS[xp];if(!G||mode!=='rx')return;
+    const el=document.createElement('div');el.className='atoms-guess';el.innerHTML=`<b>🤔 ${G[0]}</b><div>${shuffle(G[1].map((o,i)=>[o,i])).map(([o,i])=>`<button data-gi="${i}">${o[0]}</button>`).join('')}</div>`;
+    ui.area.appendChild(el);guess={xp,pick:null,done:false};learn.say(G[0]);
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(!b||!guess||guess.pick!=null)return;guess.pick=+b.dataset.gi;tone(620,.08,'triangle');learn.tried('atoms','think.predict');
+      el.innerHTML=`<b>${G[1][guess.pick][0]}</b><span>Your guess. Now run it and see!</span>`;el.classList.add('picked')})}
+  function checkGuess(){if(!guess||guess.done||guess.pick==null||!ch)return;const G=GUESS[guess.xp],rx=S.EXPERIMENTS.find(x=>x.id===guess.xp).focus;
+    if(!(ch.state.stats.rx[rx]&&ch.state.stats.rx[rx].fired>0))return;guess.done=true;const right=G[1][guess.pick][1]===1,el=stage.querySelector('.atoms-guess');
+    g.later(()=>{if(!el||!el.isConnected)return;el.innerHTML=`<b>${right?'✅ You guessed it!':'👀 Look!'}</b><span>${G[2]}</span>`;el.classList.add(right?'right':'wrong');
+      if(right){win(stage,null,null,'Good guess!',true);rewards.discover('atoms.guess.'+guess.xp,'🔮','Guessed a reaction before it happened')}else chime(2);g.later(()=>el.isConnected&&el.remove(),6000)},1500)}
   /* where the simulation box sits on screen. On a tall screen the box is drawn on its side (x and y swapped) so it fills
      the space; the gas inside doesn't care which way up it is. */
   const box=()=>{const W=dims.w,H=dims.h,rot=H>W*1.15,bw=rot?S.BOX.h:S.BOX.w,bh=rot?S.BOX.w:S.BOX.h,s=Math.min((W-16)/bw,(H-16)/bh),ox=(W-bw*s)/2,oy=(H-bh*s)/2;
@@ -304,7 +322,7 @@ init(stage,g){
   g.loop(dt=>{frame++;ctx.setTransform(dims.d,0,0,dims.d,0,0);
     if(mode==='rx'&&ch&&!paused)ch.step(dt/1000);
     mode==='atom'?drawAtom():mode==='mol'?drawMol():drawRx();
-    if(mode==='rx'&&frame-infoAt>=15)info()});
+    if(mode==='rx'&&frame-infoAt>=15)info();if(mode==='rx'&&frame%20===0)checkGuess()});
   GAMES.atoms._debug={set(P,N,E){p=P;n=N;e=E;info()},get mol(){return mol},info,setMode(m){stage.querySelector(`[data-am="${m}"]`).click()},
     bond(i,j,o=1){mol.bonds.push({a:mol.atoms[i],b:mol.atoms[j],o});molVer++;info()},add(s){stage.querySelector(`[data-add="${s}"]`).click()},
     get atom(){return{p,n,e,view}},get found(){return[...found]},atomGeo:()=>{const G=atomGeo();return{...G,shellR:undefined,shells:[0,1,2,3].map(G.shellR)}},nucleons:()=>nucleons(atomGeo()),
