@@ -72,6 +72,17 @@ what to do, with no words. Home tiles show up to three medal stars per game (1, 
 games a child has never opened, a big ▶ Keep playing button goes back to the last game, and each child has a level that
 grows forever with a fanfare at each new one. Tap your pet in the game bar for a hop and a heart.
 
+Across the games, three kinds of thinking come back again and again (each game's README lists its own):
+- **Guess first, then see:** Wave Lab (faster or slower?), Atom Builder (what will it make?), Cannon Range (🚩 where
+  will it land?), Shape Lab (how many squares?), Chance Lab (🕵️ is this coin fair?), plus the earlier Splash, Bridge,
+  Physics and Element Box tests.
+- **Find the bug:** 🐞 Fix it in Robo Coder and 🔧 Fix it in Circuit Lab start from something that almost works.
+- **See the numbers:** Bridge Builder's 💰 money bar, Potion Lab's fraction number line, Laser Lab's equal angles,
+  Physics Lab's 🏁 tower height, Graph Rider's "too high by 1.5", Prime Garden's 🟦 rectangles, Space Orbits' lap notes.
+Little ones get easier first layers where it matters (picture number grids and 2-disk towers in Puzzle Box, a
+⭐ Favourites tab in Element Box) and word play in the background (taste words in Feed Munch, up and down words on the
+piano, element names under the finger, lower-case letters in Letter Trace).
+
 ## The voice
 
 Words the games say are played from recorded clips in `audio/voice/` (MP3, 32 kbps mono), made with the open
