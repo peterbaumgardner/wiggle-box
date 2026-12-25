@@ -750,3 +750,8 @@ button:not(:disabled):active{transition:transform .06s}
 .who-lv s{display:block;height:100%;background:linear-gradient(90deg,#24C786,#FFC83D);text-decoration:none}
 .wbtoast-lv{display:grid;place-items:center;width:1.6em;height:1.6em;font-family:var(--font-display);font-weight:800;background:var(--sun);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .gpet{pointer-events:auto}.gpet-one{cursor:pointer;touch-action:none}
+/* pets breathe and blink a little when idle, so they feel alive */
+.who-pet svg,.gpet-one svg{animation:petIdle 3.4s ease-in-out infinite;transform-origin:50% 90%}
+.gpet-one:nth-child(2) svg{animation-delay:-1.2s}.gpet-one:nth-child(3) svg{animation-delay:-2.1s}
+@keyframes petIdle{0%,100%{transform:scale(1,1)}45%{transform:scale(1.04,.96)}55%{transform:scale(.98,1.03) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.who-pet svg,.gpet-one svg{animation:none}}
