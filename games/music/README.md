@@ -15,6 +15,7 @@
 - Styles in the shared `css/app.css` (`.pads`, `.pad`). Test hook: `GAMES.music._debug` (N, SONG, seq, pos, mode, locked).
 
 ## Done (covered by tests, `12-play-and-learn` › 11 Rainbow Piano)
+- **Dec 25 (not yet in the test suite):** music words in free play: four notes going up, going down, very fast or very slow get a line ("Going up! Higher and higher!", "So fast!", "Slow and gentle."), at most one every 5 s, spoken the first six times (`talk.vocab`).
 - **Dec 25 overhaul (not yet in the test suite):** night-sky stage, notes float up as coloured ♪, Pip the bird sings and
   bobs; five sounds (🎹 piano, 🔔 bells, 🪈 flute, 🎸 guitar, 🐱 kitty; piano unchanged so the tuning test holds); 🥁 a soft
   beat with a walking bass to play over; ⏺ record and ▶ play back a tune; five songs (Twinkle, Mary, Old MacDonald, Jingle
@@ -51,7 +52,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Make your own song** (`create.music`): record what the child plays, play it back, keep it in a song book like Paint's picture book.
-2. **High and low, fast and slow words** (`talk.vocab`): the game names pitch and tempo as the child plays.
+2. ~~High and low, fast and slow words~~ (done Dec 25).
 3. **Rhythm echo** (`motor.timing`): clap-back rhythms on one key, adaptive with `learn.level`.
 4. **Number songs** (`math.count`, `math.patterns`): songs that count up the scale and patterns (do-mi-do-mi).
 5. **Copy me adaptive start** (`think.memory`): start length from `learn.level` so older children begin at 4 notes.
@@ -63,4 +64,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-12-25 (Dec 25 overhaul)._
+_Checked against the code on 2026-12-25._

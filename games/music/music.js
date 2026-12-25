@@ -63,10 +63,16 @@ init(stage,g){
   songsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
     if(b.dataset.listen){if(locked)return;locked=true;SONG.slice(0,14).forEach((i,k)=>g.later(()=>{note(i,.4);flash(i,300)},300+k*420));g.later(()=>{locked=false;setNext()},300+Math.min(14,SONG.length)*420);return}
     songKey=b.dataset.song;SONG=SONGS[songKey][2];songsEl.querySelectorAll('[data-song]').forEach(x=>x.classList.toggle('on',x===b));pos=0;setNext();say(SONGS[songKey][1]+'!')});
+  /* music words while playing freely: going up or down, fast or slow (at most one every few seconds) */
+  const recent=[];let wordT=0,wordN=0;
+  function musicWords(i){const now=performance.now();recent.push([i,now]);if(recent.length>5)recent.shift();if(now-wordT<5000||recent.length<4)return;
+    const r=recent.slice(-4),up=r.every((x,k)=>!k||x[0]>r[k-1][0]),down=r.every((x,k)=>!k||x[0]<r[k-1][0]),gaps=r.slice(1).map((x,k)=>x[1]-r[k][1]),fast=gaps.every(d=>d<260),slow=gaps.every(d=>d>900);
+    const w=up?['⬆️ Going up! Higher and higher!','Higher and higher!']:down?['⬇️ Going down! Lower and lower!','Lower and lower!']:fast?['🐇 So fast!','So fast!']:slow?['🐢 Slow and gentle.','Slow and gentle.']:null;
+    if(!w)return;wordT=now;msg.textContent=w[0];if(wordN++<6)say(w[1]);learn.saw('music','talk.vocab',w[1])}
   function hit(i,two){if(mode==='duet'){if(locked)return;note(i);const p=(two?pads2:pads)[i],o=(two?pads:pads2)[i];p.classList.add('lit');g.later(()=>p.classList.remove('lit'),220);
       o.classList.add('echo');g.later(()=>o.classList.remove('echo'),900);const c=center(p);burst(c.x,c.y,10,[N[i][3],'#fff'],5);return}
     const p=pads[i];if(locked)return;note(i);flash(i);
-    if(mode==='free'){const c=center(p);burst(c.x,c.y-40,10,[N[i][3],'#fff'],5)}
+    if(mode==='free'){const c=center(p);burst(c.x,c.y-40,10,[N[i][3],'#fff'],5);musicWords(i)}
     if(mode==='song'&&i===SONG[pos]){pos++;const c=center(p);burst(c.x,c.y-40,12,[N[i][3],'#fff'],5,'star');
       if(pos===SONG.length){pos=0;locked=true;msg.textContent='You played the whole song!';g.later(()=>{const r=p.getBoundingClientRect();win(stage,r.left,r.top,null,true);say(`Bravo! You played ${SONGS[songKey][1]}!`);learn.saw('music','think.memory',songKey)},500);g.later(()=>{locked=false;msg.textContent='Play it again!';setNext()},3000)}
       else if(pos===7||pos===14||pos===28)msg.textContent='Great! Keep going…';setNext()}
