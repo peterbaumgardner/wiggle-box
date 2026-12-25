@@ -14,6 +14,12 @@
   (rockets, sparks, count, mode).
 
 ## Done (covered by tests, `12-play-and-learn` › 13 Firework Sky)
+- **Dec 25 overhaul (not yet in the test suite):** glowing sprite sparks with trails; burst kinds (peony, golden willow,
+  crackling glitter, ring, palm); hold a finger to charge a bigger burst (a ring shows the charge); the show is mirrored in
+  a lake; city windows light up as the show goes on; 🔁 Patterns mode (continue AB, AAB, ABC, ABBC colour patterns, then
+  launch the colour; `math.patterns`, adaptive); in Counting, after a full count to ten a "How many?" burst with three
+  answers for children who count well; five fingers at once launch a finale. Launch now happens when the finger lifts
+  (a drag of more than 60 px is a sparkle scribble, not a launch).
 - Every launch feeds the pet (skill by mode). (Dec 2026, not yet in the test suite.)
 - A tap launches a rocket that bursts into a named colour, shape or number.
 - Two hundred frantic taps and scribbles never grow sparks or rockets without limit.
@@ -51,4 +57,4 @@ Upgrades, most learning first:
 - What shape would you like to see in the sky?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._

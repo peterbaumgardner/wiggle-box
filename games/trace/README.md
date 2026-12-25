@@ -15,6 +15,10 @@ activities: discover, find, match and simple words.
   check. Styles in the shared `css/app.css`. Test hook: `GAMES.trace._debug` (state, toPx, strokes, literacy, tol, SETS).
 
 ## Done (covered by tests)
+- **Dec 25 (not yet in the test suite):** 👫 Two: the board splits into two lanes, each child traces their own letter at the
+  same time (per-lane stroke state, `_debug.lanes`); a ladybug walks the line from the start dot and a flower waits at the
+  end; strokes paint as rainbow ribbons; each finished line chimes up a scale with a star burst; a finished letter wobbles,
+  shines and its picture hops up. Helping hand drags along the first stretch of the current line.
 - Speech uses the recorded voice (`js/voice.js`); starting a trace feeds the pet. (Dec 2026, not yet in the test suite.)
 - `12-play-and-learn` › 27: every letter A-Z and number 0-9 can be finished with a realistic, wobbly trace; tracing
   backwards or starting away from the green dot doesn't count.
@@ -23,17 +27,16 @@ activities: discover, find, match and simple words.
   sized incomplete word and can be completed.
 
 ## Several children at once
-No: there is one trace at a time. Any finger that touches down on the current point takes the trace over, so two
-children would fight over one letter. The tap activities accept any finger.
+Yes with 👫 Two: two lanes, each with its own letter and its own tracing finger. In one lane, any finger that touches
+down on the current point takes the trace over. The tap activities accept any finger.
 
 ## History
 - Expanded from tracing into interactive literacy activities; concrete early word prompts; toolbar targeting fixed.
 - Audit: finishing a letter and quickly the next one skipped a letter: fixed (stale auto-advance timers ignored).
 
 ## Not done / known gaps
-- No two-kid zone yet: the trace keeps one stroke state, so two letters side by side needs that state split per side.
 - Lower-case letters are not traced (A-Z capitals and 0-9 only).
-- One tracer at a time (see above); a two-child mode would need two tracing areas.
+- 👫 Two lanes use only the Back/Again/Next buttons together; the keyboard traces the left lane only.
 - Letter names use `say()`: silent unless a grown-up turns Spoken words on, which matters most for this game; letter
   *sounds* (phonemes) aren't spoken at all yet (see Learning plan).
 
@@ -64,4 +67,4 @@ Upgrades, most learning first:
 - Can you draw this letter in the air with your finger?
 
 ---
-_Checked against the code on 2026-12-14 (pet, stickers, voice and Dec 2026 upgrades)._
+_Checked against the code on 2026-12-25._
