@@ -112,7 +112,7 @@ npm run check          # a few seconds, no browser: registry, files, syntax, off
 npm run stamp          # after changing any app file: refreshes the offline cache so devices pick up the change
 npm run test:game -- "Magic Paint"   # the browser tests whose names match
 npm run test:fast      # every desktop test (about 30 minutes); npm test runs every screen size too
-npm run test:node      # no browser needed: plays all 28 games in jsdom with many fingers, every button, then Back (about 1 minute)
+npm run test:node      # no browser needed: plays all 28 games in jsdom (many fingers, every button, Back, leaks) and checks level rules
 ```
 
 ## Add a game

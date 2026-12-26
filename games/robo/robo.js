@@ -147,5 +147,5 @@ init(stage,g){
     if(e.key==='Backspace'){const l=listAt(target);if(l.length){l.pop();render();tone(300,.06,'triangle')}else if(target){target=null;render()}return true}
     if(/^[2-9]$/.test(k)&&target&&target.includes('.')){const parts=target.split('.'),i=+parts.pop(),b=listAt(parts.length===1?parts[0]:parts.join('.'))[i];if(b&&b.body){b.n=+k;render()}return true}
     if(e.key==='ArrowDown'){target=null;render();return true}if(k==='n'){stage.querySelector('#nx').click();return true}return false});
-  GAMES.robo._debug={setProg(p,f){prog=p;fnBody=f||[];render()},go(){stage.querySelector('#run').click()},load,get gems(){return gems},get run(){return run},LV,makeLevel,get li(){return li},get prog(){return prog},get fnBody(){return fnBody},get rob(){return rob}};
+  GAMES.robo._debug={flatSolution,setProg(p,f){prog=p;fnBody=f||[];render()},go(){stage.querySelector('#run').click()},load,get gems(){return gems},get run(){return run},LV,makeLevel,get li(){return li},get prog(){return prog},get fnBody(){return fnBody},get rob(){return rob}};
 }});
