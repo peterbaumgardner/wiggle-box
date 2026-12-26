@@ -72,7 +72,10 @@ function infoDock(dock,body,startClosed){
   if(cur)cur.onEnd(()=>{mo.disconnect();mo2.disconnect()});
   tabs.addEventListener('click',e=>{const nv=e.target.closest('.inav');if(nv){const L=sig.split('|'),i=L.indexOf(active);active=L[(i+ +nv.dataset.d+L.length)%L.length];dock.classList.remove('closed');tone(620,.06,'sine',.1);sync();return}
     const b=e.target.closest('.itab');if(!b)return;const l=sig.split('|')[+b.dataset.i];
-    if(l===active&&!dock.classList.contains('closed'))dock.classList.add('closed');else{active=l;dock.classList.remove('closed')}tone(620,.06,'sine',.1);sync()});
+    if(l===active&&!dock.classList.contains('closed'))dock.classList.add('closed');else{active=l;dock.classList.remove('closed');readCard()}tone(620,.06,'sine',.1);sync()});
+  /* opening a card reads its recorded sentences aloud (numbers and names inside are skipped), for children who can't read yet */
+  function readCard(){const c=cards().find(c=>lab(c)===active);if(!c||typeof learn!=='object')return;
+    const t=[...c.querySelectorAll('.row,.note,p')].map(e=>e.textContent.trim()).filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');if(t)learn.say(t)}
   sync();return{sync,open(){dock.classList.remove('closed')},close(){dock.classList.add('closed')}};
 }
 function chips(name,list,on){return list.map(([k,l])=>`<button class="opt ${k===on?'on':''}" data-${name}="${k}">${l}</button>`).join('')}
