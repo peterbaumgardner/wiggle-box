@@ -694,9 +694,9 @@ init(stage,g){
     if(k==='>'){barPress($('#speed'));return true}return false});
   let half=0;
   g.loop(()=>{if(critterTick>0)critterTick--;if(sndT>0)sndT--;if(boomSnd>0)boomSnd--;
-    for(const f of fmap.values()){if(f.data.done||f.data.shape)continue;
+    for(const f of fmap.values()){if(f.data.done||f.data.shape)continue;fmap.with(f,()=>{
       if(tool==='draw'||tool==='erase')paintAt(f.x,f.y);else if(tool==='heat'||tool==='cool')heatCool(f.x,f.y,tool==='heat');else if(tool==='wind')windAt(f);
-      if(frame%6===0)elSound()}
+      if(frame%6===0)elSound()})}
     if(!paused){const s=SPEEDS[speedI][2];if(s<1){if(half^=1)step()}else for(let k=0;k<s;k++)step()}else frame++;
     render();expTick();drawExp()});
   /* helping hand: drag a finger across the middle of the play area */

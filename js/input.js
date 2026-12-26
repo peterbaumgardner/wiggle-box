@@ -40,6 +40,7 @@ function fingers(el,h){
   const up=e=>{const f=map.get(e.pointerId);if(!f)return;map.delete(e.pointerId);if(performance.now()-f.t>80){f.vx=0;f.vy=0}h.up&&kept(f,()=>h.up(f,e))};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
   if(h.wheel)el.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=loc(e);h.wheel({x,y,dy:Math.sign(e.deltaY)*Math.min(3,Math.abs(e.deltaY)/40||1),shift:e.shiftKey},e)},{passive:false});
+  map.with=kept;   /* map.with(f, fn): run fn with this finger's kept tool, for a game's frame loop */
   return map;
 }
 /* two-finger pinch + twist: call each move; returns change since last call for the pair it is tracking */

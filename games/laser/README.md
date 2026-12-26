@@ -33,6 +33,7 @@ second player.
 ## History (audit)
 - Glass blocks ignored their angle, so tapping one did nothing: fixed.
 - Dec 26 2026 (critic panel fixes): Auto-advance can no longer skip a level. A second finger only twists a mirror it is near.
+- Dec 26 2026 (re-score #2): Skipping a puzzle after moving pieces logs a miss.
 
 ## Not done / known gaps
 - Only six puzzles.

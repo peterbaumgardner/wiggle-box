@@ -47,7 +47,8 @@ init(stage,g){
   stage.querySelector('#inv').addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b){pick_=b.dataset.inv;invUI();tone(560,.07,'triangle');return}
     if(e.target.closest('#wl')){white=!white;pieces.forEach(p=>{if(p.k==='laser')p.white=white});invUI();trace()}if(e.target.closest('#del')){pick_='del';invUI()}});
   bindChips(ui.top,'lm',m=>{mode=m;m==='puz'?load(li):free()});
-  stage.querySelector('#lnext').addEventListener('click',()=>load(li+1));
+  /* skipping a puzzle after trying it counts as a miss, so the record shows where it got hard */
+  stage.querySelector('#lnext').addEventListener('click',()=>{if(mode==='puz'&&!done&&pieces.some(p=>!p.fixed))learn.tried('laser','think.plan',false,'skipped '+(li+1));load(li+1)});
   /* ---------- geometry ---------- */
   function segs(p){const cx=p.i+.5,cy=p.j+.5,out=[];
     if(p.k==='mirror'||p.k==='split'){const a=p.a*Math.PI/180,ux=Math.cos(a)*.46,uy=Math.sin(a)*.46;out.push({x1:cx-ux,y1:cy-uy,x2:cx+ux,y2:cy+uy,p,t:p.k})}

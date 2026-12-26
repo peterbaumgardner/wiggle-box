@@ -408,11 +408,11 @@ init(stage,g){
   function update(){
     const W=sim.W,H=sim.H;sim.pushers.length=0;
     let pouring=false;
-    for(const f of fingersMap.values()){const x=f.x/S,y=f.y/S;
+    for(const f of fingersMap.values()){const x=f.x/S,y=f.y/S,T=f.data._k?f.data._k[0]:tool;   /* the tool this finger started with */
       if(f.data.toy){const b=f.data.toy;b.tx=x;b.ty=y;continue}
-      if(tool==='push')sim.pushers.push({x,y,vx:f.vx/S/SUB,vy:f.vy/S/SUB,r:1.7});
-      if(tool==='pour'){pouring=true;emit(f.data,x,y,clamp(f.vx/S/SUB,-.15,.15),.16,.16,1.4,paint)}
-      if(tool==='sponge'){let got=0;for(let i=sim.n-1;i>=0;i--){const dx=sim.x[i]-x,dy=sim.y[i]-y;if(dx*dx+dy*dy<4.4){sim.remove(i);got++}}
+      if(T==='push')sim.pushers.push({x,y,vx:f.vx/S/SUB,vy:f.vy/S/SUB,r:1.7});
+      if(T==='pour'){pouring=true;emit(f.data,x,y,clamp(f.vx/S/SUB,-.15,.15),.16,.16,1.4,paint)}
+      if(T==='sponge'){let got=0;for(let i=sim.n-1;i>=0;i--){const dx=sim.x[i]-x,dy=sim.y[i]-y;if(dx*dx+dy*dy<4.4){sim.remove(i);got++}}
         const hadWall=sim.removeWallsNear(x,y,1.3);
         for(let i=0;i<springs.length;i++){if(Math.hypot(springs[i].x-x,springs[i].y-y)<1.5){springs.splice(i,1);i--}}
         for(let i=sim.drains.length-1;i>=0;i--)if(Math.hypot(sim.drains[i].x-x,sim.drains[i].y-y)<1.5)sim.drains.splice(i,1);

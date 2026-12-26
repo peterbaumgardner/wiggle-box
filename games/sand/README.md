@@ -45,6 +45,7 @@ undoes the last change by anyone.
 - Reworked twice: "fine 2px grains, 30 elements, electricity, tools people ask for", then "19 more elements".
 - The oil equation was wrong and winter snow kept falling into the next scene: both fixed (audit).
 - Ant cap could overshoot with a big brush: fixed by counting every ant a dab adds.
+- Dec 26 2026 (re-score #2): The held-finger tool now also holds in the frame loop, so another child tapping Erase no longer turns a held finger into an eraser.
 
 ## Not done / known gaps
 - One of the two heaviest games (with Splash Lab); frame rate never measured on a real tablet.

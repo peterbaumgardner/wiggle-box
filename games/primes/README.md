@@ -28,6 +28,7 @@ Tap-based on a shared board.
 ## History (audit)
 - A mode switch mid-sieve kept wilting; the common-factor pair could repeat: both fixed.
 - Dec 26 2026 (critic panel fixes): Rectangle mode starts with nothing found, so primes are no longer a free win.
+- Dec 26 2026 (re-score #2): Rectangles: a round is won only after every rectangle is found and each row count up to the square root has been tried, so tapping 1 row no longer proves a prime.
 
 ## Not done / known gaps
 - The sieve stops at 100; the GCD/LCM pairs are twelve hand-picked ones plus made-up pairs under 100.

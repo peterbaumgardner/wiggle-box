@@ -61,7 +61,7 @@ init(stage,g){
     sel=null;op=null;tone(300+Math.min(v,60)*12,.14,'triangle',.18);noise(.15,1800,1,.1);
     /* Make 24 means all four cards: a 24 with cards left over is close, not a win */
     if(v===target&&!done&&mode==='24'&&cards.length>1){ui.hint('That makes 24! Now use every card.',3000,true);learn.played('forge','math.add')}
-    else if(v===target&&!done){done=true;learn.tried('forge',mode==='24'?'think.plan':'math.add',hist.length<=start.length,String(target));const all=cards.length===1,my=rid,mineC=cards.find(c=>c.v===target&&!c.leaf),alt=mineC?otherWay(mineC):null;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,all?'Used every number!':String(target),all);if(alt){ui.hint(`Another way to make ${target}: ${alt}`,2300);learn.saw('forge','create.remix','another way')}if(all&&mode!=='24')addStar();lvl++;g.later(()=>{if(my===rid)gen()},2400)},350)}
+    else if(v===target&&!done){done=true;learn.tried('forge',mode==='24'?'think.plan':'math.add',hist.length<=start.length,String(target));const all=cards.length===1,my=rid,mineC=cards.find(c=>c.v===target&&!c.leaf),alt=mineC?otherWay(mineC):null;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,all?'Used every number!':String(target),all,{star:all||mode==='24'});if(alt){ui.hint(`Another way to make ${target}: ${alt}`,2300);learn.saw('forge','create.remix','another way')}lvl++;g.later(()=>{if(my===rid)gen()},2400)},350)}
     heat(v);render();cards.forEach(c=>delete c.fresh)}
   cardsEl.addEventListener('click',e=>{const b=e.target.closest('.fcard');if(!b||done)return;const i=+b.dataset.i;
     if(sel===null||op===null){sel=sel===i?null:i;op=null;tone(500,.06,'triangle')}else if(i!==sel)combine(sel,i);render()});

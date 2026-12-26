@@ -19,7 +19,7 @@ init(stage,g){
   function gen(){const pools=[[12,6],[12,6,3],[8,4,12],[6,4,3,12],[8,6,4,3,2],[12,8,6,4,3,2,16,18,9]],pool=pools[Math.min(lvl>>1,pools.length-1)];
     const maxT=lvl>=12?3*U:lvl>=6?2*U:U;let need,tries=0;do{const k=lvl<2?2:lvl<6?pick([2,3]):lvl<12?pick([2,3,4]):pick([3,4,5]);need=[...Array(k)].map(()=>pick(pool));target=need.reduce((a,b)=>a+b,0)}while((target>maxT||target===0)&&++tries<200);
     if(target>maxT||target===0){need=[pool[0]];target=pool[0]}
-    cap=Math.max(U,Math.ceil(target/U)*U);magic=0;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])];
+    cap=Math.max(U,Math.ceil(target/U)*U);magic=0;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])].slice(0,Math.max(6,new Set(need).size));   /* never more than 6 bottles on the shelf */
     /* decimals and percents only for players 8 and up (and guests past level 8); fractions for everyone else */
     {const ag=players.active.map(k=>k.age),old=ag.length?Math.min(...ag)>=8:lvl>=8;show=lvl<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;sync()}
   function tgHTML(){const[a,b]=simp(target);if(show===1)return `<span class="num">${fmt(target/U,3)}</span>`;if(show===2)return `<span class="num">${fmt(target/U*100,1)}%</span>`;return mixed(target)}

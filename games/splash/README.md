@@ -41,6 +41,7 @@ A toy already held by one finger can't be grabbed by another.
 - Fish and octopus used to wander above the water surface and jump out; they now swim to targets kept inside the water
   every frame (commit "Fix flaky Atom Builder, Hungry Monster lifecycle, Splash Lab...").
 - Dec 26 2026 (critic panel fixes): The guess bubble closes if the toy drops without a guess.
+- Dec 26 2026 (re-score #2): The held-finger tool now also holds in the frame loop (pour, push, sponge).
 
 ## Not done / known gaps
 - One of the two heaviest games for frame rate (with Element Box); only measured in a 2-core container with software

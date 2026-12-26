@@ -57,7 +57,7 @@ init(stage,g){
   /* ---------- rectangles: line the flowers up in equal rows; a prime only ever makes one row ---------- */
   const AR={n:12,rows:1,found:new Set(),won:false,streak:0};
   const pairsOf=n=>{const o=[];for(let r=1;r*r<=n;r++)if(n%r===0)o.push(r);return o};
-  function arrNew(){const pool=[6,7,8,9,10,11,12,13,15,16,17,18,19,20,23,24,29,30,36];let n;do n=pick(pool);while(n===AR.n);AR.n=n;AR.rows=1;AR.found=new Set();AR.won=false;arrHTML()}
+  function arrNew(){const pool=[6,7,8,9,10,11,12,13,15,16,17,18,19,20,23,24,29,30,36];let n;do n=pick(pool);while(n===AR.n);AR.n=n;AR.rows=1;AR.found=new Set();AR.tried=new Set();AR.won=false;arrHTML()}
   function arrHTML(){const n=AR.n,r=AR.rows,c=Math.floor(n/r),left=n-r*c,ok=left===0,flowers=['🌷','🌸','🌼','🌻'];
     gd.innerHTML=`<div class="pr-arr"><div class="pr-q"><b>${n}</b> flowers. How many ways can they make a rectangle?</div>
       <div class="pr-bed ${ok?'ok':'bad'}" style="--c:${Math.max(c,left)}">${[...Array(n)].map((_,i)=>`<span class="pr-f ${i>=r*c?'extra':''}" style="--d:${(i%Math.max(1,c))*25+Math.floor(i/Math.max(1,c))*40}ms">${flowers[Math.floor(i/Math.max(1,c))%4]}</span>`).join('')}</div>
@@ -67,9 +67,14 @@ init(stage,g){
     patchPanel(pn(),`<div class="fx big hot"><span class="tag">Rectangles found</span><div class="row"><span class="num">${got.length} / ${all.length}</span></div><div class="row">${got.map(a=>`${a} × ${n/a}`).join(' · ')}</div></div>
       <div class="fx"><span class="tag">Prime or not?</span><div class="row">${AR.won?(prime?`${n} is <b>prime</b>: it only makes one long row.`:`${n} is <b>not prime</b>: it makes ${all.length} different rectangles.`):'Find every rectangle to find out.'}</div><div class="row note">Rows × flowers in a row = all the flowers. That is multiplication.</div></div>`)}
   const pn=()=>panel.querySelector('#pn');
-  gd.addEventListener('click',e=>{if(mode!=='array')return;const b=e.target.closest('[data-rows]');if(!b||AR.won)return;const r=+b.dataset.rows,n=AR.n;AR.rows=r;learn.played('primes','math.multiply');
+  gd.addEventListener('click',e=>{if(mode!=='array')return;const b=e.target.closest('[data-rows]');if(!b||AR.won)return;const r=+b.dataset.rows,n=AR.n;AR.rows=r;AR.tried.add(r);learn.played('primes','math.multiply');
     if(n%r===0){const a=Math.min(r,n/r),fresh=!AR.found.has(a);AR.found.add(a);if(fresh){chime(Math.min(9,AR.found.size*2))}else tone(600,.06,'sine',.06)}else tone(260,.08,'triangle',.06);
-    arrHTML();const all=pairsOf(n);if(all.every(a=>AR.found.has(a))&&!AR.won){AR.won=true;arrHTML();const prime=all.length===1;learn.tried('primes','math.multiply',true);
+    arrHTML();const all=pairsOf(n);
+    /* finding every rectangle isn't enough on its own: a child has to have tried each row count up to the square root, so
+       a prime can't be "found" by tapping 1 row (the row counts that don't fit are the proof) */
+    const checked=[...Array(Math.floor(Math.sqrt(n)))].every((_,i)=>AR.tried.has(i+1)||(n%(i+1)===0&&AR.tried.has(n/(i+1))));
+    if(!checked&&all.every(a=>AR.found.has(a))&&!AR.won)ui.hint('Is that every one? Try the other row numbers to be sure.',2600);
+    if(checked&&all.every(a=>AR.found.has(a))&&!AR.won){AR.won=true;arrHTML();const prime=all.length===1;learn.tried('primes','math.multiply',true);
       g.later(()=>{if(mode!=='array')return;win(stage,null,null,prime?`${n} is prime!`:`${all.length} rectangles!`,true);if(prime)rewards.discover('primes.rect','🟦','A prime number only makes one row: no rectangles.');g.later(()=>{if(mode==='array'&&AR.won)arrNew()},2800)},500)}});
   function setMode(m){mode=m;done=false;rid++;busy=false;if(m==='array'){arrNew();ui.hint('Tap a number of rows. Can all the flowers fit with none left over?',4500);return}if(m==='sieve'){dead.clear();crowned.clear();sieveHTML();ui.hint('Tap 2 to wilt all the numbers you get counting by 2!',4500)}
     if(m==='tree'){newTree();ui.hint('Tap the top number to split it!',3500)}if(m==='venn'){vennHTML()}}

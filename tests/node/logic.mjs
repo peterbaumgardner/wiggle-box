@@ -31,7 +31,7 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
     for (let s = 0; s <= t; s++) if (can.has(s)) for (const v of b) can.add(s + v);
     check('potion', t > 0 && t <= cap, `level ${lv + 1}: target ${t} vs beaker ${cap}`);
     check('potion', can.has(t), `level ${lv + 1}: target ${t} can't be made from bottles ${b}`);
-    check('potion', b.length <= 7, `level ${lv + 1}: ${b.length} bottles`);
+    check('potion', b.length <= 6, `level ${lv + 1}: ${b.length} bottles`);
   }
 }
 
@@ -64,8 +64,6 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
     d.load(i);
     const sol = d.flatSolution();
     check('robo', sol && sol.length > 0, `level ${i + 1}: no program collects every gem`);
-    const L = i < d.LV.length ? d.LV[i] : null;
-    if (L && sol && L.par) check('robo', L.par >= Math.min(sol.length, L.par), `level ${i + 1}: par ${L.par}`);
   }
 }
 

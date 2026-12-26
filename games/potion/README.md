@@ -28,6 +28,7 @@ Tap-based: every tap pours one bottle into the shared beaker.
 ## History (audit)
 - A win's delayed timers kept running after Start over or a level change and could jump to the wrong level: fixed.
 - Dec 26 2026 (critic panel fixes): Decimals and percents appear only for players 8 and up. Wins are logged as tries.
+- Dec 26 2026 (re-score #2): Never more than 6 bottles on the shelf (one level could show 8).
 
 ## Not done / known gaps
 - After the last bottle set the bottles stay the same; only the target size and the number of pours keep growing.

@@ -29,6 +29,7 @@ Tap-based with one selection: it's a take-turns game.
 ## History (audit)
 - After a refused move every tap repeated it, and the hint suggested something impossible: fixed.
 - Dec 26 2026: Guests have no age, so powers wait until level 16 for them.
+- Dec 26 2026 (re-score #2): One star per round at most: a star for using every number (or a 24 round), none for a partial make; the second star is gone.
 
 ## Not done / known gaps
 - No fractions or decimals (by design: only whole-number results are allowed).

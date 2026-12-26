@@ -60,7 +60,7 @@ const learn=(()=>{
     note(a,game,skill,'try',!!ok,detail)}reward(game,skill,'try',!!ok)}
   /* how hard the next challenge should be for this skill: 0 = easiest, never above max. Children playing together
      get the easier of their levels, so the youngest can join in. */
-  function level(skill,max=50){let lv=Infinity;for(const a of act){const r=a.d.skills[skill];if(r&&r.level>max)r.level=max;lv=Math.min(lv,r?r.level:Math.min(a.start,max))}return lv===Infinity?0:lv}
+  function level(skill,max=50){let lv=Infinity;for(const a of act){const r=a.d.skills[skill];lv=Math.min(lv,r?Math.min(r.level,max):Math.min(a.start,max))}return lv===Infinity?0:lv}
 
   /* spoken words (js/voice.js), on unless a grown-up switched them off, and only with sound on */
   function say(text,opts){if(!base.settings.voice||!soundOn||!text)return;voice.speak(text,opts)}
