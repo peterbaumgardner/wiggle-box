@@ -14,6 +14,7 @@
 - Styles in the shared `css/app.css` (`.holes`, `.hole`, `.piece`, `.pile`).
 
 ## Done (covered by tests)
+- Clue and outline rounds say what to do; tapping a clue home reads its clue aloud, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** feel for it: from shapes level 2, some rounds show the homes as outlines only; from level 3 (when the holes are not turned) some rounds show a clue in words instead ("3 sides", "round, no corners") (`think.sort`, `reading.words`).
 - **Dec 25 overhaul (not yet in the test suite):** wooden toy look, recessed holes, shapes with faces that blink and smile
   when placed; holes glow and pull a shape in when it is close (magnet for small hands); new shapes (oval, rectangle,

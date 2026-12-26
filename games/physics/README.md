@@ -23,6 +23,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - Test hook: `GAMES.physics._debug` (engine, world, spawn, scene, startPuzzle, LEVELS, tool...).
 
 ## Done (covered by tests, `15-laser-physics`)
+- The Earth-gravity note in experiments is a whole recorded sentence, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 🏁 How tall? In free play, the highest thing standing still is measured on the ruler; a new record (10 cm or more higher) draws a gold flag line with its height in metres, chimes and says "Taller!"; sticker at 2 m (`math.measure`). Resets with each scene; off in puzzles, experiments and zero or upside-down gravity.
 - **Dec 25:** seven more puzzles (twelve in all: cave, gap, hill, stairs, two walls, middle start, long trip); solving one
   plays a fanfare with a star burst and records `think.plan`.

@@ -15,6 +15,7 @@ the box, for the youngest children.
 - Styles in the shared `css/app.css` (`.bubble`). Test hook: `GAMES.bubbles._debug` (bubs, pops).
 
 ## Done (covered by tests, `12-play-and-learn` › 07 Bubble Pop)
+- A gold bubble sparkles but pays no star (luck), Dec 26 2026.
 - **Dec 25 overhaul (not yet in the test suite):** a sunny sky over the sea (sun, drifting clouds, waves); real-looking
   wobbly bubbles that nudge each other and burst with drops and a note of a rising tune; 🌈 Colours mode; 🔍 Find it (a
   target card, five finds for a star; glow hints at first, then lower-case letters, dots to count and no glow, adaptive with

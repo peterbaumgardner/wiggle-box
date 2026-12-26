@@ -20,6 +20,7 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 - Test hook: `GAMES.splash._debug` (sim, perf, scene, TOYS, tool, springs, addToy).
 
 ## Done (covered by tests)
+- Each finger also keeps the water colour it started with, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** sorting tray: every toy tested lands on a ⬆️🌊 Floats or 🌊⬇️ Sinks shelf in the corner (`think.sort`); six toys sorted gives a sticker.
 - Picture challenge cards for the four colour mixes (🟥 + 🟦 = ❓). (Dec 2026, not yet in the test suite.)
 - Predict, then see: the first time a toy is picked, a ⬆️ float / ⬇️ sink bubble asks for a guess; a right guess earns a star, a wrong one is a happy surprise. Every toy and colour mix becomes a sticker. (Dec 2026, not yet in the test suite.)

@@ -84,7 +84,7 @@ init(stage,g){
     if(!chain)floaty(stage,x,y,b.show);if(!chain||b.kind)say(b.speak);
     learn.saw('bubbles',skillOf(),b.speak);
     /* specials */
-    if(b.kind==='gold'){burst(x,y,40,['#FFC83D','#fff','#FFE27A'],9,'star');sparkle();addStar()}
+    if(b.kind==='gold'){burst(x,y,40,['#FFC83D','#fff','#FFE27A'],9,'star');sparkle()}   /* luck: a sparkle, no star */
     if(b.kind==='rainbow'){const near=bubs.filter(o=>Math.hypot(o.x+o.s/2-(b.x+b.s/2),o.y+o.s/2-(b.y+b.s/2))<Math.max(260,stage.clientWidth*.35)).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y));
       near.forEach((o,k)=>g.later(()=>{if(bubs.includes(o)){const r=o.el.getBoundingClientRect();popB(o,r.left+r.width/2,r.top+r.height/2,true)}},120+k*110))}
     if(b.kind==='giant')splitGiant(b);

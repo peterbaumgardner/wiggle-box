@@ -15,6 +15,7 @@ activities: discover, find, match and simple words.
   check. Styles in the shared `css/app.css`. Test hook: `GAMES.trace._debug` (state, toPx, strokes, literacy, tol, SETS).
 
 ## Done (covered by tests)
+- X is for X-ray (was xylophone, which starts with a z sound); 'Can you find A?' is recorded, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 🔡 abc: all 26 lower-case letters with the same tracing engine, drawn on writing lines (top line, dashed middle line, baseline, tail line) so tall letters, small letters and tails sit where they do in books; each says its capital and word ("A is for…"); sticker for tracing z (`reading.letters`).
 - **Dec 25 (not yet in the test suite):** 👫 Two: the board splits into two lanes, each child traces their own letter at the
   same time (per-lane stroke state, `_debug.lanes`); a ladybug walks the line from the start dot and a flower waits at the

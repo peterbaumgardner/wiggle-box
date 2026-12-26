@@ -182,7 +182,7 @@ init(stage, g) {
       learn.saw('feed', w.kind==='colour' ? 'talk.vocab' : w.kind==='letter' ? 'reading.letters' : w.kind==='two' ? 'think.sort' : 'math.count', f.name);
       if (w.got>=w.need) { wish = null; pause(() => wishDone(w), 450); }
       if (w.kind==='two') return `${f.icon} <b>${f.name}</b>!`;
-      if (w.kind==='count'||w.kind==='add') { say(word(n)); return `<span class="feed-big">${n}</span> ${nameOf(f,n)}!`; }
+      if (w.kind==='count'||w.kind==='add') { say(`${(t=>t[0].toUpperCase()+t.slice(1))(word(n))} ${nameOf(f,n)}!`);   /* 'Three apples!' is recorded; a bare number word was not */ return `<span class="feed-big">${n}</span> ${nameOf(f,n)}!`; }
       if (w.kind==='colour') { say(`${f.name} is ${w.colour}!`); return `${f.icon} <b>${f.name}</b> is <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour}</b>!${w.got<w.need?` <b>${w.need-w.got}</b> more!`:''}`; }
       say(`${f.name[0]} is for ${f.name}!`); return `<b class="feed-letter">${f.name[0]}</b> is for ${f.name}!`;
     }
@@ -354,7 +354,7 @@ init(stage, g) {
       if (pointerActions.size>stats.simultaneous) stats.simultaneous = pointerActions.size;
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
       look(e.clientX, e.clientY);
-      say(item.name); learn.saw('feed','talk.vocab',item.name);
+      say(item.name+'.'); learn.saw('feed','talk.vocab',item.name);
     }
     function updateHungry() { mon.classList.toggle('hungry', [...pointerActions.values()].some(a => a.near)); }
     function finishDrag(e, cancelled) {

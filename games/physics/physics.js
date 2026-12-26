@@ -568,7 +568,7 @@ function physicsLab(stage,g){
   function exStop(){ex=null;if(expEl){expEl.hidden=true;expEl.parentNode.classList.remove('phx-exping')}}
   function buildExp(k){const X=EXPS[k],e=X.build();e.k=k;e.X=X;e.land={};e.guess=null;e.on=false;e.out=null;ex=e;wakeAll();
     expEl.hidden=false;expEl.parentNode.classList.add('phx-exping');expEl.innerHTML=`<span class="phx-q">${X.q}</span><span class="phx-ch">${X.ch.map(c=>`<button class="phx-c" data-g="${c[0]}">${c[1]}</button>`).join('')}</span><button class="phx-go" aria-label="Go">▶</button><button class="phx-re" aria-label="Again">↺</button>`;
-    hint(X.say+(gi?' (Experiments use Earth gravity.)':''),6000,true);say(X.say)}
+    hint(X.say+(gi?' Experiments use Earth gravity.':''),6000,true);say(X.say+(gi?' Experiments use Earth gravity.':''))}
   function expGo(){if(!ex||ex.on||ex.out)return;ex.on=true;ex.t0=engine.timing.timestamp;for(const k of ['a','b','c'])if(ex[k]&&ex[k].isStatic){Body.setStatic(ex[k],false);Sleeping.set(ex[k],false)}
     expEl.querySelector('.phx-go').disabled=true;tone(520,.1,'triangle');tone(780,.12,'triangle',.12,.08)}
   function expTick(){if(!ex||!ex.on||ex.out)return;const t=(engine.timing.timestamp-ex.t0)/1000,o=ex.X.tick(ex,t);if(!o)return;ex.out=o;ex.tEnd=t;

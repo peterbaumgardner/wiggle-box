@@ -13,6 +13,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
   `css/app.css`. Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
 
 ## Done (covered by tests, `13-math-lab` › 15 Potion Lab)
+- A level done with an undo still finishes but pays no star, and the voice suggests working it out before pouring; a first-time potion says so, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** a number line beside the beaker: 0 at the bottom, each whole marked, the same fraction ticks labelled, and a pointer with the fraction riding up as you pour (yellow, green on target, red over) (`math.numberline`).
 - **Dec 25 (not yet in the test suite):** from level 13 targets go up to three wholes with 3-5 pours (a line for each
   whole); bubbles rise through the potion; a perfect potion glows and a magic surprise (🐸 🦄 🐉 🧚...) rises out of it with a

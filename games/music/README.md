@@ -15,6 +15,7 @@
 - Styles in the shared `css/app.css` (`.pads`, `.pad`). Test hook: `GAMES.music._debug` (N, SONG, seq, pos, mode, locked).
 
 ## Done (covered by tests, `12-play-and-learn` › 11 Rainbow Piano)
+- Copy me starts with 2 to 5 notes by learn.level('think.memory') and says how many were remembered; with a child under 4 playing, guitar, kitty, the recorder and duet are hidden, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** music words in free play: four notes going up, going down, very fast or very slow get a line ("Going up! Higher and higher!", "So fast!", "Slow and gentle."), at most one every 5 s, spoken the first six times (`talk.vocab`).
 - **Dec 25 overhaul (not yet in the test suite):** night-sky stage, notes float up as coloured ♪, Pip the bird sings and
   bobs; five sounds (🎹 piano, 🔔 bells, 🪈 flute, 🎸 guitar, 🐱 kitty; piano unchanged so the tuning test holds); 🥁 a soft

@@ -28,6 +28,8 @@ init(stage,g){
     <circle cx="49" cy="55" r="4.5" fill="#1D1842"/><circle cx="75" cy="55" r="4.5" fill="#1D1842"/>
     <g class="pip-beak"><path d="M52 66 L68 66 L60 76 Z" fill="#FF8A2B" stroke="#1D1842" stroke-width="3" stroke-linejoin="round"/></g>
     <path d="M56 30 q4 -14 14 -12 q-6 6 -4 14" fill="#FF4F7B" stroke="#1D1842" stroke-width="3"/></g></svg>`}
+  /* little mode: with a child under 4 playing, three instruments and no recorder, so the screen is mostly big pads */
+  if(players.active.length&&Math.min(...players.active.map(k=>k.age))<4)stage.querySelectorAll('[data-inst="guitar"],[data-inst="kitty"],[data-rec],[data-play],[data-m="duet"]').forEach(b=>b.hidden=true);
   const pads=[...stage.querySelectorAll('#pads .pad')],pads2=[...stage.querySelectorAll('#pads2 .pad')],msg=stage.querySelector('#msg'),duetEl=stage.querySelector('#pads2');
   const sky=stage.querySelector('.mus-sky'),pip=stage.querySelector('.mus-pip'),lane=stage.querySelector('.mus-lane'),songsEl=stage.querySelector('.mus-songs');
   /* Two-kid zone (👫 Duet): a second keyboard turned to face a child across the screen. A key played on one side
@@ -59,7 +61,8 @@ init(stage,g){
     if(m==='duet'){msg.textContent='One keyboard each! Play a tune, then echo it back.';locked=false;say('One keyboard each! Play a tune, and your friend can echo it back.')}
     if(m==='free'){msg.textContent='Tap the colors to make music!';locked=false;say('Play anything you like!')}
     if(m==='song'){msg.textContent='Tap the color with the dashed ring.';say(`Tap the glowing color to play ${SONGS[songKey][1]}!`);locked=false}
-    if(m==='copy'){seq=[rint(0,7),rint(0,7)];say('Listen, then copy me!');ml(playSeq,900)}}
+    /* the tune starts longer for a child who already remembers well (learn.level think.memory: 2 to 5 notes) */
+    if(m==='copy'){seq=[...Array(2+learn.level('think.memory',3))].map(()=>rint(0,7));say('Listen, then copy me!');ml(playSeq,900)}}
   stage.querySelectorAll('.chip[data-m]').forEach(c=>c.addEventListener('click',()=>{stage.querySelectorAll('.chip[data-m]').forEach(x=>x.classList.toggle('on',x===c));clearMode();pads.concat(pads2).forEach(p=>p.classList.remove('lit','echo'));setMode(c.dataset.m);if(beatOn)beatT=0}));
   stage.querySelectorAll('.chip[data-inst]').forEach(c=>c.addEventListener('click',()=>{inst=c.dataset.inst;stage.querySelectorAll('.chip[data-inst]').forEach(x=>x.classList.toggle('on',x===c));voiceNote(392,.5)}));
   songsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
@@ -78,7 +81,7 @@ init(stage,g){
     if(mode==='song'&&i===SONG[pos]){pos++;const c=center(p);burst(c.x,c.y-40,12,[N[i][3],'#fff'],5,'star');
       if(pos===SONG.length){pos=0;locked=true;msg.textContent='You played the whole song!';ml(()=>{const r=p.getBoundingClientRect();win(stage,r.left,r.top,null,true);say(`Bravo! You played ${SONGS[songKey][1]}!`);learn.saw('music','think.memory',songKey)},500);ml(()=>{locked=false;msg.textContent='Play it again!';setNext()},3000)}
       else if(pos===7||pos===14||pos===28)msg.textContent='Great! Keep going…';setNext()}
-    if(mode==='copy'){if(i===seq[ui]){ui++;if(ui===seq.length){locked=true;wins++;msg.textContent=`Yes! ${seq.length} notes!`;tone(1047,.2,'sine',.1,.3);learn.tried('music','think.memory',true,seq.length);
+    if(mode==='copy'){if(i===seq[ui]){ui++;if(ui===seq.length){locked=true;wins++;msg.textContent=`Yes! ${seq.length} notes!`;tone(1047,.2,'sine',.1,.3);learn.sayN('Yes! {n} notes!',seq.length);learn.tried('music','think.memory',true,seq.length);
         if(wins%3===0){ml(()=>{cheer();addStar();party();say(`Wow! You remembered ${seq.length} notes!`)},400)}
         seq.push(rint(0,7));ml(playSeq,1500)}}
       else{locked=true;buzz();shakeEl(msg);msg.textContent='Oops! Listen again.';say('Oops! Listen again.');learn.tried('music','think.memory',false,seq.length);ml(playSeq,1500)}}}

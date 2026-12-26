@@ -354,7 +354,7 @@ init(stage,g){
 
   /* ---------- input ---------- */
   const fingersMap=fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
-    keep:{get:()=>[tool,toyPick],set:v=>{[tool,toyPick]=v}},
+    keep:{get:()=>[tool,toyPick,paint],set:v=>{[tool,toyPick,paint]=v}},
     down(f){const x=f.x/S,y=f.y/S;const b=toyAt(x,y);
       if(b&&tool!=='sponge'){if(b.held)return;f.data.toy=b;b.held=true;b.tx=x;b.ty=y;focus=b;tone(500,.08,'triangle');return}
       if(tool==='toys'){const t=TOYS[toyPick];addToy(t,x,y);pop(.9);say(t.n);return}
@@ -411,7 +411,7 @@ init(stage,g){
     for(const f of fingersMap.values()){const x=f.x/S,y=f.y/S,T=f.data._k?f.data._k[0]:tool;   /* the tool this finger started with */
       if(f.data.toy){const b=f.data.toy;b.tx=x;b.ty=y;continue}
       if(T==='push')sim.pushers.push({x,y,vx:f.vx/S/SUB,vy:f.vy/S/SUB,r:1.7});
-      if(T==='pour'){pouring=true;emit(f.data,x,y,clamp(f.vx/S/SUB,-.15,.15),.16,.16,1.4,paint)}
+      if(T==='pour'){pouring=true;emit(f.data,x,y,clamp(f.vx/S/SUB,-.15,.15),.16,.16,1.4,f.data._k?f.data._k[2]:paint)}
       if(T==='sponge'){let got=0;for(let i=sim.n-1;i>=0;i--){const dx=sim.x[i]-x,dy=sim.y[i]-y;if(dx*dx+dy*dy<4.4){sim.remove(i);got++}}
         const hadWall=sim.removeWallsNear(x,y,1.3);
         for(let i=0;i<springs.length;i++){if(Math.hypot(springs[i].x-x,springs[i].y-y)<1.5){springs.splice(i,1);i--}}
