@@ -51,17 +51,19 @@ init(stage,g){
   /* the next few song notes as dots that climb to their key, so the melody's shape is visible */
   function setNext(){pads.forEach((p,i)=>p.classList.toggle('next',mode==='song'&&i===SONG[pos]));
     lane.innerHTML=mode==='song'?SONG.slice(pos,pos+5).map((i,k)=>`<i style="left:${6.25+i*12.5}%;bottom:${k*20}%;--c:${N[i][3]};opacity:${1-k*.17}"></i>`).join(''):''}
-  function playSeq(){locked=true;msg.textContent='Listen…';seq.forEach((i,k)=>g.later(()=>{note(i);flash(i,350)},600+k*600));
-    g.later(()=>{locked=false;ui=0;msg.textContent='Your turn!'},600+seq.length*600)}
+  /* timers that belong to a mode (Copy me's tune, a song's replay): a mode switch clears only these, not the helping hand or the recorder */
+  const modeT=new Set();const ml=(fn,ms)=>{const t=g.later(()=>{modeT.delete(t);fn()},ms);modeT.add(t);return t};const clearMode=()=>{modeT.forEach(clearTimeout);modeT.clear()};
+  function playSeq(){locked=true;msg.textContent='Listen…';seq.forEach((i,k)=>ml(()=>{note(i);flash(i,350)},600+k*600));
+    ml(()=>{locked=false;ui=0;msg.textContent='Your turn!'},600+seq.length*600)}
   function setMode(m){mode=m;pos=0;wins=0;setNext();duetEl.hidden=m!=='duet';stage.querySelector('.music').classList.toggle('mus-two',m==='duet');songsEl.hidden=m!=='song';
     if(m==='duet'){msg.textContent='One keyboard each! Play a tune, then echo it back.';locked=false;say('One keyboard each! Play a tune, and your friend can echo it back.')}
     if(m==='free'){msg.textContent='Tap the colors to make music!';locked=false;say('Play anything you like!')}
     if(m==='song'){msg.textContent='Tap the color with the dashed ring.';say(`Tap the glowing color to play ${SONGS[songKey][1]}!`);locked=false}
-    if(m==='copy'){seq=[rint(0,7),rint(0,7)];say('Listen, then copy me!');g.later(playSeq,900)}}
-  stage.querySelectorAll('.chip[data-m]').forEach(c=>c.addEventListener('click',()=>{stage.querySelectorAll('.chip[data-m]').forEach(x=>x.classList.toggle('on',x===c));g.clear();pads.concat(pads2).forEach(p=>p.classList.remove('lit','echo'));setMode(c.dataset.m);if(beatOn)beatT=0}));
+    if(m==='copy'){seq=[rint(0,7),rint(0,7)];say('Listen, then copy me!');ml(playSeq,900)}}
+  stage.querySelectorAll('.chip[data-m]').forEach(c=>c.addEventListener('click',()=>{stage.querySelectorAll('.chip[data-m]').forEach(x=>x.classList.toggle('on',x===c));clearMode();pads.concat(pads2).forEach(p=>p.classList.remove('lit','echo'));setMode(c.dataset.m);if(beatOn)beatT=0}));
   stage.querySelectorAll('.chip[data-inst]').forEach(c=>c.addEventListener('click',()=>{inst=c.dataset.inst;stage.querySelectorAll('.chip[data-inst]').forEach(x=>x.classList.toggle('on',x===c));voiceNote(392,.5)}));
   songsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-    if(b.dataset.listen){if(locked)return;locked=true;SONG.slice(0,14).forEach((i,k)=>g.later(()=>{note(i,.4);flash(i,300)},300+k*420));g.later(()=>{locked=false;setNext()},300+Math.min(14,SONG.length)*420);return}
+    if(b.dataset.listen){if(locked)return;locked=true;SONG.slice(0,14).forEach((i,k)=>ml(()=>{note(i,.4);flash(i,300)},300+k*420));ml(()=>{locked=false;setNext()},300+Math.min(14,SONG.length)*420);return}
     songKey=b.dataset.song;SONG=SONGS[songKey][2];songsEl.querySelectorAll('[data-song]').forEach(x=>x.classList.toggle('on',x===b));pos=0;setNext();say(SONGS[songKey][1]+'!')});
   /* music words while playing freely: going up or down, fast or slow (at most one every few seconds) */
   const recent=[];let wordT=0,wordN=0;
@@ -74,12 +76,12 @@ init(stage,g){
     const p=pads[i];if(locked)return;note(i);flash(i);
     if(mode==='free'){const c=center(p);burst(c.x,c.y-40,10,[N[i][3],'#fff'],5);musicWords(i)}
     if(mode==='song'&&i===SONG[pos]){pos++;const c=center(p);burst(c.x,c.y-40,12,[N[i][3],'#fff'],5,'star');
-      if(pos===SONG.length){pos=0;locked=true;msg.textContent='You played the whole song!';g.later(()=>{const r=p.getBoundingClientRect();win(stage,r.left,r.top,null,true);say(`Bravo! You played ${SONGS[songKey][1]}!`);learn.saw('music','think.memory',songKey)},500);g.later(()=>{locked=false;msg.textContent='Play it again!';setNext()},3000)}
+      if(pos===SONG.length){pos=0;locked=true;msg.textContent='You played the whole song!';ml(()=>{const r=p.getBoundingClientRect();win(stage,r.left,r.top,null,true);say(`Bravo! You played ${SONGS[songKey][1]}!`);learn.saw('music','think.memory',songKey)},500);ml(()=>{locked=false;msg.textContent='Play it again!';setNext()},3000)}
       else if(pos===7||pos===14||pos===28)msg.textContent='Great! Keep going…';setNext()}
     if(mode==='copy'){if(i===seq[ui]){ui++;if(ui===seq.length){locked=true;wins++;msg.textContent=`Yes! ${seq.length} notes!`;tone(1047,.2,'sine',.1,.3);learn.tried('music','think.memory',true,seq.length);
-        if(wins%3===0){g.later(()=>{cheer();addStar();party();say(`Wow! You remembered ${seq.length} notes!`)},400)}
-        seq.push(rint(0,7));g.later(playSeq,1500)}}
-      else{locked=true;buzz();shakeEl(msg);msg.textContent='Oops! Listen again.';say('Oops! Listen again.');learn.tried('music','think.memory',false,seq.length);g.later(playSeq,1500)}}}
+        if(wins%3===0){ml(()=>{cheer();addStar();party();say(`Wow! You remembered ${seq.length} notes!`)},400)}
+        seq.push(rint(0,7));ml(playSeq,1500)}}
+      else{locked=true;buzz();shakeEl(msg);msg.textContent='Oops! Listen again.';say('Oops! Listen again.');learn.tried('music','think.memory',false,seq.length);ml(playSeq,1500)}}}
 
   /* ---------- 🥁 a soft beat to play over: kick, clap, shaker and a walking bass (C F G C) ---------- */
   let beatOn=false,beatT=0,beatN=0;const BPM=96,BASS=[130.81,174.61,196,130.81];

@@ -9,7 +9,7 @@ init(stage,g){
   const simp=n=>{if(n===0)return[0,1];const g2=gcd(n,U);return[n/g2,U/g2]};
   const fr=n=>{const[a,b]=simp(n);return b===1?`<span class="num">${a}</span>`:frac(a,b)};
   const mixed=n=>{if(n<=U)return fr(n);const w=Math.floor(n/U),r=n%U;return r?`<span class="num">${w}</span>${fr(r)}`:`<span class="num">${w}</span>`};
-  let magic=0,magicPic='',lvl=0,target=0,pours=[],cap=U,bottles=[],level=0,show=0,done=false,frame=0,anim=[],rid=0;
+  let undos=0,magic=0,magicPic='',lvl=0,target=0,pours=[],cap=U,bottles=[],level=0,show=0,done=false,frame=0,anim=[],rid=0;
   const ui=labShell(stage,{label:'Potion beaker',top:`<span class="lvl" id="lv">Level 1</span><button class="pbtn small" id="undo">↩ Undo</button><button class="pbtn small" id="empty">🫗 Empty</button><button class="pbtn small" id="next">➜ Next</button>`,
     panel:`<div class="fx big hot"><span class="tag">Fill to the line</span><div class="row" id="tg"></div><div class="row note">Tap a bottle to pour it in. Hit the line exactly!</div></div>
       <div class="fx"><span class="tag">In the beaker</span><div class="row" id="sum"></div></div>
@@ -20,18 +20,19 @@ init(stage,g){
     const maxT=lvl>=12?3*U:lvl>=6?2*U:U;let need,tries=0;do{const k=lvl<2?2:lvl<6?pick([2,3]):lvl<12?pick([2,3,4]):pick([3,4,5]);need=[...Array(k)].map(()=>pick(pool));target=need.reduce((a,b)=>a+b,0)}while((target>maxT||target===0)&&++tries<200);
     if(target>maxT||target===0){need=[pool[0]];target=pool[0]}
     cap=Math.max(U,Math.ceil(target/U)*U);magic=0;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])];
-    show=lvl<4?0:pick([0,0,1,2]);pours=[];level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;sync()}
+    /* decimals and percents only for players 8 and up (and guests past level 8); fractions for everyone else */
+    {const ag=players.active.map(k=>k.age),old=ag.length?Math.min(...ag)>=8:lvl>=8;show=lvl<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;sync()}
   function tgHTML(){const[a,b]=simp(target);if(show===1)return `<span class="num">${fmt(target/U,3)}</span>`;if(show===2)return `<span class="num">${fmt(target/U*100,1)}%</span>`;return mixed(target)}
   function sync(){const sum=pours.reduce((a,b)=>a+b,0);
     panel.querySelector('#tg').innerHTML=tgHTML()+(show?` <span class="note">(that's ${mixed(target)})</span>`:'');
     panel.querySelector('#sum').innerHTML=pours.length?pours.map(fr).join(' + ')+' = '+mixed(sum)+(sum===target?' ✅':sum>target?' <b style="color:#E8384F">too much!</b>':''):'<span class="note">nothing yet</span>';
     panel.querySelector('#alt').innerHTML=`<span class="num">${fmt(sum/U,3)}</span> &nbsp;=&nbsp; <span class="num">${fmt(sum/U*100,1)}%</span>`;
     const[a,b]=simp(sum);panel.querySelector('#eqv').innerHTML=sum?[1,2,3,4].map(k=>frac(a*k,b*k)).join(' = '):'<span class="note">pour something!</span>';
-    if(sum===target&&!done){done=true;const my=rid;g.later(()=>{if(my!==rid||!done)return;magic=1;magicPic=pick(['🐸','🦄','🐉','🧚','🦋','🐲','🌈','🦕','👑','🍄']);const rb=cv.getBoundingClientRect();burst(rb.left+dims.w/2,rb.top+dims.h*.1,40,['#FFC83D','#fff',BOT[pours[pours.length-1]][2]],8,'glow');win(stage,null,null,'Perfect potion! '+magicPic,true);lvl++;g.later(()=>{if(my===rid)gen()},2400)},700)}}
+    if(sum===target&&!done){done=true;learn.tried('potion','math.fractions',undos===0&&pours.length<=4,String(target));const my=rid;g.later(()=>{if(my!==rid||!done)return;magic=1;magicPic=pick(['🐸','🦄','🐉','🧚','🦋','🐲','🌈','🦕','👑','🍄']);const rb=cv.getBoundingClientRect();burst(rb.left+dims.w/2,rb.top+dims.h*.1,40,['#FFC83D','#fff',BOT[pours[pours.length-1]][2]],8,'glow');win(stage,null,null,'Perfect potion! '+magicPic,true);lvl++;g.later(()=>{if(my===rid)gen()},2400)},700)}}
   function pourB(n,i){learn.played('potion','math.fractions');if(done)return;pours.push(n);anim.push({i,t:0,c:BOT[n][2]});noise(.5,700,1.5,.12,0,300);tone(330+n*25,.2,'sine',.12,.15);sync();
     if(pours.reduce((a,b)=>a+b,0)>target){g.later(()=>{buzz();ui.hint('Too much! Undo or empty the beaker.')},500)}}
-  stage.querySelector('#undo').addEventListener('click',()=>{pours.pop();if(done){done=false;rid++}sync();tone(400,.08,'triangle')});
-  stage.querySelector('#empty').addEventListener('click',()=>{pours=[];if(done){done=false;rid++}sync();noise(.4,500,1,.1,0,150)});
+  stage.querySelector('#undo').addEventListener('click',()=>{undos++;pours.pop();if(done){done=false;rid++}sync();tone(400,.08,'triangle')});
+  stage.querySelector('#empty').addEventListener('click',()=>{undos++;pours=[];if(done){done=false;rid++}sync();noise(.4,500,1,.1,0,150)});
   stage.querySelector('#next').addEventListener('click',()=>{lvl++;gen()});
   fingers(cv,{down(f){const h=hits.find(o=>Math.hypot(o.x-f.x,o.y-f.y)<o.r);if(h)pourB(h.n,h.i)}});
   function draw(){const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);

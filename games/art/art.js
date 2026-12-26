@@ -35,7 +35,8 @@ init(stage,g){
   function orbit(cx,cy){let x=0,y=0,pts=[[0,0]];for(let n=1;n<=200;n++){[x,y]=[x*x-y*y+cx,2*x*y+cy];pts.push([x,y]);if(x*x+y*y>4)return{esc:true,n,pts}}return{esc:false,n:200,pts}}
   /* No sliders: you change the art by dragging on it. The numbers you are changing show up on the picture while you drag. */
   let showVals=0;
-  const goldCheck=()=>{if(Math.abs(S.sun.a-137.5)<.15&&!S.sun.won){S.sun.won=true;win(stage,null,null,'Golden angle!',true)}};
+  /* the golden angle earns a star only when the child finds it by dragging; the ✨ button just shows it */
+  const goldCheck=(shown)=>{if(Math.abs(S.sun.a-137.5)<.15&&!S.sun.won){S.sun.won=!shown;win(stage,null,null,'Golden angle!',!shown,{star:!shown})}};
   function sunUI(){const av=panel.querySelector('#av');if(av)av.textContent=fmt(S.sun.a,1)+'°'}
   function valTag(lines){if(!showVals)return;showVals--;ctx.save();ctx.font='900 16px Nunito';const w=Math.max(...lines.map(l=>ctx.measureText(l[0]).width))+28,h=lines.length*24+14;
     ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(12,12,w,h,14);ctx.fill();ctx.stroke();
@@ -43,21 +44,23 @@ init(stage,g){
   let tick=0;const tk=f=>{if(++tick%3===0)tone(f,.03,'sine',.04)};
   stage.querySelector('#ex').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
     if(id==='gold'){const q=S.sun,from=q.a,t0=performance.now();const anim=()=>{const u=Math.min(1,(performance.now()-t0)/1500);q.a=from+(137.508-from)*(1-(1-u)**3);
-        sunUI();showVals=40;if(u<1&&g.alive)requestAnimationFrame(anim);else goldCheck()};anim()}
+        sunUI();showVals=40;if(u<1&&g.alive)requestAnimationFrame(anim);else goldCheck(true)};anim()}
     if(id==='clr'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}
     /* 🤔 guess how many points the star will have before it is drawn (points = R ÷ gcd(R, r)) */
-    if(id==='sguess'){const q=S.spiro;let r,k;do{r=rint(8,q.R-4);k=q.R/gcd(q.R,r)}while(k<3||k>12);q.r=r;q.t=0;q.hold=true;ictx.clearRect(0,0,ink.width,ink.height);panelFor(true);
+    if(id==='sguess'){stage.querySelector('.art-guess')?.remove();const q=S.spiro;let r,k;do{r=rint(8,q.R-4);k=q.R/gcd(q.R,r)}while(k<3||k>12);q.r=r;q.t=0;q.hold=true;ictx.clearRect(0,0,ink.width,ink.height);panelFor(true);
       const opts=shuffle([...new Set([k,k+1>12?k-2:k+1,k-1<3?k+2:k-1])]);const box=document.createElement('div');box.className='art-guess';
       box.innerHTML=`<b>How many points?</b>${opts.map(o=>`<button class="art-gb" data-k="${o}">${o}</button>`).join('')}`;(ui.area||cv.parentElement).appendChild(box);tone(600,.08,'triangle');
       box.addEventListener('click',ev=>{const b=ev.target.closest('.art-gb');if(!b)return;const ok=+b.dataset.k===k;box.remove();q.t=0;q.hold=false;learn.tried('art','think.predict',ok,k);
-        g.later(()=>{if(ok){win(stage,null,null,`${k} points! 🤔`,true);rewards.discover('art.points','🌀','A spirograph star has R ÷ gcd(R, r) points.')}else ui.hint(`It has ${k} points. Count them!`,4000,true)},2600)})}
+        g.later(()=>{guessRun=ok?guessRun+1:0;if(ok){win(stage,null,null,`${k} points! 🤔`,true,{star:guessRun>=2&&guessRun%2===0});rewards.discover('art.points','🌀','A spirograph star has R ÷ gcd(R, r) points.')}else ui.hint(`It has ${k} points. Count them!`,4000,true)},2600)})}
     if(id==='grow'){S.tree.seed=Math.random()*1000}
     if(id==='less'||id==='more'){const q=S.tree;q.depth=clamp(q.depth+(id==='more'?1:-1),1,12);panelFor();showVals=90}
     if(id==='ring'){popMenu(e.target.closest('button'),`<div class="popgrid">${[['Small',60],['Medium',96],['Big',130]].map(([n,v])=>`<button class="popitem ${S.spiro.R===v?'on':''}" data-r="${v}"><span class="pe">⭕</span>${n}</button>`).join('')}</div>`,b=>{const q=S.spiro;q.R=+b.dataset.r;q.r=Math.min(q.r,q.R-4);q.t=0;ictx.clearRect(0,0,ink.width,ink.height);panelFor()});return}
     if(id==='zout'){S.mand.span=Math.min(3.2,S.mand.span*2);S.mand.it=clamp(Math.round(80+45*Math.log2(3.2/S.mand.span)),80,700);S.mand.dirty=true;panelFor()}
     if(id==='home2'){Object.assign(S.mand,{cx:-.6,cy:0,span:3.2,it:80,dirty:true,tap:null});panelFor()}});
   function setMode(m){learn.played('art','math.patterns');mode=m;if(m==='spiro'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}if(m==='mand')S.mand.dirty=true;panelFor();showVals=m==='mand'?0:150;ui.hint({sun:'Slide sideways to turn each seed. Slide up for more seeds. Or press Golden angle!',spiro:'Drag sideways to change the gear. Drag up or down to move the pen.',tree:'Drag sideways to spread the branches. Drag up or down to make them longer.',mand:'Tap to zoom in. Drag to look around. Pinch or scroll to zoom.'}[m],4500,true)}
-  bindChips(ui.top,'am',setMode);
+  /* a star for two right guesses in a row: one could be luck (1 in 3) */
+  let guessRun=0;
+  bindChips(ui.top,'am',m=>{stage.querySelector('.art-guess')?.remove();S.spiro.hold=false;setMode(m)});
   const toC=(px,py)=>{const q=S.mand,sc=q.span/Math.min(dims.w,dims.h);return[q.cx+(px-dims.w/2)*sc,q.cy-(py-dims.h/2)*sc]};
   function zoomAt(px,py,k){learn.played('art','math.patterns');const q=S.mand,[x,y]=toC(px,py);q.span=clamp(q.span/k,1e-9,4);q.it=clamp(Math.round(80+45*Math.log2(3.2/q.span)),80,700);const sc=q.span/Math.min(dims.w,dims.h);q.cx=x-(px-dims.w/2)*sc;q.cy=y+(py-dims.h/2)*sc;q.dirty=true}
   const fm=fingers(cv,{wheel(w){if(mode==='mand'){zoomAt(w.x,w.y,Math.pow(1.25,-w.dy));panelFor()}},

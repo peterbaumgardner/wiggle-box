@@ -9,7 +9,7 @@ init(stage,g){
     {m:['S.#','..#','..*'],par:6,tip:'Turn with ↩️ and ↪️.'},
     {m:['S.....*'],par:2,tip:'Six steps is a lot of blocks. Try 🔁 Repeat to say it once!',loops:true},
     {m:['S..*','.##.','.##.','*..*'],par:4,tip:'Go around the edge. Move three, turn. Again and again!',loops:true},
-    {m:['S#####','.*####','#.*###','##.*##','###.*#','####.*'],par:6,tip:'A staircase! What pattern repeats?',loops:true},
+    {m:['S#####','.*####','#.*###','##.*##','###.*#','####.*'],par:5,tip:'A staircase! What pattern repeats?',loops:true},
     {m:['S.*.*','.###.','*###*','.###.','*.*.*'],par:4,tip:'A square path! Put a repeat inside a repeat.',loops:true},
     {m:['S.*.*.*','######.','*.*.*.*'],par:8,tip:'Teach the robot a new move with ⭐ My move, then use it!',loops:true,fn:true},
     /* the robot can look: 🧱↪️ means "if a wall is ahead, turn right". Put it in a loop with ⬆️ and it finds its own way. */
@@ -41,6 +41,8 @@ init(stage,g){
     rob.ax=rob.x;rob.ay=rob.y;rob.ad=rob.d;prog=[];fnBody=[];target=null;run=null;trail=[];stage.querySelector('#lv').textContent=`Level ${li+1}`;
     panel.querySelector('#fnwrap').hidden=!L.fn;render();ui.hint(L.tip,5000);
     panel.querySelector('#idea').innerHTML=L.sense?'A sensor lets a program decide: IF a wall is ahead, THEN turn. The same few blocks work on any path.':L.fn?'A function is a name for a group of steps. Write it once, use it many times.':L.loops?`A loop repeats steps. 🔁×6 ⬆️ is 2 blocks instead of 6!`:'A program is a list of steps the computer follows in order.'}
+  /* stars: one for the first win on a level and one for the first perfect program, never again for re-running it */
+  const wonLv=new Set(),perfLv=new Set();
   const count=list=>list.reduce((s,b)=>s+1+(b.body?count(b.body):0),0);
   /* Turns the blocks into the list of moves the robot will make. It stops at MAXSTEPS (nine loops of nine inside each
      other used to build billions of moves and freeze the browser) and a ⭐ inside My move does nothing (it used to
@@ -99,7 +101,7 @@ init(stage,g){
       trail.push([rob.x,rob.y]);rob.x=nx;rob.y=ny;tone(300+run.i*10,.05,'triangle',.08);rob.squash=1;if(gems.delete(nx+','+ny)){run.got=(run.got||0)+1;chime(run.got);rob.joy=20;const sp=toScreen(nx,ny);burst(sp.x,sp.y,24,['#2FE0E8','#fff','#9AF7FF'],6,'star')}}
     if(!gems.size)finish()}
   function finish(){learn.played('robo','think.plan');run.done=true;run.cur=null;render();if(gems.size){ui.hint(`The program ended with ${gems.size} gem${gems.size>1?'s':''} left.`);buzz();return}
-    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);if(bugMode){bugMode=false;learn.tried('robo','think.debug',true);rewards.discover('robo.debug','🐞','Found and fixed a bug in a program');g.later(()=>ui.hint('Bug fixed! Programmers call this debugging.',3500),900)}win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par);if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par)addStar();else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
+    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);if(bugMode){bugMode=false;learn.tried('robo','think.debug',true);rewards.discover('robo.debug','🐞','Found and fixed a bug in a program');g.later(()=>ui.hint('Bug fixed! Programmers call this debugging.',3500),900)}const firstWin=!wonLv.has(li);wonLv.add(li);win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par,{star:firstWin});if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par&&!perfLv.has(li)){perfLv.add(li);addStar()}else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
   let geo={ox:0,oy:0,cs:40};
   const toScreen=(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+geo.ox+(x+.5)*geo.cs,y:r.top+geo.oy+(y+.5)*geo.cs}};
   const hash=(x,y)=>((x*73856093)^(y*19349663))>>>0;

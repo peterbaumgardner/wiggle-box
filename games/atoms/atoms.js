@@ -228,10 +228,10 @@ init(stage,g){
   function askGuess(){stage.querySelector('.atoms-guess')?.remove();guess=null;const G=GUESS[xp];if(!G||mode!=='rx')return;
     const el=document.createElement('div');el.className='atoms-guess';el.innerHTML=`<b>🤔 ${G[0]}</b><div>${shuffle(G[1].map((o,i)=>[o,i])).map(([o,i])=>`<button data-gi="${i}">${o[0]}</button>`).join('')}</div>`;
     ui.area.appendChild(el);guess={xp,pick:null,done:false};learn.say(G[0]);
-    el.addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(!b||!guess||guess.pick!=null)return;guess.pick=+b.dataset.gi;tone(620,.08,'triangle');learn.tried('atoms','think.predict');
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(!b||!guess||guess.pick!=null)return;guess.pick=+b.dataset.gi;tone(620,.08,'triangle');learn.played('atoms','think.predict');
       el.innerHTML=`<b>${G[1][guess.pick][0]}</b><span>Your guess. Now run it and see!</span>`;el.classList.add('picked')})}
   function checkGuess(){if(!guess||guess.done||guess.pick==null||!ch)return;const G=GUESS[guess.xp],rx=S.EXPERIMENTS.find(x=>x.id===guess.xp).focus;
-    if(!(ch.state.stats.rx[rx]&&ch.state.stats.rx[rx].fired>0))return;guess.done=true;const right=G[1][guess.pick][1]===1,el=stage.querySelector('.atoms-guess');
+    if(!(ch.state.stats.rx[rx]&&ch.state.stats.rx[rx].fired>0))return;guess.done=true;const right=G[1][guess.pick][1]===1,el=stage.querySelector('.atoms-guess');learn.tried('atoms','think.predict',right,guess.xp);
     g.later(()=>{if(!el||!el.isConnected)return;el.innerHTML=`<b>${right?'✅ You guessed it!':'👀 Look!'}</b><span>${G[2]}</span>`;el.classList.add(right?'right':'wrong');
       if(right){win(stage,null,null,'Good guess!',true);rewards.discover('atoms.guess.'+guess.xp,'🔮','Guessed a reaction before it happened')}else chime(2);g.later(()=>el.isConnected&&el.remove(),6000)},1500)}
   /* where the simulation box sits on screen. On a tall screen the box is drawn on its side (x and y swapped) so it fills

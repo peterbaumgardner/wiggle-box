@@ -57,7 +57,7 @@ init(stage,g){
   /* ---------- rectangles: line the flowers up in equal rows; a prime only ever makes one row ---------- */
   const AR={n:12,rows:1,found:new Set(),won:false,streak:0};
   const pairsOf=n=>{const o=[];for(let r=1;r*r<=n;r++)if(n%r===0)o.push(r);return o};
-  function arrNew(){const pool=[6,7,8,9,10,11,12,13,15,16,17,18,19,20,23,24,29,30,36];let n;do n=pick(pool);while(n===AR.n);AR.n=n;AR.rows=1;AR.found=new Set([1]);AR.won=false;arrHTML()}
+  function arrNew(){const pool=[6,7,8,9,10,11,12,13,15,16,17,18,19,20,23,24,29,30,36];let n;do n=pick(pool);while(n===AR.n);AR.n=n;AR.rows=1;AR.found=new Set();AR.won=false;arrHTML()}
   function arrHTML(){const n=AR.n,r=AR.rows,c=Math.floor(n/r),left=n-r*c,ok=left===0,flowers=['🌷','🌸','🌼','🌻'];
     gd.innerHTML=`<div class="pr-arr"><div class="pr-q"><b>${n}</b> flowers. How many ways can they make a rectangle?</div>
       <div class="pr-bed ${ok?'ok':'bad'}" style="--c:${Math.max(c,left)}">${[...Array(n)].map((_,i)=>`<span class="pr-f ${i>=r*c?'extra':''}" style="--d:${(i%Math.max(1,c))*25+Math.floor(i/Math.max(1,c))*40}ms">${flowers[Math.floor(i/Math.max(1,c))%4]}</span>`).join('')}</div>

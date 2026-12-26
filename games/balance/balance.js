@@ -18,7 +18,9 @@ init(stage,g){
   const weight=s=>s.b*x+s.u;
   /* ---------- algebra mode ---------- */
   function loadAlg(i){li=i;/* past the ten fixed levels the puzzles keep growing: bigger x, more boxes, boxes on both sides more often */
-    const lv=LEVELS[i]||(()=>{const k=i-LEVELS.length,xx=rint(2,Math.min(15,9+k)),a=rint(2,Math.min(8,5+(k>>1))),c=k>2&&Math.random()<.6?rint(1,a-1):rint(0,a-1),b=rint(0,Math.min(20,9+k));return[a,b,c,(a-c)*xx+b]})();
+    /* capped so a pan never holds more than about 30 coins: big piles made tiny coins too small to tap */
+    const lv=LEVELS[i]||(()=>{const k=i-LEVELS.length;for(let t=0;;t++){const xx=rint(2,Math.min(9,6+(k>>1))),a=rint(2,Math.min(6,4+(k>>1))),c=k>2&&Math.random()<.6?rint(1,a-1):rint(0,a-1),b=rint(0,Math.min(12,6+k)),d=(a-c)*xx+b;
+      if((d<=30&&a+b<=18&&c+d<=32)||t>200)return[a,b,c,d]}})();
     let [a,b,c,d]=lv;x=(d-b)/(a-c);if(!Number.isInteger(x)||x<=0){x=rint(2,8);d=(a-c)*x+b}
     L={b:a,u:b};R={b:c,u:d};hist=[];steps=[];solved=false;tilt=0;stage.querySelector('#lv').textContent=`Level ${li+1}`;log();sync()}
   function log(){if(weight(L)===weight(R))steps.push(`${sideStr(L)} = ${sideStr(R)}`)}
@@ -63,9 +65,11 @@ init(stage,g){
   fingers(cv,{down(f){
     if(mode==='alg'){const it=items.slice().reverse().find(o=>Math.abs(o.x-f.x)<o.sz*.55&&Math.abs(o.y-f.y)<o.sz*.55);if(it){fly.push({...it,vy:-6,vx:(it.side==='L'?-1:1)*3,l:1});take(it.side,it.kind)}return}
     // torque: tap a peg on the right side to hang the chosen block, or a hung block to take it back
-    if(tq.solved)return;const g0=geomTq();for(let d=1;d<=5;d++){const px=g0.cx+Math.cos(g0.a)*d*g0.sp,py=g0.cy+Math.sin(g0.a)*d*g0.sp;if(Math.hypot(f.x-px,f.y-(py+20))<g0.sp*.45){
-        const on=tq.right.findIndex(o=>o.d===d);if(on>=0&&f.y>py+10){tq.right.splice(on,1);tone(400,.08,'triangle');syncTq();return}
-        tq.right.push({m:tq.pick,d});tone(300+d*80,.1,'triangle');syncTq();return}}}});
+    /* tap a peg to hang the chosen block (again to stack another); tap the blocks hanging under a peg to take the last one back */
+    if(tq.solved)return;const g0=geomTq();for(let d=1;d<=5;d++){const px=g0.cx+Math.cos(g0.a)*d*g0.sp,py=g0.cy+Math.sin(g0.a)*d*g0.sp;
+      const at=[];tq.right.forEach((o,k)=>{if(o.d===d)at.push(k)});
+      if(at.length&&Math.abs(f.x-px)<g0.sp*.45&&f.y>py+g0.sp*.35&&f.y<py+g0.sp*(.6+at.length*.55)){tq.right.splice(at[at.length-1],1);tone(400,.08,'triangle');syncTq();return}
+      if(Math.hypot(f.x-px,f.y-(py+10))<g0.sp*.55){tq.right.push({m:tq.pick,d});tone(300+d*80,.1,'triangle');syncTq();return}}}});
   /* ---------- drawing ---------- */
   function geomTq(){const W=dims.w,H=dims.h;return{cx:W/2,cy:H*.48,sp:Math.min(W*.085,H*.14),a:tq.ang}}
   function drawBlock(x,y,m,sz){const h=sz*(.6+m*.18);ctx.fillStyle=['#FF4F7B','#FF8A2B','#FFC83D','#24C786','#18BFD6','#9A5BFF'][m%6];ctx.strokeStyle='#1D1842';ctx.lineWidth=3;

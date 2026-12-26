@@ -44,7 +44,7 @@ init(stage,g){
     if(id==='nmenu'){menuOf(e.target.closest('button'),NOTES,ST.f,v=>{ST.f=v;if(ST.on)setOsc()});return}
     if(id==='rel')release();
     /* 🤔 Guess: the string is about to get longer or shorter. Will it swing faster or slower? Then watch. */
-    if(id==='pguess'){const longer=PD.L<1.6?true:PD.L>2.4?false:Math.random()<.5,nl=clamp(+(PD.L*(longer?1.8:.5)).toFixed(2),.25,3);
+    if(id==='pguess'){stage.querySelector('.wv-guess')?.remove();const longer=PD.L<1.6?true:PD.L>2.4?false:Math.random()<.5,nl=clamp(+(PD.L*(longer?1.8:.5)).toFixed(2),.25,3);
       const box=document.createElement('div');box.className='wv-guess';box.innerHTML=`<b>${longer?'A longer string!':'A shorter string!'} Faster or slower?</b><button data-g="fast" aria-label="Faster">🐇</button><button data-g="slow" aria-label="Slower">🐢</button>`;
       cv.parentElement.appendChild(box);say(longer?'A longer string! Faster or slower?':'A shorter string! Faster or slower?');
       box.addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(!b)return;const ok=(b.dataset.g==='slow')===longer;box.remove();PD.L=nl;PD.bobs=null;release();info();learn.tried('waves','think.predict',ok,longer?'longer':'shorter');
@@ -58,7 +58,7 @@ init(stage,g){
   /* the sound button silences the string, and turning sound back on resumes it if Play is still on */
   const onSound=on=>{if(!on)stopOsc();else if(ST.on&&mode==='string')setOsc()};soundHooks.add(onSound);
   g.onEnd(()=>{soundHooks.delete(onSound);stopOsc()});
-  bindChips(ui.top,'wm',m=>{mode=m;if(m!=='string'){stopOsc();ST.on=false}ex();info()});
+  bindChips(ui.top,'wm',m=>{mode=m;stage.querySelector('.wv-guess')?.remove();if(m!=='string'){stopOsc();ST.on=false}ex();info()});
   /* ---------- input ---------- */
   fingers(cv,{down(f){if(mode==='ripple'){const x=f.x/dims.w,y=f.y/dims.h;const i=RP.sources.findIndex(s=>Math.hypot((s.x-x)*dims.w,(s.y-y)*dims.h)<24);if(i>=0)RP.sources.splice(i,1);else{if(RP.sources.length>=4)RP.sources.shift();RP.sources.push({x,y,ph:0});learn.played('waves','think.cause')}tone(900,.06,'sine',.08)}
       if(mode==='pend'&&!PD.many){f.data.p=true;this.move(f)}if(mode==='string'){f.data.s=true;ST.pluck={x:f.x,y:f.y,a:1}}},
@@ -85,13 +85,14 @@ init(stage,g){
     for(const [k,val,col,lab] of [[0,pe,BLUE,'height'],[1,ke,GRN,'speed']]){ctx.fillStyle='rgba(29,24,66,.08)';ctx.fillRect(x0+k*38,y0-bh,bw,bh);ctx.fillStyle=col;ctx.fillRect(x0+k*38,y0-bh*clamp(val,0,1),bw,bh*clamp(val,0,1));ctx.fillStyle='#1D1842';ctx.font='800 11px Nunito';ctx.textAlign='center';ctx.fillText(lab,x0+k*38+bw/2,y0+14)}
     ctx.fillText('energy',x0+30,y0-bh-10)}
   const rbuf=document.createElement('canvas');let rimg=null;
-  function drawRipple(){const W=dims.w,H=dims.h,sc=4,w=Math.ceil(W/sc),h=Math.ceil(H/sc);if(rbuf.width!==w||rbuf.height!==h){rbuf.width=w;rbuf.height=h;rimg=rbuf.getContext('2d').createImageData(w,h)}
+  function drawRipple(){for(const s of RP.sources)if(s.t0==null)s.t0=t;const W=dims.w,H=dims.h,sc=5,w=Math.ceil(W/sc),h=Math.ceil(H/sc);if(rbuf.width!==w||rbuf.height!==h){rbuf.width=w;rbuf.height=h;rimg=rbuf.getContext('2d').createImageData(w,h)}
     const d=rimg.data,k=2*Math.PI*RP.f/RP.sp,om=2*Math.PI*RP.f,ux=Math.min(W,H)/6,wallY=.42*h,slits=[.42*w,.58*w],sw=1.6;
-    let srcs=RP.sources.map(s=>({x:s.x*W/sc,y:s.y*H/sc}));if(RP.gap)srcs=srcs.filter(s=>s.y<wallY);
-    const slitSrc=srcs.length?slits.map(sx=>({x:sx,d:Math.hypot(sx-srcs[0].x,wallY-srcs[0].y)*sc/ux})):[];
+    /* each drip's rings spread out from it at the wave speed: nothing moves beyond the front yet */
+    let srcs=RP.sources.map(s=>({x:s.x*W/sc,y:s.y*H/sc,R:RP.sp*(t-s.t0)}));if(RP.gap)srcs=srcs.filter(s=>s.y<wallY);
+    const slitSrc=srcs.length?slits.map(sx=>({x:sx,d:Math.hypot(sx-srcs[0].x,wallY-srcs[0].y)*sc/ux,R:srcs[0].R})):[];
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;
-      if(RP.gap&&y>wallY){for(const sl of slitSrc){const r=Math.hypot(x-sl.x,y-wallY)*sc/ux;a+=1.4*Math.sin(k*(r+sl.d)-om*t)/Math.sqrt(1+r*.6)}}
-      else for(const s of srcs){const r=Math.hypot(x-s.x,y-s.y)*sc/ux;a+=Math.sin(k*r-om*t)/Math.sqrt(1+r*.6)}
+      if(RP.gap&&y>wallY){for(const sl of slitSrc){const r=Math.hypot(x-sl.x,y-wallY)*sc/ux;if(r+sl.d<sl.R)a+=1.4*Math.sin(k*(r+sl.d)-om*t)/Math.sqrt(1+r*.6)*Math.min(1,(sl.R-r-sl.d)*2)}}
+      else for(const s of srcs){const r=Math.hypot(x-s.x,y-s.y)*sc/ux;if(r<s.R)a+=Math.sin(k*r-om*t)/Math.sqrt(1+r*.6)*Math.min(1,(s.R-r)*2)}
       const o=(y*w+x)*4,v=clamp(a*.55,-1,1);d[o]=40+v*60+(v>0?v*120:0);d[o+1]=110+v*70+(v>0?v*110:0);d[o+2]=200+v*55;d[o+3]=255;
       if(RP.gap&&Math.abs(y-wallY)<1.2&&!slits.some(sx=>Math.abs(x-sx)<sw)){d[o]=60;d[o+1]=50;d[o+2]=90}}
     rbuf.getContext('2d').putImageData(rimg,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(rbuf,0,0,W,H);

@@ -389,7 +389,7 @@ init(stage,g){
   stage.querySelector('.simarea').appendChild(tray);const sorted=new Set();
   function sortToy(t){if(sorted.has(t.n))return;sorted.add(t.n);tray.hidden=false;const row=tray.querySelector(`[data-r="${t.d<1?'up':'down'}"] span`),i=document.createElement('i');i.textContent=t.e;i.title=t.n;row.appendChild(i);
     tone(t.d<1?880:440,.12,'sine',.1);learn.saw('splash','think.sort',t.n);if(sorted.size===6)rewards.discover('splash.sorted','🗂️','Floaters are light for their size. Sinkers are heavy for their size.')}
-  function checkGuess(b){const t=b.t,gs=guesses[t.n];if(t.fish)return;sortToy(t);rewards.discover('splash.toy.'+t.n,t.e,t.f);if(!gs||gs==='done')return;guesses[t.n]='done';
+  function checkGuess(b){const t=b.t,gs=guesses[t.n];if(t.fish)return;if(!guessEl.hidden&&guessEl.dataset.n===t.n)guessEl.hidden=true;   /* dropped without a guess: the question goes away and stops catching touches */sortToy(t);rewards.discover('splash.toy.'+t.n,t.e,t.f);if(!gs||gs==='done')return;guesses[t.n]='done';
     const right=(t.d<1)===(gs==='up');learn.tried('splash','think.predict',right,t.n);
     if(right){addStar();g.later(()=>say('You guessed it!'),2600)}else g.later(()=>say('A surprise! Scientists love surprises.'),2600)}
   stage.querySelector('#tools').addEventListener('click',e=>{const c=e.target.closest('.cdot');if(c){paint=+c.dataset.p;if(tool!=='pour'&&tool!=='spring')tool='pour';syncTools();tone(500+paint*120,.08,'triangle');return}

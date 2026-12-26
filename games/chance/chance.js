@@ -32,7 +32,8 @@ init(stage,g){
         <div class="fx"><span class="tag">Longest streak</span><div class="row"><span class="num">${coins.best}</span> in a row</div><div class="row note">Chance of 5 heads in a row: (½)<sup>5</sup> = ${frac(1,32)}</div></div>`}}
   /* Slide a finger left or right across the board to tilt it: that sets p, the chance each ball bounces right. A tap drops one ball. */
   function setP(np){np=clamp(Math.round(np*20)/20,.1,.9);if(np===p)return;p=np;bins.fill(0);total=0;balls=[];tone(300+p*500,.04,'sine',.08);info()}
-  fingers(cv,{down(f){f.data.x0=f.x},move(f){if(mode!=='bean')return;if(!f.data.tilt&&Math.abs(f.x-f.data.x0)<14)return;f.data.tilt=true;setP(.5+(f.x-dims.w/2)/(dims.w*.7))},
+  /* tilting starts only from the top of the board (by the funnel), so a swipe lower down by another child never wipes the curve */
+  fingers(cv,{down(f){f.data.x0=f.x;f.data.y0=f.y},move(f){if(mode!=='bean'||f.data.y0>dims.h*.36)return;if(!f.data.tilt&&Math.abs(f.x-f.data.x0)<14)return;f.data.tilt=true;setP(.5+(f.x-dims.w/2)/(dims.w*.7))},
     up(f){if(mode==='bean'&&guess&&guess.k==null&&!f.data.tilt){const G=beanGeom(),k=clamp(Math.round((f.x-G.cx)/G.dx+ROWS/2),0,ROWS);guess.k=k;guess.start=total;tone(700,.1,'triangle');ui.hint('Now watch 200 balls fall!',2500,true);queue+=200;learn.played('chance','think.predict');return}
       if(mode==='bean'&&!f.data.tilt){queue+=1;learn.played('chance','math.probability');tone(700,.05,'sine',.08)}}});
   cv.addEventListener('wheel',e=>{if(mode!=='bean')return;e.preventDefault();setP(p+(e.deltaY<0?.05:-.05))},{passive:false});
@@ -41,13 +42,15 @@ init(stage,g){
   /* 🕵️ Fair or not? A secret coin is either fair or tricky (lands heads 70% or 30% of the time). More flips, more evidence. */
   let secret=null;
   for(const el of [panel,stage.querySelector('#ex')])el.addEventListener('click',e=>{const b=e.target.closest('[data-fair]');if(b){e.stopPropagation();judgeCoin(b.dataset.fair==='1')}});
-  function judgeCoin(saysFair){if(!secret)return;const fair=secret.p===.5,right=saysFair===fair,n=coins.n,r=n?coins.h/n:0;learn.tried('chance','think.evidence',right);
+  function judgeCoin(saysFair){if(!secret)return;if(coins.n<20){ui.hint('Flip it at least 20 times first. More flips, better clues!',3500,true);buzz();return}const fair=secret.p===.5,right=saysFair===fair,n=coins.n,r=n?coins.h/n:0;learn.tried('chance','think.evidence',right);
     const why=fair?`It was fair: heads half the time.`:`It was tricky: it landed heads ${secret.p*100}% of the time.`;
-    if(right){win(stage,null,null,n>=50?'Detective!':'Lucky guess!',n>=50);if(n>=50)rewards.discover('chance.fair','🕵️','More flips give better evidence.');ui.hint(`${why} After ${n} flips you saw ${fmt(r*100,0)}% heads.`,5000)}
+    if(right){win(stage,null,null,n>=50?'Detective!':'Good call!',n>=50,{star:n>=50});if(n>=50)rewards.discover('chance.fair','🕵️','More flips give better evidence.');ui.hint(`${why} After ${n} flips you saw ${fmt(r*100,0)}% heads.`,5000)}
     else{buzz();ui.hint(`${why} ${n<50?'Try more flips before deciding!':'Close calls happen. Flip more next time.'}`,5000)}
     secret=null;ex();info()}
-  function checkGuess(){if(!guess||guess.k==null||queue>0||balls.length||total-guess.start<200)return;const best=bins.indexOf(Math.max(...bins)),k=guess.k;guess=null;learn.tried('chance','think.predict',Math.abs(best-k)<=0,k);
-    if(best===k){win(stage,null,null,'You predicted it! 🤔',true);rewards.discover('chance.predict','🤔','Most balls land in the middle because there are the most paths there.')}else if(Math.abs(best-k)===1){ui.hint(`So close! Most landed in bin ${best}.`,3500,true);cheer()}else ui.hint(`Most landed in bin ${best}. Can you guess why?`,3500,true)}
+  function checkGuess(){if(!guess||guess.k==null||queue>0||balls.length||total-guess.start<200)return;const best=bins.indexOf(Math.max(...bins)),k=guess.k,top=Math.floor((ROWS+1)*p);guess=null;
+    /* right = the bin the maths says is most likely, or the one that really got most this time (chance can move the peak by one) */
+    const right=k===top||k===best;learn.tried('chance','think.predict',right,k);
+    if(right){win(stage,null,null,'You predicted it! 🤔',true);rewards.discover('chance.predict','🤔','Most balls land in the middle because there are the most paths there.')}else if(Math.abs(best-k)===1){ui.hint(`So close! Most landed in bin ${best}.`,3500,true);cheer()}else ui.hint(`Most landed in bin ${best}. Can you guess why?`,3500,true)}
   stage.querySelector('#ex').addEventListener('click',e=>{if(e.target.closest('#secret')){if(secret)return;secret={p:pick([.5,.5,.7,.3])};coins={n:0,h:0,hist:[],streak:0,best:0,last:null};ex();info();tone(500,.1,'triangle');ui.hint('A secret coin! Is it fair, or tricky? Flip it lots, then press Fair or Tricky.',4500);return}
     if(e.target.closest('#guess')){if(mode!=='bean')return;bins.fill(0);total=0;balls=[];queue=0;info();guess={k:null};ui.hint('Where will most balls land? Tap a bin!',4000,true);tone(600,.08,'triangle');return}const d=e.target.closest('[data-dn]');if(d){stage.querySelectorAll('[data-dn]').forEach(x=>x.classList.toggle('on',x===d));dice=+d.dataset.dn;sums={};rolls=0;showDice=[];info();tone(560,.07,'triangle');return}
     learn.played('chance','math.probability');const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;tone(520,.07,'triangle');
@@ -95,7 +98,7 @@ init(stage,g){
     ctx.save();ctx.translate(x,y-(sp?Math.sin(sp/24*Math.PI)*30:0));ctx.scale(1,sq);ctx.fillStyle=heads?'#FFC83D':'#C9C2BA';ctx.strokeStyle='#1D1842';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.stroke();
     ctx.fillStyle='#1D1842';ctx.font=`900 ${r*.8}px Nunito,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(coins.n?(heads?'H':'T'):'?',0,2);ctx.restore()}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
-  ex();info();ui.hint('Tap to drop a ball. Slide sideways to tilt the machine!',4000);
+  ex();info();ui.hint('Tap to drop a ball. Slide sideways near the top to tilt the machine!',4000);
   g.key(e=>{const k=e.key;if(/^[1-3]$/.test(k)&&!e.shiftKey){ui.top.querySelectorAll('[data-cm]')[+k-1].click();return true}
     if(k===' '||k==='Enter'){const bs=[...stage.querySelectorAll('#ex [data-n]')].filter(b=>b.dataset.n!=='0');(e.shiftKey?bs[bs.length-1]:bs[0]).click();return true}
     if(k.toLowerCase()==='c'){stage.querySelector('#ex [data-n="0"]').click();return true}return false});

@@ -48,7 +48,7 @@ init(stage,g){
   let gAcc=0,gAng=0;
   /* The pink handle on the track changes its shape with one finger: drag it up or down (and sideways for waves). Dragging anywhere else slides the whole track. */
   const TIPG={line:'Drag the track to slide it. Drag the pink dot to tilt it.',para:'Drag the track to move it. Drag the pink dot to make it wider or narrower.',vee:'Drag the track to move it. Drag the pink dot to make it steeper.',wave:'Drag the pink dot: up and down makes taller waves, sideways makes them wider.',grow:'Two pink dots: the one on the y-axis sets the start (a), the other one sets how fast it grows (r).'};
-  function handle(){learn.played('graph','math.graphs');const F=FAM[fam];let x=fam==='line'?3:fam==='wave'?Math.PI/(2*q.B):fam==='grow'?2:q.h+2;x=clamp(x,-9.5,9.5);return{x,y:F.f(q,x),role:'main'}}
+  function handle(){const F=FAM[fam];let x=fam==='line'?3:fam==='wave'?Math.PI/(2*q.B):fam==='grow'?2:q.h+2;x=clamp(x,-9.5,9.5);return{x,y:F.f(q,x),role:'main'}}
   /* Growth needs two dots: a (where it starts, at x = 0) and r (how fast it grows). Before, a could only be set by
      pinching or the keyboard, so many Growth tracks were impossible on a touchscreen. */
   function handles(){const h=[handle()];if(fam==='grow')h.push({x:0,y:FAM.grow.f(q,0),role:'a'});return h}
@@ -58,7 +58,7 @@ init(stage,g){
     else if(fam==='vee')q.a=nz('a',(wy-q.k)/2,.25);
     else if(fam==='wave'){q.A=snapP('A',wy-q.D);q.B=snapP('B',Math.PI/(2*Math.max(.5,wx)))}
     else if(fam==='grow'){const v=(wy-q.k)/q.a;q.r=snapP('r',Math.sqrt(Math.max(.25,v)))}}
-  const fm=fingers(cv,{down(f){f.data.q={...q};f.data.x=f.x;f.data.y=f.y;gAcc=0;const h=P&&handles().find(h=>Math.hypot(f.x-P.X(h.x),f.y-P.Y(h.y))<34);f.data.h=h?h.role:null;if(f.data.h)tone(700,.05,'sine',.08)},
+  const fm=fingers(cv,{down(f){learn.played('graph','math.graphs');f.data.q={...q};f.data.x=f.x;f.data.y=f.y;gAcc=0;const h=P&&handles().find(h=>Math.hypot(f.x-P.X(h.x),f.y-P.Y(h.y))<34);f.data.h=h?h.role:null;if(f.data.h)tone(700,.05,'sine',.08)},
     move(f){const tf=twoFinger(fm);if(tf){const F=FAM[fam],k=MAIN[fam];if(tf.start){gAng=Math.atan(q.m||0);return}
         if(fam==='line'){/* twist: turn the line, slope = tan(angle) */gAng=clamp(gAng-tf.rot,-1.33,1.33);const nm=snapP('m',Math.tan(gAng));if(nm===q.m)return;q.m=nm}
         else{gAcc+=Math.log(tf.scale);if(Math.abs(gAcc)>.12){const st=F.p[k][2],dir=Math.sign(gAcc)*(k==='a'&&q.a<0?-1:1);q[k]=snapP(k,q[k]+dir*st);if(q[k]===0)q[k]=dir*st;gAcc=0}}
@@ -107,7 +107,7 @@ init(stage,g){
     let nx;if(on){const sl=F.d(q,ride.x)||0;ride.v=clamp(ride.v-Math.atan(sl)*.006,.05,.2);nx=ride.x+Math.max(.045,ride.v/Math.hypot(1,sl));ride.spin+=ride.v*3;ride.trail.push([ride.x,y0]);if(ride.trail.length>26)ride.trail.shift()}else nx=ride.x+.3;const x0=ride.x;area+=(F.f(q,x0)+F.f(q,nx))/2*(nx-x0);ride.x=nx;
     for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&!(Math.abs(F.f(q,s.x)-s.y)<.26))s.miss=F.f(q,s.x)-s.y;
     for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&Math.abs(F.f(q,s.x)-s.y)<.26){s.got=true;chime(2+stars.filter(t=>t.got).length*2);const r=cv.getBoundingClientRect();burst(r.left+P.X(s.x),r.top+P.Y(s.y),20,undefined,undefined,'star')}
-    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){win(stage,null,null,'All stars!',true);lvl++;if(lvl===4)rewards.discover('graph.rider','🎢','Bent a track through every star three times');const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{ui.hint('Some stars were missed. The red lines show how far off the track was.',4000);buzz()}}}
+    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){learn.tried('graph','math.graphs',true,fam);win(stage,null,null,'All stars!',true);lvl++;if(lvl===4)rewards.discover('graph.rider','🎢','Bent a track through every star three times');const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{learn.tried('graph','math.graphs',false,fam);ui.hint('Some stars were missed. The red lines show how far off the track was.',4000);buzz()}}}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   g.hint=()=>{if(ride&&!ride.done)return null;if(stage.querySelector('#ride.gr-ready'))return stage.querySelector('#ride');const h=P&&handle(),r=cv.getBoundingClientRect();return h?{x:r.left+P.X(h.x),y:r.top+P.Y(h.y)}:null};
   setFam('line');ui.hint('Make the yellow track pass through every star, then press Ride!',5000);

@@ -29,6 +29,11 @@ init(stage,g){
       else if(v===1){const x0=rint(28,50);target={x:x0,x0,y:rint(8,18),r:2,kind:'balloon',drift:rint(4,8)}}
       else{target={x:rint(40,60),y:rint(5,12),r:2,kind:'balloon'};wall={x:target.x*rint(45,65)/100,h:target.y+rint(4,10)}}}
     if(k>=9&&k%3===0){const pl=pick(PLANETS.slice(1));setPlanet(pl[0])}
+    /* every target must be hittable with the strongest shot (40 m/s) under this planet's gravity: the highest a ball can be
+       at distance x is v²/2g − g·x²/2v²; move the target closer until it fits (heavy Jupiter used to make some levels impossible) */
+    {const top=x=>1600/(2*grav)-grav*x*x/3200,need=()=>target.y+(target.kind==='castle'?target.r*.8:0)+1.5,far=()=>(target.x0??target.x)+(target.drift||0);
+      for(let n=0;n<80&&top(far())<need();n++){if(target.x0!=null)target.x0=Math.max(12,target.x0-1);target.x=Math.max(12,target.x-1);if(wall)wall.x=Math.min(wall.x,target.x*.6);if(target.y>4&&n%3===2)target.y--}
+      if(wall&&top(wall.x)<wall.h+2)wall.h=Math.max(3,Math.floor(top(wall.x)-3))}
     stage.querySelector('#lv').textContent=`Level ${lvl+1}`;info()}
   function setPlanet(k){gi=PLANETS.findIndex(p=>p[0]===k);grav=PLANETS[gi][2];stage.querySelector('#plm').innerHTML=`${PLANETS[gi][1]} <span class="caret">▾</span>`;info()}
   stage.querySelector('#plm').addEventListener('click',e=>popMenu(e.currentTarget,`<div class="popgrid">${PLANETS.map((p,i)=>`<button class="popitem ${i===gi?'on':''}" data-pl="${p[0]}"><span class="pe">${p[1].split(' ')[0]}</span>${p[1].split(' ')[1]}<small>g = ${p[2]}</small></button>`).join('')}</div>`,b=>{setPlanet(b.dataset.pl);tone(500,.08,'triangle')}));
@@ -62,7 +67,7 @@ init(stage,g){
       for(let i=0;i<30;i++){const a=Math.random()*6.28,sp=Math.random()*5;boom.push({x:M.X(s.x),y:M.Y(s.y),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,l:1,c:hitT?pick(['#FFC83D','#FF4F7B','#FF8A2B']):'#C9B48A'})}
       const gl=judgeGuess(s.x);if(gl&&hitT)ui.hint(gl.trim(),3500);
       if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!',true);if(!showPath)addStar();lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
-      else{noise(.3,300,1,.2);ui.hint((hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${target.x} m.`)+gl,4500)}info()}}
+      else{noise(.3,300,1,.2);ui.hint((hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${Math.round(target.x)} m.`)+gl,4500)}info()}}
   function draw(){const W=dims.w,H=dims.h;view();ctx.setTransform(dims.d,0,0,dims.d,0,0);
     const sky=ctx.createLinearGradient(0,0,0,H),bgs={earth:['#9FD8FF','#E8F7FF'],moon:['#14102E','#3B3770'],mars:['#E39A6B','#F7D3B5'],jup:['#C98B4F','#F4D9B0']}[PLANETS[gi][0]];
     sky.addColorStop(0,bgs[0]);sky.addColorStop(1,bgs[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -83,7 +88,7 @@ init(stage,g){
       if(target.kind==='castle'){if(!target.hit){ctx.fillStyle='#E0664F';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.fillRect(x-R,y-R*1.6,R*2,R*1.6);ctx.strokeRect(x-R,y-R*1.6,R*2,R*1.6);
         for(let k=-1;k<=1;k+=2){ctx.fillRect(x+k*R*.66-R*.3,y-R*2.1,R*.6,R*.5);ctx.strokeRect(x+k*R*.66-R*.3,y-R*2.1,R*.6,R*.5)}ctx.fillStyle='#FFC83D';ctx.beginPath();ctx.moveTo(x,y-R*2.6);ctx.lineTo(x+R*.7,y-R*2.35);ctx.lineTo(x,y-R*2.1);ctx.fill();ctx.strokeStyle='#1D1842';ctx.beginPath();ctx.moveTo(x,y-R*1.6);ctx.lineTo(x,y-R*2.6);ctx.stroke()}}
       else if(!target.hit){ctx.strokeStyle='#1D1842';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y+R);ctx.lineTo(x+Math.sin(frame*.05)*4,y+R*3);ctx.stroke();ctx.fillStyle='#FF4F7B';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,R,R*1.15,0,0,7);ctx.fill();ctx.stroke()}
-      ctx.fillStyle='#1D1842';ctx.font='900 12px Nunito';ctx.fillText(target.kind==='balloon'?`(${target.x} m, ${target.y} m)`:`${target.x} m`,x,M.Y(target.y)+(target.kind==='balloon'?-R*1.5:18))}
+      ctx.fillStyle='#1D1842';ctx.font='900 12px Nunito';ctx.fillText(target.kind==='balloon'?`(${Math.round(target.x)} m, ${Math.round(target.y)} m)`:`${Math.round(target.x)} m`,x,M.Y(target.y)+(target.kind==='balloon'?-R*1.5:18))}
     // guess flag
     if(guessX!=null){const fx=M.X(guessX),fy=M.Y(0);ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy-34);ctx.stroke();
       ctx.fillStyle='#FF4F5E';ctx.beginPath();ctx.moveTo(fx,fy-34);ctx.lineTo(fx+20,fy-28);ctx.lineTo(fx,fy-21);ctx.closePath();ctx.fill();ctx.stroke();

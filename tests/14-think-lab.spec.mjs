@@ -123,7 +123,7 @@ test.describe('22 Puzzle Box', () => {
       for (const [a, c] of moves) { await page.locator(`[data-peg="${a}"]`).click(); await page.locator(`[data-peg="${c}"]`).click(); }
       expect(await dbg(page, 'puzzles', d => [d.H.done, d.H.moves, d.H.pegs[2].join()])).toEqual([true, 2 ** n - 1, [...Array(n)].map((_, i) => n - i).join()]);
       await expect(page.locator('#pn')).toContainText(`2${n} − 1 = ${2 ** n - 1}`);
-      stars += 2; // a win star and the fewest-moves star
+      stars += 1; // one star per tower size (a fewest-moves solve the first time)
       await expect(page.locator('#game .starn')).toHaveText(String(stars), { timeout: 3000 });
     }
   });

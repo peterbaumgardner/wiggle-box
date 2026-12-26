@@ -84,7 +84,7 @@ init(stage,g){
     showEv();
     /* a crystal that just lit chimes and sparkles (once until it goes dark again) */
     for(const t of pieces.filter(p=>p.k==='target')){if(lit.has(t)&&!t.wasLit){t.wasLit=true;const r=cv.getBoundingClientRect();chime(pieces.filter(p=>p.k==='target'&&p.wasLit).length+2);burst(r.left+ox+(t.i+.5)*cs,r.top+oy+(t.j+.5)*cs,18,['#9AF7FF','#fff','#FF7FC8'],5,'star')}else if(!lit.has(t))t.wasLit=false}
-    if(mode==='puz'&&!done){const ts=pieces.filter(p=>p.k==='target');if(ts.length&&ts.every(t=>lit.has(t))){done=true;g.later(()=>{win(stage,null,null,'All crystals lit!',true);g.later(()=>load(li+1),2500)},300)}}}
+    if(mode==='puz'&&!done){const ts=pieces.filter(p=>p.k==='target');if(ts.length&&ts.every(t=>lit.has(t))){done=true;const my=li;g.later(()=>{if(li!==my||mode!=='puz')return;win(stage,null,null,'All crystals lit!',true);g.later(()=>{if(li===my&&done&&mode==='puz')load(li+1)},2500)},300)}}}
   function showEv(){const el=panel.querySelector('#ev'),p=sel;const ev=events.filter(e=>!p||e.p===p).slice(-1)[0];
     if(!ev){el.innerHTML=`<div class="fx hot"><span class="tag">Measure</span><div class="row">Tap a mirror or glass the laser touches to see its angles.</div></div>`;return}
     el.innerHTML=ev.type==='reflect'?`<div class="fx big hot"><span class="tag">This mirror</span><div class="row">${V('θ','#E8384F')}<sub>in</sub> = <span class="num" style="color:#E8384F">${fmt(ev.in,1)}°</span></div><div class="row">${V('θ','#2F6FE0')}<sub>out</sub> = <span class="num" style="color:#2F6FE0">${fmt(ev.out,1)}°</span></div><div class="row note">measured from the line straight out of the mirror</div></div>`
@@ -100,7 +100,8 @@ init(stage,g){
     if(mode==='free'&&p.k!=='laser'){pieces=pieces.filter(q=>q!==p);if(sel===p)sel=null;trace();return true}return false}
   const fm=fingers(cv,{down(f){const c=cellAt(f.x,f.y);
       /* second finger twists the selected piece */
-      if(fm.size>1&&sel&&canTurn(sel)){f.data.twist={a:Math.atan2(f.y-(oy+(sel.j+.5)*cs),f.x-(ox+(sel.i+.5)*cs)),acc:0};return}
+      /* only a finger close to that piece twists it, so a second child tapping elsewhere doesn't turn the first child's mirror */
+      if(fm.size>1&&sel&&canTurn(sel)&&Math.hypot(f.x-(ox+(sel.i+.5)*cs),f.y-(oy+(sel.j+.5)*cs))<cs*2.2){f.data.twist={a:Math.atan2(f.y-(oy+(sel.j+.5)*cs),f.x-(ox+(sel.i+.5)*cs)),acc:0};return}
       if(!c)return;const[i,j]=c,p=pieces.find(q=>q.i===i&&q.j===j);
       if(p){if(pick_==='del'&&mode==='free'){takeBack(p);return}sel=p;f.data.p=p;f.data.moved=false;trace();return}
       if(pick_==='del'||pick_==='none')return;if(mode==='puz'&&!(inv[pick_]>0)){ui.hint('No more of those. Drag one of yours off the board to get it back.');buzz();return}

@@ -59,7 +59,9 @@ init(stage,g){
   stage.querySelector('#nx').addEventListener('click',()=>load(li+1));
   const snap=(x,y)=>[Math.round(x/grid)*grid,Math.round(y/grid)*grid];
   const nodeAt=(x,y)=>nodes.find(n=>Math.hypot(n.ox-x,n.oy-y)<grid*.4);
-  fingers(cv,{down(f){if(running){reset();info()}if(mat==='erase'){erase(f.x,f.y);return}const[x,y]=snap(f.x,f.y);let n=nodeAt(x,y);if(!n&&!nearBuilt(x,y)&&!pend){ui.hint('Start from a dot on the cliff or on your bridge.');return}f.data.d={from:n||null,x:f.x,y:f.y,sx:x,sy:y};drags.add(f.data.d)},
+  fingers(cv,{down(f){if(running){reset();info()}if(mat==='erase'){erase(f.x,f.y);return}/* a dot catches any finger within 24 px (a 48 px target), whatever the grid size on a small phone */
+    let n0=null,bd=Math.max(24,grid*.55);for(const q of nodes){const d=Math.hypot(q.ox-f.x,q.oy-f.y);if(d<bd){bd=d;n0=q}}
+    const[x,y]=n0?[n0.ox,n0.oy]:snap(f.x,f.y);let n=n0||nodeAt(x,y);if(!n&&!nearBuilt(x,y)&&!pend){ui.hint('Start from a dot on the cliff or on your bridge.');return}f.data.d={from:n||null,x:f.x,y:f.y,sx:x,sy:y};drags.add(f.data.d)},
     move(f){if(mat==='erase'){erase(f.x,f.y);return}const d=f.data.d;if(d){d.x=f.x;d.y=f.y}},
     up(f){const dragN=f.data.d;if(!dragN)return;drags.delete(dragN);const[x,y]=snap(f.x,f.y);
       /* tap a dot, then tap where the beam should end: builds it without dragging */
@@ -141,7 +143,7 @@ init(stage,g){
     truck.y=(truck.wy[0]+truck.wy[1])/2;truck.a=Math.atan2(truck.wy[1]-truck.wy[0],grid*1.8);
     const sunk=Math.max(sinkAt(truck.wb[0])??0,sinkAt(truck.wb[1])??0);
     if(truck.fall>4||sunk>.8||truck.y>ground+grid*3)return failTruck('Splash! The bridge was not strong enough. Add triangles or steel!');
-    if(truck.x>Math.min(L.W+grid*1.5,L.x1+grid*5)){result='win';judge(true);const lv=L.lv,stars=spent<lv.budget*.7?'Cheap and strong!':'It held!',was=li;win(stage,null,null,stars,true);g.later(()=>{if(li===was&&result==='win')load(li+1)},2600)}
+    if(truck.x>Math.min(L.W+grid*1.5,L.x1+grid*5)){result='win';learn.tried('bridge','create.design',true);judge(true);const lv=L.lv,stars=spent<lv.budget*.7?'Cheap and strong!':'It held!',was=li;win(stage,null,null,stars,true);g.later(()=>{if(li===was&&result==='win')load(li+1)},2600)}
     if(frame%8===0)noise(.1,120+truck.v/PS()*30,.6,.05)}
   /* ---------- draw ---------- */
   function draw(){const W=L.W,H=L.H;ctx.setTransform(dims.d,0,0,dims.d,0,0);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8FD3FF');sky.addColorStop(1,'#E8F7FF');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);

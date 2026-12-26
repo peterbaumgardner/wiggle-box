@@ -8,7 +8,7 @@ init(stage,g){
   const {cv,panel,area}=ui;cv.hidden=true;area.insertAdjacentHTML('beforeend','<div class="pzl" id="pz"></div>');const pz=area.querySelector('#pz'),pn=panel.querySelector('#pn'),ex=stage.querySelector('#ex');
   const COL=['#FF4F5E','#FF8A2B','#FFC83D','#24C786','#18BFD6','#3E67F0','#9A5BFF','#FF7FC8'];
   /* ---------- Tower of Hanoi ---------- */
-  const H={n:3,pegs:[[],[],[]],held:null,moves:0,done:false,drop:-1,tip:null,best:false};
+  const H={n:3,pegs:[[],[],[]],held:null,moves:0,done:false,drop:-1,tip:null,best:false,stars:new Set()};   /* one star per tower size, plus one more for its fewest-moves solve */
   function hanoiNew(n=H.n){H.n=n;H.pegs=[[...Array(n)].map((_,i)=>n-i),[],[]];H.held=null;H.moves=0;H.done=false;H.drop=-1;H.tip=null;H.best=false;hanoi()}
   /* the best next move from any position: put the biggest disk that is not home on peg 2, clearing the smaller ones to the spare peg first */
   function hanoiNext(){const pos=[];H.pegs.forEach((p,i)=>p.forEach(d=>pos[d]=i));
@@ -30,7 +30,7 @@ init(stage,g){
       <div class="fx"><span class="tag">How it works</span><div class="row">Each press flips a light and its four neighbors.</div></div>
       <div class="fx"><span class="tag">Clever fact</span><div class="row">Pressing twice = not pressing.</div><div class="row">on + 1 + 1 = on</div><div class="row note">So order never matters. Only which buttons you press an odd number of times.</div></div>
       <div class="fx"><span class="tag">Possible boards</span><div class="row">2<sup>${LO.n*LO.n}</sup> = <span class="num">${(2**(LO.n*LO.n)).toLocaleString('en-US')}</span></div></div>`);
-    if(on===0&&!LO.done){LO.done=true;if(LO.n>=4)rewards.discover('puzzles.lights','💡','Switched off a '+LO.n+' by '+LO.n+' board');win(stage,null,null,'Lights out!',true);g.later(()=>{if(mode==='lights'&&LO.done)lightsNew()},2400)}}
+    if(on===0&&!LO.done){LO.done=true;learn.tried('puzzles','think.plan',LO.moves<=LO.gen.filter(Boolean).length+2,LO.n+'x'+LO.n);if(LO.n>=4)rewards.discover('puzzles.lights','💡','Switched off a '+LO.n+' by '+LO.n+' board');win(stage,null,null,'Lights out!',true);g.later(()=>{if(mode==='lights'&&LO.done)lightsNew()},2400)}}
   /* ---------- Binary ---------- */
   const BI={bits:Array(8).fill(0),target:0,lvl:0,done:false};
   function binNew(){const mx=BI.lvl<3?15:BI.lvl<6?63:255;BI.target=rint(1,mx);BI.bits.fill(0);BI.done=false;binary()}
@@ -41,7 +41,7 @@ init(stage,g){
       <div class="fx"><span class="tag">Add up the lit bulbs</span><div class="row">${BI.bits.map((b,i)=>b?2**(7-i):null).filter(Boolean).join(' + ')||'0'} = <span class="num">${v}</span></div></div>
       <div class="fx"><span class="tag">Each bulb is double</span><div class="row">2<sup>0</sup>=1, 2<sup>1</sup>=2, 2<sup>2</sup>=4 … 2<sup>7</sup>=128</div><div class="row note">Computers store every number, picture and song with only 0s and 1s.</div></div>
       <div class="fx"><span class="tag">Biggest number</span><div class="row">${used} bulbs: 2<sup>${used}</sup> − 1 = <span class="num">${2**used-1}</span></div></div>`);
-    if(v===BI.target&&!BI.done){BI.done=true;BI.lvl++;win(stage,null,null,`${BI.target} = ${BI.bits.slice(8-used).join('')}`);g.later(()=>{if(mode==='binary'&&BI.done)binNew()},2200)}}
+    if(v===BI.target&&!BI.done){BI.done=true;BI.lvl++;learn.tried('puzzles','math.place',true,String(BI.target));win(stage,null,null,`${BI.target} = ${BI.bits.slice(8-used).join('')}`);g.later(()=>{if(mode==='binary'&&BI.done)binNew()},2200)}}
   /* ---------- Sudoku 4×4 and 6×6 ---------- */
   const PIC=['🐶','🐱','🐰','🐸','🐵','🦊'];
   const SU={n:4,sol:[],grid:[],fixed:[],sel:null,done:false,pic:(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<6:false})(),cheered:new Set(),tip:null};
@@ -63,13 +63,13 @@ init(stage,g){
       <div class="fx"><span class="tag">Rules</span><div class="row">Every row, every column and every box has 1 to ${n} exactly once.</div></div>
       <div class="fx"><span class="tag">Think like a detective</span><div class="row">Find a square where only one number can fit. Rule out, then fill in.</div></div>
       <div class="fx"><span class="tag">Every row adds to</span><div class="row">1 + 2 + … + ${n} = ${frac(`${n} × ${n+1}`,'2')} = <span class="num">${n*(n+1)/2}</span></div></div>`);
-    if(!empty&&!SU.done&&SU.grid.every((row,r)=>row.every((v,c)=>!clash(r,c)))){SU.done=true;win(stage,null,null,'Solved!',true);g.later(()=>{if(mode==='sudoku'&&SU.done)suNew()},2600)}}
+    if(!empty&&!SU.done&&SU.grid.every((row,r)=>row.every((v,c)=>!clash(r,c)))){SU.done=true;learn.tried('puzzles','think.plan',true,SU.n+'x'+SU.n);win(stage,null,null,'Solved!',true);g.later(()=>{if(mode==='sudoku'&&SU.done)suNew()},2600)}}
   /* ---------- events ---------- */
   pz.addEventListener('click',e=>{const t=e.target;
     const peg=t.closest('[data-peg]');if(peg&&mode==='hanoi'&&!H.done){const i=+peg.dataset.peg,p=H.pegs[i];
       if(!H.held){if(p.length){H.held={from:i};tone(500+p[p.length-1]*40,.06,'triangle')}}
       else{const fromP=H.pegs[H.held.from],d=fromP[fromP.length-1];if(i===H.held.from){H.held=null}else if(p.length&&p[p.length-1]<d){buzz();shakeEl(peg);ui.hint('A big disk cannot go on a smaller one!')}else{p.push(fromP.pop());H.moves++;H.held=null;H.drop=i;H.tip=null;tone(400+d*60,.1,'triangle',.15);if(i===2&&p.length>1&&p.every((v,k)=>v===H.n-k))chime(Math.min(9,p.length))}}
-      if(H.pegs[2].length===H.n){H.done=true;const best=H.moves===2**H.n-1;H.best=best;if(best&&H.n>=4)rewards.discover('puzzles.hanoi','🗼','Moved a '+H.n+'-disk tower in the fewest moves');g.later(()=>{win(stage,null,null,best?'Fewest moves!':'Tower moved!',best);if(best)addStar()},250)}hanoi();return}
+      if(H.pegs[2].length===H.n){H.done=true;const best=H.moves===2**H.n-1;H.best=best;if(best&&H.n>=4)rewards.discover('puzzles.hanoi','🗼','Moved a '+H.n+'-disk tower in the fewest moves');learn.tried('puzzles','think.plan',best,H.n+' disks');const first=!H.stars.has(H.n+(best?'b':''));H.stars.add(H.n+(best?'b':''));g.later(()=>{win(stage,null,null,best?'Fewest moves!':'Tower moved!',best,{star:first})},250)}hanoi();return}
     const lamp=t.closest('[data-lamp]');if(lamp&&!LO.done){const before=LO.b.filter(Boolean).length;press(+lamp.dataset.lamp);LO.tip=-1;const after=LO.b.filter(Boolean).length;if(after<before)chime(Math.max(0,8-after));else tone(400,.06,'square',.05);lights();return}
     const bit=t.closest('[data-bit]');if(bit&&!BI.done){const i=+bit.dataset.bit;BI.bits[i]^=1;tone(BI.bits[i]?300+(8-i)*80:200,.07,'square',.05);binary();return}
     const sc=t.closest('[data-sc]');if(sc){const[r,c]=sc.dataset.sc.split(',').map(Number);if(!SU.fixed[r][c]){SU.sel=[r,c];tone(600,.04,'sine');sudoku()}return}

@@ -53,10 +53,13 @@ init(stage,g){
     stars=[];for(let i=0;i<Math.round(W*H/2600);i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,t:Math.random()*6})}
   setup();
   const sunR=()=>(hole?18:30)*S,gm=()=>GM*(hole?2.2:1);
-  function add(kind,x,y,vx,vy){learn.played('space','think.cause');const p=P[kind];const b={kind,p,x,y,vx,vy,r:p.r*S*1.25,trail:[],born:frame,ang:Math.random()*6};if(bodies.length>=16)bodies.shift();bodies.push(b);if(kind!=='moon')focus=b;return b}
+  function add(kind,x,y,vx,vy){learn.played('space','think.cause');const p=P[kind];const b={kind,p,x,y,vx,vy,r:p.r*S*1.25,trail:[],born:frame,ang:Math.random()*6};if(bodies.length>=16){const j=bodies.findIndex(o=>!o.solar&&o.kind!=='moon');if(j<0)return b;bodies.splice(j,1)}bodies.push(b);   /* the 17th thing replaces the oldest added one, never a real planet */if(kind!=='moon')focus=b;return b}
   function circular(x,y,dir=1){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,v=Math.sqrt(gm()/d);return[-dy/d*v*dir,dx/d*v*dir]}
   function solar(){bodies.length=0;const m=Math.min(W,H)/2-26*S;
-    ORDER.forEach((k,i)=>{const R=m*(.2+.8*(i/7)),a=Math.random()*6.28,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;const[vx,vy]=circular(x,y);const b=add(k,x,y,vx,vy);b.r=P[k].r*S;
+    /* the four inner planets sit at their true distances compared with Earth (so Mercury really goes round about 4 times a year);
+       the giants are squeezed in beyond them to fit the screen */
+    const RF={mercury:.387*.45,venus:.723*.45,earth:.45,mars:1.524*.45,jupiter:.76,saturn:.84,uranus:.92,neptune:1};
+    ORDER.forEach((k,i)=>{const R=m*(RF[k]??(.2+.8*(i/7))),a=Math.random()*6.28,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;const[vx,vy]=circular(x,y);const b=add(k,x,y,vx,vy);b.solar=true;b.r=P[k].r*S;
       if(k==='earth'){const mo=add('moon',x,y,0,0);mo.parent=b;mo.ma=0;mo.r=P.moon.r*S*.8}});
     hint('Planets close to the Sun go around faster!',5000);say('The solar system! Planets close to the Sun go around faster.')}
   const fact=(b,x,y)=>{say(b.f);if(b.n&&b.f)rewards.discover('space.'+b.n,'🪐',b.f);const r=cv.getBoundingClientRect();floaty(stage,r.left+x,r.top+y-30,b.n);tone(700,.1,'triangle');tone(1050,.14,'triangle',.15,.08)};
@@ -161,8 +164,11 @@ init(stage,g){
   function raceStop(){race=null;raceEl.hidden=true}
   function raceStart(){bodies.length=0;if(hole){hole=false;stage.querySelector('[data-a=hole]').classList.remove('on')}
     const m=Math.min(W,H)/2-26*S,mk=(kind,R)=>{const b=add(kind,cx+R,cy,0,0);b.vx=0;b.vy=0;b.hold=true;return b};
-    race={a:mk('mars',m*.36),b:mk('neptune',m*.86),lap:{a:0,b:0},last:{},guess:null,on:false,out:null};
-    raceEl.hidden=false;raceEl.innerHTML=`<span class="spc-q">☀️ 🔴 🔵 ❓</span><button class="spc-c" data-g="a"><span class="spc-dot" style="background:radial-gradient(circle at 35% 35%,#FF9A6B,#C2452D)"></span></button><button class="spc-c" data-g="b"><span class="spc-dot" style="background:radial-gradient(circle at 35% 35%,#8FB2FF,#2F4FD6)"></span></button><button class="spc-go" aria-label="Go">▶</button><button class="spc-re" aria-label="Again">↺</button>`;
+    /* a different near/far pair each time, and the buttons in a random order, so the answer can't be learned by position */
+    const pr=pick([['mercury','saturn'],['venus','uranus'],['mars','neptune'],['earth','jupiter'],['mercury','neptune'],['venus','saturn']]);
+    race={a:mk(pr[0],m*(.3+Math.random()*.1)),b:mk(pr[1],m*(.8+Math.random()*.1)),lap:{a:0,b:0},last:{},guess:null,on:false,out:null};
+    const dot=k=>`<span class="spc-dot" style="background:radial-gradient(circle at 35% 35%,${P[k].c[0]},${P[k].c[1]})"></span>`;
+    raceEl.hidden=false;raceEl.innerHTML=`<span class="spc-q">☀️ ❓</span>${shuffle([`<button class="spc-c" data-g="a">${dot(pr[0])}</button>`,`<button class="spc-c" data-g="b">${dot(pr[1])}</button>`]).join('')}<button class="spc-go" aria-label="Go">▶</button><button class="spc-re" aria-label="Again">↺</button>`;
     const t='Two planets, one near the Sun and one far away. Which one goes all the way around first?';hint(t,6000,true);say(t)}
   function raceGo(){if(!race||race.on)return;race.on=true;for(const k of ['a','b']){const b=race[k];b.hold=false;[b.vx,b.vy]=circular(b.x,b.y,-1);race.last[k]=Math.atan2(b.y-cy,b.x-cx)}
     raceEl.querySelector('.spc-go').disabled=true;tone(520,.1,'triangle');tone(780,.12,'triangle',.12,.08)}
