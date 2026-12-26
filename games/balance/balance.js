@@ -4,7 +4,7 @@
 defineGame('balance',{
 init(stage,g){
   const LEVELS=[[1,2,0,5],[1,4,0,9],[2,0,0,8],[2,1,0,7],[3,2,0,14],[1,6,2,2],[2,5,3,1],[4,3,2,11],[3,1,1,9],[5,2,3,10]];
-  let mode='alg',li=learn.spot('balance'),x=0,L,R,tilt=0,tiltV=0,steps=[],hist=[],solved=false,frame=0,fly=[];
+  let tips=0,mode='alg',li=learn.spot('balance'),x=0,L,R,tilt=0,tiltV=0,steps=[],hist=[],solved=false,frame=0,fly=[];
   // torque mode
   let tq={left:[],right:[],pick:1,bank:[],ang:0,av:0,solved:false};
   const ui=labShell(stage,{label:'Scale',top:`${chips('mode',[['alg','📦 Mystery box'],['torque','🛝 Seesaw']],'alg')}<span class="sep"></span><span class="lvl" id="lv"></span>
@@ -22,7 +22,7 @@ init(stage,g){
     const lv=LEVELS[i]||(()=>{const k=i-LEVELS.length;for(let t=0;;t++){const xx=rint(2,Math.min(9,6+(k>>1))),a=rint(2,Math.min(6,4+(k>>1))),c=k>2&&Math.random()<.6?rint(1,a-1):rint(0,a-1),b=rint(0,Math.min(12,6+k)),d=(a-c)*xx+b;
       if((d<=30&&a+b<=18&&c+d<=32)||t>200)return[a,b,c,d]}})();
     let [a,b,c,d]=lv;x=(d-b)/(a-c);if(!Number.isInteger(x)||x<=0){x=rint(2,8);d=(a-c)*x+b}
-    L={b:a,u:b};R={b:c,u:d};hist=[];steps=[];solved=false;tilt=0;stage.querySelector('#lv').textContent=`Level ${li+1}`;log();sync()}
+    L={b:a,u:b};R={b:c,u:d};hist=[];steps=[];solved=false;tilt=0;tips=0;g.later(()=>{if(mode==='alg'&&!solved)say(li===0?'Each purple box hides the same number of coins. Take the same thing from both sides, so it stays balanced!':'How many coins hide in each box?')},700);stage.querySelector('#lv').textContent=`Level ${li+1}`;log();sync()}
   function log(){if(weight(L)===weight(R))steps.push(`${sideStr(L)} = ${sideStr(R)}`)}
   function sync(){if(mode!=='alg')return;const bal=weight(L)===weight(R);
     panel.querySelector('#eq').innerHTML=`${sideStr(L)} <b style="color:${bal?'#1FA463':'#E8384F'}">${bal?'=':'≠'}</b> ${sideStr(R)}`;
@@ -31,9 +31,10 @@ init(stage,g){
     const canSplit=bal&&!solved&&((L.u===0&&L.b>1&&R.b===0&&R.u%L.b===0)||(R.u===0&&R.b>1&&L.b===0&&L.u%R.b===0));
     stage.querySelector('#split').hidden=!canSplit;
     if(bal&&!solved&&((L.b===1&&L.u===0&&R.b===0)||(R.b===1&&R.u===0&&L.b===0))){solved=true;
-      learn.spot('balance',li+1);const lv=li;g.later(()=>{if(mode!=='alg'||li!==lv||!solved)return;panel.querySelector('#steps').innerHTML+=`<div class="row"><b>${V('x',xC)} = <span class="num">${x}</span></b> 🎉</div>`;win(stage,null,null,`x = ${x}`,true);learn.tried('balance','math.algebra',true,'x='+x);g.later(()=>{if(mode==='alg'&&li===lv)loadAlg(li+1)},3400);noise(.3,1200,1,.1)},500)}}
+      learn.spot('balance',li+1);const lv=li;g.later(()=>{if(mode!=='alg'||li!==lv||!solved)return;panel.querySelector('#steps').innerHTML+=`<div class="row"><b>${V('x',xC)} = <span class="num">${x}</span></b> 🎉</div>`;win(stage,null,null,`x = ${x}`,true);learn.tried('balance','math.algebra',tips===0,'x='+x);g.later(()=>learn.sayN('Each box hides {n} coins!',x),600);g.later(()=>{if(mode==='alg'&&li===lv)loadAlg(li+1)},3400);noise(.3,1200,1,.1)},500)}}
   function take(side,kind){learn.played('balance','math.algebra');if(solved)return;const s=side==='L'?L:R;if(!s[kind])return;hist.push(JSON.stringify([L,R,steps.length]));s[kind]--;
-    const was=steps.length;log();if(steps.length>was){/* balanced again: good move */tone(660,.1,'triangle');tone(880,.12,'triangle',.15,.06)}else tone(300,.12,'sine',.12);sync()}
+    const was=steps.length,balBefore=hist.length<2||(()=>{const[l0,r0]=JSON.parse(hist[hist.length-1]);return weight(l0)===weight(r0)})();log();if(steps.length>was){/* balanced again: good move */tone(660,.1,'triangle');tone(880,.12,'triangle',.15,.06);if(!balBefore)say('Balanced again!')}else{tone(300,.12,'sine',.12);
+      /* tipping it is a miss to learn from: said once per tip, counted for the record */if(balBefore){tips++;say('It tips! Take the same thing from the other side.')}}sync()}
   function split(){const n=L.u===0?L.b:R.b;hist.push(JSON.stringify([L,R,steps.length]));
     if(L.u===0){L.b=1;R.u/=n}else{R.b=1;L.u/=n}steps.push(`<span class="note">÷ ${n} on both sides:</span> ${sideStr(L)} = ${sideStr(R)}`);tone(520,.1,'triangle');tone(780,.14,'triangle',.15,.08);sync()}
   stage.querySelector('#undo').addEventListener('click',()=>{if(mode==='torque'){if(tq.solved)return;tq.right.pop();tone(400,.08,'triangle');syncTq();return}const h=hist.pop();if(!h)return;const[l,r,n]=JSON.parse(h);L=l;R=r;steps.length=n;solved=false;sync();tone(420,.08,'triangle')});

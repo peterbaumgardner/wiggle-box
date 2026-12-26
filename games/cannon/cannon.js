@@ -19,7 +19,7 @@ init(stage,g){
       <div class="fx"><span class="tag">Time in the air</span><div class="row">${V('T','#1D1842')} = ${frac('2'+V('v',BLUE)+' sin '+V('θ',RED),V('g',PUR))} = <span class="num">${fmt(tof(),2)}</span> s</div></div>
       <div class="fx ${live?'hot':''}"><span class="tag">Right now</span><div class="row">${live?`${V('t','#1D1842')} = <span class="num">${fmt(shot.t,2)}</span> s &nbsp; ${V('x','#1D1842')} = <span class="num">${fmt(shot.x,1)}</span> m &nbsp; ${V('y','#1D1842')} = <span class="num">${fmt(shot.y,1)}</span> m`:'Fire to see it fly.'}</div>
         <div class="row note">${V('y','#1D1842')} = ${V('vᵧ',BLUE)}${V('t','#1D1842')} − ½${V('g',PUR)}${V('t','#1D1842')}² &nbsp;(gravity ${V('g',PUR)} = ${grav} m/s²)</div></div>`)}
-  function newLevel(){shot=null;trails=[];wall=null;const k=lvl;
+  function newLevel(){shot=null;trails=[];wall=null;shots=0;const k=lvl;
     if(k<3)target={x:rint(15,45)+(k?rint(0,15):0),y:0,r:2.2,kind:'castle'};
     else if(k<6)target={x:rint(20,50),y:rint(6,20),r:2,kind:'balloon'};
     else if(k<9){target={x:rint(35,60),y:0,r:2.2,kind:'castle'};wall={x:target.x*rint(40,60)/100,h:rint(8,18)}}
@@ -34,6 +34,7 @@ init(stage,g){
     {const top=x=>1600/(2*grav)-grav*x*x/3200,need=()=>target.y+(target.kind==='castle'?target.r*.8:0)+1.5,far=()=>(target.x0??target.x)+(target.drift||0);
       for(let n=0;n<80&&top(far())<need();n++){if(target.x0!=null)target.x0=Math.max(12,target.x0-1);target.x=Math.max(12,target.x-1);if(wall)wall.x=Math.min(wall.x,target.x*.6);if(target.y>4&&n%3===2)target.y--}
       if(wall&&top(wall.x)<wall.h+2)wall.h=Math.max(3,Math.floor(top(wall.x)-3))}
+    {const T=target;g.later(()=>{if(target!==T)return;say(T.cliff?'Hit the castle up on the cliff!':T.kind==='balloon'?(T.drift?'Pop the balloon! It is moving.':wall?'Pop the balloon behind the wall!':'Pop the balloon!'):wall?'Knock down the castle behind the wall!':'Knock down the castle!')},700)}
     stage.querySelector('#lv').textContent=`Level ${lvl+1}`;info()}
   function setPlanet(k,inLevel){gi=PLANETS.findIndex(p=>p[0]===k);grav=PLANETS[gi][2];stage.querySelector('#plm').innerHTML=`${PLANETS[gi][1]} <span class="caret">▾</span>`;
     /* a new planet re-makes this level's target for its gravity: Mars's far balloon can't be reached on Jupiter */
@@ -43,7 +44,7 @@ init(stage,g){
   function fire(){learn.played('cannon','think.predict');if(shot&&!shot.done)return;shot={t:0,x:0,y:0,done:false,th,v,pts:[]};noise(.6,200,.5,.5,0,60,'lowpass');tone(90,.4,'sine',.4,0,40)}
   stage.querySelector('#fire').addEventListener('click',fire);
   /* 🚩 Guess first: tap the ground where you think the ball will land, then aim and fire; the gap is measured in metres */
-  let guessMode=false,guessX=null,goodGuesses=0;
+  let guessMode=false,guessX=null,goodGuesses=0,shots=0;
   stage.querySelector('#guess').addEventListener('click',e=>{guessMode=!guessMode;e.currentTarget.classList.toggle('on',guessMode);tone(620,.07,'triangle');if(guessMode)ui.hint('Tap the ground where you think the ball will land.',3500)});
   function judgeGuess(x){if(guessX==null)return '';const off=Math.abs(x-guessX),g0=guessX;guessX=null;learn.tried('cannon','think.predict',off<=3);
     if(off<=3){chime(7);goodGuesses++;if(goodGuesses===3)rewards.discover('cannon.guess','🚩','Guessed where the ball would land, three times');return ` You guessed ${fmt(g0,0)} m: only ${fmt(off,1)} m off. Great guess!`}
@@ -68,8 +69,14 @@ init(stage,g){
     if(hitT||hitW||s.y<0){s.done=true;if(s.y<0){s.y=0;s.x=s.v*s.v*Math.sin(2*r)/grav}trails.push(s);if(trails.length>5)trails.shift();
       for(let i=0;i<30;i++){const a=Math.random()*6.28,sp=Math.random()*5;boom.push({x:M.X(s.x),y:M.Y(s.y),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,l:1,c:hitT?pick(['#FFC83D','#FF4F7B','#FF8A2B']):'#C9B48A'})}
       const gl=judgeGuess(s.x);if(gl&&hitT)ui.hint(gl.trim(),3500);
-      if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!',true);if(!showPath)addStar();learn.spot('cannon',lvl+1);lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
-      else{noise(.3,300,1,.2);ui.hint((hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${Math.round(target.x)} m.`)+gl,4500)}info()}}
+      if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;learn.tried('cannon','think.plan',shots<=3,'level '+(lvl+1));shots=0;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!',true);if(!showPath)addStar();learn.spot('cannon',lvl+1);lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
+      else{noise(.3,300,1,.2);shots++;ui.hint((hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${Math.round(target.x)} m.`)+gl,4500);
+        /* said out loud, in words a child can act on: short or far, and by how much */
+        const d=s.x-target.x,off=Math.round(Math.abs(d));if(!hitW){say(d<-15?'Much too short! Pull farther, or aim higher.':d<0?'A little short! A bit more power.':d>15?'Much too far! Pull back a little.':'A little too far! A bit less power.');
+          floaty(stage,innerWidth/2,innerHeight*.4,`${off} m ${d<0?'short':'too far'}`)}else say('Bonk! The wall is in the way. Try a higher angle.');
+        /* after six misses on one target, a closer one: struggling is not the lesson */
+        if(shots>=6&&!target.cliff){shots=0;learn.tried('cannon','think.plan',false,'level '+(lvl+1));target.x=Math.max(12,Math.round(target.x*.75));if(target.x0!=null)target.x0=target.x;if(wall)wall.x=Math.min(wall.x,target.x*.6);
+          g.later(()=>say('Here is a closer target. You can do it!'),1800)}}info()}}
   function draw(){const W=dims.w,H=dims.h;view();ctx.setTransform(dims.d,0,0,dims.d,0,0);
     const sky=ctx.createLinearGradient(0,0,0,H),bgs={earth:['#9FD8FF','#E8F7FF'],moon:['#14102E','#3B3770'],mars:['#E39A6B','#F7D3B5'],jup:['#C98B4F','#F4D9B0']}[PLANETS[gi][0]];
     sky.addColorStop(0,bgs[0]);sky.addColorStop(1,bgs[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);

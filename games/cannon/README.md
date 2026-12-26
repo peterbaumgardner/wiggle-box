@@ -15,6 +15,7 @@ height and flight time.
   time. Styles in the shared `css/app.css`. Test hook: `GAMES.cannon._debug` (target, wall, set, fire, range, hmax, tof).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 04 Cannon Launch)
+- Voice (Dec 26 2026, not yet in the test suite): each level says its target ("Pop the balloon behind the wall!"); a miss says short or far and by how much in words a child can act on ("A little short! A bit more power."), with the metres off floating up; after six misses the target moves closer ("Here is a closer target."). Each hit is logged as a try (tidy if within three shots).
 - **Dec 25 (not yet in the test suite):** 🚩 Guess: tap the button, then the ground, to plant a flag where you think the ball will land; after the shot the hint says how far off the guess was (within 3 m is a great guess, with a chime; three great guesses earn a sticker) (`think.predict`).
 - **Dec 25 (not yet in the test suite):** from level 10 the challenge changes every level: a castle up on a cliff, a balloon
   that drifts side to side, a balloon behind a wall. A hit plays a fanfare.
