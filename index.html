@@ -70,6 +70,12 @@
 <script src="js/app.js"></script>
 <script src="js/kids.js"></script>
 <script>
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+  /* an update waits; it takes over on the home screen and the page reloads there, never in the middle of a game */
+  const atHome=()=>!document.querySelector('#game:not([hidden])');let asked=false;
+  const nudge=()=>{const w=reg.waiting;if(w&&navigator.serviceWorker.controller&&atHome()&&!asked){asked=true;w.postMessage('wb-skip')}};
+  reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',nudge)});setInterval(nudge,5000);nudge();
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&asked){reloaded=true;location.reload()}});
+}).catch(()=>{}))}
 </script>
 </html>

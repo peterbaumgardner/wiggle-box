@@ -30,9 +30,13 @@ const voice=(()=>{
     const u=new SpeechSynthesisUtterance(sentences(text).join(' '));if(best)u.voice=best;u.lang=best?best.lang:'en-US';u.rate=.92*rate;u.pitch=1.05;s.speak(u)}catch(e){}}
 
   function stop(){gen++;until=0;for(const s of playing)try{s.stop()}catch(e){}playing=[];try{speechSynthesis.cancel()}catch(e){}}
-  function speak(text,{rate=1}={}){if(typeof soundOn!=='undefined'&&!soundOn||!text)return;stop();const my=gen,ids=idsFor(text),a=typeof audio==='function'&&audio();
+  /* A new line used to cut off the one playing. Now a short tail (under 2.5 s left) finishes first and the new line follows;
+     the same line again while it plays is skipped; {now:true} still interrupts. */
+  let lastText='';
+  function speak(text,{rate=1,now=false}={}){if(typeof soundOn!=='undefined'&&!soundOn||!text)return;const a=typeof audio==='function'&&audio(),ids=idsFor(text);
+    const left=a&&until?until-a.currentTime:0;if(text===lastText&&left>0)return;const queue=!now&&left>0&&left<2.5;if(!queue)stop();lastText=text;const my=gen;
     if(!ids||!a){device(text,rate);return}
-    Promise.all(ids.map(load)).then(list=>{if(my!==gen)return;let t=a.currentTime+.03;
+    Promise.all(ids.map(load)).then(list=>{if(my!==gen)return;let t=Math.max(a.currentTime+.03,queue?until+.15:0);
       for(const b of list){const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(bus(a));s.start(t);playing.push(s);t+=b.duration/rate+.12}until=t;
     }).catch(()=>{if(my===gen)device(text,rate)})}
 

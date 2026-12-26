@@ -761,3 +761,5 @@ button:not(:disabled):active{transition:transform .06s}
 #home .home-in{position:relative;z-index:1}
 #game:not([hidden])~.snow{display:none}
 @media (prefers-reduced-motion:reduce){.snow{display:none}}
+/* reduced motion: toasts, the helping hand and level-up badges stay still */
+@media (prefers-reduced-motion:reduce){.wbtoast-one,.wbtoast-one.out,.coach,.starrun,.flystar{animation:none!important;transition:none!important}}

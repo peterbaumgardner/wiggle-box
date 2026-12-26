@@ -79,5 +79,6 @@ test('bedtime: the home screen says goodnight, and a two-second hold on the moon
   const b = await page.locator('.sleep-moon').boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
   await page.waitForTimeout(2300); await page.mouse.up();
+  await page.locator('.gw-gate [data-ok]').click();  // the grown-up check
   await expect(page.locator('.sleep')).toBeHidden();
 });

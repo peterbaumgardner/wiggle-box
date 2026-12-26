@@ -151,7 +151,7 @@ const rewards=(()=>{
     const hats=hatsFor(r).length;r.stickers[id]=custom?{t:Date.now(),i:custom[0],x:custom[1]}:{t:Date.now()};players.touch(kid);
     toast(`<span class="wbtoast-st">${info[0]}</span>`,`${players.active.length>1?esc(kid.name)+': ':''}New sticker! ${esc(info[1])}`);
     if(hatsFor(r).length>hats){const h=hatsFor(r).pop();toast(h[1],'A new hat for your pet!',false)}return true}
-  function earn(gameKey,skill,xp,big){const pops=[];let redraw=false;
+  function earn(gameKey,skill,xp,big,worked){const pops=[];let redraw=false;
     for(const kid of players.active){const r=players.rec(kid),before=stageOf(r);
       /* growth: every bit of play counts, but tapping one button fast can't race the pet up (at most 30 a minute) */
       const m=Math.floor(Date.now()/60000),q=xpMin.get(kid.id);const used=q&&q[0]===m?q[1]:0,gain=Math.max(0,Math.min(xp,30-used));xpMin.set(kid.id,[m,used+gain]);
@@ -162,18 +162,19 @@ const rewards=(()=>{
       if(after>before&&before>0){redraw=true;toast(petSVG(kid,r),`${esc(kid.name)}'s pet grew bigger!`);party()}
       /* loot: a surprise now and then, never a box to open or pay for */
       let loot='';const now=Date.now(),last=lastLoot.get(kid.id)||0;
-      if(now-last>(big?4000:15000)){lastLoot.set(kid.id,now);
+      /* loot comes for real success (a right answer, a star), never just for time spent playing */
+      if(worked&&now-last>(big?4000:15000)){lastLoot.set(kid.id,now);
         const area=skill&&AREA_LOOT[skill.split('.')[0]],list=GAME_LOOT[gameKey]||[],id=area&&(!list.length||Math.random()<.5)?area:pick(list.length?list:['seed']);
         r.inv[id]=(r.inv[id]||0)+1;loot=`${ITEMS[id][0]}<b>+1</b>`}
-      if(gameKey&&GAMES[gameKey])sticker(kid,r,'g.'+gameKey);
+      if(worked&&gameKey&&GAMES[gameKey])sticker(kid,r,'g.'+gameKey);   /* a game's sticker: for doing something right there, not for opening it */
       if(skill)sticker(kid,r,'s.'+skill);
       if(big&&coloursFor(r).length>coloursFor({stars:r.stars-1}).length)toast('🎨','A new colour for your pet!',false);
       pops.push([kid,big?loot+'💖':loot]);players.touch(kid)}
     if(redraw)drawBar();
     for(const[kid,html]of pops)pop(kid,html,big?'cheer':'bob')}
   const cur=()=>game;
-  function learned(gameKey,skill,kind,ok){if(!players.active.length||kind==='try'&&!ok)return;earn(gameKey||cur(),skill,kind==='try'?2:1,false)}
-  function star(){if(players.active.length){const k=cur();earn(k,k&&GAMES[k]&&GAMES[k].skill||null,3,true)}}
+  function learned(gameKey,skill,kind,ok){if(!players.active.length||kind==='try'&&!ok)return;earn(gameKey||cur(),skill,kind==='try'?2:1,false,kind==='try'&&ok)}
+  function star(){if(players.active.length){const k=cur();earn(k,k&&GAMES[k]&&GAMES[k].skill||null,3,true,true)}}
   function discover(id,icon,text){if(!players.active.length)return;id='d.'+String(id).replace(/[^a-z0-9._-]/gi,'').slice(0,36);
     for(const kid of players.active)sticker(kid,players.rec(kid),id,[String(icon).slice(0,8),String(text).slice(0,120)])}
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

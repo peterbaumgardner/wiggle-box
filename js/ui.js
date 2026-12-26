@@ -120,11 +120,12 @@ function popMenu(anchor,html,onPick){
   openPop={el,anchor,outside};tone(620,.06,'triangle');
   const first=el.querySelector('button.on')||el.querySelector('button');if(first)try{first.focus({preventScroll:true})}catch(e){}
 }
-/* hint bubble: shows briefly, gets out of the way as soon as you start playing, and never nags with the same words over and over */
+/* hint bubble: shows briefly, gets out of the way as soon as you start playing, and never nags with the same words over and over.
+   The first time a hint shows it is also spoken, when its words are recorded (so a non-reader hears it, never in the robot voice). */
 function makeHint(el){const seen=new Map();let shownAt=0;
   const hide=()=>{el.classList.remove('show')};
   /* listen on the game's own root (not the shared #stage), so the listener goes away with the game */
   const root=el.closest('.stage')?.firstElementChild||el.parentElement||document;root.addEventListener('pointerdown',()=>{if(performance.now()-shownAt>700)hide()},true);
-  const hint=(t,ms=3200,force)=>{const n=seen.get(t)||0;if(n>=2&&!force)return;seen.set(t,n+1);el.textContent=t;el.classList.add('show');shownAt=performance.now();clearTimeout(hint.t);hint.t=setTimeout(hide,ms)};
+  const hint=(t,ms=3200,force)=>{const n=seen.get(t)||0;if(n>=2&&!force)return;seen.set(t,n+1);el.textContent=t;el.classList.add('show');shownAt=performance.now();if(n===0&&typeof voice==='object'&&voice.has(t)&&typeof learn==='object')learn.say(t);clearTimeout(hint.t);hint.t=setTimeout(hide,ms)};
   hint.hide=hide;return hint}
 

@@ -65,7 +65,8 @@ function open(k){
   const g=cur=session();
   stage.innerHTML=typeof G.init==='function'?'':'<div class="loading">Getting the game ready…</div>';
   tone(520,.12,'triangle');tone(780,.15,'triangle',.2,.08);
-  try{history.replaceState(null,'','#'+k)}catch(e){}
+  /* each game gets its own history entry, so the Android Back button (and a browser's back) comes home instead of leaving the app */
+  try{if(history.state&&history.state.wb==='game')history.replaceState({wb:'game'},'','#'+k);else history.pushState({wb:'game'},'','#'+k)}catch(e){}
   if(typeof rewards!=='undefined')rewards.enter(k);   /* the players' pets ride along in the top bar */
   const oops=(e,what)=>{console.error(e);if(g.alive&&cur===g)stage.innerHTML=`<div class="loading">Oops! This game ${what}. Tap ← and try again.</div>`};
   loadGame(k).then(()=>requestAnimationFrame(()=>{if(!g.alive||cur!==g)return;
@@ -76,7 +77,7 @@ function open(k){
 }
 function home(){closePop();if(window.WiggleBox)WiggleBox.ready=null;if(cur){cur.stop();cur=null}if(typeof rewards!=='undefined')rewards.leave();$('#stage').innerHTML='';$('#game').dataset.layout='';$('#game').dataset.g='';$('#game').hidden=true;$('#home').hidden=false;animIn($('#home'),'enter');paintMedals();paintAgain();if(typeof bgm==='object')bgm.mood('home');$('#home').scrollTop=homeScroll;tone(400,.12,'triangle');
   const t=lastTile&&document.querySelector(`.tile[data-g="${lastTile}"]`);if(t)try{t.focus({preventScroll:true})}catch(e){}
-  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(typeof kids!=='undefined')kids.onHome()}
+  try{if(history.state&&history.state.wb==='game')history.back();else history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(typeof kids!=='undefined')kids.onHome()}
 $('#sections').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)open(t.dataset.g)});
 $('#back').addEventListener('click',home);
 addEventListener('keyup',e=>{if(cur)for(const fn of cur.ku)fn(e)});
@@ -98,4 +99,5 @@ addEventListener('keydown',e=>{
 /* read-only handle for the automated test suite: lets tests read game state; nothing here changes gameplay */
 window.WiggleBox={games:GAMES,sections:SECTIONS,ready:null,get current(){return cur},load:loadGame};
 const start=location.hash.slice(1);if(GAMES[start])open(start);
+addEventListener('popstate',()=>{if(cur&&!(history.state&&history.state.wb==='game'))home()});
 addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(GAMES[k]){if(cur)home();open(k)}else if(cur)home()});

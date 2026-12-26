@@ -81,11 +81,11 @@ const kids=(()=>{
   const sleep=document.createElement('div');sleep.className='sleep';sleep.hidden=true;sleep.setAttribute('role','dialog');sleep.setAttribute('aria-label','Bedtime');document.body.appendChild(sleep);
   let bed=false,windT=0,holdT=0;
   function showSleep(){const a=players.active.length?players.active:players.kids;
-    sleep.innerHTML=`<div class="sleep-in"><button class="sleep-moon" aria-label="Grown-ups: hold for 20 more minutes">🌙</button>
+    sleep.innerHTML=`<div class="sleep-in"><button class="sleep-moon" aria-label="Grown-ups only">🌙</button>
       <div class="sleep-pets">${a.map(k=>`<span class="who-pet">${rewards.petSVG(k,players.rec(k),{sleep:true})}</span>`).join('')}</div>
-      <h2>Goodnight!</h2><p>Everyone is sleeping now. See you in the morning.</p><small>Grown-ups: hold the moon for two seconds for 20 more minutes.</small></div>`;
+      <h2>Goodnight!</h2><p>Everyone is sleeping now. See you in the morning.</p></div>`;
     sleep.hidden=false;tone(392,.4,'sine',.08);tone(330,.5,'sine',.08,.3)}
-  sleep.addEventListener('pointerdown',e=>{if(!e.target.closest('.sleep-moon'))return;clearTimeout(holdT);holdT=setTimeout(()=>{players.snooze(20);check()},2000)});
+  sleep.addEventListener('pointerdown',e=>{if(!e.target.closest('.sleep-moon'))return;clearTimeout(holdT);holdT=setTimeout(()=>{const go=()=>{players.snooze(20);check()};window.WiggleBoxGrownups?WiggleBoxGrownups.gate(go):go()},2000)});
   for(const t of['pointerup','pointercancel','pointerleave'])sleep.addEventListener(t,()=>clearTimeout(holdT));
   sleep.addEventListener('contextmenu',e=>e.preventDefault());
   function check(){const b=players.isBedtime();rewards.sleepy(b);if(typeof bgm==='object')bgm.stop(b);

@@ -80,7 +80,7 @@ different colour.
 - A picture drawn on a different screen shape (the tablet turned) is fitted, not stretched, when it comes back, so a
   colouring page's coloured parts can sit slightly off its outlines.
 - The book is per device and per browser; it isn't shared or backed up.
-- Undo keeps 16 steps and is shared by everyone; undo, redo, new paper and the fill bucket wait until no finger is on
+- Undo keeps 6 steps (saved at screen size, so a cheap tablet does not run out of memory) and is shared by everyone; undo, redo, new paper and the fill bucket wait until no finger is on
   the paper, so with several children they can seem to do nothing.
 - No zoom; no line or shape drawing tools (only shape stamps).
 - Speech is off by default (Talk in the 🪄 menu); captions are on.

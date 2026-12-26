@@ -7,13 +7,20 @@
   if(!pill)return;
   let holdT=0;
   const cancel=()=>{clearTimeout(holdT);pill.classList.remove('holding')};
-  pill.addEventListener('pointerdown',()=>{cancel();pill.classList.add('holding');holdT=setTimeout(()=>{pill.classList.remove('holding');open()},2000)});
+  pill.addEventListener('pointerdown',()=>{cancel();pill.classList.add('holding');holdT=setTimeout(()=>{pill.classList.remove('holding');gate(open)},2000)});
   for(const t of ['pointerup','pointercancel','pointerleave'])pill.addEventListener(t,cancel);
   pill.addEventListener('contextmenu',e=>e.preventDefault());
   addEventListener('keydown',e=>{if(e.key==='G'&&e.shiftKey&&!document.getElementById('home').hidden&&!document.querySelector('.grown'))open()});
 
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let seeing=null;   /* whose practice the view shows: a player id, or null for the guest */
+  /* the grown-up check after the hold: a times-table question a young child can't answer by tapping around (a 2-second
+     hold alone is found by a 7-year-old in a day). A wrong answer just closes it. */
+  function gate(pass){document.querySelector('.gw-gate')?.remove();const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4),r=a*b;
+    const opts=[r,r+a,r-b,r+1+Math.floor(Math.random()*3)].sort(()=>Math.random()-.5);
+    const el=document.createElement('div');el.className='grown gw-gate';el.setAttribute('role','dialog');
+    el.innerHTML=`<div class="grown-in"><h2>Grown-ups</h2><p>What is ${a} × ${b}?</p><div class="grown-row">${opts.map(v=>`<button data-v="${v}"${v===r?' data-ok="1"':''}>${v}</button>`).join('')}</div><div class="grown-row"><button data-x="no" class="grown-close">Back</button></div></div>`;
+    document.body.appendChild(el);el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t&&e.target!==el)return;el.remove();if(t&&t.dataset.ok)pass()})}
   function open(){
     const K=players.kids;if(seeing&&!players.find(seeing))seeing=null;if(!seeing&&K.length)seeing=(players.active[0]||K[0]).id;
     const who=seeing&&players.find(seeing),key=who?players.learnKey(who):'wb-learn-v1';
@@ -75,7 +82,7 @@
   function toggle2(k,icon,label,on,help){return`<button class="grown-t${on?' on':''}" data-k="${k}" aria-pressed="${on}"><span>${icon}</span><b>${label}</b><em>${on?'On':'Off'}</em><small>${help}</small></button>`}
 
   /* choose which games a child sees. Starts from the games their age fits; "Fit their age" goes back to that. */
-  function pickGames(kid,done){let on=new Set(players.gamesFor(kid));
+  function pickGames(kid,done){let on=new Set(players.gamesFor(kid));const was=[...on].sort().join();
     const el=document.createElement('div');el.className='grown gw-games';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
     const draw=()=>{el.innerHTML=`<div class="grown-in"><h2>${kid.face} ${esc(kid.name)}'s games</h2>
       <p>Fewer games make each one easier to find. Tap to show or hide.</p>
@@ -83,10 +90,13 @@
         .map(([k,g])=>`<button class="gw-g${on.has(k)?' on':''}" data-gk="${k}" aria-pressed="${on.has(k)}"><span>${g.icon}</span>${g.title}<small>${g.age}</small></button>`).join('')}</div>`).join('')}
       <div class="grown-row"><button data-x="age">Fit their age (${kid.age===10?'10+':kid.age})</button><button data-x="done" class="grown-close">Done</button></div></div>`};
     draw();document.body.appendChild(el);
-    const close=()=>{players.edit(kid.id,{games:Object.keys(GAMES).filter(k=>on.has(k))});el.remove();done()};
+    /* save only a real change: Done with nothing changed keeps the child's own home shelf (it used to replace it with every
+       game), and a list that is exactly "fits their age" goes back to the default so the shelf of picks comes back */
+    const close=()=>{const list=Object.keys(GAMES).filter(k=>on.has(k)),now=[...on].sort().join();
+      if(now!==was){const age=players.ageGames(kid.age).slice().sort().join();players.edit(kid.id,{games:now===age?null:list})}el.remove();done()};
     el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===el)close();return}
       if(b.dataset.gk){const k=b.dataset.gk;on.has(k)?on.delete(k):on.add(k);b.classList.toggle('on');b.setAttribute('aria-pressed',on.has(k))}
       else if(b.dataset.x==='age'){on=new Set(players.ageGames(kid.age));draw()}else if(b.dataset.x==='done')close()});
     el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}})}
-  window.WiggleBoxGrownups={open};
+  window.WiggleBoxGrownups={open,gate};
 })();

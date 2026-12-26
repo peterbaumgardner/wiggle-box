@@ -50,7 +50,9 @@ const CONF=['#FF4F7B','#FFC83D','#24C786','#3E67F0','#9A5BFF','#FF8A2B','#18BFD6
 function sizeFx(){const d=devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;fctx.setTransform(d,0,0,d,0,0)}
 sizeFx(); addEventListener('resize',sizeFx);
 /* kind: 'mix' (confetti, dots and a few stars), 'star' (stars only), 'glow' (soft sparks that float, no gravity) */
-function burst(x,y,n=40,cols=CONF,spd=9,kind='mix'){
+/* reduced motion (a device setting): a few slow sparkles instead of confetti storms, no screen shake */
+const calmMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function burst(x,y,n=40,cols=CONF,spd=9,kind='mix'){if(calmMotion()){n=Math.min(n,6);spd=Math.min(spd,3)}
   if(parts.length>700)n=Math.min(n,8);
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*spd,r=Math.random();
     const shape=kind==='star'?'star':kind==='glow'?'glow':r<.12?'star':r<.56?'rect':'dot';
@@ -61,7 +63,7 @@ function burst(x,y,n=40,cols=CONF,spd=9,kind='mix'){
 /* every tap in a game gets a soft ring, so even the smallest player sees that the screen heard them */
 function ripple(x,y,c='#fff'){parts.push({x,y,ring:1,rad:8,l:1,c});if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
 function starPath(c,s){c.beginPath();for(let i=0;i<10;i++){const rr=i%2?s*.42:s,a=-Math.PI/2+i*Math.PI/5;i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath()}
-function party(){for(let i=0;i<5;i++)setTimeout(()=>burst(innerWidth*(.1+.2*i),innerHeight*.45,45),i*90)}
+function party(){if(calmMotion()){burst(innerWidth/2,innerHeight*.45,6);return}for(let i=0;i<5;i++)setTimeout(()=>burst(innerWidth*(.1+.2*i),innerHeight*.45,45),i*90)}
 function fxLoop(){
   fctx.clearRect(0,0,innerWidth,innerHeight);
   parts=parts.filter(p=>p.l>0);
@@ -78,10 +80,11 @@ function fxLoop(){
 function floaty(stage,x,y,html){const r=stage.getBoundingClientRect();const d=document.createElement('div');d.className='floaty';d.innerHTML=html;
   d.style.maxWidth=(r.width-16)+'px';d.style.top=Math.max(y-r.top,70)+'px';d.style.left='0px';stage.appendChild(d);
   const hw=d.offsetWidth/2;d.style.left=Math.min(Math.max(x-r.left,hw+8),r.width-hw-8)+'px';setTimeout(()=>d.remove(),1650)}
-function shakeEl(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function shakeEl(el){if(calmMotion())return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 
-/* a big win: confetti, cheer, a star, a label. Pass big=true for the end of a level (fanfare and a party). */
-const win=(stage,x,y,label,big)=>{if(big){try{fanfare()}catch(e){}setTimeout(party,200)}const r=stage.getBoundingClientRect();burst(x??r.left+r.width/2,y??r.top+r.height/2,60);cheer();addStar();if(label)floaty(stage,(x??r.left+r.width/2),(y??r.top+r.height/2)-40,label)};
+/* a big win: confetti, cheer, a star, a label. Pass big=true for the end of a level (fanfare and a party), and {star:false}
+   as the last argument for a celebration that earns no star (a lucky guess, a replay, a single press). */
+const win=(stage,x,y,label,big,opt)=>{if(big){try{fanfare()}catch(e){}setTimeout(party,200)}const r=stage.getBoundingClientRect();burst(x??r.left+r.width/2,y??r.top+r.height/2,60);cheer();if(!opt||opt.star!==false)addStar();if(label)floaty(stage,(x??r.left+r.width/2),(y??r.top+r.height/2)-40,label)};
 
 /* ripples: taps on the game stage (games can turn them off with ripple:false in games/registry.js) */
 document.getElementById('stage').addEventListener('pointerdown',e=>{const k=curGame();if(!k||GAMES[k]&&GAMES[k].ripple===false)return;ripple(e.clientX,e.clientY)},{capture:true,passive:true});
