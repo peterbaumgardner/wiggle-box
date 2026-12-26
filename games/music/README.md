@@ -33,6 +33,7 @@ Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 ## History (audit)
 - Lit keys stayed lit after switching mode: fixed.
 - Dec 26 2026 (critic panel fixes): Switching modes clears only that mode's timers, so the helping hand and recorder keep going.
+- Dec 26 2026 (found by the jsdom smoke test): The 👂 Listen button crashed the song picker (its data attribute was empty, so it fell through to the song code). Fixed.
 
 ## Not done / known gaps
 - One song only; no recording or playback of what a child played.

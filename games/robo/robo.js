@@ -88,7 +88,7 @@ init(stage,g){
       if(kind===0)p.splice(i,1);else if(kind===1){const j=p.findIndex((k,n)=>n>=i&&k!=='F');if(j<0)continue;p[j]=p[j]==='L'?'R':'L'}else p.splice(i,0,'F');
       if(!simOK(p))return p}return null}
   stage.querySelector('#bug').addEventListener('click',()=>{const p=bugProgram();if(!p){ui.hint('No bug to fix on this level. Try another level!');return}
-    prog=p;fnBody=[];target=null;bugMode=true;reset();render();tone(300,.12,'square',.06);tone(240,.14,'square',.05,.1);learn.saw('robo','think.debug','bug');
+    prog=p.map(k=>({k}));fnBody=[];target=null;bugMode=true;reset();render();tone(300,.12,'square',.06);tone(240,.14,'square',.05,.1);learn.saw('robo','think.debug','bug');
     ui.hint('This program has one bug! Run it, watch where it goes wrong, then fix it.',5000)});
   stage.querySelector('#clr').addEventListener('click',()=>{bugMode=false;prog=[];fnBody=[];target=null;reset();render()});
   stage.querySelector('#nx').addEventListener('click',()=>load(li+1));

@@ -52,7 +52,7 @@ init(stage,g){
   let M;function view(){const W=dims.w,H=dims.h,span=Math.max(80,(target?target.x:50)+15,range()+10),sc=Math.max(1,Math.min((W-60)/span,(H-60)/Math.max(30,span*.55)));M={sc,ox:40,oy:H-34,X:x=>40+x*sc,Y:y=>H-34-y*sc,IX:px=>(px-40)/sc,IY:py=>(H-34-py)/sc}}
   /* Aim with your finger: drag anywhere. The cannon points at your finger and the farther you pull, the faster the shot. Let go to fire. A quick tap just fires. */
   fingers(cv,{down(f){f.data.x0=f.x;f.data.y0=f.y;if(guessMode&&M){f.data.guess=true;guessMode=false;stage.querySelector('#guess').classList.remove('on');guessX=clamp(Math.round(M.IX(f.x)),1,500);plink();ui.hint(`Your flag is at ${guessX} m. Now aim and fire!`,3000)}},
-    move(f){if(f.data.guess)return;if(!dragA&&Math.hypot(f.x-f.data.x0,f.y-f.data.y0)<12)return;dragA=true;const dx=Math.max(1,f.x-M.X(0)),dy=M.Y(0)-f.y,reach=Math.min(dims.w,dims.h*1.6)*.55;
+    move(f){if(f.data.guess)return;if(!M)view();if(!dragA&&Math.hypot(f.x-f.data.x0,f.y-f.data.y0)<12)return;dragA=true;const dx=Math.max(1,f.x-M.X(0)),dy=M.Y(0)-f.y,reach=Math.min(dims.w,dims.h*1.6)*.55;
       const nth=clamp(Math.round(Math.atan2(dy,dx)*180/Math.PI),5,85),nv=clamp(Math.round(Math.hypot(dx,dy)/reach*40*2)/2,5,40);if(nth!==th)tone(200+nth*6,.03,'sine',.04);th=nth;v=nv;info()},
     up(f){if(f.data.guess)return;if(dragA){dragA=null;fire()}else fire()}});
   /* The ball's position is the exact formula at each moment. Collisions are checked every 4 ms of flight time,

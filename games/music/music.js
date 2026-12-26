@@ -63,7 +63,7 @@ init(stage,g){
   stage.querySelectorAll('.chip[data-m]').forEach(c=>c.addEventListener('click',()=>{stage.querySelectorAll('.chip[data-m]').forEach(x=>x.classList.toggle('on',x===c));clearMode();pads.concat(pads2).forEach(p=>p.classList.remove('lit','echo'));setMode(c.dataset.m);if(beatOn)beatT=0}));
   stage.querySelectorAll('.chip[data-inst]').forEach(c=>c.addEventListener('click',()=>{inst=c.dataset.inst;stage.querySelectorAll('.chip[data-inst]').forEach(x=>x.classList.toggle('on',x===c));voiceNote(392,.5)}));
   songsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-    if(b.dataset.listen){if(locked)return;locked=true;SONG.slice(0,14).forEach((i,k)=>ml(()=>{note(i,.4);flash(i,300)},300+k*420));ml(()=>{locked=false;setNext()},300+Math.min(14,SONG.length)*420);return}
+    if('listen' in b.dataset){if(locked)return;locked=true;SONG.slice(0,14).forEach((i,k)=>ml(()=>{note(i,.4);flash(i,300)},300+k*420));ml(()=>{locked=false;setNext()},300+Math.min(14,SONG.length)*420);return}
     songKey=b.dataset.song;SONG=SONGS[songKey][2];songsEl.querySelectorAll('[data-song]').forEach(x=>x.classList.toggle('on',x===b));pos=0;setNext();say(SONGS[songKey][1]+'!')});
   /* music words while playing freely: going up or down, fast or slow (at most one every few seconds) */
   const recent=[];let wordT=0,wordN=0;

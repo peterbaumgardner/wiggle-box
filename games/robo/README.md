@@ -37,6 +37,7 @@ Tap-based on one shared program.
 - A "My move" that called itself crashed Run; nine nested loops froze the browser; "My move" showed on every level:
   all fixed (⭐ inside My move refused, 2,000-move cap, 30-block limit).
 - Dec 26 2026 (critic panel fixes): Staircase par fixed to 5. Stars come once per level win and once per perfect program, not on every replay.
+- Dec 26 2026 (found by the jsdom smoke test): The 🐞 bug button crashed: it gave the program as letters, not blocks. Fixed.
 
 ## Not done / known gaps
 - The only condition is "if wall ahead, turn right"; no left-turn or "if gem" sensor, and no if/else.

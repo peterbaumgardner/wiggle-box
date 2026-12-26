@@ -12,9 +12,11 @@
     "test": "playwright test",
     "test:fast": "playwright test --project=desktop",
     "test:game": "playwright test --project=desktop --grep",
-    "test:perf": "playwright test --project=perf --no-deps"
+    "test:perf": "playwright test --project=perf --no-deps",
+    "test:node": "node tests/node/smoke.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "jsdom": "25.0.1"
   }
 }

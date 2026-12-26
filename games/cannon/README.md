@@ -32,6 +32,7 @@ One cannon: any finger aims it, the last one to let go fires. It's a take-turns 
 ## History
 - A fast ball could pass through the wall on a slow frame: fixed (4 ms collision checks).
 - Dec 26 2026 (critic panel fixes): Every target can be reached with the strongest shot on any planet (walls lowered to match). Distance labels rounded.
+- Dec 26 2026 (found by the jsdom smoke test): Dragging before the first frame drew crashed (no view yet). Fixed.
 
 ## Not done / known gaps
 - No air resistance (by design: the formulas shown are the no-drag ones).
