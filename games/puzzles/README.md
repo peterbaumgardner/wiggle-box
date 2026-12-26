@@ -25,6 +25,7 @@
   - Tower: 2-disk start for little ones, disks drop with a bounce, a 🏁 marks the home peg, a chime as the tower grows there, ➡️ Try n+1 after a fewest-moves win; stickers for 4+ disks.
   - Number grid: 🐾 Pictures mode (animals in place of numbers, on by default when a player is under 6); each finished row, column and box sparkles with a chime.
   - Lights Out: each light switched off climbs a chime ladder; sticker for 4×4 and up. The helping hand points at the next useful tap.
+- First-time tower stars are remembered per child between visits (learn.firsts), so they really come once. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Tap-based on one shared board.

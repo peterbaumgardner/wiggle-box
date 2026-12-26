@@ -42,6 +42,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - All five puzzles can be solved; a miss resets the ball; Try again works; a resize keeps the child's ramps.
 - If the engine can't load (offline before caching), the child sees a message and Try again really retries.
 - Little mode: with a child under 5 playing, Pin, Draw, Earth, Slow-mo and Forces are hidden, leaving the big simple tools. (Dec 26 2026, not yet in the test suite.)
+- First-time experiment stars are remembered per child between visits (learn.firsts), so they really come once. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Every finger is tracked; each finger can grab and throw its own body. A second finger on empty space while something is

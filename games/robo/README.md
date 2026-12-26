@@ -29,6 +29,7 @@ gems.
 - The block limit, the loop counter and ⭐ inside My move are handled with a hint.
 - The running block is highlighted step by step.
 - Each child picks up at the next level they have not solved (learn.spot), so a returning player no longer starts at level 1. Children playing together start at the lowest of their levels. (Dec 26 2026, not yet in the test suite.)
+- First-time level and perfect-program stars are remembered per child between visits (learn.firsts), so they really come once. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Tap-based on one shared program.
