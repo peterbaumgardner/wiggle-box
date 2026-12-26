@@ -56,6 +56,14 @@ for (const f of files) {
     if (looksSpoken(s)) add(s);
   }
 }
+/* whole sentences inside templates ("New sticker! ${name}" -> "New sticker!"): the fixed parts between the ${...} */
+for (const f of files) {
+  const src = readFileSync(join(root, f), 'utf8');
+  for (const m of src.matchAll(/`([^`]*\$\{[^`]*)`/g)) {
+    const t = m[1].replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '\u0000').replace(/<[^>]+>/g, ' ');
+    for (const sen of sentences(t)) if (!sen.includes('\u0000') && looksSpoken(sen)) add(sen);
+  }
+}
 
 /* (2) templates from the shared word lists (js/data.js) */
 const data = {};
