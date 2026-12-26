@@ -11,7 +11,8 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
   prompt and hint is a whole recorded sentence; the shape's name is said when it changes. 💡 Help reads a hint (that
   answer then counts as a miss), ↷ Next skips (a miss). Sides of the same length get tick marks; angles show from level 3,
   side lengths only for perimeter. A round ends in a party; its star comes the first time each level's round is finished
-  (`learn.firsts('geo.round')`). The 📗 shape book fills as new shapes are made (kept between visits).
+  (`learn.firsts('geo.round')`). Level 7 mixes every challenge. The 📗 shape book (14 shapes) fills as shapes are made in
+  the quest or the free board (kept between visits). The helping hand taps ➕/➖ or drags a corner outward.
 - **⬟ Free:** drag corners; the shape is named (triangle, square, pentagon...); "Make it perfect" makes it regular
   (3-8 corners); two fingers on empty space twist the whole shape.
 - **Pythagoras:** drag the two legs; the squares on the sides add up (finds 3-4-5, 6-8-10).
