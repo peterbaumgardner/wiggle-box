@@ -46,7 +46,8 @@ init(stage,g){
   function reset(){heatEl&&(heatEl.querySelector('b').style.width='8%',heatEl.classList.remove('hot'));cards=start.map((v,i)=>({v,leaf:true,id:i}));steps=[];hist=[];sel=null;op=null;done=false;rid++;render()}
   function opsFor(){return mode==='24'?['+','−','×','÷']:lvl<3?['+','−']:lvl<7?['+','−','×']:lvl<12||youngest()<8?['+','−','×','÷']:['+','−','×','÷','^']}
   /* powers (x to the y) only for players 8 and up */
-  const youngest=()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a):99};
+  /* a guest has no age: treat them as 7 until they are deep in the levels */
+  const youngest=()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a):lvl>=16?99:7};
   function render(){
     cardsEl.innerHTML=cards.map((c,i)=>`<button class="fcard ${sel===i?'sel':''} ${c.v===target?'goal':''} ${c.leaf?'':'made'} ${c.fresh?'fnew':''}" data-i="${i}"><span>${c.v}</span>${c.leaf?'':`<small>${exprOf(c)}</small>`}</button>`).join('');
     opsEl.innerHTML=opsFor().map(o=>`<button class="fop ${op===o?'sel':''}" data-o="${o}">${o==='^'?'xʸ':o}</button>`).join('');

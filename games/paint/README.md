@@ -73,6 +73,7 @@ different colour.
   being thrown away, and the picture on the paper is kept between visits).
 - Fixed: undo of the first stroke left it on the page; the welcome caption could replace a child's first feedback; a
   `party` variable clashed with the shared confetti function `party()`.
+- Dec 26 2026: Undo copies are kept at full resolution again (5 steps), because shrinking them blurred the picture on every undo.
 
 ## Not done / known gaps
 - Nothing in the game deletes pictures from the book, and it has no size limit: it grows until the device's storage is
@@ -120,4 +121,4 @@ Upgrades, most learning first:
 - What is the same on both sides of your mirror picture?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

@@ -36,7 +36,9 @@ init(stage,g){
   /* No sliders: you change the art by dragging on it. The numbers you are changing show up on the picture while you drag. */
   let showVals=0;
   /* the golden angle earns a star only when the child finds it by dragging; the ✨ button just shows it */
-  const goldCheck=(shown)=>{if(Math.abs(S.sun.a-137.5)<.15&&!S.sun.won){S.sun.won=!shown;win(stage,null,null,'Golden angle!',!shown,{star:!shown})}};
+  /* the star is for finding it by sliding: after the ✨ button shows it, a child has to slide away and find it again */
+  const goldCheck=(shown)=>{const q=S.sun,on=Math.abs(q.a-137.5)<.15;if(Math.abs(q.a-137.5)>=2)q.shown=false;if(!on||q.won)return;
+    if(shown){q.shown=true;win(stage,null,null,'Golden angle!',false,{star:false})}else if(!q.shown){q.won=true;win(stage,null,null,'Golden angle!',true)}};
   function sunUI(){const av=panel.querySelector('#av');if(av)av.textContent=fmt(S.sun.a,1)+'°'}
   function valTag(lines){if(!showVals)return;showVals--;ctx.save();ctx.font='900 16px Nunito';const w=Math.max(...lines.map(l=>ctx.measureText(l[0]).width))+28,h=lines.length*24+14;
     ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(12,12,w,h,14);ctx.fill();ctx.stroke();

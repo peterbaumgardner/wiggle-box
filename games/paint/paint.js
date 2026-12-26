@@ -273,9 +273,10 @@ init(stage,g){
   function sym(html){if(mirror==='off'||mirrorTold)return html;mirrorTold=true;return html+(mirror==='snow'?' <small>Six parts match — like a snowflake!</small>':' <small>Both sides match — that\'s symmetry!</small>')}
 
   /* ---------- undo / redo (ink, paper and picture together) ---------- */
-  /* undo keeps 6 steps, each at screen size (1x), not device pixels: 16 full-resolution copies could use hundreds of MB on a cheap tablet and reload the page */
-  const hist=[],future=[],MAX=6;
-  function snap(){const c=document.createElement('canvas'),k=Math.min(1,(W||cv.width)/cv.width);c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return{c,paper,page:{...page},letterI,numN,filled:new Set(filled),doneTold}}
+  /* undo keeps 5 full-resolution steps: shrinking the copies blurred the picture a little more on every undo, and 16 copies
+     could use hundreds of MB on a cheap tablet */
+  const hist=[],future=[],MAX=5;
+  function snap(){const c=document.createElement('canvas'),k=1;c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return{c,paper,page:{...page},letterI,numN,filled:new Set(filled),doneTold}}
   function remember(){hist.push(snap());if(hist.length>MAX)hist.shift();future.length=0;changed=true;saveSoon()}
   function restore(s){cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(s.c,0,0,s.c.width,s.c.height,0,0,cv.width,cv.height);cx.restore();
     const pageChanged=s.page.id!==page.id||s.letterI!==letterI||s.numN!==numN||s.paper!==paper;
