@@ -763,3 +763,9 @@ button:not(:disabled):active{transition:transform .06s}
 @media (prefers-reduced-motion:reduce){.snow{display:none}}
 /* reduced motion: toasts, the helping hand and level-up badges stay still */
 @media (prefers-reduced-motion:reduce){.wbtoast-one,.wbtoast-one.out,.coach,.starrun,.flystar{animation:none!important;transition:none!important}}
+/* Robo Code: bigger blocks; a tapped block shows ✕ and goes on the second tap */
+.cb{min-width:54px;height:54px}
+.cb.arm{position:relative;background:#FFE1E6;animation:cbWig .4s ease-in-out infinite alternate}
+.cb .cbx{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;background:#E8384F;color:#fff;font-size:14px;font-style:normal;display:grid;place-items:center;border:2px solid var(--ink)}
+@keyframes cbWig{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.cb.arm{animation:none}}

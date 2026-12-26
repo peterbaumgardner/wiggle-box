@@ -18,6 +18,8 @@ init(stage,g){
   function num(v,p){return `<span class="num" style="color:${C[p]}">${fmt(v,2)}</span>`}
   function coef(v,p){if(v===1)return '';if(v===-1)return '<span class="num" style="color:'+C[p]+'">−</span>';return num(v,p)}
   function term(v,p){if(v===0)return '';return ` ${v<0?'−':'+'} <span class="num" style="color:${C[p]}">${fmt(Math.abs(v),2)}</span>`}
+  /* waves and growth curves wait for older children (named players under 9 see lines, parabolas and V shapes) */
+  const graphYoung=(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<9:false})();
   let fam='line',q={},target={},stars=[],lvl=1,ride=null,area=0,celebr=0,rid=0;
   const ui=labShell(stage,{label:'Graph',top:`${chips('fam',Object.entries(FAM).map(([k,f])=>[k,f.n]),fam)}<span class="sep"></span><span class="lvl" id="lv">Level 1</span>
       <button class="pbtn go small" id="ride">▶ Ride</button><button class="pbtn small" id="new">🎲 New track</button>`,
@@ -39,6 +41,7 @@ init(stage,g){
     const ready=hit===stars.length&&stars.length>0;stage.querySelector('#ride').classList.toggle('gr-ready',ready&&!ride);if(ready&&!wasReady&&!ride)chime(6);wasReady=ready}
   let wasReady=false;
   bindChips(ui.top,'fam',k=>setFam(k));
+  if(graphYoung)ui.top.querySelectorAll('[data-fam="wave"],[data-fam="grow"]').forEach(b=>b.hidden=true);
   stage.querySelector('#ride').addEventListener('click',()=>{ride={x:-10.5,trail:[],fell:false,v:.09,spin:0};area=0;stars.forEach(s=>{s.got=false;s.miss=null});stage.querySelector('#ride').classList.remove('gr-ready');noise(.6,800,.6,.08,0,2500);sfxSlide&&sfxSlide()});
   stage.querySelector('#new').addEventListener('click',()=>{newLevel();tone(500,.1,'triangle')});
   // drag the track around
@@ -107,7 +110,7 @@ init(stage,g){
     let nx;if(on){const sl=F.d(q,ride.x)||0;ride.v=clamp(ride.v-Math.atan(sl)*.006,.05,.2);nx=ride.x+Math.max(.045,ride.v/Math.hypot(1,sl));ride.spin+=ride.v*3;ride.trail.push([ride.x,y0]);if(ride.trail.length>26)ride.trail.shift()}else nx=ride.x+.3;const x0=ride.x;area+=(F.f(q,x0)+F.f(q,nx))/2*(nx-x0);ride.x=nx;
     for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&!(Math.abs(F.f(q,s.x)-s.y)<.26))s.miss=F.f(q,s.x)-s.y;
     for(const s of stars)if(!s.got&&s.x>=x0-.001&&s.x<nx&&Math.abs(F.f(q,s.x)-s.y)<.26){s.got=true;chime(2+stars.filter(t=>t.got).length*2);const r=cv.getBoundingClientRect();burst(r.left+P.X(s.x),r.top+P.Y(s.y),20,undefined,undefined,'star')}
-    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){learn.tried('graph','math.graphs',true,fam);win(stage,null,null,'All stars!',true);lvl++;if(lvl===4)rewards.discover('graph.rider','🎢','Bent a track through every star three times');const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{learn.tried('graph','math.graphs',false,fam);ui.hint('Some stars were missed. The red lines show how far off the track was.',4000);buzz()}}}
+    if(ride.x>10.5){ride.done=true;if(stars.every(s=>s.got)){learn.tried('graph','math.graphs',true,fam);win(stage,null,null,'All stars!',true);say('All the stars! The track went through every one.');lvl++;if(lvl===4)rewards.discover('graph.rider','🎢','Bent a track through every star three times');const my=rid;g.later(()=>{if(my===rid)newLevel()},2200)}else{learn.tried('graph','math.graphs',false,fam);ui.hint('Some stars were missed. The red lines show how far off the track was.',4000);buzz();{const m=stars.filter(s=>!s.got).length;learn.sayN(m===1?'One star was missed. Bend the track and ride again!':'{n} stars were missed. Bend the track and ride again!',m)}}}}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   g.hint=()=>{if(ride&&!ride.done)return null;if(stage.querySelector('#ride.gr-ready'))return stage.querySelector('#ride');const h=P&&handle(),r=cv.getBoundingClientRect();return h?{x:r.left+P.X(h.x),y:r.top+P.Y(h.y)}:null};
   setFam('line');ui.hint('Make the yellow track pass through every star, then press Ride!',5000);

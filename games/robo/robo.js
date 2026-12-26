@@ -31,7 +31,7 @@ init(stage,g){
       return{m:m.map(r=>r.join('')),par,tip:'A new path! Count the steps, and use 🔁 for long straight bits.',loops:true,made:true}}
     return LV[i%LV.length]}
   let L=LV[0];
-  let li=0,map,rob,gems,prog=[],fnBody=[],target=null,run=null,frame=0,trail=[],speed=1;
+  let fails=0,li=0,map,rob,gems,prog=[],fnBody=[],target=null,run=null,frame=0,trail=[],speed=1;
   const ui=labShell(stage,{label:'Robot world',top:`<span class="lvl" id="lv"></span><button class="pbtn go small" id="run">▶ Run</button><button class="pbtn small" id="stop">⏹ Reset</button><button class="pbtn small" id="fast">🐇 Fast</button><button class="pbtn small" id="clr">🧹 Clear code</button><button class="pbtn small" id="bug">🐞 Fix it</button><button class="pbtn small" id="nx">➜ Next</button>`,
     panel:`<div class="keep rkeep"><div class="pal" id="pal"></div><div class="fx hot"><span class="tag">Your program</span><div id="code" class="code"></div></div><div id="fnwrap" hidden class="fx"><span class="tag">⭐ My move</span><div id="fcode" class="code"></div></div></div><div class="fx"><span class="tag">Code size</span><div class="row" id="size"></div></div>
       <div class="fx"><span class="tag">Big idea</span><div class="row" id="idea">A program is a list of steps the computer follows in order.</div></div>`});
@@ -55,18 +55,20 @@ init(stage,g){
     return out}
   function blockHTML(list,path){return list.map((b,i)=>{const p=path+'.'+i;
     if(b.body)return `<div class="cb loop ${target===p?'tgt':''}" data-p="${p}"><div class="lh"><button class="lb" data-n="${p}">🔁 × ${b.n}</button><button class="lx" data-del="${p}">✕</button></div><div class="lbody" data-in="${p}">${blockHTML(b.body,p)||'<span class="drop">tap to add inside</span>'}</div></div>`;
-    return `<button class="cb ${run&&run.cur===b?'now':''}" data-del="${p}">${BL[b.k][0]}</button>`}).join('')}
+    return `<button class="cb ${run&&run.cur===b?'now':''} ${armed===p?'arm':''}" data-del="${p}" aria-label="${armed===p?'Tap again to remove':BL[b.k][1]}">${BL[b.k][0]}${armed===p?'<i class="cbx">✕</i>':''}</button>`}).join('')}
   function render(){panel.querySelector('#code').innerHTML=`<div class="lbody main ${target===null?'tgt':''}" data-in="m">${blockHTML(prog,'m')||'<span class="drop">tap blocks below</span>'}</div>`;
     panel.querySelector('#fcode').innerHTML=`<div class="lbody main ${target==='f'?'tgt':''}" data-in="f">${blockHTML(fnBody,'f')||'<span class="drop">tap here, then add blocks</span>'}</div>`;
     panel.querySelector('#pal').innerHTML=['F','L','R'].map(k=>`<button class="pb2" data-add="${k}">${BL[k][0]}</button>`).join('')+(L.loops?`<button class="pb2 wide" data-add="loop">🔁 Repeat</button>`:'')+(L.fn?`<button class="pb2" data-add="P">⭐</button>`:'')+(L.sense?`<button class="pb2 wide" data-add="W">🧱↪️ If wall</button>`:'');
     const n=count(prog)+count(fnBody);panel.querySelector('#size').innerHTML=`<span class="num">${n}</span> blocks &nbsp;·&nbsp; best: <span class="num">${L.par}</span>${run&&run.done?` &nbsp;·&nbsp; robot did <span class="num">${run.did}</span> steps`:''}`}
   function listAt(p){if(p===null||p==='m')return prog;if(p==='f')return fnBody;const parts=p.split('.');let l=parts[0]==='f'?fnBody:prog,b;for(const i of parts.slice(1)){b=l[+i];l=b.body}return l}
-  panel.addEventListener('click',e=>{if(run&&!run.done)return;const t=e.target;
+  let armed=null;
+  panel.addEventListener('click',e=>{if(run&&!run.done)return;const t=e.target;if(armed&&!t.closest('[data-del]')){armed=null;render()}
     const add=t.closest('[data-add]');if(add){const k=add.dataset.add,l=listAt(target),nb=k==='loop'?{n:2,body:[]}:{k};if(count(prog)+count(fnBody)>=30){buzz();ui.hint('That is 30 blocks, the most the robot can hold. Try a loop!');return}
       if(k==='P'&&target&&target.startsWith('f')){buzz();ui.hint('My move cannot use itself. Put ⭐ in Your program instead.');return}l.push(nb);
       if(k==='loop'){target=(target===null?'m':target)+'.'+(l.length-1)}tone(500+'FLRPW'.indexOf(k)*80,.06,'triangle');render();return}
     const ln=t.closest('[data-n]');if(ln){const parts=ln.dataset.n.split('.'),i=+parts.pop(),b=listAt(parts.length===1?parts[0]:parts.join('.'))[i];b.n=b.n>=9?2:b.n+1;tone(600+b.n*40,.06,'triangle');render();return}
-    const del=t.closest('[data-del]');if(del){const parts=del.dataset.del.split('.'),i=+parts.pop(),l=listAt(parts.length===1?parts[0]:parts.join('.'));l.splice(i,1);if(target&&target.startsWith(del.dataset.del))target=null;tone(300,.06,'triangle');render();return}
+    const del=t.closest('[data-del]');if(del&&del.classList.contains('cb')&&armed!==del.dataset.del){armed=del.dataset.del;tone(520,.05,'triangle');render();return}
+    if(del){armed=null;const parts=del.dataset.del.split('.'),i=+parts.pop(),l=listAt(parts.length===1?parts[0]:parts.join('.'));l.splice(i,1);if(target&&target.startsWith(del.dataset.del))target=null;tone(300,.06,'triangle');render();return}
     const tin=t.closest('[data-in]');if(tin){target=tin.dataset.in==='m'?null:tin.dataset.in;tone(700,.04,'sine');render()}});
   stage.querySelector('#run').addEventListener('click',()=>{reset();const steps=expand(prog);if(!steps.length){ui.hint('Add some blocks first!');return}
     if(steps.length>MAXSTEPS){steps.length=MAXSTEPS;ui.hint('That is a very long program! The robot will do the first 2,000 moves.',4000)}run={steps,i:0,t:0,done:false,did:0,cur:null};tone(660,.1,'triangle');render()});
@@ -97,11 +99,11 @@ init(stage,g){
     if(run.t<1)return;run.t=0;if(run.i>=run.steps.length){finish();return}const st=run.steps[run.i++],k=st.k;run.did++;if(run.cur!==st.b){run.cur=st.b;render()}
     if(k==='W'){const[dx,dy]=DIRS[((rob.d%4)+4)%4],nx=rob.x+dx,ny=rob.y+dy;rob.look=12;if(ny<0||ny>=map.length||nx<0||nx>=map[0].length||map[ny][nx]==='#'){rob.d++;tone(700,.06,'sine',.06);tone(900,.06,'sine',.05,.05)}else tone(420,.04,'sine',.03)}
     if(k==='L'){rob.d--;tone(500,.05,'square',.04)}if(k==='R'){rob.d++;tone(560,.05,'square',.04)}
-    if(k==='F'){const[dx,dy]=DIRS[((rob.d%4)+4)%4],nx=rob.x+dx,ny=rob.y+dy;if(ny<0||ny>=map.length||nx<0||nx>=map[0].length||map[ny][nx]==='#'){run.done=true;buzz();shakeEl(cv);ui.hint('Bonk! The robot hit a wall. Fix the code and try again.');rob.dizzy=90;thud();render();return}
+    if(k==='F'){const[dx,dy]=DIRS[((rob.d%4)+4)%4],nx=rob.x+dx,ny=rob.y+dy;if(ny<0||ny>=map.length||nx<0||nx>=map[0].length||map[ny][nx]==='#'){run.done=true;buzz();shakeEl(cv);ui.hint('Bonk! The robot hit a wall. Fix the code and try again.');fails++;rob.dizzy=90;thud();render();return}
       trail.push([rob.x,rob.y]);rob.x=nx;rob.y=ny;tone(300+run.i*10,.05,'triangle',.08);rob.squash=1;if(gems.delete(nx+','+ny)){run.got=(run.got||0)+1;chime(run.got);rob.joy=20;const sp=toScreen(nx,ny);burst(sp.x,sp.y,24,['#2FE0E8','#fff','#9AF7FF'],6,'star')}}
     if(!gems.size)finish()}
-  function finish(){learn.played('robo','think.plan');run.done=true;run.cur=null;render();if(gems.size){ui.hint(`The program ended with ${gems.size} gem${gems.size>1?'s':''} left.`);buzz();return}
-    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);if(bugMode){bugMode=false;learn.tried('robo','think.debug',true);rewards.discover('robo.debug','🐞','Found and fixed a bug in a program');g.later(()=>ui.hint('Bug fixed! Programmers call this debugging.',3500),900)}learn.spot('robo',li+1);const firstWin=!wonLv.has(li);wonLv.add(li);win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par,{star:firstWin});if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par&&!perfLv.has(li)){perfLv.add(li);addStar()}else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
+  function finish(){learn.played('robo','think.plan');run.done=true;run.cur=null;render();if(gems.size){ui.hint(`The program ended with ${gems.size} gem${gems.size>1?'s':''} left.`);buzz();fails++;learn.sayN(gems.size===1?'One gem is left. Change the program and try again!':'{n} gems are left. Change the program and try again!',gems.size);return}
+    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);if(bugMode){bugMode=false;learn.tried('robo','think.debug',true);rewards.discover('robo.debug','🐞','Found and fixed a bug in a program');g.later(()=>ui.hint('Bug fixed! Programmers call this debugging.',3500),900)}learn.spot('robo',li+1);learn.tried('robo','think.plan',fails===0&&n<=L.par+2,'level '+(li+1));fails=0;g.later(()=>learn.sayN('All the gems! You used {n} blocks.',n),700);const firstWin=!wonLv.has(li);wonLv.add(li);win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par,{star:firstWin});if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par&&!perfLv.has(li)){perfLv.add(li);addStar()}else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
   let geo={ox:0,oy:0,cs:40};
   const toScreen=(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+geo.ox+(x+.5)*geo.cs,y:r.top+geo.oy+(y+.5)*geo.cs}};
   const hash=(x,y)=>((x*73856093)^(y*19349663))>>>0;

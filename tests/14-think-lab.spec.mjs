@@ -230,7 +230,9 @@ test.describe('23 Robo Code', () => {
     await runToEnd(page);
     await expect(page.locator('.simhint')).toContainText('Bonk');
     await page.locator('#stop').click();
-    await page.locator('[data-del="m.2"]').click(); await page.locator('[data-del="m.1"]').click();
+    // a block is removed with two taps (the first shows ✕)
+    await page.locator('[data-del="m.2"]').click(); await page.locator('[data-del="m.2"]').click();
+    await page.locator('[data-del="m.1"]').click(); await page.locator('[data-del="m.1"]').click();
     expect(await dbg(page, 'robo', d => d.prog.length)).toBe(1);
     await runToEnd(page);
     await expect(page.locator('.simhint')).toContainText('gem');

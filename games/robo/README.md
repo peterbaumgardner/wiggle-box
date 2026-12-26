@@ -17,6 +17,7 @@ gems.
   (setProg, go, load, gems, run, LV, li, prog, fnBody, rob).
 
 ## Done (covered by tests, `14-think-lab` › 23 Robo Code)
+- Dec 26 2026 (not yet in the test suite): blocks are 54 px and go with two taps (the first shows a wiggling ✕); every finished level is logged as a try (right with no bumps or missed gems and within two blocks of par); the end says how many blocks were used, and a run that leaves gems says how many are left.
 - **Dec 25 (not yet in the test suite):** 🐞 Fix it: loads a program for the current level that almost works (one block missing, one turn the wrong way, or one extra step, checked to fail); run it, find the bug, fix it; a win says "Bug fixed!" with a sticker (`think.debug`). Works on every level, hand-made and made-up (the solution is found by searching the map).
 - **Dec 25 (not yet in the test suite):** 🧱↪️ sensor block ("if a wall is ahead, turn right"), checked as the robot runs, with
   two spiral levels (8 and 9, par 4: repeat inside repeat around [🧱↪️ ⬆️]); made-up levels now start at level 10. New world
