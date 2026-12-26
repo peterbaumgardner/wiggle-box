@@ -77,7 +77,10 @@ init(stage,g){
     const i=bubs.indexOf(b);if(i<0)return;bubs.splice(i,1);
     /* the bubble stretches and bursts; its class changes at once so it can't be popped twice */
     b.el.className='bubpop';b.el.style.pointerEvents='none';g.later(()=>b.el.remove(),220);
-    popSound(b);const hc=`hsl(${b.hue},90%,62%)`;burst(x,y,22,[hc,'#fff','#bfefff'],7,'mix');burst(x,y,8,['#fff',hc],3,'glow');
+    /* in Find, a wrong pop gets a small plain pop and a reminder of what to find; the confetti is for the right one */
+    const miss=find&&target&&!chain&&b.kind!=='gold'&&b.kind!=='rainbow'&&b.key!==target.key;
+    popSound(b);const hc=`hsl(${b.hue},90%,62%)`;if(miss)burst(x,y,6,['#fff',hc],3,'glow');else{burst(x,y,22,[hc,'#fff','#bfefff'],7,'mix');burst(x,y,8,['#fff',hc],3,'glow')}
+    if(miss)g.later(()=>{if(target)say(target.say)},1100);
     if(!chain)floaty(stage,x,y,b.show);if(!chain||b.kind)say(b.speak);
     learn.saw('bubbles',skillOf(),b.speak);
     /* specials */
@@ -95,7 +98,10 @@ init(stage,g){
   }
   /* a giant bubble splits into little ones that teach something: A into a's, 3 into three 1's, purple into red and blue */
   function splitGiant(b){const c=b.content,cx=b.x+b.s/2,cy=b.y+b.s/2,small=Math.max(64,b.s*.42);let kids=[];
-    if(mode==='num'&&+c.key>=2){const n=Math.min(+c.key,5);kids=Array.from({length:n},()=>({key:'1',label:1,speak:'One!',show:'1 ⭐'}));if(+c.key<=5)g.later(()=>say(`${cap(NUMW[n])}!`),400)}
+    /* up to 5 splits into that many 1's; a bigger number splits into two parts that add up to it (7 = 4 + 3), never fewer than it holds */
+    if(mode==='num'&&+c.key>=2){const N=+c.key;if(N<=5){kids=Array.from({length:N},()=>({key:'1',label:1,speak:'One!',show:'1 ⭐'}));g.later(()=>say(`${cap(NUMW[N])}!`),400)}
+      else{const a=rint(1,N-1),bb=N-a;kids=[a,bb].map(v=>({key:String(v),label:v,speak:cap(NUMW[v])+'!',show:`${v} ${'⭐'.repeat(v)}`}));
+        g.later(()=>{const r=stage.getBoundingClientRect();floaty(stage,r.left+cx,r.top+cy-60,`${N} = ${a} + ${bb}`);say(`${cap(NUMW[N])}!`)},400)}}
     else if(mode==='col'&&MIX[c.key]){kids=MIX[c.key].map(k=>{const q=colBy(k);return{key:k,label:q[2],hue:q[1],speak:cap(k)+'!',show:`${q[2]} ${k}`}});g.later(()=>floaty(stage,stage.getBoundingClientRect().left+cx,stage.getBoundingClientRect().top+cy-60,`${colBy(MIX[c.key][0])[2]} + ${colBy(MIX[c.key][1])[2]} = ${c.label}`),300);learn.saw('bubbles','think.cause',c.key+' mix');rewards.discover('bubbles.mix.'+c.key,c.label,`${cap(MIX[c.key][0])} and ${MIX[c.key][1]} make ${c.key}.`)}
     else if(mode==='abc'&&(rewards.discover('bubbles.lower','🔡','Big A and little a are the same letter.'),true))kids=[0,1,2].map(()=>({key:c.key,label:String(c.key).toLowerCase(),speak:c.speak,show:`${c.key} ${String(c.key).toLowerCase()}`}));
     else kids=[0,1,2].map(()=>({...c}));

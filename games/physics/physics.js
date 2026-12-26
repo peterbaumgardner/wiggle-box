@@ -355,9 +355,10 @@ function physicsLab(stage,g){
   const VMAX=40;
   function forces(){
     for(const b of Composite.allBodies(world)){if(b.isStatic)continue;const v=b.velocity,sp=Math.hypot(v.x,v.y);if(sp>VMAX)Body.setVelocity(b,{x:v.x*VMAX/sp,y:v.y*VMAX/sp});if(Math.abs(b.angularVelocity)>.6)Body.setAngularVelocity(b,Math.sign(b.angularVelocity)*.6)}
-    const G=GRAV[gi][3];engine.gravity.y=G;
+    /* experiments always run on Earth (their answers are Earth answers); free play follows the world button */
+    const G=ex?GRAV[0][3]:GRAV[gi][3];engine.gravity.y=G;
     /* the Moon and space have no air: no drag, and nothing for a balloon to float on */
-    const air=GRAV[gi][0]==='earth'||GRAV[gi][0]==='flip';
+    const air=ex||GRAV[gi][0]==='earth'||GRAV[gi][0]==='flip';
     for(const b of Composite.allBodies(world)){if(b.isStatic||!b.plugin||!b.plugin.wb)continue;const w=b.plugin.wb;if(w.fa0==null)w.fa0=b.frictionAir;b.frictionAir=air?w.fa0:0}
     for(const b of Composite.allBodies(world)){const w=wbOf(b);if(!w.kind||b.isStatic&&w.kind!=='fan')continue;
       if(w.kind==='balloon'&&air){Body.applyForce(b,b.position,{x:Math.sin(frame*.03+b.id)*b.mass*.00005,y:-b.mass*GS*(G===0?0:Math.sign(G)*Math.max(Math.abs(G),.5))*1.7})}
@@ -534,6 +535,7 @@ function physicsLab(stage,g){
   const settle=b=>{Body.setStatic(b,true);return b};
   function rampPts(x0,y0,dy){const dx=Math.min(W*.6,dy*1.43);return[{x:x0,y:y0},{x:x0+dx,y:y0+dy}]}
   function onRamp(k,p,d){const a=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x),x=p[0].x+Math.cos(a)*u*1.6+Math.sin(a)*d,y=p[0].y+Math.sin(a)*u*1.6-Math.cos(a)*d;const b=addOne(k,x,y);Body.setAngle(b,a);return settle(b)}
+  const expStars=new Set();   /* a right guess earns a star once per experiment, not on every re-run */
   var EXPS={
     exdrop:{icon:'⬇️',name:'Drop race',q:'🧱 ⚽ ⬇️ ❓',say:'Heavy brick, light ball. Which lands first? Make a guess, then press go.',ch:[['a','🧱'],['b','⚽'],['same','🤝']],
       build(){const y=H*.2;return{a:settle(addOne('brick',W*.36,y-u*.45)),b:settle(addOne('ball',W*.64,y-u*.62)),top:y}},
@@ -563,13 +565,13 @@ function physicsLab(stage,g){
   function exStop(){ex=null;if(expEl){expEl.hidden=true;expEl.parentNode.classList.remove('phx-exping')}}
   function buildExp(k){const X=EXPS[k],e=X.build();e.k=k;e.X=X;e.land={};e.guess=null;e.on=false;e.out=null;ex=e;wakeAll();
     expEl.hidden=false;expEl.parentNode.classList.add('phx-exping');expEl.innerHTML=`<span class="phx-q">${X.q}</span><span class="phx-ch">${X.ch.map(c=>`<button class="phx-c" data-g="${c[0]}">${c[1]}</button>`).join('')}</span><button class="phx-go" aria-label="Go">▶</button><button class="phx-re" aria-label="Again">↺</button>`;
-    hint(X.say,6000,true);say(X.say)}
+    hint(X.say+(gi?' (Experiments use Earth gravity.)':''),6000,true);say(X.say)}
   function expGo(){if(!ex||ex.on||ex.out)return;ex.on=true;ex.t0=engine.timing.timestamp;for(const k of ['a','b','c'])if(ex[k]&&ex[k].isStatic){Body.setStatic(ex[k],false);Sleeping.set(ex[k],false)}
     expEl.querySelector('.phx-go').disabled=true;tone(520,.1,'triangle');tone(780,.12,'triangle',.12,.08)}
   function expTick(){if(!ex||!ex.on||ex.out)return;const t=(engine.timing.timestamp-ex.t0)/1000,o=ex.X.tick(ex,t);if(!o)return;ex.out=o;ex.tEnd=t;
     const right=ex.guess?ex.guess===o:null,msg=ex.X.msg[o];learn.saw('physics','think.cause',ex.k);if(right!=null)learn.tried('physics','think.predict',right,ex.k);
     const ch=ex.X.ch.find(c=>c[0]===o);expEl.querySelector('.phx-q').innerHTML=`${ch?ch[1]:'🤝'} ${right?'🎯':right===false?'😮':''}`;
-    if(right){addStar();g.later(()=>say('You guessed it!'),2600)}g.later(()=>{if(ex&&ex.out===o){say(msg);hint(msg,6000,true)}},300);
+    if(right){if(!expStars.has(ex.k)){expStars.add(ex.k);addStar()}g.later(()=>say('You guessed it!'),2600)}g.later(()=>{if(ex&&ex.out===o){say(msg);hint(msg,6000,true)}},300);
     if(chal)chal.hit(ex.k);rewards.discover('physics.'+ex.k,ex.X.icon,msg)}
   expEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ex)return;
     if(b.dataset.g){if(ex.on)return;ex.guess=b.dataset.g;expEl.querySelectorAll('.phx-c').forEach(x=>x.classList.toggle('on',x===b));tone(700,.08,'triangle');return}

@@ -12,10 +12,10 @@ init(stage,g){
   const W4=[['fish','🐟'],['frog','🐸'],['duck','🦆'],['cake','🎂'],['star','⭐'],['ball','⚽'],['tree','🌳'],['boat','⛵'],['moon','🌙'],['bear','🐻'],['lion','🦁'],['milk','🥛'],['corn','🌽'],['kite','🪁'],['shoe','👟'],['rain','🌧️']];
   /* word families: words that share an ending, each with a picture */
   const FAM=[['at',[['cat','🐱'],['hat','🎩'],['bat','🦇'],['rat','🐀']]],['og',[['dog','🐶'],['log','🪵'],['hog','🐗'],['jog','🏃']]],['un',[['sun','☀️'],['bun','🥯'],['run','🏃‍♀️']]],
-    ['ig',[['pig','🐷'],['dig','⛏️'],['wig','💇']]],['en',[['hen','🐔'],['pen','🖊️'],['ten','🔟']]],['ug',[['bug','🐛'],['mug','☕'],['hug','🤗']]],['ox',[['fox','🦊'],['box','📦']]],
-    ['et',[['jet','✈️'],['net','🥅'],['pet','🐕']]],['an',[['van','🚐'],['fan','🪭'],['pan','🍳'],['can','🥫']]],['ed',[['bed','🛏️'],['red','🟥']]]];
+    ['ig',[['pig','🐷'],['dig','⛏️']]],['en',[['hen','🐔'],['pen','🖊️'],['ten','🔟']]],['ug',[['bug','🐛'],['mug','☕'],['hug','🤗']]],['ox',[['fox','🦊'],['box','📦']]],
+    ['et',[['jet','✈️'],['net','🥅'],['wet','💦']]],['an',[['van','🚐'],['fan','🪭'],['pan','🍳'],['can','🥫']]],['ed',[['bed','🛏️'],['red','🟥']]]];
   /* other real words in each family (no picture): their first letters are never used as decoys, so a made-up word is never a real one */
-  const REAL={at:'fmpsv',og:'bcfn',un:'fgnp',ig:'bfjr',en:'dmty',ug:'djlprt',ox:'lps',et:'bglmsvwy',an:'bmrt',ed:'flwz'};
+  const REAL={at:'fmpsv',og:'bcfn',un:'dfgnp',ig:'bfgjrw',en:'bdkmy',ug:'djlprt',ox:'lps',et:'bglmpsvy',an:'bmrt',ed:'flwz'};
   const PICS=Object.fromEntries([...W3,...W4,...FAM.flatMap(f=>f[1])]);
   const TC=['#FFC83D','#24C786','#18BFD6','#FF8A2B','#9A5BFF','#FF7FC8','#7BE07B'];
   stage.innerHTML=`<div class="words wd-stage"><div class="chips"><button class="chip on" data-l="3">3 letters</button><button class="chip" data-l="4">4 letters</button>
@@ -56,17 +56,22 @@ init(stage,g){
   /* a letter tile flies into its slot */
   function fly(t,s){if(!document.body.animate)return;const a=t.getBoundingClientRect(),b=s.getBoundingClientRect();const c=t.cloneNode(true);c.classList.remove('used','glow');c.classList.add('wd-fly');c.style.cssText+=`;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.appendChild(c);
     s.classList.add('incoming');c.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(b.left-a.left)/2}px,${(b.top-a.top)/2-60}px) scale(1.25) rotate(-10deg)`},{transform:`translate(${b.left-a.left+(b.width-a.width)/2}px,${b.top-a.top+(b.height-a.height)/2}px) scale(.95)`}],{duration:320,easing:'ease-in-out'}).onfinish=()=>{c.remove();s.classList.remove('incoming');s.classList.remove('land');void s.offsetWidth;s.classList.add('land')};setTimeout(()=>c.remove(),600)}
-  function sayOut(w,then){/* sound out: each slot lights as its letter is named, then the whole word */
-    [...slots.children].forEach((s,i)=>g.later(()=>{s.classList.add('read');tone(523+i*130,.15,'sine',.1);g.later(()=>s.classList.remove('read'),380)},i*420));
+  /* letter sounds for words you can sound out (cat, sun, hen): each tile says its sound, not its name. Words with tricky
+     spellings (bee, cow, cake) keep the letter names, since their letters don't make their usual sounds. */
+  const SOUND={a:'Ah.',b:'Buh.',c:'Kuh.',d:'Duh.',e:'Eh.',f:'Fff.',g:'Guh.',h:'Huh.',i:'Ih.',j:'Juh.',k:'Kuh.',l:'Lll.',m:'Mmm.',n:'Nnn.',o:'Aw.',p:'Puh.',r:'Rrr.',s:'Sss.',t:'Tuh.',u:'Uh.',v:'Vvv.',w:'Wuh.',x:'Ks.',y:'Yuh.',z:'Zzz.'};
+  const decodable=w=>/^[bcdfghjklmnprstvwz][aeiou][bcdfgklmnprstxz]$/.test(w);
+  function sayOut(w,then){/* sound out: each slot lights as its sound (or, for a tricky word, its letter name) is said, then the whole word */
+    const snd=decodable(w);
+    [...slots.children].forEach((s,i)=>g.later(()=>{s.classList.add('read');if(snd&&SOUND[w[i]])say(SOUND[w[i]]);tone(523+i*130,.15,'sine',.1);g.later(()=>s.classList.remove('read'),380)},i*420));
     g.later(then,w.length*420+120)}
   function tap(t){
     if(busy||t.classList.contains('used'))return;
     if(mode==='rhyme')return rhymeTap(t);
     if(t.dataset.l===word[posn]){t.classList.add('used');tiles.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));
-      const s=slots.children[posn];s.textContent=t.dataset.l;s.classList.add('fill');fly(t,s);tone(440+posn*110,.18,'triangle',.2);say(t.dataset.l.toUpperCase());posn++;miss=0;
+      const s=slots.children[posn];s.textContent=t.dataset.l;s.classList.add('fill');fly(t,s);tone(440+posn*110,.18,'triangle',.2);say(decodable(word)&&SOUND[t.dataset.l]?SOUND[t.dataset.l]:t.dataset.l.toUpperCase());posn++;miss=0;
       if(posn===word.length){busy=true;const my=rid;learn.tried('words','reading.spelling',slips===0,word);
         g.later(()=>{if(my===rid)learn.talk('words',`What else starts with the same sound as <b>${word}</b>?`,{at:'top'})},1200);
-        g.later(()=>{if(my!==rid)return;addStar();say(`${[...word].map(x=>x.toUpperCase()).join(', ')}. ${word}!`);sayOut(word,()=>{if(my!==rid)return;cheer();party();picEl.classList.add('wd-dance');collect(word)})},450);
+        g.later(()=>{if(my!==rid)return;addStar();if(!decodable(word))say(`${[...word].map(x=>x.toUpperCase()).join(', ')}.`);sayOut(word,()=>{if(my!==rid)return;say(word+'!');cheer();party();picEl.classList.add('wd-dance');collect(word)})},450);
         g.later(()=>{if(my===rid){picEl.classList.remove('wd-dance');round()}},3800)}}
     else{buzz();shakeEl(t);miss++;slips++;if(miss>=2){const h=[...tiles.children].find(x=>!x.classList.contains('used')&&x.dataset.l===word[posn]);h&&h.classList.add('glow');say(`Look for the letter ${word[posn].toUpperCase()}`)}}
   }

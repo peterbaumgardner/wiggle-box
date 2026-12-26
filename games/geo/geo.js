@@ -5,6 +5,8 @@ defineGame('geo',{
 init(stage,g){
   const ui=labShell(stage,{label:'Geometry board',top:`${chips('m',[['poly','⬟ Polygon'],['pyth','📐 Pythagoras'],['circ','⭕ Circle'],['unit','🌀 Unit circle']],'poly')}<span class="sep"></span><span id="extra" class="pbar"></span>`,panel:'<div id="pn"></div>'});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv),P,mode='poly',frame=0;
+  /* Pythagoras and the unit circle are for older children: hidden while a player under 9 is playing */
+  {const ag=players.active.map(k=>k.age);if(ag.length&&Math.min(...ag)<9)ui.top.querySelectorAll('[data-m="pyth"],[data-m="unit"]').forEach(b=>b.hidden=true)}
   const RED='#E8384F',BLUE='#2F6FE0',GRN='#1FA463',PUR='#9A5BFF',ORG='#FF8A2B';
   let poly=[[-3,-2],[3,-2],[2,3],[-2,3]],tri={a:3,b:4},circ={r:3,unroll:0,roll:false},unit={t:Math.PI/4,hist:[]},found=new Set(),unrolled=new Set(),view={pyth:null,circ:null};
   const area=pts=>{let s=0;for(let i=0;i<pts.length;i++){const[a,b]=pts[i],[c,d]=pts[(i+1)%pts.length];s+=a*d-b*c}return s/2};
@@ -20,6 +22,11 @@ init(stage,g){
       const par=(i,j)=>{const u=[pts[(i+1)%4][0]-pts[i][0],pts[(i+1)%4][1]-pts[i][1]],v=[pts[(j+1)%4][0]-pts[j][0],pts[(j+1)%4][1]-pts[j][1]];return Math.abs(u[0]*v[1]-u[1]*v[0])<1e-3*Math.hypot(...u)*Math.hypot(...v)};
       if(par(0,2)&&par(1,3))return'Parallelogram';if(par(0,2)||par(1,3))return'Trapezoid';if((eq(s[0],s[1])&&eq(s[2],s[3]))||(eq(s[1],s[2])&&eq(s[3],s[0])))return'Kite';return'Quadrilateral'}
     return['','','','','','Pentagon','Hexagon','Heptagon','Octagon'][n]}
+  /* every true name, as school teaches it: a square is also a rectangle, a rhombus, a parallelogram and a kite; a rectangle
+     and a rhombus are parallelograms; a right isosceles triangle is both; an equilateral triangle is isosceles too */
+  const ALSO={'Square':['Rectangle','Rhombus','Parallelogram','Kite'],'Rectangle':['Parallelogram'],'Rhombus':['Parallelogram','Kite'],
+    'Right isosceles triangle':['Right triangle','Isosceles triangle'],'Equilateral triangle':['Isosceles triangle']};
+  const namesOf=pts=>{const n=nameOf(pts);return[n,...(ALSO[n]||[])]};
   /* ---------- panels ---------- */
   function extraUI(){const ex=stage.querySelector('#extra');
     ex.innerHTML=mode==='poly'?`<button class="pbtn small" id="addc">➕ Corner</button><button class="pbtn small" id="subc">➖ Corner</button><button class="pbtn small" id="reg">✨ Make it perfect</button><button class="pbtn small go" id="hunt">🎯 Shape hunt</button><button class="pbtn small" id="garea">🔢 Guess the area</button>`
@@ -47,9 +54,9 @@ init(stage,g){
       el.innerHTML=right?`<b>✅ ${fmt(areaQ.A,1)} squares!</b>`:`<b>It's ${fmt(areaQ.A,1)} squares.</b><span>Count the whole squares, then put the half squares together.</span>`;
       if(right){win(stage,null,null,'Good counting!',true);rewards.discover('geo.area','🔢','Area is how many squares fit inside.')}else chime(2);areaQ=null;panelHTML();g.later(()=>el.isConnected&&el.remove(),3500)})}
   function panelHTML(){const pn=panel.querySelector('#pn');if(areaQ&&(mode!=='poly'||JSON.stringify(poly)!==areaQ.key)){areaQ=null;stage.querySelector('.geo-guess')?.remove()}
-    if(mode==='poly'&&hunt&&simple(poly)&&nameOf(poly)===hunt){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
+    if(mode==='poly'&&hunt&&simple(poly)&&namesOf(poly).includes(hunt)){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
     if(mode==='poly'){const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
-      pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b></div></div>
+      pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b>${ok&&ALSO[nameOf(poly)]?`<div class="row note">It is also a ${ALSO[nameOf(poly)].map(x=>x.toLowerCase()).join(', a ')}.</div>`:''}</div></div>
        <div class="fx"><span class="tag">Corners add up to</span><div class="row">(${V('n',PUR)} − 2) × 180° = (<span class="num" style="color:${PUR}">${n}</span> − 2) × 180° = <span class="num">${(n-2)*180}°</span></div>
          <div class="row note">${an.map(a=>Math.round(a)+'°').join(' + ')} = ${Math.round(an.reduce((s,a)=>s+a,0))}°</div></div>
        <div class="fx"><span class="tag">Area (squares inside)</span><div class="row"><span class="num" style="color:${GRN}">${areaQ?'?':fmt(A,2)}</span> square units</div>
@@ -76,7 +83,7 @@ init(stage,g){
   function setMode(m){mode=m;extraUI();if(m==='pyth')stage.querySelector('#trip').textContent=`Whole-number triangles found: ${found.size}`;panelHTML()}
   bindChips(ui.top,'m',setMode);
   /* ---------- dragging ---------- */
-  const fm=fingers(cv,{down(f){let dragI=null;const wx=P.IX(f.x),wy=P.IY(f.y),near=(px,py,r=.7)=>Math.hypot(wx-px,wy-py)<r;
+  const fm=fingers(cv,{down(f){learn.played('geo','math.geometry');let dragI=null;const wx=P.IX(f.x),wy=P.IY(f.y),near=(px,py,r=.7)=>Math.hypot(wx-px,wy-py)<r;
       if(mode==='poly'){dragI=poly.findIndex(p=>near(p[0],p[1]));if(dragI<0)dragI=null}
       if(mode==='pyth'){const o=tri.o||[-tri.a/2,-tri.b/2];dragI=near(o[0]+tri.a,o[1])?'a':near(o[0],o[1]+tri.b)?'b':null;if(dragI)tri.o=o}
       if(mode==='circ')dragI='r';if(mode==='unit')dragI='t';f.data.i=dragI;if(dragI!==null){tone(500,.05,'triangle');this.move(f)}},
@@ -97,7 +104,7 @@ init(stage,g){
       stage.querySelector('#trip').textContent=`Whole-number triangles found: ${found.size}`}}}
   /* ---------- drawing ---------- */
   function poly2(pts,fill,stroke,w=4){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(P.X(p[0]),P.Y(p[1])):ctx.moveTo(P.X(p[0]),P.Y(p[1])));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.lineJoin='round';ctx.stroke()}}
-  function handle(x,y,col,r=11){learn.played('geo','math.geometry');ctx.fillStyle=col;ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+Math.sin(frame*.12)*1.5,0,7);ctx.fill();ctx.stroke()}
+  function handle(x,y,col,r=11){ctx.fillStyle=col;ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+Math.sin(frame*.12)*1.5,0,7);ctx.fill();ctx.stroke()}
   function label(t,x,y,col='#1D1842',sz=15){ctx.font=`900 ${sz}px Nunito,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+10;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-w/2,y-sz*.7,w,sz*1.4);ctx.fillStyle=col;ctx.fillText(t,x,y)}
   function draw(){
     const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.fillStyle='#FDFDFF';ctx.fillRect(0,0,W,H);

@@ -44,8 +44,8 @@ init(stage,g){
     J:[[[72,0],[72,100],...arc(45,100,27,40,0,180)]],
     K:[[[15,0],[15,140]],[[85,0],[15,82]],[[42,56],[88,140]]],
     L:[[[15,0],[15,140],[85,140]]],
-    M:[[[10,140],[10,0],[50,92],[90,0],[90,140]]],
-    N:[[[15,140],[15,0],[85,140],[85,0]]],
+    M:[[[10,0],[10,140]],[[10,0],[50,92],[90,0],[90,140]]],
+    N:[[[15,0],[15,140]],[[15,0],[85,140],[85,0]]],
     O:[arc(50,70,42,68,-90,-450)],
     P:[[[15,0],[15,140]],[[15,0],[52,0],...arc(52,36,33,36,-90,90),[15,72]]],
     Q:[arc(50,70,42,68,-90,-450),[[58,102],[92,142]]],
@@ -62,7 +62,7 @@ init(stage,g){
     1:[[[28,28],[56,0],[56,140]]],
     2:[[...arc(50,40,36,38,-165,20),[15,140],[88,140]]],
     3:[[...arc(48,36,34,36,-150,90),...arc(48,105,38,35,-90,150)]],
-    4:[[[68,140],[68,0],[10,96],[92,96]]],
+    4:[[[60,0],[10,96],[92,96]],[[68,40],[68,140]]],
     5:[[[82,0],[28,0],[24,62],...arc(48,96,38,42,-130,140)]],
     6:[[...arc(55,75,42,65,-60,-270),...arc(52,105,36,35,90,-270)]],
     7:[[[12,0],[88,0],[38,140]]],
@@ -117,8 +117,9 @@ init(stage,g){
     const info=LETTERS.find(l=>l[0]===goal);
     let heading='',hero='',subtitle='',options=[],prompt='';
     if(mode==='explore'){
-      heading='Tap a letter!';hero=info[2];subtitle='Discover its name and picture';
-      options=shuffleChoices(goal,alphabet,5);prompt=goal+' is for '+info[1];
+      /* Discover is free play: no letter is asked for, so any tap is right; each one shows and says its letter and picture */
+      heading='Tap any letter!';hero='🔤';subtitle='Discover its name and picture';
+      options=shuffleChoices(goal,alphabet,5);prompt='Tap any letter!';
     }else if(mode==='find'){
       heading='Find the letter '+goal+'!';hero=goal;subtitle='Look carefully. Tap the matching letter.';
       options=shuffleChoices(goal,alphabet,successes<4?2:3);prompt='Find '+goal;
@@ -148,7 +149,7 @@ init(stage,g){
       play.querySelector('.abc-hero').textContent=item[2];
       play.querySelector('.abc-caption').textContent=letter+' is for '+item[1];
       play.querySelector('#abc-feedback').textContent='Wonderful! '+letter+' is for '+item[1]+'!';
-      speak(letter+'. '+letter+' is for '+item[1]);tone(660,.14,'triangle');successes++;if(successes%4===0){addStar();cheer()}
+      speak(letter+'. '+letter+' is for '+item[1]+'!');tone(660,.14,'triangle');learn.saw('trace','reading.letters',letter)
       const id=roundId;g.later(()=>{if(mode==='explore'&&id===roundId)nextRound()},2800);return;
     }
     if(letter===goal){

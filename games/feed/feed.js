@@ -25,6 +25,7 @@ init(stage, g) {
       { id:'cherry', icon:'🍒', name:'Cherries', many:'pairs of cherries', colour:'red', color:'#E45378', effect:'bubble' , taste:'Juicy!' },
       { id:'orange', icon:'🍊', name:'Orange', many:'oranges', colour:'orange', color:'#FFAD53', effect:'sour' , taste:'Sour and juicy!' },
       { id:'corn', icon:'🌽', name:'Corn', many:'corn cobs', colour:'yellow', color:'#F2DB68', effect:'crunch' , taste:'Crunchy!' },
+      { id:'pear', icon:'🍐', name:'Pear', many:'pears', colour:'green', color:'#A9DB4F', effect:'crunch' , taste:'Juicy!' },
       { id:'cake', icon:'🧁', name:'Cupcake', many:'cupcakes', colour:'pink', color:'#D69CF9', effect:'giggle' , taste:'So sweet!' }
     ];
     const BY_ID = new Map(INGREDIENTS.map(food => [food.id, food]));
@@ -292,9 +293,12 @@ init(stage, g) {
       learn.saw('feed','create.remix',key);
       if (isNew) saveDiscoveries();
     }
+    let lastPlanted = null;
     function plantFood(item) {
       if (!item || !removeItem(item)) return false;
       sprouts++; stats.planted++;
+      /* what grows is what was planted: plant three apples, get an apple (the last one planted wins in a mix) */
+      if (item.spec && INGREDIENTS.includes(item.spec)) lastPlanted = item.spec;
       const k = (sprouts-1)%3+1;
       gardenCount.textContent = k+' of 3';
       garden.classList.remove('feed-grow'); void garden.offsetWidth; garden.classList.add('feed-grow');
@@ -302,7 +306,7 @@ init(stage, g) {
       const r = centreOf(garden);
       sparkle('🌸', r, 4); tone(550,.2,'sine',.12);
       learn.saw('feed','think.cause','plant');
-      if (k===3) { const f = INGREDIENTS[(sprouts/3-1)%INGREDIENTS.length]; const it = createItem(f, { x:r.x, y:r.y-80 }); position(it, { x:it.x, y:it.y }, true); }
+      if (k===3) { const f = lastPlanted || INGREDIENTS[(sprouts/3-1)%INGREDIENTS.length]; const it = createItem(f, { x:r.x, y:r.y-80 }); position(it, { x:it.x, y:it.y }, true); }
       return true;
     }
     function pat(p, client) {
@@ -426,7 +430,7 @@ init(stage, g) {
       sprouts++; const k = (sprouts-1)%3+1; gardenCount.textContent = k+' of 3';
       garden.classList.remove('feed-grow'); void garden.offsetWidth; garden.classList.add('feed-grow');
       const r = centreOf(garden); sparkle('🌱', r, 3);
-      if (k===3) { const f = INGREDIENTS[(sprouts/3-1)%INGREDIENTS.length]; const it = createItem(f, { x:r.x, y:r.y-80 }); position(it, { x:it.x, y:it.y }, true); }
+      if (k===3) { const f = lastPlanted || INGREDIENTS[(sprouts/3-1)%INGREDIENTS.length]; const it = createItem(f, { x:r.x, y:r.y-80 }); position(it, { x:it.x, y:it.y }, true); }
     }
     function surprise(kind) {
       surprises++; lastSurprise = performance.now();

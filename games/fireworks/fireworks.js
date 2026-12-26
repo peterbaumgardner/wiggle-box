@@ -61,7 +61,7 @@ init(stage,g){
     const n=kind==='palm'?9:Math.round(80*Math.min(1.6,power));
     for(let k=0;k<n;k++){const a=k/n*6.283+Math.random()*.1,v=(kind==='palm'?3.4:2+Math.random()*1.6)*s/90;
       if(kind==='palm'){for(let j=0;j<10;j++)sparks.push({x,y,vx:Math.cos(a)*v*(1-j*.06),vy:Math.sin(a)*v*(1-j*.06),l:1,c:col,r:2.6,trail:1,drag:.975,grav:.03})}
-      else sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:kind==='willow'?'#FFC864':col,r:kind==='willow'?2:2.8,trail:1,drag:kind==='willow'?.965:.982,grav:kind==='willow'?.02:.035,fade:kind==='willow'?.0075:.012,glit:kind==='glitter'})}
+      else sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col,r:kind==='willow'?2:2.8,trail:1,drag:kind==='willow'?.965:.982,grav:kind==='willow'?.02:.035,fade:kind==='willow'?.0075:.012,glit:kind==='glitter'})}
     for(let k=0;k<26;k++){const a=Math.random()*6.283,v=Math.random()*2;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.8,c:'#FFF6D0',r:1.6})}
     if(kind==='glitter')for(let k=0;k<8;k++)g.later(()=>noise(.03,5000+Math.random()*3000,3,.06),400+k*90)}
   function ring(x,y,s,col,shape,n){for(const [px,py] of shapePts(shape,n))sparks.push({x,y,tx:x+px*s,ty:y+py*s,vx:0,vy:0,l:1,c:col,form:28,r:3.2})
@@ -69,11 +69,12 @@ init(stage,g){
 
   /* ---------- 🔁 Patterns: continue the colour pattern ---------- */
   let pat=null,patPick=null;
-  function newPattern(){const L=learn.level('math.patterns',3),cs=shuffle(COLS.slice()),unit=[[0,1],[0,0,1],[0,1,2],[0,1,1,2]][L].map(i=>cs[i]);
+  const MARK={red:'●',orange:'▲',yellow:'★',green:'■',blue:'◆',purple:'♥',pink:'✚'};
+  function newPattern(){const L=learn.level('math.patterns',3);let cs;do cs=shuffle(COLS.slice());while(cs.slice(0,3).some(c=>c[0]==='red')&&cs.slice(0,3).some(c=>c[0]==='green'));const unit=[[0,1],[0,0,1],[0,1,2],[0,1,1,2]][L].map(i=>cs[i]);
     const shown=[];while(shown.length<unit.length*2+(L>1?1:0))shown.push(unit[shown.length%unit.length]);pat={unit,shown,want:unit[shown.length%unit.length]};patPick=null;drawPat();say('What colour comes next?')}
   function drawPat(){const opts=[...new Map([...pat.unit,pick(COLS.filter(c=>!pat.unit.includes(c)))].map(c=>[c[0],c])).values()];
-    patEl.innerHTML=`<div class="fw-row">${pat.shown.map(c=>`<i style="--c:${c[1]}"></i>`).join('')}<i class="fw-q" style="--c:${patPick?patPick[1]:'transparent'}">${patPick?'':'?'}</i></div>
-      <div class="fw-opts">${shuffle(opts).map(c=>`<button class="fw-opt${patPick===c?' on':''}" data-c="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}"></button>`).join('')}</div>`}
+    patEl.innerHTML=`<div class="fw-row">${pat.shown.map(c=>`<i style="--c:${c[1]}">${MARK[c[0]]}</i>`).join('')}<i class="fw-q" style="--c:${patPick?patPick[1]:'transparent'}">${patPick?'':'?'}</i></div>
+      <div class="fw-opts">${shuffle(opts).map(c=>`<button class="fw-opt${patPick===c?' on':''}" data-c="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}">${MARK[c[0]]}</button>`).join('')}</div>`}
   patEl.addEventListener('click',e=>{const b=e.target.closest('.fw-opt');if(!b)return;patPick=COLS.find(c=>c[0]===b.dataset.c);drawPat();tone(700,.1,'triangle');say(b.dataset.c+'.');hint('Now tap the sky!',2500,true)});
   function patLaunch(x,y,power){if(!patPick){hint('Pick the next colour first!',2500,true);shakeEl(patEl);return}
     const ok=patPick===pat.want;learn.tried('fireworks','math.patterns',ok,pat.want[0]);
@@ -82,13 +83,13 @@ init(stage,g){
       else{patPick=null;drawPat();g.later(()=>say('Hmm, look at the pattern again.'),900)}}}
 
   /* ---------- 🔢 How many? After counting well, sometimes a burst of dots asks the child to count it ---------- */
-  let quizOn=false;
+  let quizOn=false,quizDots=[];   /* the dots stay lit until the answer, so a child can count them again */
   function quiz(){const n=rint(3,Math.min(10,4+learn.level('math.count',6)));quizOn=true;const cx=W*.5,cy=(H-lake)*.38,s=Math.min(W,H)*.22;
-    for(let k=0;k<n;k++){const a=-Math.PI/2+k/n*6.283;g.later(()=>{ring(cx+Math.cos(a)*s,cy+Math.sin(a)*s,s*.25,COLS[k%COLS.length][1],'circle',30);tone(520+k*50,.1,'triangle',.1)},k*250)}
+    quizDots=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k/n*6.283;g.later(()=>{ring(cx+Math.cos(a)*s,cy+Math.sin(a)*s,s*.25,COLS[k%COLS.length][1],'circle',30);quizDots.push([cx+Math.cos(a)*s,cy+Math.sin(a)*s,COLS[k%COLS.length][1]]);tone(520+k*50,.1,'triangle',.1)},k*250)}
     g.later(()=>{const opts=shuffle([...new Set([n,n+1,Math.max(1,n-1),n+2])].slice(0,3));
       quizEl.innerHTML=`<b>How many?</b>${opts.map(o=>`<button class="fw-ans" data-n="${o}">${o}</button>`).join('')}`;quizEl.hidden=false;say('How many?')},n*250+600);
     quizEl.onclick=e=>{const b=e.target.closest('.fw-ans');if(!b)return;const ok=+b.dataset.n===n;learn.tried('fireworks','math.count',ok,n);
-      if(ok){quizEl.hidden=true;quizOn=false;const r=b.getBoundingClientRect();win(stage,r.left+r.width/2,r.top,String(n));say(cap(NUMW[n])+'!')}else{shakeEl(b);b.disabled=true;buzz()}}}
+      if(ok){quizEl.hidden=true;quizOn=false;quizDots=[];const r=b.getBoundingClientRect();win(stage,r.left+r.width/2,r.top,String(n));say(cap(NUMW[n])+'!')}else{shakeEl(b);b.disabled=true;buzz()}}}
   const cap=s=>s[0].toUpperCase()+s.slice(1);
 
   /* fingers: hold to charge (bigger burst), drag for sparkles, several fingers at once for a double burst or a finale */
@@ -110,6 +111,7 @@ init(stage,g){
     for(const s of stars){ctx.fillStyle=`rgba(255,255,255,${.3+.5*Math.abs(Math.sin(frame*.02+s[2]))})`;ctx.fillRect(s[0],s[1],1.6,1.6)}
     ctx.globalCompositeOperation='lighter';
     for(const r of rockets){ctx.drawImage(sprite('#FFE7A8'),r.x-8*r.power,r.y-8*r.power,16*r.power,16*r.power)}
+    if(quizOn)for(const [x,y,c] of quizDots){const R=Math.min(W,H)*.035;ctx.drawImage(sprite(c),x-R,y-R,R*2,R*2)}
     for(const p of sparks){const a=Math.max(0,p.l);if(p.glit&&Math.random()<.4)continue;
       if(p.trail&&p.px!=null){ctx.globalAlpha=a*.5;ctx.strokeStyle=p.c;ctx.lineWidth=p.r*.7;ctx.beginPath();ctx.moveTo(p.px,p.py);ctx.lineTo(p.x,p.y);ctx.stroke()}
       ctx.globalAlpha=a;const z=p.r*(p.l*.5+.6)*3.2;ctx.drawImage(sprite(p.c),p.x-z,p.y-z,z*2,z*2)}

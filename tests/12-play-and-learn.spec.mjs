@@ -396,7 +396,7 @@ test.describe('08 Magic Paint', () => {
 test.describe('09 Hungry Monster', () => {
   test('feeding never waits for a round and accepts every food once', async ({ page }) => {
     await home(page); await openGame(page,'feed');
-    await expect(page.locator('.feed-source')).toHaveCount(12);
+    await expect(page.locator('.feed-source')).toHaveCount(13);
     await expect(page.locator('.chip[data-l]')).toHaveCount(0);
     for(let i=0;i<8;i++){
       await page.locator('.feed-source[data-ingredient="apple"]').click();

@@ -23,7 +23,7 @@ init(stage,g){
     [OIL]:['Oil','#4A3420','Lighter than water, so it floats. Burns fast.'],[ACID]:['Acid','#7CFF3A','Eats stone, metal and wood, but not glass.'],
     [LAVA]:['Lava','#FF4F1F','Melted rock, 1,200 °C. Water cools it into stone.'],[MUD]:['Mud','#5A3B22','Slow and goopy. Heat dries it back into dirt.'],
     [STONE]:['Stone','#8A8FA8','Hard rock. Only lots of heat melts it.'],[WOOD]:['Wood','#A8693A','Burns slowly into glowing embers.'],[METAL]:['Metal','#9AA6B8','Carries electricity. Rusts in water.'],
-    [ICE]:['Ice','#BDEFFF','Frozen water. So cold it freezes water too.'],[GLASS]:['Glass','#9FE8F0','See-through. Acid cannot hurt it.'],[WALL]:['Wall','#5B5F73','Nothing can break it.'],
+    [ICE]:['Ice','#BDEFFF','Frozen water. Lighter than water, so it floats, and it melts slowly in water.'],[GLASS]:['Glass','#9FE8F0','See-through. Acid cannot hurt it.'],[WALL]:['Wall','#5B5F73','Nothing can break it.'],
     [FIRE]:['Fire','#FF8A2B','Needs fuel to keep burning. Water puts it out.'],[STEAM]:['Steam','#C9D6FF','Hot water vapor. It rises, cools and rains.'],[CLOUD]:['Rain cloud','#E9EDFF','Makes rain.'],
     [PLANT]:['Plant','#2FBF5B','Drinks water and grows.'],[FISH]:['Fish','🐟','Swims in water.'],[BUG]:['Ladybug','🐞','Walks around.'],
     [BATTERY]:['Battery','#2BD16B','Sends out pulses of electricity.'],[LAMP]:['Lamp','#5E5A3A','Lights up when electricity reaches it.'],[SPARK]:['Lightning','#FFF9A0','Zap! Lights lamps and boom powder. Turns sand into glass.'],
@@ -41,7 +41,7 @@ init(stage,g){
     ['solid','🧱','Solids',[STONE,WOOD,METAL,ICE,GLASS,COAL,WALL]],['boom','💥','Boom',[BOOM,TNT,NITRO,FUSE,FIREWORK,THERMITE,GAS]],['air','🔥','Fire & air',[FIRE,STEAM,CLOUD,GAS]],
     ['life','🌱','Life',[PLANT,SEED,FISH,BUG,ANT]],['power','⚡','Power',[BATTERY,METAL,LAMP,SPARK,SALTW,MERCURY]],['force','🧲','Forces',[BHOLE,FAN,MAGNET,CLONE,DRAIN]]];
   /* little players (under 6) get a first tab of eight friendly elements, opened by default */
-  const little=(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<6:false})();
+  const little=(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<6:true})();   /* guests (age unknown) start on Favourites too */
   if(little)TABS.unshift(['easy','⭐','Favourites',[SAND,WATER,FIRE,PLANT,SEED,ICE,LAVA,STONE]]);
   const KEYS=[SAND,WATER,STONE,WOOD,FIRE,LAVA,ICE,OIL,SEED,SALT];
   const TOOLS=[['draw','✏️','Draw'],['line','📏','Line'],['box','⬛','Box'],['erase','🧽','Eraser'],['heat','🔥','Heat'],['cool','❄️','Cool'],['wind','💨','Wind'],['pick','👆','Copy what I tap']];
@@ -51,6 +51,7 @@ init(stage,g){
   const DISC=[
     ['stone','Lava + Water = Stone','Lava and water make stone!','What happens when lava touches water?'],
     ['steam','Heat + Water = Steam','Hot water turns into steam!','What does heat do to water?'],
+    ['icefloat','Ice + Water = Floating ice','Ice is lighter than water, so it floats to the top!','Does ice sink or float?'],
     ['glass','Sand + Lava = Glass','Hot lava melts sand into glass!','What does lava do to sand?'],
     ['flower','Seed + Water = Flower','Seeds need water to grow into flowers!','How do you make a seed grow?'],
     ['grow','Plant + Water = Bigger plant','Plants drink water and grow!','What do plants need?'],
@@ -60,7 +61,7 @@ init(stage,g){
     ['burn','Wood + Fire = Ash and smoke','Wood burns!','What burns?'],
     ['oil','Oil + Fire = Big flames','Oil burns really fast!','Try fire on oil.'],
     ['float','Oil floats on water','Oil is lighter than water, so it floats on top!','What floats on water?'],
-    ['dissolve','Salt + Water = Salt water','The salt disappears into the water!','Where does salt go in water?'],
+    ['dissolve','Salt + Water = Salt water','The salt dissolves: it is still in the water, too small to see!','Where does salt go in water?'],
     ['saltice','Salt melts ice','Salt melts ice. That is why salt goes on icy roads!','What does salt do to ice?'],
     ['evap','Heat + Salt water = Salt','The water boils away and the salt is left behind!','Can you get the salt back out of salt water?'],
     ['acid','Acid eats stone and metal','Acid dissolves stone and metal!','What can acid eat?'],
@@ -136,7 +137,7 @@ init(stage,g){
   const ov=fxOverlay($('.simarea'));
   function ovUpdate(){ov.set((eqLog.length?eqLog.slice(-3).reverse().map(k=>{const e=EQ[k];return `<div class="fx ${k===eqLog[eqLog.length-1]?'hot':''}"><span class="tag">${e[0]}</span><div class="row">${e[1]}</div><div class="row note">${e[2]}</div></div>`}).join('')
       :'<div class="fx hot"><span class="tag">Chemistry</span><div class="row">Mix things and watch for a reaction. Its equation shows up here.</div></div>')+
-      '<div class="fx"><span class="tag">Reading an equation</span><div class="row">what you start with → what you get</div><div class="row note">Atoms never disappear. They just swap partners.</div></div>')}
+      '<div class="fx"><span class="tag">Reading an equation</span><div class="row">what you start with → what you get</div><div class="row note">In real chemistry atoms never disappear: they just swap partners. (In this game, fire, acid and the eraser do make things vanish, to keep the screen tidy.)</div></div>')}
   ovUpdate();
   const hint=makeHint(hintEl);
 
@@ -191,7 +192,7 @@ init(stage,g){
   const has=(i,x,y,t)=>{const n=nbrs(i,x,y);for(const j of n)if(j>=0&&T[j]===t)return j;return -1};
 
   /* ---------- discoveries ---------- */
-  const DISC_IC={stone:'🪨',steam:'♨️',glass:'🔮',flower:'🌼',grow:'🌱',melt:'💧',freeze:'🧊',rain:'🌧️',burn:'🔥',oil:'🛢️',float:'🫧',dissolve:'🧂',saltice:'🧂',evap:'☀️',acid:'🧪',safe:'🧪',
+  const DISC_IC={icefloat:'🧊',stone:'🪨',steam:'♨️',glass:'🔮',flower:'🌼',grow:'🌱',melt:'💧',freeze:'🧊',rain:'🌧️',burn:'🔥',oil:'🛢️',float:'🫧',dissolve:'🧂',saltice:'🧂',evap:'☀️',acid:'🧪',safe:'🧪',
     rust:'🔩',boom:'💥',circuit:'💡',conduct:'⚡',fulgurite:'⚡',mud:'🟫',meltrock:'🌋',condense:'💧',chain:'💥',fuse:'🧨',firework:'🎆',thermite:'🔥',ln2:'❄️',mercury:'🪩',nitro:'💣',gasboom:'💨',magnet:'🧲'};
   function discover(k,i){if(found.has(k))return;found.add(k);chal.hit(k);eqLog.push(k);ovUpdate();const d=DISC.find(q=>q[0]===k);if(!d)return;rewards.discover('sand.'+k,DISC_IC[k]||'🔬',d[2]);
     const r=cv.getBoundingClientRect(),x=(i%cols)*cs,y=((i/cols)|0)*cs;floaty(stage,r.left+x,r.top+y-30,d[1]);say(d[2]);addStar();
@@ -364,8 +365,10 @@ init(stage,g){
           else{T[i]=FLOWER;L[i]=1;const R=2*G;
             for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const m=Math.abs(dx)+Math.abs(dy);if(m>R||(!dx&&!dy))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const j=ny*cols+nx;
               if(T[j]===EMPTY||T[j]===WATER){T[j]=FLOWER;Sh[j]=hue;L[j]=m<=G?2:3;C[j]=tick;wake(j)}}}}break}
-      case ICE:{const w=has(i,x,y,WATER);if(w<0)break;wake(i);if(rnd()<.01){const n=nbrs(i,x,y),j=n[(rnd()*4)|0];if(j>=0&&T[j]===WATER&&rnd()<.25){const up=j>=cols?T[j-cols]:EMPTY;
-          if(up===EMPTY||up===ICE||up===SNOW){set(j,ICE);discover('freeze',j)}}}break}
+      /* ice is lighter than water (0.92 vs 1.0): with water above it, it rises, so ice floats; in water it slowly melts */
+      case ICE:{const w=has(i,x,y,WATER);if(w<0)break;wake(i);
+        if(y>0&&(T[i-cols]===WATER||T[i-cols]===SALTW)&&rnd()<.35){mv(i,i-cols);if(rnd()<.02)discover('icefloat',i-cols);break}
+        if(rnd()<.0015){set(i,WATER);discover('melt',i)}break}
       case CLOUD:{wake(i);if(y<rows-1&&T[i+cols]===EMPTY&&rnd()<.012)set(i+cols,WATER);break}
       case LAMP:if(L[i]>0){L[i]--;wake(i)}break;
       case CLONE:{wake(i);const n=nbrs(i,x,y);if(!L[i]){for(const j of n){if(j<0)continue;const q=T[j];if(q&&q!==CLONE&&q!==WALL&&q!==DRAIN&&q!==BATTERY&&q!==FLOWER&&q!==STEM&&q!==LAMP&&q!==FISH&&q!==BUG&&q!==ANT&&q!==BHOLE&&q!==FAN&&q!==MAGNET&&q!==FWSPARK){L[i]=q;break}}break}
