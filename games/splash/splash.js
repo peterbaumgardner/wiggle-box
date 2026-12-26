@@ -217,6 +217,8 @@ init(stage,g){
       <button class="tool" id="see"><span class="ti">👁️</span>Forces</button><button class="tool scene" id="scenes" aria-haspopup="menu"><span class="ti">🎬</span>Scenes<span class="caret">▾</span></button></div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const ov=fxOverlay(stage.querySelector('.simarea'));let focus=null;
+  /* little mode: with a child under 5 playing, only pour, push, build, toys and scenes show */
+  if(players.active.length&&Math.min(...players.active.map(k=>k.age))<5)stage.querySelectorAll('.tool[data-t="sponge"],.tool[data-t="spring"],.tool[data-t="drain"],#see').forEach(b=>b.hidden=true);
   function ovUpdate(){const RHO='#2F6FE0',M='#E8384F',VV='#1FA463';
     let toy='';if(focus&&sim.bodies.includes(focus)){const t=focus.t,area=Math.PI*focus.r*focus.r,top=focus.y-focus.r;
       const sub=focus.sub||0;

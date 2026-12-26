@@ -30,6 +30,7 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 - Every scene runs without NaN; breaking the dam lets the water out.
 - A toy can be picked from the menu and dropped with a tap.
 - Opens, closes and reopens cleanly with nothing left running; fits phone and tablet in both orientations.
+- Little mode: with a child under 5 playing, Sponge, Fountain, Drain and Forces are hidden. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Every finger is tracked separately (`fingers()`): each finger can hold its own toy, draw its own wall or stir the water.

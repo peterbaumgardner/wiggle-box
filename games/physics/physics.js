@@ -45,6 +45,8 @@ function physicsLab(stage,g){
       <button class="tool scene" id="scenes" aria-haspopup="menu"><span class="ti">🎬</span>Scenes<span class="caret">▾</span></button></div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const puzEl=stage.querySelector('#puz');
+  /* little mode: with a child under 5 playing, only the big simple tools show (grab, add, ramp, boom, erase, again, scenes) */
+  if(players.active.length&&Math.min(...players.active.map(k=>k.age))<5)stage.querySelectorAll('.tool[data-t="pin"],.tool[data-t="shape"],#grav,#slow,#see').forEach(b=>b.hidden=true);
   /* Picture challenge cards: try a thing in a new world. Hits come from spawn() and boom(). */
   var chal=challengeCards(stage.querySelector('.simarea'),g,{game:'physics',cards:[
     {id:'moon',pic:'🌙 + 🎈 = ❓',say:'Go to the Moon and let go of a balloon. Does it float?'},{id:'space',pic:'🚀 + 🧱 = ❓',say:'Go to space and drop a brick. Where does it go?'},

@@ -11,7 +11,9 @@ const kids=(()=>{
   let more=false;const moreBtn=document.createElement('button');moreBtn.className='kid-morebtn';moreBtn.type='button';
   document.getElementById('sections').after(moreBtn);
   moreBtn.addEventListener('click',()=>{more=!more;tone(more?660:520,.08,'sine');filter();if(more)moreBtn.previousElementSibling.querySelector('.tile.kid-more')?.scrollIntoView({behavior:'smooth',block:'center'})});
-  function filter(){const a=players.active,keys=a.length?new Set(a.flatMap(players.gamesFor)):null,shelf=a.length?new Set(a.flatMap(players.shelfFor)):null;
+  /* a guest (nobody picked) gets the registry's picks for little and big kids (about 14), the rest behind More games */
+  function filter(){const a=players.active,keys=new Set(a.length?a.flatMap(players.gamesFor):Object.keys(GAMES)),
+      shelf=new Set(a.length?a.flatMap(players.shelfFor):Object.keys(GAMES).filter(k=>GAMES[k].pick));
     const extra=keys?[...keys].filter(k=>!shelf.has(k)).length:0;
     document.querySelectorAll('#sections .tile').forEach(t=>{t.classList.toggle('kid-off',!!keys&&!keys.has(t.dataset.g));t.classList.toggle('kid-more',!!keys&&keys.has(t.dataset.g)&&!shelf.has(t.dataset.g))});
     document.body.classList.toggle('wb-more',more);

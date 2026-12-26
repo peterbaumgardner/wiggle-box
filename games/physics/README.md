@@ -41,6 +41,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - Grab, pin, boom, erase, draw and ramp work with the mouse; a finger draws a ramp on touch screens.
 - All five puzzles can be solved; a miss resets the ball; Try again works; a resize keeps the child's ramps.
 - If the engine can't load (offline before caching), the child sees a message and Try again really retries.
+- Little mode: with a child under 5 playing, Pin, Draw, Earth, Slow-mo and Forces are hidden, leaving the big simple tools. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Every finger is tracked; each finger can grab and throw its own body. A second finger on empty space while something is
@@ -85,4 +86,4 @@ Upgrades, most learning first:
 - Which is heavier, the brick or the balloon? How can you tell?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

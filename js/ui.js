@@ -12,7 +12,9 @@ function labShell(stage,{top='',panel='',label='Play area'}={}){
     <div class="idock"><div class="itabs" role="tablist"></div><aside class="lab-panel">${panel}</aside></div></div>`;
   const hintEl=stage.querySelector('.simhint');
   const hint=makeHint(hintEl);
-  infoDock(stage.querySelector('.idock'),stage.querySelector('.lab-panel'),innerHeight<560);
+  /* the reading panel starts closed on short screens and when a child under 7 is playing (it is mostly words) */
+  const young=typeof players==='object'&&players.active.length&&Math.min(...players.active.map(k=>k.age))<7;
+  infoDock(stage.querySelector('.idock'),stage.querySelector('.lab-panel'),innerHeight<560||!!young);
   const topEl=stage.querySelector('.lab-top');if(topEl)compactBar(topEl);
   return{cv:stage.querySelector('.simcv'),panel:stage.querySelector('.lab-panel'),top:stage.querySelector('.lab-top'),area:stage.querySelector('.simarea'),hint};
 }

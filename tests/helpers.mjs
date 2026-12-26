@@ -60,6 +60,8 @@ export async function home(page, { clearStorage = true } = {}) {
 /* Open a game the way a child does: tap its tile. Waits for the game to finish initialising. */
 export async function openGame(page, key, { tap = false } = {}) {
   const tile = page.locator(`.tile[data-g="${key}"]`);
+  // games past the home shelf wait behind "More games"
+  if (!(await tile.isVisible()) && await page.locator('.kid-morebtn').isVisible()) await page.locator('.kid-morebtn').click();
   await tile.scrollIntoViewIfNeeded();
   if (tap) await tile.tap(); else await tile.click();
   await expect(page.locator('#game')).toBeVisible();

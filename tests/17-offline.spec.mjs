@@ -34,6 +34,7 @@ test('after one visit, the home screen and every game works with the network off
   await page.reload();
   await expect(page.locator('#home')).toBeVisible();
   await expect(page.locator('.tile')).toHaveCount(GAME_KEYS.length);
+  await page.locator('.kid-morebtn').click();   // a guest sees the shelf first; open the rest
   for (const k of GAME_KEYS) {
     await page.locator(`.tile[data-g="${k}"]`).scrollIntoViewIfNeeded();
     await page.locator(`.tile[data-g="${k}"]`).click();
