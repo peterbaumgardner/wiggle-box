@@ -112,9 +112,28 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
   check('geo', d.Q.lv === lv0 + 1, `three right answers should move the quest from level ${lv0} to ${lv0 + 1}, it is ${d.Q.lv}`);
 }
 
+/* Math Art quest: every tree and star challenge can be reached with the game's own controls, and right answers level it up */
+{
+  const d = await open('art');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  for (const [lv, list] of d.QL.entries()) for (const c of list) {
+    if (c[0] === 'tips') check('art', Math.log2(c[1]) + 1 <= 12 && Number.isInteger(Math.log2(c[1])), `level ${lv}: ${c[1]} tips can't be grown`);
+    if (c[0] === 'star') { const R = c[1] % 5 === 0 ? 60 : 96; let ok = false; for (let r = 8; r <= R - 4; r++) if (R / gcd(R, r) === c[1]) ok = true; check('art', ok, `level ${lv}: no gear makes a ${c[1]}-point star`) }
+  }
+  const lv0 = d.Q.lv;
+  for (let k = 0; k < 3; k++) {
+    const c = d.Q.c;
+    if (c[0] === 'tips') d.S.tree.depth = Math.log2(c[1]) + 1;
+    if (c[0] === 'star') { const R = d.S.spiro.R; for (let r = 8; r <= R - 4; r++) if (R / gcd(R, r) === c[1]) { d.S.spiro.r = r; break } }
+    d.qCheck(); await new Promise(res => setTimeout(res, 1800));
+  }
+  d.qRound();
+  check('art', d.Q.lv === lv0 + 1, `three right should move Math Art from level ${lv0} to ${lv0 + 1}, it is ${d.Q.lv}`);
+}
+
 doc.querySelector('#back').click();
 const errs = errors.filter(e => !/offline in node test/.test(e));
 for (const e of errs) fails.push('error: ' + e.slice(0, 300));
 if (fails.length) { console.error(`✗ ${fails.length} problem(s):\n  ` + fails.slice(0, 40).join('\n  ')); process.exit(1) }
-console.log('✓ game rules hold: Balance 40 levels, Potion 40, Cannon 4 planets × 30, Robo 30, Forge 40, Shape Lab quests (jsdom, no real browser)');
+console.log('✓ game rules hold: Balance 40 levels, Potion 40, Cannon 4 planets × 30, Robo 30, Forge 40, Shape Lab and Math Art quests (jsdom, no real browser)');
 win.close(); process.exit(0);

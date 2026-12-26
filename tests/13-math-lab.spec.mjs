@@ -347,8 +347,8 @@ test.describe('17 Graph Rider', () => {
 
 /* ---------------- Math Art ---------------- */
 test.describe('18 Math Art', () => {
-  test('sunflower: sliding changes the angle and seed count; the golden-angle button finds 137.5° for one star', async ({ page }) => {
-    await home(page); await openGame(page, 'art');
+  test('sunflower: sliding changes the angle and seed count; the golden-angle button shows 137.5° (no star)', async ({ page }) => {
+    await home(page); await openGame(page, 'art'); await page.locator('[data-am="sun"]').click();   // Math Art opens on the Quest
     const box = await canvasBox(page);
     const a0 = await dbg(page, 'art', d => d.S.sun.a);
     await mouseDrag(page, [[box.x + 200, box.y + 300], [box.x + 400, box.y + 300]], { steps: 10 });
@@ -359,9 +359,9 @@ test.describe('18 Math Art', () => {
     await page.locator('#gold').click();
     await waitDbg(page, 'art', d => Math.abs(d.S.sun.a - 137.508) < .01, { timeout: 4000 });
     await expect(page.locator('#av')).toHaveText('137.5°');
-    await expect(page.locator('#game .starn')).toHaveText('1');
+    await expect(page.locator('#game .starn')).toHaveText('0');      // the button shows it: no star (finding it by sliding earns it)
     await page.locator('#gold').click(); await page.waitForTimeout(1700);
-    await expect(page.locator('#game .starn')).toHaveText('1');      // only once
+    await expect(page.locator('#game .starn')).toHaveText('0');
     // 360 / φ² really is the golden angle
     const phi = (1 + Math.sqrt(5)) / 2;
     expect(360 / phi ** 2).toBeCloseTo(137.508, 2);
@@ -396,6 +396,7 @@ test.describe('18 Math Art', () => {
 
   test('Mandelbrot: tapping zooms in and classifies the tapped point correctly', async ({ page }) => {
     await home(page); await openGame(page, 'art');
+    await page.locator('#artmore').click();   // Mandelbrot waits behind 🎓 for guests
     await page.locator('[data-am="mand"]').click();
     // independent escape test
     const esc = (cx, cy) => { let x = 0, y = 0; for (let n = 1; n <= 200; n++) { [x, y] = [x * x - y * y + cx, 2 * x * y + cy]; if (x * x + y * y > 4) return n; } return 0; };

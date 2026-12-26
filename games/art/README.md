@@ -4,7 +4,16 @@
 set.
 **Home tile:** Math Lab · ages 6+ · "Turn a formula into art. Find the golden angle."
 
+Opens on 🎯 Quest: rounds of five pattern challenges.
+
 ## How it plays
+- **🎯 Quest (opens here):** rounds of five challenges that adapt with `learn.level('math.patterns')` (up after three
+  right, down after two misses): 0 grow the tree to 2, 4 or 8 tips (➕ ➖, doubling); 1 bigger trees and stars with 3, 4
+  or 6 points (drag sideways to change the gear); 2 guess the tips after one more level; 3 stars with 10 or 12 points
+  and the golden angle; 4 a mix. Every prompt is a recorded sentence, numbers included (`learn.sayN`), and the tree's
+  tips or the star's points are said when they change. 🔊 says it again, ↷ skips (a miss). The prompt, a live count
+  and five progress dots are drawn on the picture. A round with 3 of 5 right ends in a party; its star comes the first
+  time each level's round is finished (`learn.firsts('art.round')`). Mandelbrot waits behind 🎓 for guests and under-8s.
 - No sliders: you change the art by dragging on it, and the numbers you're changing show on the picture while you drag.
 - **Sunflower:** sliding changes the angle and seed count; a golden-angle button finds 137.5°.
 - **Spirograph:** pick gear and ring; the star has R / gcd(R, r) points.
@@ -15,7 +24,8 @@ set.
 ## Code map
 - `art.js`: four modes in `S`. Styles in the shared `css/app.css`. Test hook: `GAMES.art._debug` (S, setMode, orbit, mode).
 
-## Done (covered by tests, `13-math-lab` › 18 Math Art)
+## Done
+- **Dec 26 (Node test `tests/node/logic.mjs`):** every tree and star challenge can be reached with the game's controls; three right answers level the quest up. (covered by tests, `13-math-lab` › 18 Math Art)
 - **Dec 25 (not yet in the test suite):** 🤔 Guess the points (Spirograph): a new gear is picked, the child guesses how many points the star will have from three answers, then it draws and the guess is checked (`think.predict`; right = fanfare and a sticker). Golden angle plays a fanfare. Styles in `art.css`.
 - Every change of mode or zoom feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)
 - 💾 Keep / 📂 My makes (`js/makes.js`): saves the mode and its numbers with a small picture, per player, up to 8. (Dec 2026, not yet in the test suite.)

@@ -121,4 +121,10 @@ for (const m of wordsSrc.matchAll(/\['([a-z]{2})',\[((?:\['[a-z]+','[^']+'\],?)+
 }
 for (const h of ['right triangle', 'isosceles triangle', 'square', 'rectangle', 'rhombus', 'parallelogram', 'trapezoid', 'kite']) add(`Can you make ${/^[aeiou]/.test(h) ? 'an' : 'a'} ${h}?`);
 for (const p of ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']) add(p + '.');
+/* learn.sayN('It has {n} points!', n): the line for every number from zero to twenty */
+for (const f of files) {
+  const src = readFileSync(join(root, f), 'utf8');
+  for (const m of src.matchAll(/sayN\(\s*(['`])([^'`$]*\{n\}[^'`$]*)\1/g))
+    for (let n = 0; n <= 20; n++) add(m[2].replace('{n}', NUM(n)).replace(/(^|[.!?]\s+)([a-z])/g, (x, a, b) => a + b.toUpperCase()));
+}
 for (const [k, t] of out) process.stdout.write(`${k}\t${t}\n`);

@@ -100,6 +100,11 @@ const learn=(()=>{
      for all of them. */
   function firsts(name){const ids=a=>(a.d.firsts||(a.d.firsts={}))[name]||(a.d.firsts[name]=[]);
     return{has:id=>act.every(a=>ids(a).includes(String(id))),add:id=>{for(const a of act){const l=ids(a);if(!l.includes(String(id))){l.push(String(id));if(l.length>400)l.shift();save(a.key)}}}}}
-  return{saw,played,tried,level,spot,firsts,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
+  /* say a line with one number in it: learn.sayN('It has {n} points!', 7). Numbers 0 to 20 are said as words, and
+     tools/voice-lines.mjs records the line for each of them, so the warm voice reads the whole sentence. */
+  const W20=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+  const numWord=n=>Number.isInteger(n)&&n>=0&&n<=20?W20[n]:String(n);
+  function sayN(t,n,opts){const s=String(t).replace('{n}',numWord(n)).replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());say(s,opts);return s}
+  return{saw,played,tried,level,spot,firsts,numWord,sayN,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
     get settings(){return{...base.settings}},get data(){return act[0].d},get key(){return act[0].key}};
 })();
