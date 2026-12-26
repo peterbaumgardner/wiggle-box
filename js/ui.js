@@ -75,7 +75,9 @@ function infoDock(dock,body,startClosed){
     if(l===active&&!dock.classList.contains('closed'))dock.classList.add('closed');else{active=l;dock.classList.remove('closed');readCard()}tone(620,.06,'sine',.1);sync()});
   /* opening a card reads its recorded sentences aloud (numbers and names inside are skipped), for children who can't read yet */
   function readCard(){const c=cards().find(c=>lab(c)===active);if(!c||typeof learn!=='object')return;
-    const t=[...c.querySelectorAll('.row,.note,p')].map(e=>e.textContent.trim()).filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');if(t)learn.say(t)}
+    const t=[...c.querySelectorAll('.row,.note,p')].map(e=>e.textContent.trim()).filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');
+    /* only the recorded sentences: never the device voice reading a formula aloud */
+    const said=typeof voice==='object'?t.split(/(?<=[.!?])\s+/).filter(x=>voice.has(x)).join(' '):'';if(said)learn.say(said)}
   sync();return{sync,open(){dock.classList.remove('closed')},close(){dock.classList.add('closed')}};
 }
 function chips(name,list,on){return list.map(([k,l])=>`<button class="opt ${k===on?'on':''}" data-${name}="${k}">${l}</button>`).join('')}

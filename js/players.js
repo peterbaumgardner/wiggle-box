@@ -98,7 +98,10 @@ const players=(()=>{
       const skills={};for(const[k,v]of Object.entries(L.skills))if(/^[a-z]+\.[a-z0-9]+$/.test(k)&&v&&typeof v==='object')
         skills[k]={seen:+v.seen||0,tries:+v.tries||0,ok:+v.ok||0,run:0,level:Math.max(0,Math.min(50,+v.level||0)),last:+v.last||0};
       const log=Array.isArray(L.log)?L.log.filter(Array.isArray).slice(-3000):[];
-      try{localStorage.setItem(learnKey(kid),JSON.stringify({v:1,skills,log,variants:{},settings:{}}))}catch(e){}}
+      try{localStorage.setItem(learnKey(kid),JSON.stringify({v:1,skills,log,variants:{},settings:{},
+        /* first-time records and how far each game got travel with the child (names and numbers only) */
+        firsts:Object.fromEntries(Object.entries(L.firsts&&typeof L.firsts==='object'?L.firsts:{}).filter(([k,v])=>/^[a-z.]{1,24}$/.test(k)&&Array.isArray(v)).map(([k,v])=>[k,v.slice(-400).map(x=>String(x).slice(0,24))])),
+        spot:Object.fromEntries(Object.entries(L.spot&&typeof L.spot==='object'?L.spot:{}).filter(([k,v])=>/^[a-z]{1,16}$/.test(k)&&Number.isFinite(+v)).map(([k,v])=>[k,Math.max(0,Math.min(999,Math.floor(+v)))]))}))}catch(e){}}
     changed();return kid}
 
   /* ---------- bedtime ---------- */
