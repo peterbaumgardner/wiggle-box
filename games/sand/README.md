@@ -23,6 +23,7 @@ star).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- A touch the system takes away (pointercancel) leaves no half-made line or box; picking an element says its name and what it does, both recorded, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** the element's name (with its picture) rides above the painting finger while you paint, then fades (`reading.words`). When a player under 6 is playing, the element menu opens on a ⭐ Favourites tab of eight (sand, water, fire, plant, seed, ice, lava, stone).
 - The four tests, checked in a headless run of `sand.js` with a stubbed page (Dec 2026, not yet in the Playwright suite):
   salt dissolves to about 11% left while sand stays, oil rises above water, salted ice drops to about 66% while plain ice

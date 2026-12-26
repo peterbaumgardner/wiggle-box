@@ -71,10 +71,10 @@ init(stage,g){
   let pat=null,patPick=null;
   const MARK={red:'●',orange:'▲',yellow:'★',green:'■',blue:'◆',purple:'♥',pink:'✚'};
   function newPattern(){const L=learn.level('math.patterns',3);let cs;do cs=shuffle(COLS.slice());while(cs.slice(0,3).some(c=>c[0]==='red')&&cs.slice(0,3).some(c=>c[0]==='green'));const unit=[[0,1],[0,0,1],[0,1,2],[0,1,1,2]][L].map(i=>cs[i]);
-    const shown=[];while(shown.length<unit.length*2+(L>1?1:0))shown.push(unit[shown.length%unit.length]);pat={unit,shown,want:unit[shown.length%unit.length]};patPick=null;drawPat();say('What colour comes next?')}
-  function drawPat(){const opts=[...new Map([...pat.unit,pick(COLS.filter(c=>!pat.unit.includes(c)))].map(c=>[c[0],c])).values()];
+    const shown=[];while(shown.length<unit.length*2+(L>1?1:0))shown.push(unit[shown.length%unit.length]);pat={unit,shown,want:unit[shown.length%unit.length]};pat.opts=shuffle([...new Map([...unit,pick(COLS.filter(c=>!unit.includes(c)))].map(c=>[c[0],c])).values()]);patPick=null;drawPat();   /* the choices are picked once, so they never jump around under a finger */say('What colour comes next?')}
+  function drawPat(){const opts=pat.opts;
     patEl.innerHTML=`<div class="fw-row">${pat.shown.map(c=>`<i style="--c:${c[1]}">${MARK[c[0]]}</i>`).join('')}<i class="fw-q" style="--c:${patPick?patPick[1]:'transparent'}">${patPick?'':'?'}</i></div>
-      <div class="fw-opts">${shuffle(opts).map(c=>`<button class="fw-opt${patPick===c?' on':''}" data-c="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}">${MARK[c[0]]}</button>`).join('')}</div>`}
+      <div class="fw-opts">${opts.map(c=>`<button class="fw-opt${patPick===c?' on':''}" data-c="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}">${MARK[c[0]]}</button>`).join('')}</div>`}
   patEl.addEventListener('click',e=>{const b=e.target.closest('.fw-opt');if(!b)return;patPick=COLS.find(c=>c[0]===b.dataset.c);drawPat();tone(700,.1,'triangle');say(b.dataset.c+'.');hint('Now tap the sky!',2500,true)});
   function patLaunch(x,y,power){if(!patPick){hint('Pick the next colour first!',2500,true);shakeEl(patEl);return}
     const ok=patPick===pat.want;learn.tried('fireworks','math.patterns',ok,pat.want[0]);

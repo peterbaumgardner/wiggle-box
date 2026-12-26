@@ -59,7 +59,8 @@ init(stage,g){
     /* the four inner planets sit at their true distances compared with Earth (so Mercury really goes round about 4 times a year);
        the giants are squeezed in beyond them to fit the screen */
     const RF={mercury:.387*.45,venus:.723*.45,earth:.45,mars:1.524*.45,jupiter:.76,saturn:.84,uranus:.92,neptune:1};
-    ORDER.forEach((k,i)=>{const R=m*(RF[k]??(.2+.8*(i/7))),a=Math.random()*6.28,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;const[vx,vy]=circular(x,y);const b=add(k,x,y,vx,vy);b.solar=true;b.r=P[k].r*S;
+    /* on a small screen the inner orbits never sit inside the Sun: each keeps a clear gap, in order */
+    ORDER.forEach((k,i)=>{const R=Math.max(m*(RF[k]??(.2+.8*(i/7))),sunR()+P[k].r*S+14+i*16*S),a=Math.random()*6.28,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;const[vx,vy]=circular(x,y);const b=add(k,x,y,vx,vy);b.solar=true;b.r=P[k].r*S;
       if(k==='earth'){const mo=add('moon',x,y,0,0);mo.parent=b;mo.ma=0;mo.r=P.moon.r*S*.8}});
     hint('Planets close to the Sun go around faster!',5000);say('The solar system! Planets close to the Sun go around faster.')}
   const fact=(b,x,y)=>{say(b.f);if(b.n&&b.f)rewards.discover('space.'+b.n,'🪐',b.f);const r=cv.getBoundingClientRect();floaty(stage,r.left+x,r.top+y-30,b.n);tone(700,.1,'triangle');tone(1050,.14,'triangle',.15,.08)};

@@ -529,7 +529,8 @@ init(stage,g){
       if(tool==='draw'||tool==='erase')paintAt(f.x,f.y);elSound()},
     move(f){if(f.data.done||f.data.shape)return;if(tool==='draw'||tool==='erase'){const dx=f.x-f.data.lx,dy=f.y-f.data.ly,d=Math.hypot(dx,dy),st=Math.max(1,Math.ceil(d/Math.max(2,radius()*cs*.6)));
       for(let k=1;k<=st;k++)paintAt(f.data.lx+dx*k/st,f.data.ly+dy*k/st)}f.data.lx=f.x;f.data.ly=f.y},
-    up(f){if(f.data.shape==='line'){const t=cur,dn=t===SEED?.03:1;lineCells(f.sx,f.sy,f.x,f.y,(x,y)=>circle(x,y,i=>put(i,t,dn)));tone(700,.1,'triangle')}
+    up(f){if(f.cancelled){f.data.shape=null;return}   /* a touch the system took away leaves no half-made line or box */
+      if(f.data.shape==='line'){const t=cur,dn=t===SEED?.03:1;lineCells(f.sx,f.sy,f.x,f.y,(x,y)=>circle(x,y,i=>put(i,t,dn)));tone(700,.1,'triangle')}
       else if(f.data.shape==='box'){boxFill(f.sx,f.sy,f.x,f.y);tone(700,.1,'triangle')}f.data.shape=null}});
   function elSound(){if(sndT>0)return;sndT=5;const t=tool==='erase'?ERASE:tool==='heat'?FIRE:tool==='cool'?ICE:tool==='wind'?STEAM:cur;
     const s={[SAND]:()=>noise(.1,3000,1,.06),[SALT]:()=>noise(.08,5000,1,.05),[DIRT]:()=>noise(.1,1500,1,.06),[WATER]:()=>noise(.12,900+rnd()*900,2,.08),[SALTW]:()=>noise(.12,800+rnd()*600,2,.08),
@@ -539,7 +540,7 @@ init(stage,g){
       [ERASE]:()=>noise(.1,1800,1,.06,0,400)}[t];s?s():tone(600,.05,'triangle',.05)}
 
   /* ---------- the bar and its menus ---------- */
-  function setEl(t){learn.played('sand','talk.vocab');cur=t;if(tool==='erase'||tool==='pick'||tool==='heat'||tool==='cool'||tool==='wind')tool='draw';syncUI();const e=EL[t];hint(`${e[1][0]==='#'?'':e[1]+' '}${e[0]}: ${e[2]}`);say(e[0]);tone(600,.08,'triangle')}
+  function setEl(t){learn.played('sand','talk.vocab');cur=t;if(tool==='erase'||tool==='pick'||tool==='heat'||tool==='cool'||tool==='wind')tool='draw';syncUI();const e=EL[t];hint(`${e[1][0]==='#'?'':e[1]+' '}${e[0]}: ${e[2]}`);say(`${e[0]}. ${e[2]}`);   /* the name and what it does, both recorded */tone(600,.08,'triangle')}
   function setTool(k,quiet){tool=k;syncUI();if(!quiet){const tl=TOOLS.find(x=>x[0]===k);hint({line:'Drag to draw a straight line.',box:'Drag to fill a box.',heat:'Hold it on things to heat them up.',cool:'Hold it on things to cool them down.',
     wind:'Swipe to blow things around and stir them.',pick:'Tap anything to pick that element.',erase:'Rub things out.',draw:'Draw with your finger.'}[k]);say(tl[2]);tone(650,.08,'triangle')}}
   function syncUI(){const e=EL[cur];const sw=$('.eb-sw');sw.textContent=e[1][0]==='#'?'':e[1];sw.style.background=e[1][0]==='#'?e[1]:'transparent';$('#elname').textContent=e[0];

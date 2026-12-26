@@ -121,6 +121,8 @@ for (const m of wordsSrc.matchAll(/\['([a-z]{2})',\[((?:\['[a-z]+','[^']+'\],?)+
 }
 for (const h of ['right triangle', 'isosceles triangle', 'square', 'rectangle', 'rhombus', 'parallelogram', 'trapezoid', 'kite']) add(`Can you make ${/^[aeiou]/.test(h) ? 'an' : 'a'} ${h}?`);
 for (const p of ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']) add(p + '.');
+/* Element Box element names ("Gravel.") from its table */
+for (const m of readFileSync(join(root, 'games/sand/sand.js'), 'utf8').matchAll(/\[[A-Z]+\]:\['([A-Z][a-z][^']*)','/g)) add(m[1] + '.');
 /* learn.sayN('It has {n} points!', n): the line for every number from zero to twenty */
 for (const f of files) {
   const src = readFileSync(join(root, f), 'utf8');

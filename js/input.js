@@ -37,7 +37,8 @@ function fingers(el,h){
     const f={id:e.pointerId,x,y,sx:x,sy:y,vx:0,vy:0,t:performance.now(),data:{}};map.set(e.pointerId,f);h.down&&h.down(f,e);if(h.keep)f.data._k=h.keep.get()});
   el.addEventListener('pointermove',e=>{const f=map.get(e.pointerId);if(!f)return;const[x,y]=loc(e),now=performance.now(),dt=Math.max(1,now-f.t)/16.7;
     f.vx=lerp(f.vx,(x-f.x)/dt,.5);f.vy=lerp(f.vy,(y-f.y)/dt,.5);f.x=x;f.y=y;f.t=now;h.move&&kept(f,()=>h.move(f,e))});
-  const up=e=>{const f=map.get(e.pointerId);if(!f)return;map.delete(e.pointerId);if(performance.now()-f.t>80){f.vx=0;f.vy=0}h.up&&kept(f,()=>h.up(f,e))};
+  /* f.cancelled: the system took the touch away (a gesture, a call); games can drop a half-made line instead of keeping it */
+  const up=e=>{const f=map.get(e.pointerId);if(!f)return;map.delete(e.pointerId);f.cancelled=e.type==='pointercancel';if(performance.now()-f.t>80){f.vx=0;f.vy=0}h.up&&kept(f,()=>h.up(f,e))};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
   if(h.wheel)el.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=loc(e);h.wheel({x,y,dy:Math.sign(e.deltaY)*Math.min(3,Math.abs(e.deltaY)/40||1),shift:e.shiftKey},e)},{passive:false});
   map.with=kept;   /* map.with(f, fn): run fn with this finger's kept tool, for a game's frame loop */

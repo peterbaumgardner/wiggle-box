@@ -19,6 +19,7 @@
 - Test hook: `GAMES.space._debug` (bodies, simT, gm, hole, fast, names, paths, focus...).
 
 ## Done (covered by tests, `16-science-labs` › 25 Space Orbits)
+- On small screens each inner orbit keeps a clear gap outside the Sun (it used to sit inside it on portrait phones), Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** laps are counted round the sun; each time Earth finishes one, a note (the first three laps, then every fifth) says how many times a faster planet went round meanwhile ("Earth went around once. Mercury went around 4 times!") (`math.compare`).
 - **Dec 25 (not yet in the test suite):** 🔢 Order: tap the eight planets in order from the Sun (balls sized to the real planets' relative sizes, a chime up the scale for each), then a line shows the real distances; a wrong pick gets a gentle nudge (`think.sort`, a sticker at the end).
 - Adding a body feeds the pet; each planet fact becomes a sticker (`rewards.discover`). (Dec 2026, not yet in the test suite.)

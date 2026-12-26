@@ -14,6 +14,7 @@
   (rockets, sparks, count, mode).
 
 ## Done (covered by tests, `12-play-and-learn` › 13 Firework Sky)
+- The 'what comes next' choices are picked once per pattern, so they no longer shuffle under a finger, Dec 26 2026.
 - **Dec 25 overhaul (not yet in the test suite):** glowing sprite sparks with trails; burst kinds (peony, golden willow,
   crackling glitter, ring, palm); hold a finger to charge a bigger burst (a ring shows the charge); the show is mirrored in
   a lake; city windows light up as the show goes on; 🔁 Patterns mode (continue AB, AAB, ABC, ABBC colour patterns, then
@@ -57,4 +58,4 @@ Upgrades, most learning first:
 - What shape would you like to see in the sky?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

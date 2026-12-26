@@ -41,6 +41,7 @@
   pictures in the book once saves finish, flush()).
 
 ## Done (covered by tests, `12-play-and-learn` › 08 Magic Paint and `20-layout-touch`)
+- What the art talk says is now a fixed recorded sentence ('A wavy line, like the sea!'); the colour and size stay in the words on screen, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 💡 idea button on the paper (top right): a card with a picture and a drawing idea ("Draw a house for a fish!", 24 ideas, spoken), no right answer, tap again for another (`create.design`).
 - Speech uses the recorded voice (`js/voice.js`); each new colour mix becomes a sticker. (Dec 2026, not yet in the test suite.)
 - The paper gets most of the screen; every category opens a menu, a pick closes it, a tap outside closes it without painting.

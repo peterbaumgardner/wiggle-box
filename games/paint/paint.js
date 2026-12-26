@@ -259,16 +259,16 @@ init(stage,g){
     const diag=Math.hypot(x1-x0,y1-y0)||1,big=Math.hypot(W,H),sz=L>big*.55?'Long ':L<90?'Short ':'';
     const closed=chord<diag*.28&&L>60;
     let html,spk;
-    if(absT>Math.PI*7&&Math.abs(turn)<absT*.5){html=`Scribble scrabble! Lots of ${col}`;spk=`Scribble scrabble! Lots of ${name}`}
-    else if(Math.abs(turn)>Math.PI*3.4){html=`${col} spiral — round and round!`;spk=`${name} spiral, round and round`}
-    else if(closed&&corners>=3&&corners<=5&&absT<Math.PI*2.8){const sh=corners===3?'triangle':corners===4?'square':'pentagon';html=`${col} shape with ${word(corners)} corners — like a ${sh}!`;spk=`${word(corners)} corners, like a ${sh}`}
-    else if(closed&&Math.abs(turn)>Math.PI*1.4){html=`${col} loop — round like a circle!`;spk=`${name} loop, round like a circle`}
+    if(absT>Math.PI*7&&Math.abs(turn)<absT*.5){html=`Scribble scrabble! Lots of ${col}`;spk='Scribble scrabble! Lots of colour!'}
+    else if(Math.abs(turn)>Math.PI*3.4){html=`${col} spiral — round and round!`;spk='A spiral! Round and round!'}
+    else if(closed&&corners>=3&&corners<=5&&absT<Math.PI*2.8){const sh=corners===3?'triangle':corners===4?'square':'pentagon';html=`${col} shape with ${word(corners)} corners — like a ${sh}!`;spk=corners===3?'Three corners, like a triangle!':corners===4?'Four corners, like a square!':'Five corners, like a pentagon!'}
+    else if(closed&&Math.abs(turn)>Math.PI*1.4){html=`${col} loop — round like a circle!`;spk='A loop, round like a circle!'}
     else if(chord/L>.93){const dx=Math.abs(lx0-fx0),dy=Math.abs(ly0-fy0),dir=dx>dy*2.2?'going across':dy>dx*2.2?'going up and down':'going slanty';
-      html=`${sz}straight ${col} line, ${dir}!`;spk=`${sz}straight line, ${dir}`}
-    else if(corners>=3&&flips>=2){html=`${col} zigzag — up, down, up, down!`;spk=`${name} zigzag`}
-    else if(flips>=2){html=`${sz}wavy ${col} line, like the sea!`;spk=`${sz}wavy line, like the sea`}
-    else if(corners>=1){html=`${col} line with ${word(corners)} ${corners===1?'corner':'corners'}!`;spk=`a line with ${word(corners)} ${corners===1?'corner':'corners'}`}
-    else{html=`${sz}curvy ${col} line!`;spk=`${sz}curvy ${name} line`}
+      html=`${sz}straight ${col} line, ${dir}!`;spk=dx>dy*2.2?'A straight line, going across!':dy>dx*2.2?'A straight line, going up and down!':'A straight line, going slanty!'}
+    else if(corners>=3&&flips>=2){html=`${col} zigzag — up, down, up, down!`;spk='A zigzag! Up, down, up, down!'}
+    else if(flips>=2){html=`${sz}wavy ${col} line, like the sea!`;spk='A wavy line, like the sea!'}
+    else if(corners>=1){html=`${col} line with ${word(corners)} ${corners===1?'corner':'corners'}!`;spk=['','A line with one corner!','A line with two corners!','A line with three corners!','A line with four corners!','A line with five corners!','A line with six corners!'][corners]||'A line with lots of corners!'}
+    else{html=`${sz}curvy ${col} line!`;spk='A curvy line!'}
     tell(sym(html.replace(/^(\w)/,m=>m.toUpperCase())),spk,C);learn.saw('paint','talk.describe',spk)}
   function sym(html){if(mirror==='off'||mirrorTold)return html;mirrorTold=true;return html+(mirror==='snow'?' <small>Six parts match — like a snowflake!</small>':' <small>Both sides match — that\'s symmetry!</small>')}
 
