@@ -42,6 +42,13 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
 Each finger drags its own corner in polygon mode (per-finger handle), so two children can pull different corners.
 
 ## History (audit)
+- Dec 26 (Shape Lab re-score): ➕ put the new corner on the side, so a square with a dot on one side was called a pentagon
+  (now the corner is pushed out, and a flat corner is named "Flat corner" and never answers a challenge); a finger holding a
+  removed corner threw on every move; the shape's name cut off long prompts; a two-finger twist left corners off the grid
+  (they snap back when the fingers lift); a round paid its party and star with no right answers (now needs 3 of 5); Guess the
+  area and Unroll paid a star every time (now once per answer, kept between visits); "a isosceles" in Shape hunt. The
+  live count in area and perimeter challenges shows only after 💡 Help, the prompt stays drawn on the board, Circle waits
+  behind 🎓 for named children under 7, and a level-up is announced.
 - "Make it perfect" on a triangle wasn't called equilateral; circle/Pythagoras handles ran away from the finger: fixed.
 
 ## Not done / known gaps

@@ -8,10 +8,10 @@ init(stage,g){
   /* Pythagoras and the unit circle are for older children: hidden while a player under 9 is playing */
   /* guests too (age unknown): a 🎓 button shows them, for an older child or a grown-up */
   const ages=players.active.map(k=>k.age),young=ages.length?Math.min(...ages):6;
-  if(young<9){ui.top.querySelectorAll('[data-m="pyth"],[data-m="unit"]').forEach(b=>b.hidden=true);const mb=stage.querySelector('#geomore');mb.hidden=false;
-    mb.addEventListener('click',()=>{ui.top.querySelectorAll('[data-m="pyth"],[data-m="unit"]').forEach(b=>b.hidden=false);mb.hidden=true;tone(620,.07,'triangle')})}
+  if(young<9){ui.top.querySelectorAll(young<7?'[data-m="pyth"],[data-m="unit"],[data-m="circ"]':'[data-m="pyth"],[data-m="unit"]').forEach(b=>b.hidden=true);const mb=stage.querySelector('#geomore');mb.hidden=false;
+    mb.addEventListener('click',()=>{ui.top.querySelectorAll('[data-m="pyth"],[data-m="unit"],[data-m="circ"]').forEach(b=>b.hidden=false);mb.hidden=true;tone(620,.07,'triangle')})}
   const RED='#E8384F',BLUE='#2F6FE0',GRN='#1FA463',PUR='#9A5BFF',ORG='#FF8A2B';
-  let poly=[[-3,-2],[3,-2],[2,3],[-2,3]],tri={a:3,b:4},circ={r:3,unroll:0,roll:false},unit={t:Math.PI/4,hist:[]},found=new Set(),unrolled=new Set(),view={pyth:null,circ:null};
+  let poly=[[-3,-2],[3,-2],[2,3],[-2,3]],tri={a:3,b:4},circ={r:3,unroll:0,roll:false},unit={t:Math.PI/4,hist:[]},found=new Set(),unrolled=learn.firsts('geo.unroll'),view={pyth:null,circ:null};
   const area=pts=>{let s=0;for(let i=0;i<pts.length;i++){const[a,b]=pts[i],[c,d]=pts[(i+1)%pts.length];s+=a*d-b*c}return s/2};
   const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   function angles(pts){const n=pts.length,sg=Math.sign(area(pts))||1;return pts.map((p,i)=>{const a=pts[(i+n-1)%n],b=pts[(i+1)%n];
@@ -19,7 +19,7 @@ init(stage,g){
   function simple(pts){const n=pts.length,ix=(p1,p2,p3,p4)=>{const d=(p2[0]-p1[0])*(p4[1]-p3[1])-(p2[1]-p1[1])*(p4[0]-p3[0]);if(!d)return false;
       const u=((p3[0]-p1[0])*(p4[1]-p3[1])-(p3[1]-p1[1])*(p4[0]-p3[0]))/d,v=((p3[0]-p1[0])*(p2[1]-p1[1])-(p3[1]-p1[1])*(p2[0]-p1[0]))/d;return u>0&&u<1&&v>0&&v<1};
     for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(ix(pts[i],pts[(i+1)%n],pts[j],pts[(j+1)%n]))return false}return true}
-  function nameOf(pts){const n=pts.length,s=pts.map((p,i)=>dist(p,pts[(i+1)%n])),a=angles(pts),tol=1e-3*Math.max(...s,1),eq=(x,y)=>Math.abs(x-y)<tol,right=a.map(v=>Math.abs(v-90)<.5);
+  function nameOf(pts){if(angles(pts).some(v=>Math.abs(v-180)<.5))return'Flat corner';const n=pts.length,s=pts.map((p,i)=>dist(p,pts[(i+1)%n])),a=angles(pts),tol=1e-3*Math.max(...s,1),eq=(x,y)=>Math.abs(x-y)<tol,right=a.map(v=>Math.abs(v-90)<.5);
     if(n===3){const iso=eq(s[0],s[1])||eq(s[1],s[2])||eq(s[0],s[2]);if(eq(s[0],s[1])&&eq(s[1],s[2]))return'Equilateral triangle';if(right.some(Boolean))return iso?'Right isosceles triangle':'Right triangle';return iso?'Isosceles triangle':'Scalene triangle'}
     if(n===4){const allR=right.every(Boolean),allS=eq(s[0],s[1])&&eq(s[1],s[2])&&eq(s[2],s[3]);if(allR&&allS)return'Square';if(allR)return'Rectangle';if(allS)return'Rhombus';
       const par=(i,j)=>{const u=[pts[(i+1)%4][0]-pts[i][0],pts[(i+1)%4][1]-pts[i][1]],v=[pts[(j+1)%4][0]-pts[j][0],pts[(j+1)%4][1]-pts[j][1]];return Math.abs(u[0]*v[1]-u[1]*v[0])<1e-3*Math.hypot(...u)*Math.hypot(...v)};
@@ -39,19 +39,22 @@ init(stage,g){
     if(id==='garea'){askArea();return}
     if(id==='qhelp'){questHelp();return}if(id==='qskip'){questSkip();return}
     if(id==='qadd')id='addc';if(id==='qsub')id='subc';
-    if(id==='addc'&&poly.length<8){let bi=0,bl=0;for(let i=0;i<poly.length;i++){const l=dist(poly[i],poly[(i+1)%poly.length]);if(l>bl){bl=l;bi=i}}const a=poly[bi],b=poly[(bi+1)%poly.length];poly.splice(bi+1,0,[Math.round((a[0]+b[0])/2),Math.round((a[1]+b[1])/2)])}
-    if(id==='subc'&&poly.length>3)poly.pop();
+    if(id==='addc'&&poly.length<8){let bi=0,bl=0;for(let i=0;i<poly.length;i++){const l=dist(poly[i],poly[(i+1)%poly.length]);if(l>bl){bl=l;bi=i}}const a=poly[bi],b=poly[(bi+1)%poly.length],sg=Math.sign(area(poly))||1,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
+      /* push the new corner out from the middle of the longest side, so it is a real corner and not a dot on a straight side */
+      const nx=dy/L*sg,ny=-dx/L*sg,mid=[(a[0]+b[0])/2+nx*1.2,(a[1]+b[1])/2+ny*1.2];poly.splice(bi+1,0,[Math.round(mid[0]*2)/2,Math.round(mid[1]*2)/2]);
+      if(!simple(poly)||angles(poly).some(v=>Math.abs(v-180)<1))poly[bi+1]=[Math.round(((a[0]+b[0])/2+nx*2)*2)/2,Math.round(((a[1]+b[1])/2+ny*2)*2)/2]}
+    if(id==='subc'&&poly.length>3){poly.pop();for(const f of fm.values())if(f.data.i>=poly.length)f.data.i=null}
     if(id==='addc'||id==='subc'){if(mode==='quest')questCheck();sayName()}
     /* 🎯 Shape hunt: a target shape to make by dragging the corners; corner count is set, the child finds the shape */
     if(id==='hunt'){const T=pick([['Right triangle',3],['Isosceles triangle',3],['Square',4],['Rectangle',4],['Rhombus',4],['Parallelogram',4],['Trapezoid',4],['Kite',4]].filter(t=>t[0]!==hunt));
       hunt=T[0];const n=T[1];poly=[...Array(n)].map((_,i)=>{const t=-Math.PI/2+i*2*Math.PI/n+.37;return[Math.round(3.2*Math.cos(t)+rint(-1,1)),Math.round(-3.2*Math.sin(t)+rint(-1,1))]});
-      ui.hint(`Drag the corners to make a ${hunt.toLowerCase()}!`,5000,true);say(`Can you make a ${hunt.toLowerCase()}?`)}
+      ui.hint(`Drag the corners to make ${/^[aeiou]/i.test(hunt)?'an':'a'} ${hunt.toLowerCase()}!`,5000,true);say(`Can you make ${/^[aeiou]/i.test(hunt)?'an':'a'} ${hunt.toLowerCase()}?`)}
     if(id==='reg'){const n=poly.length,R=n===4?3*Math.SQRT2:3.5;poly=[...Array(n)].map((_,i)=>{const t=-Math.PI/2+i*2*Math.PI/n+(n===4?Math.PI/4:0);return[+(R*Math.cos(t)).toFixed(3),+(-R*Math.sin(t)).toFixed(3)]})}
     if(id==='unroll'){circ.roll=true;circ.unroll=0;noise(1.2,300,.5,.08)}
     if(id==='snap'){const S=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];const d=((unit.t*180/Math.PI)%360+360)%360;const nx=S.find(v=>v>d+.5)??0;unit.t=nx*Math.PI/180}panelHTML()});
   const sqrtStr=v=>{const r=Math.round(v);if(Math.abs(Math.sqrt(r)-Math.round(Math.sqrt(r)))<1e-9)return `<span class="num">${Math.round(Math.sqrt(r))}</span>`;return `√<span class="num">${r}</span> ≈ <span class="num">${fmt(Math.sqrt(v),2)}</span>`};
   const EX={0:['1','0'],30:['√3/2','1/2'],45:['√2/2','√2/2'],60:['1/2','√3/2'],90:['0','1'],120:['−1/2','√3/2'],135:['−√2/2','√2/2'],150:['−√3/2','1/2'],180:['−1','0'],210:['−√3/2','−1/2'],225:['−√2/2','−√2/2'],240:['−1/2','−√3/2'],270:['0','−1'],300:['1/2','−√3/2'],315:['√2/2','−√2/2'],330:['√3/2','−1/2']};
-  let hunt=null,areaQ=null;
+  let hunt=null,areaQ=null;const areaStars=learn.firsts('geo.area');
   /* ---------- 🎯 Quest: the main game. Rounds of five shape challenges that get harder as a child gets them right
      (learn.level for math.geometry, a staircase: up after three right, down after two misses). Every prompt and hint is a
      whole recorded sentence, so the voice reads it all. Levels: 0 count corners, 1-3 name shapes, 4 area of a rectangle,
@@ -74,12 +77,12 @@ init(stage,g){
   /* said when a shape takes a new name (only whole recorded sentences) */
   const SAYNAME={Square:'A square!',Rectangle:'A rectangle!',Rhombus:'A rhombus!',Parallelogram:'A parallelogram!',Trapezoid:'A trapezoid!',Kite:'A kite!',Quadrilateral:'Four corners!',
     'Equilateral triangle':'An equilateral triangle!','Isosceles triangle':'An isosceles triangle!','Scalene triangle':'A triangle!','Right triangle':'A right triangle!',
-    'Right isosceles triangle':'A right isosceles triangle!',Pentagon:'A pentagon!',Hexagon:'A hexagon!',Heptagon:'A heptagon!',Octagon:'An octagon!'};
+    'Right isosceles triangle':'A right isosceles triangle!','Flat corner':'One corner is flat. Bend it!',Pentagon:'A pentagon!',Hexagon:'A hexagon!',Heptagon:'A heptagon!',Octagon:'An octagon!'};
   const BOOK=['Square','Rectangle','Rhombus','Parallelogram','Trapezoid','Kite','Right triangle','Isosceles triangle','Pentagon','Hexagon'];
   const made=learn.firsts('geo.made'),roundsWon=learn.firsts('geo.round');
   const Q={lv:0,list:[],i:0,c:null,t0:0,helped:false,wins:0,done:false};
   const perimOf=pts=>pts.reduce((s,p,i)=>s+dist(p,pts[(i+1)%pts.length]),0);
-  function questOK(c,pts){if(!simple(pts))return false;const[k,t]=c,A=Math.abs(area(pts)),nm=namesOf(pts);
+  function questOK(c,pts){if(!simple(pts)||nameOf(pts)==='Flat corner')return false;const[k,t]=c,A=Math.abs(area(pts)),nm=namesOf(pts);
     if(k==='corners')return pts.length===t;if(k==='name')return nm.includes(t);
     if(k==='area')return nm.includes('Rectangle')&&Math.abs(A-t)<1e-9;if(k==='perim')return nm.includes('Rectangle')&&Math.abs(perimOf(pts)-t)<1e-9;
     if(k==='tri')return pts.length===3&&Math.abs(A-t)<1e-9;return false}
@@ -88,8 +91,9 @@ init(stage,g){
     for(let t=0;t<60;t++){const pts=[...Array(n)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n+.3+Math.random()*.4;return[Math.round(3*Math.cos(a)+rint(-1,1)),Math.round(-3*Math.sin(a)+rint(-1,1))]});
       if(simple(pts)&&!questOK(c,pts)&&Math.abs(area(pts))>2)return pts}
     return n===3?[[-3,-2],[2,-1],[0,3]]:[[-3,-2],[2,-3],[3,2],[-1,3]]}
-  function questRound(){Q.lv=learn.level('math.geometry',QL.length-1);Q.list=shuffle(QL[Q.lv].slice()).concat(shuffle(QL[Q.lv].slice())).slice(0,5);Q.i=0;Q.wins=0;questNext(true)}
-  function questNext(first){Q.c=Q.list[Q.i];Q.done=false;Q.helped=false;Q.t0=performance.now();poly=jumble(Q.c);lastName=null;
+  function questRound(){const was=Q.lv,had=!!Q.list.length;Q.lv=learn.level('math.geometry',QL.length-1);
+    if(had&&Q.lv>was){g.later(()=>{floaty(stage,innerWidth/2,innerHeight*.3,'⬆️ Level up!');fanfare();say('Level up! New shapes to make.')},300)}Q.list=shuffle(QL[Q.lv].slice()).concat(shuffle(QL[Q.lv].slice())).slice(0,5);Q.i=0;Q.wins=0;questNext(true)}
+  function questNext(first){for(const f of fm.values())f.data.i=null;Q.c=Q.list[Q.i];Q.done=false;Q.helped=false;Q.t0=performance.now();poly=jumble(Q.c);lastName=null;
     if(mode==='quest'){extraUI();panelHTML();ui.hint(Q.c[2],5000,true);g.later(()=>{if(mode==='quest'&&Q.c&&!Q.done)say(Q.c[2])},first?600:200)}}
   function questCheck(){if(mode!=='quest'||!Q.c||Q.done||!questOK(Q.c,poly))return;Q.done=true;const ok=!Q.helped;learn.tried('geo','math.geometry',ok,Q.c[1]);if(ok)Q.wins++;
     const nm=nameOf(poly);if(BOOK.includes(nm)&&!made.has(nm)){made.add(nm);g.later(()=>floaty(stage,innerWidth/2,innerHeight*.35,`📗 ${nm}`),500);if(BOOK.every(b=>made.has(b)))rewards.discover('geo.book','📗','Made every shape in the shape book.')}
@@ -97,13 +101,14 @@ init(stage,g){
     g.later(()=>say(pick(['You did it!','Yes! That is it!','Great shape!'])),250);
     g.later(()=>{if(mode!=='quest')return;Q.i++;if(Q.i<Q.list.length){questNext();return}
       /* end of a round: a star the first time each level's round is finished, a party every time */
-      const key='lv'+Q.lv,first=!roundsWon.has(key);roundsWon.add(key);win(stage,null,null,Q.wins>=4?'Shape master!':'Round done!',true,{star:first});
+      const key='lv'+Q.lv,good=Q.wins>=3,first=good&&!roundsWon.has(key);if(good)roundsWon.add(key);
+      if(good)win(stage,null,null,Q.wins>=5?'Shape master!':'Round done!',true,{star:first});else{chime(4);say('Round done! Let us try some more.')}
       rewards.discover('geo.quest','🎯','Finished a shape quest.');g.later(()=>{if(mode==='quest')questRound()},2600)},1500)}
-  function questHelp(){if(!Q.c)return;Q.helped=true;const h=QHINT[Q.c[0]==='name'?Q.c[1]:Q.c[0]];if(h){ui.hint(h,6000,true);say(h)}}
+  function questHelp(){if(!Q.c)return;Q.helped=true;panelHTML();const h=QHINT[Q.c[0]==='name'?Q.c[1]:Q.c[0]];if(h){ui.hint(h,6000,true);say(h)}}
   function questSkip(){if(!Q.c||Q.done)return;learn.tried('geo','math.geometry',false,'skip '+Q.c[1]);Q.i++;if(Q.i<Q.list.length)questNext();else questRound()}
   /* the shape's name is said when it changes and holds still a moment */
   let lastName=null,nameT=0;
-  function sayName(){if(mode!=='quest'&&mode!=='poly')return;const nm=simple(poly)?nameOf(poly):null;if(!nm||nm===lastName)return;const my=++nameT;
+  function sayName(){if(mode!=='quest'&&mode!=='poly')return;if(mode==='quest'&&performance.now()-Q.t0<3500)return;const nm=simple(poly)?nameOf(poly):null;if(!nm||nm===lastName)return;const my=++nameT;
     g.later(()=>{if(my!==nameT||mode==='quest'&&Q.done)return;const now=simple(poly)?nameOf(poly):null;if(now!==nm)return;lastName=nm;if(SAYNAME[nm])say(SAYNAME[nm])},650)}
   /* 🔢 Guess the area: count the squares inside (two half squares make one), pick a number, then see */
   function askArea(){stage.querySelector('.geo-guess')?.remove();if(!simple(poly)){ui.hint('Untangle the shape first!');return}
@@ -112,13 +117,13 @@ init(stage,g){
     el.innerHTML=`<b>How many squares inside?</b><div>${opts.map(v=>`<button data-av="${v}">${fmt(v,1)}</button>`).join('')}</div>`;ui.area.appendChild(el);panelHTML();
     el.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b||!areaQ)return;const v=+b.dataset.av,right=Math.abs(v-areaQ.A)<1e-9;learn.tried('geo','math.measure',right);
       el.innerHTML=right?`<b>✅ ${fmt(areaQ.A,1)} squares!</b>`:`<b>It's ${fmt(areaQ.A,1)} squares.</b><span>Count the whole squares, then put the half squares together.</span>`;
-      if(right){win(stage,null,null,'Good counting!',true);rewards.discover('geo.area','🔢','Area is how many squares fit inside.')}else chime(2);areaQ=null;panelHTML();g.later(()=>el.isConnected&&el.remove(),3500)})}
+      if(right){const ak=String(areaQ.A),first=!areaStars.has(ak);areaStars.add(ak);win(stage,null,null,'Good counting!',first,{star:first});rewards.discover('geo.area','🔢','Area is how many squares fit inside.')}else chime(2);areaQ=null;panelHTML();g.later(()=>el.isConnected&&el.remove(),3500)})}
   function panelHTML(){const pn=panel.querySelector('#pn');
     if(mode==='quest'){questCheck();sayName();const ok=simple(poly),nm=ok?nameOf(poly):'Tangled shape!',c=Q.c||['corners',3,''];
       const bookHTML=BOOK.map(b=>`<span class="geo-bk ${made.has(b)?'on':''}" title="${b}">${made.has(b)?'✅':'⬜'} ${b}</span>`).join('');
       pn.innerHTML=`<div class="fx big hot"><span class="tag">🎯 ${Q.i+1} of ${Q.list.length||5}</span><div class="row"><b>${c[2]}</b></div></div>
        <div class="fx"><span class="tag">This shape is a</span><div class="row"><b>${nm}</b></div>${ok&&ALSO[nm]?`<div class="row note">It is also a ${ALSO[nm].map(x=>x.toLowerCase()).join(', ')}.</div>`:''}
-         ${c[0]==='area'||c[0]==='tri'?`<div class="row">Squares inside: <span class="num" style="color:${GRN}">${fmt(Math.abs(area(poly)),1)}</span></div>`:''}${c[0]==='perim'?`<div class="row">All the way around: <span class="num" style="color:${ORG}">${fmt(perimOf(poly),1)}</span></div>`:''}${c[0]==='corners'?`<div class="row">Corners: <span class="num" style="color:${PUR}">${poly.length}</span></div>`:''}</div>
+         ${Q.helped&&(c[0]==='area'||c[0]==='tri')?`<div class="row">Squares inside: <span class="num" style="color:${GRN}">${fmt(Math.abs(area(poly)),1)}</span></div>`:''}${Q.helped&&c[0]==='perim'?`<div class="row">All the way around: <span class="num" style="color:${ORG}">${fmt(perimOf(poly),1)}</span></div>`:''}${c[0]==='corners'?`<div class="row">Corners: <span class="num" style="color:${PUR}">${poly.length}</span></div>`:''}</div>
        <div class="fx"><span class="tag">📗 Shape book</span><div class="row geo-book">${bookHTML}</div></div>`;return}if(areaQ&&(mode!=='poly'||JSON.stringify(poly)!==areaQ.key)){areaQ=null;stage.querySelector('.geo-guess')?.remove()}
     if(mode==='poly'&&hunt&&simple(poly)&&namesOf(poly).includes(hunt)){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
     if(mode==='poly'){const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
@@ -157,13 +162,14 @@ init(stage,g){
       if(dragI==null&&(mode==='poly'||mode==='quest')){const tf=twoFinger(fm);if(tf&&!tf.start&&[...fm.values()].every(o=>o.data.i==null)){/* twist the whole shape around its middle */
         const cx=poly.reduce((s,p)=>s+p[0],0)/poly.length,cy=poly.reduce((s,p)=>s+p[1],0)/poly.length,c=Math.cos(-tf.rot),sn=Math.sin(-tf.rot);
         poly=poly.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*sn,cy+(x-cx)*sn+(y-cy)*c]);if(frame%3===0)panelHTML();return}}
-      if(dragI==null)return;const wx=P.IX(f.x),wy=P.IY(f.y);
+      if(dragI==null)return;if((mode==='poly'||mode==='quest')&&!poly[dragI]){f.data.i=null;return}const wx=P.IX(f.x),wy=P.IY(f.y);
       if(mode==='poly'||mode==='quest'){const nx=Math.round(wx*2)/2,ny=Math.round(wy*2)/2;const p=poly[dragI];if(p[0]!==nx||p[1]!==ny){p[0]=nx;p[1]=ny;tone(400+ny*20,.03,'sine',.04);panelHTML()}}
       if(mode==='pyth'){const o=tri.o||[-tri.a/2,-tri.b/2];if(dragI==='a'){const v=clamp(Math.round(wx-o[0]),1,10);if(v!==tri.a){tri.a=v;checkTrip()}}else{const v=clamp(Math.round(wy-o[1]),1,8);if(v!==tri.b){tri.b=v;checkTrip()}}}
       if(mode==='circ'){const r=clamp(Math.round(Math.hypot(wx-2*Math.PI*circ.r*circ.unroll,wy)*2)/2,.5,5);if(r!==circ.r){circ.r=r;circ.roll=false;circ.unroll=0;panelHTML();tone(300+r*60,.04,'sine',.05)}}
       if(mode==='unit'){let t=Math.atan2(wy,wx);const prev=unit.t%(2*Math.PI);let d=t-prev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;unit.t+=d;
         const deg=((unit.t*180/Math.PI)%360+360)%360;for(const sp of [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360])if(Math.abs(deg-sp)<2.2){unit.t+=(sp-deg)*Math.PI/180;break}panelHTML()}},
-    up(){if(mode==='poly'||mode==='quest')panelHTML();if(!fm.size)tri.o=null},
+    up(){if((mode==='poly'||mode==='quest')&&!fm.size&&poly.some(p=>p.some(v=>Math.abs(v*2-Math.round(v*2))>1e-9))){const snap=poly.map(p=>p.map(v=>Math.round(v*2)/2));if(simple(snap))poly=snap}
+      if(mode==='poly'||mode==='quest')panelHTML();if(!fm.size)tri.o=null},
     wheel(w){if(mode==='unit'){unit.t-=w.dy*Math.PI/36;panelHTML()}if(mode==='circ'){circ.r=clamp(circ.r-w.dy*.5,.5,5);circ.roll=false;circ.unroll=0;panelHTML()}}});
   function checkTrip(){panelHTML();const{a,b}=tri,c=Math.sqrt(a*a+b*b);tone(300+(a+b)*30,.05,'sine',.05);
     if(Math.abs(c-Math.round(c))<1e-9){const k=[a,b].sort((x,y)=>x-y).join('-');if(!found.has(k)){found.add(k);const r=cv.getBoundingClientRect();win(stage,r.left+P.X(0),r.top+P.Y(0),`${a}² + ${b}² = ${Math.round(c)}²`);
@@ -191,8 +197,8 @@ init(stage,g){
         if(Math.abs(an[i]-90)<.5){ctx.strokeStyle=PUR;ctx.lineWidth=2.5;const s=14;ctx.beginPath();ctx.moveTo(x+ua[0]/la*s,y-ua[1]/la*s);ctx.lineTo(x+ua[0]/la*s+ub[0]/lb*s,y-ua[1]/la*s-ub[1]/lb*s);ctx.lineTo(x+ub[0]/lb*s,y-ub[1]/lb*s);ctx.stroke()}
         if(showAng)label(Math.round(an[i])+'°',x+bis[0]/bl*34*inside,y-bis[1]/bl*34*inside,PUR,14);handle(x,y,'#FFC83D',mode==='quest'?15:11)});
       /* quest: the shape's name in big letters, and five dots for the round */
-      if(mode==='quest'&&Q.c){label(ok?nameOf(poly):'Tangled!',W/2,26,ok?GRN:RED,22);
-        for(let k=0;k<Q.list.length;k++){ctx.fillStyle=k<Q.i||(k===Q.i&&Q.done)?'#FFC83D':'rgba(29,24,66,.15)';ctx.strokeStyle='#1D1842';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W-20-(Q.list.length-1-k)*22,24,8,0,7);ctx.fill();ctx.stroke()}}}
+      if(mode==='quest'&&Q.c){label(Q.c[2],W/2,24,'#1D1842',clamp(W/34,14,20));label(ok?nameOf(poly):'Tangled!',W/2,54,ok?GRN:RED,18);
+        for(let k=0;k<Q.list.length;k++){ctx.fillStyle=k<Q.i||(k===Q.i&&Q.done)?'#FFC83D':'rgba(29,24,66,.15)';ctx.strokeStyle='#1D1842';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W-20-(Q.list.length-1-k)*22,H-18,8,0,7);ctx.fill();ctx.stroke()}}}
     if(mode==='pyth'){const{a,b}=tri;if(!fm.size||view.pyth==null)view.pyth=Math.max(a+b,8);const R=view.pyth;P=plane(ctx,W,H,[-R*.95,R*.95],[-R*.75,R*.75],{pad:8});const o=tri.o||[-a/2,-b/2],A=[o[0]+a,o[1]],Bp=[o[0],o[1]+b];
       const sq=(p,q,col,lab)=>{const dx=q[0]-p[0],dy=q[1]-p[1];const pts=[p,q,[q[0]+dy,q[1]-dx],[p[0]+dy,p[1]-dx]];poly2(pts,col+'33',col,3);
         const L=Math.round(Math.hypot(dx,dy)*1000)/1000;ctx.save();poly2(pts,null,null);ctx.clip();ctx.strokeStyle=col+'55';ctx.lineWidth=1;

@@ -33,6 +33,7 @@ One cannon: any finger aims it, the last one to let go fires. It's a take-turns 
 - A fast ball could pass through the wall on a slow frame: fixed (4 ms collision checks).
 - Dec 26 2026 (critic panel fixes): Every target can be reached with the strongest shot on any planet (walls lowered to match). Distance labels rounded.
 - Dec 26 2026 (found by the jsdom smoke test): Dragging before the first frame drew crashed (no view yet). Fixed.
+- Dec 26 2026 (Node logic test): switching planet kept the old planet's target, so Mars's far balloon couldn't be reached on Jupiter; a new planet now re-makes the level's target.
 
 ## Not done / known gaps
 - No air resistance (by design: the formulas shown are the no-drag ones).

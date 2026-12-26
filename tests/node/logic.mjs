@@ -97,6 +97,14 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
   const names = [['Square', [[-2, -2], [2, -2], [2, 2], [-2, 2]]], ['Rectangle', [[-3, -1], [3, -1], [3, 2], [-3, 2]]], ['Rhombus', [[0, 3], [2, 0], [0, -3], [-2, 0]]],
     ['Trapezoid', [[-3, -2], [3, -2], [1, 2], [-1, 2]]], ['Kite', [[0, 3], [2, 1], [0, -4], [-2, 1]]], ['Scalene triangle', [[-3, -2], [4, -1], [0, 3]]], ['Pentagon', SOL.corners(5)]];
   for (const [n, pts] of names) check('geo', d.nameOf(pts) === n, `${JSON.stringify(pts)} is a ${n}, game says ${d.nameOf(pts)}`);
+  check('geo', d.nameOf([[-2, -2], [0, -2], [2, -2], [2, 2], [-2, 2]]) === 'Flat corner', 'a dot on a straight side is not a pentagon');
+  // ➕ Corner always makes a real corner (from a square, a rectangle and a triangle)
+  d.setMode('poly');
+  for (const start of [[[-2, -2], [2, -2], [2, 2], [-2, 2]], [[-3, -1], [3, -1], [3, 2], [-3, 2]], [[-2, -2], [3, -2], [-2, 2]]]) {
+    d.setPoly(start); doc.querySelector('#addc').click();
+    check('geo', d.poly.length === start.length + 1 && d.nameOf(d.poly) !== 'Flat corner', `➕ on ${JSON.stringify(start)} gave ${JSON.stringify(d.poly)} (${d.nameOf(d.poly)})`);
+  }
+  d.setMode('quest');
   // three right in a row: the next round is a level higher (staircase)
   const lv0 = d.Q.lv;
   for (let r = 0; r < 3; r++) { const c = d.Q.c, k = c[0]; d.setPoly(typeof SOL[k] === 'function' ? SOL[k](c[1]) : SOL[c[1]]); await new Promise(res => setTimeout(res, 1700)) }

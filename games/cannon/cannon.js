@@ -28,14 +28,16 @@ init(stage,g){
       if(v===0)target={x:rint(30,55),y:rint(6,16),r:2.2,kind:'castle',cliff:true};
       else if(v===1){const x0=rint(28,50);target={x:x0,x0,y:rint(8,18),r:2,kind:'balloon',drift:rint(4,8)}}
       else{target={x:rint(40,60),y:rint(5,12),r:2,kind:'balloon'};wall={x:target.x*rint(45,65)/100,h:target.y+rint(4,10)}}}
-    if(k>=9&&k%3===0){const pl=pick(PLANETS.slice(1));setPlanet(pl[0])}
+    if(k>=9&&k%3===0){const pl=pick(PLANETS.slice(1));setPlanet(pl[0],true)}
     /* every target must be hittable with the strongest shot (40 m/s) under this planet's gravity: the highest a ball can be
        at distance x is v²/2g − g·x²/2v²; move the target closer until it fits (heavy Jupiter used to make some levels impossible) */
     {const top=x=>1600/(2*grav)-grav*x*x/3200,need=()=>target.y+(target.kind==='castle'?target.r*.8:0)+1.5,far=()=>(target.x0??target.x)+(target.drift||0);
       for(let n=0;n<80&&top(far())<need();n++){if(target.x0!=null)target.x0=Math.max(12,target.x0-1);target.x=Math.max(12,target.x-1);if(wall)wall.x=Math.min(wall.x,target.x*.6);if(target.y>4&&n%3===2)target.y--}
       if(wall&&top(wall.x)<wall.h+2)wall.h=Math.max(3,Math.floor(top(wall.x)-3))}
     stage.querySelector('#lv').textContent=`Level ${lvl+1}`;info()}
-  function setPlanet(k){gi=PLANETS.findIndex(p=>p[0]===k);grav=PLANETS[gi][2];stage.querySelector('#plm').innerHTML=`${PLANETS[gi][1]} <span class="caret">▾</span>`;info()}
+  function setPlanet(k,inLevel){gi=PLANETS.findIndex(p=>p[0]===k);grav=PLANETS[gi][2];stage.querySelector('#plm').innerHTML=`${PLANETS[gi][1]} <span class="caret">▾</span>`;
+    /* a new planet re-makes this level's target for its gravity: Mars's far balloon can't be reached on Jupiter */
+    if(target&&!shot&&!inLevel)newLevel();info()}
   stage.querySelector('#plm').addEventListener('click',e=>popMenu(e.currentTarget,`<div class="popgrid">${PLANETS.map((p,i)=>`<button class="popitem ${i===gi?'on':''}" data-pl="${p[0]}"><span class="pe">${p[1].split(' ')[0]}</span>${p[1].split(' ')[1]}<small>g = ${p[2]}</small></button>`).join('')}</div>`,b=>{setPlanet(b.dataset.pl);tone(500,.08,'triangle')}));
   function syncSl(){}
   function fire(){learn.played('cannon','think.predict');if(shot&&!shot.done)return;shot={t:0,x:0,y:0,done:false,th,v,pts:[]};noise(.6,200,.5,.5,0,60,'lowpass');tone(90,.4,'sine',.4,0,40)}
