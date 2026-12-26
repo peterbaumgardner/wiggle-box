@@ -1,11 +1,18 @@
 # Shape Lab (`geo`)
 
-**What it is:** geometry you can stretch: polygons with live area, perimeter and angles; Pythagoras; circles and π; the
-unit circle with exact trig values.
-**Home tile:** Math Lab · ages 7+ · "Stretch shapes. Watch area, angles and π come alive."
+**What it is:** a shape quest first (make the shape the game asks for, with the voice reading every prompt), then a free
+polygon board, circles and π, and for older children Pythagoras and the unit circle.
+**Home tile:** Math Lab · ages 5+ · "Make the shape the game asks for. Corners, sides, area."
 
 ## How it plays
-- **Polygon:** drag corners; the shape is named (triangle, square, pentagon...); "Make it perfect" makes it regular
+- **🎯 Quest (opens here):** rounds of five challenges. Levels follow `learn.level('math.geometry')` (up after three right,
+  down after two misses): 0 count corners (big ➕ ➖ buttons), 1-3 name shapes (square, rectangle, right and isosceles
+  triangles, kite, rhombus, parallelogram, trapezoid), 4 rectangle area, 5 rectangle perimeter, 6 triangle area. Every
+  prompt and hint is a whole recorded sentence; the shape's name is said when it changes. 💡 Help reads a hint (that
+  answer then counts as a miss), ↷ Next skips (a miss). Sides of the same length get tick marks; angles show from level 3,
+  side lengths only for perimeter. A round ends in a party; its star comes the first time each level's round is finished
+  (`learn.firsts('geo.round')`). The 📗 shape book fills as new shapes are made (kept between visits).
+- **⬟ Free:** drag corners; the shape is named (triangle, square, pentagon...); "Make it perfect" makes it regular
   (3-8 corners); two fingers on empty space twist the whole shape.
 - **Pythagoras:** drag the two legs; the squares on the sides add up (finds 3-4-5, 6-8-10).
 - **Circle:** drag the radius; C = 2πr and A = πr²; unroll the circle to measure the circumference.
@@ -17,6 +24,11 @@ unit circle with exact trig values.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
 
 ## Done (covered by tests, `13-math-lab` › 16 Shape Lab)
+- **Dec 26 (Node test `tests/node/logic.mjs`):** every quest challenge has an answer on the half-unit grid, a fresh jumble
+  never already answers it, names follow school geometry, and three right answers move the quest up a level. The
+  Playwright tests open Free and the 🎓 button before the older modes.
+- **Dec 26:** guests and children under 9 see Pythagoras and the unit circle only after tapping 🎓; named children under 8
+  don't see the angle-sum card in Free. Corners catch a finger within 30 px and the nearest corner wins.
 - **Dec 25 (not yet in the test suite):** 🔢 Guess the area (Polygon): three answers for how many squares fit inside (the area in the panel hides as ?); right is a party and a sticker, wrong shows the area with a tip about half squares; moving a corner cancels the question (`math.measure`).
 - **Dec 25 (not yet in the test suite):** 🎯 Shape hunt (Polygon): a target (right or isosceles triangle, square, rectangle, rhombus, parallelogram, trapezoid, kite) and a jumbled shape with the right number of corners; drag the corners until the name matches for a fanfare and a sticker (`math.geometry`).
 - Every drag of a shape feeds the pet. (Dec 2026, not yet in the test suite.)
@@ -34,6 +46,8 @@ Each finger drags its own corner in polygon mode (per-finger handle), so two chi
 
 ## Not done / known gaps
 - No 3-D shapes, no transformations (reflect/translate) mode.
+- Circle, Pythagoras and the unit circle are still explore-only boards (no challenges of their own).
+- Two children share one quest shape (each can drag a corner; the prompt is shared).
 
 ## Keep it this way
 - Keep re-zooming only after the finger lifts.
@@ -59,4 +73,4 @@ Upgrades, most learning first:
 - Which shape has the most corners you can think of?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

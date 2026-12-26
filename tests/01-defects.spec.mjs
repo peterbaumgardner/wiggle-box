@@ -137,7 +137,7 @@ test.describe('robo code', () => {
 
 test.describe('shape lab', () => {
   test('D13 "Make it perfect" on a triangle is named an equilateral triangle', async ({ page }) => {
-    await home(page); await openGame(page, 'geo');
+    await home(page); await openGame(page, 'geo'); await page.locator('[data-m="poly"]').click();   // Shape Lab opens on the Quest
     await page.locator('#subc').click();
     await page.locator('#reg').click();
     await expect(page.locator('#pn')).toContainText('Equilateral triangle');

@@ -77,9 +77,36 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
   }
 }
 
+/* Shape Lab quest: every challenge has a shape on the half-unit grid that answers it, a fresh jumble never already
+   answers it, the names follow school geometry, and getting three right in a row moves the quest up a level */
+{
+  const d = await open('geo');
+  const SOL = {
+    corners: n => [[-3, -2], [3, -2], [3, 2], [0, 4], [-3, 2], [-4, 0]].slice(0, n),
+    Square: [[-2, -2], [2, -2], [2, 2], [-2, 2]], Rectangle: [[-3, -1], [3, -1], [3, 2], [-3, 2]], 'Right triangle': [[-2, -2], [3, -2], [-2, 2]],
+    'Isosceles triangle': [[-3, -2], [3, -2], [0, 3]], Kite: [[0, 3], [2, 1], [0, -4], [-2, 1]], Rhombus: [[0, 3], [2, 0], [0, -3], [-2, 0]],
+    Parallelogram: [[-3, -2], [2, -2], [3, 2], [-2, 2]], Trapezoid: [[-3, -2], [3, -2], [1, 2], [-1, 2]], 'Right isosceles triangle': [[-2, -2], [2, -2], [-2, 2]],
+    area: n => { const w = [1, 2, 3, 4, 5, 6].find(w => n % w === 0 && n / w <= 6 && w >= n / w) || n; return [[0, 0], [w, 0], [w, n / w], [0, n / w]] },
+    perim: n => [[0, 0], [n / 2 - 1, 0], [n / 2 - 1, 1], [0, 1]], tri: n => [[0, 0], [4, 0], [0, n / 2]],
+  };
+  for (const [lv, list] of d.QL.entries()) for (const c of list) {
+    const k = c[0], pts = typeof SOL[k] === 'function' ? SOL[k](c[1]) : SOL[c[1]];
+    check('geo', pts && d.questOK(c, pts), `level ${lv}: no answer passes "${c[2]}"`);
+    for (let t = 0; t < 20; t++) { const j = d.jumble(c); check('geo', !d.questOK(c, j), `level ${lv}: a jumble already answers "${c[2]}"`) }
+  }
+  const names = [['Square', [[-2, -2], [2, -2], [2, 2], [-2, 2]]], ['Rectangle', [[-3, -1], [3, -1], [3, 2], [-3, 2]]], ['Rhombus', [[0, 3], [2, 0], [0, -3], [-2, 0]]],
+    ['Trapezoid', [[-3, -2], [3, -2], [1, 2], [-1, 2]]], ['Kite', [[0, 3], [2, 1], [0, -4], [-2, 1]]], ['Scalene triangle', [[-3, -2], [4, -1], [0, 3]]], ['Pentagon', SOL.corners(5)]];
+  for (const [n, pts] of names) check('geo', d.nameOf(pts) === n, `${JSON.stringify(pts)} is a ${n}, game says ${d.nameOf(pts)}`);
+  // three right in a row: the next round is a level higher (staircase)
+  const lv0 = d.Q.lv;
+  for (let r = 0; r < 3; r++) { const c = d.Q.c, k = c[0]; d.setPoly(typeof SOL[k] === 'function' ? SOL[k](c[1]) : SOL[c[1]]); await new Promise(res => setTimeout(res, 1700)) }
+  d.questRound();
+  check('geo', d.Q.lv === lv0 + 1, `three right answers should move the quest from level ${lv0} to ${lv0 + 1}, it is ${d.Q.lv}`);
+}
+
 doc.querySelector('#back').click();
 const errs = errors.filter(e => !/offline in node test/.test(e));
 for (const e of errs) fails.push('error: ' + e.slice(0, 300));
 if (fails.length) { console.error(`✗ ${fails.length} problem(s):\n  ` + fails.slice(0, 40).join('\n  ')); process.exit(1) }
-console.log('✓ game rules hold: Balance 40 levels, Potion 40, Cannon 4 planets × 30, Robo 30, Forge 40 (jsdom, no real browser)');
+console.log('✓ game rules hold: Balance 40 levels, Potion 40, Cannon 4 planets × 30, Robo 30, Forge 40, Shape Lab quests (jsdom, no real browser)');
 win.close(); process.exit(0);

@@ -134,7 +134,7 @@ test.describe('Dec 25 second wave', () => {
     await page.locator('[data-cm="coin"]').click();
     await page.locator('#secret').click();
     await expect(page.locator('#ex [data-fair="1"]')).toBeVisible();
-    await goBack(page); await openGame(page, 'geo');
+    await goBack(page); await openGame(page, 'geo'); await page.locator('[data-m="poly"]').click();   // Shape Lab opens on the Quest
     await page.locator('#garea').click();
     await expect(page.locator('.geo-guess button')).toHaveCount(3);
   });

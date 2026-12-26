@@ -5,3 +5,9 @@
 .geo-guess button{min-width:64px;min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--sun);font-weight:900;font-size:clamp(18px,2.6vw,24px);box-shadow:0 3px 0 var(--ink)}
 @keyframes geoIn{from{transform:translate(-50%,16px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.geo-guess{animation:none}}
+/* Quest: big corner buttons, the shape book */
+.geo-big{min-width:64px;min-height:56px;font-size:28px;border-radius:16px}
+.geo-book{display:flex;flex-wrap:wrap;gap:6px}
+.geo-bk{font-size:13px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(29,24,66,.06);color:rgba(29,24,66,.55)}
+.geo-bk.on{background:#E3F8EE;color:#1D1842}
+.geo-more{min-width:48px}

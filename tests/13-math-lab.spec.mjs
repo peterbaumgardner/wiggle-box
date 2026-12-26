@@ -170,7 +170,7 @@ test.describe('16 Shape Lab', () => {
   ];
   test('dragging corners: names, area, perimeter and the angle sum match independent geometry', async ({ page }) => {
     test.setTimeout(480_000);
-    await home(page); await openGame(page, 'geo');
+    await home(page); await openGame(page, 'geo'); await page.locator('[data-m="poly"]').click();   // Shape Lab opens on the Quest
     for (const [name, pts] of SHAPES) {
       await setPoly(page, pts);
       const pn = page.locator('#pn');
@@ -187,7 +187,7 @@ test.describe('16 Shape Lab', () => {
   });
 
   test('"Make it perfect" gives regular polygons for 3 to 8 corners', async ({ page }) => {
-    await home(page); await openGame(page, 'geo');
+    await home(page); await openGame(page, 'geo'); await page.locator('[data-m="poly"]').click();   // Shape Lab opens on the Quest
     for (let n = 3; n <= 8; n++) {
       const cur = await dbg(page, 'geo', d => d.poly.length);
       for (let k = cur; k < n; k++) await page.locator('#addc').click();
@@ -203,7 +203,8 @@ test.describe('16 Shape Lab', () => {
   });
 
   test('Pythagoras: dragging the legs finds 3-4-5 and 6-8-10; the squares add up', async ({ page }) => {
-    await home(page); await openGame(page, 'geo');
+    await home(page); await openGame(page, 'geo'); await page.locator('[data-m="poly"]').click();   // Shape Lab opens on the Quest
+    await page.locator('#geomore').click();   // older-kid modes wait behind 🎓 for guests
     await page.locator('[data-m="pyth"]').click();
     const box = await canvasBox(page);
     const drag = async (which, val) => {
@@ -232,7 +233,7 @@ test.describe('16 Shape Lab', () => {
   });
 
   test('circle: C = 2πr and A = πr² for every radius; unrolling measures the circumference', async ({ page }) => {
-    await home(page); await openGame(page, 'geo');
+    await home(page); await openGame(page, 'geo'); await page.locator('[data-m="poly"]').click();   // Shape Lab opens on the Quest
     await page.locator('[data-m="circ"]').click();
     for (const r of [1, 2.5, 4, 5]) {
       await dbg(page, 'geo', (d, G, W, r) => { d.circ.r = r; d.circ.roll = false; d.circ.unroll = 0; d.panelHTML(); return 1; }, r);
@@ -254,7 +255,8 @@ test.describe('16 Shape Lab', () => {
   });
 
   test('unit circle: cos, sin and tan at every special angle, with exact forms', async ({ page }) => {
-    await home(page); await openGame(page, 'geo');
+    await home(page); await openGame(page, 'geo'); await page.locator('[data-m="poly"]').click();   // Shape Lab opens on the Quest
+    await page.locator('#geomore').click();
     await page.locator('[data-m="unit"]').click();
     const EX = { 0: ['1', '0'], 30: ['√3/2', '1/2'], 45: ['√2/2', '√2/2'], 60: ['1/2', '√3/2'], 90: ['0', '1'], 120: ['−1/2', '√3/2'], 135: ['−√2/2', '√2/2'], 150: ['−√3/2', '1/2'], 180: ['−1', '0'], 210: ['−√3/2', '−1/2'], 225: ['−√2/2', '−√2/2'], 240: ['−1/2', '−√3/2'], 270: ['0', '−1'], 300: ['1/2', '−√3/2'], 315: ['√2/2', '−√2/2'], 330: ['√3/2', '−1/2'] };
     await dbg(page, 'geo', d => { d.unit.t = 0; d.panelHTML(); return 1; });
