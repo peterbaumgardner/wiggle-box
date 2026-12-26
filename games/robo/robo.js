@@ -42,7 +42,7 @@ init(stage,g){
     panel.querySelector('#fnwrap').hidden=!L.fn;render();ui.hint(L.tip,5000);
     panel.querySelector('#idea').innerHTML=L.sense?'A sensor lets a program decide: IF a wall is ahead, THEN turn. The same few blocks work on any path.':L.fn?'A function is a name for a group of steps. Write it once, use it many times.':L.loops?`A loop repeats steps. 🔁×6 ⬆️ is 2 blocks instead of 6!`:'A program is a list of steps the computer follows in order.'}
   /* stars: one for the first win on a level and one for the first perfect program, never again for re-running it */
-  const wonLv=new Set(),perfLv=new Set();
+  const wonLv=learn.firsts('robo.win'),perfLv=learn.firsts('robo.perfect');   /* kept between visits */
   const count=list=>list.reduce((s,b)=>s+1+(b.body?count(b.body):0),0);
   /* Turns the blocks into the list of moves the robot will make. It stops at MAXSTEPS (nine loops of nine inside each
      other used to build billions of moves and freeze the browser) and a ⭐ inside My move does nothing (it used to

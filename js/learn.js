@@ -95,6 +95,11 @@ const learn=(()=>{
      Children together get the lowest, so nobody skips levels they haven't seen. spot(game) reads, spot(game,n) records. */
   function spot(game,n){if(n==null){let m=Infinity;for(const a of act)m=Math.min(m,(a.d.spot||{})[game]||0);return m===Infinity?0:m}
     for(const a of act){const s=a.d.spot||(a.d.spot={});if(n>(s[game]||0)){s[game]=n;save(a.key)}}}
-  return{saw,played,tried,level,spot,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
+  /* things each child has done once, kept between visits (first solve of a level, first right guess of an experiment), so a
+     star for a first time is really once. Set-like: has(id) is true when every child playing has done it; add(id) marks it
+     for all of them. */
+  function firsts(name){const ids=a=>(a.d.firsts||(a.d.firsts={}))[name]||(a.d.firsts[name]=[]);
+    return{has:id=>act.every(a=>ids(a).includes(String(id))),add:id=>{for(const a of act){const l=ids(a);if(!l.includes(String(id))){l.push(String(id));if(l.length>400)l.shift();save(a.key)}}}}}
+  return{saw,played,tried,level,spot,firsts,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
     get settings(){return{...base.settings}},get data(){return act[0].d},get key(){return act[0].key}};
 })();

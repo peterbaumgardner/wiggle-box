@@ -8,7 +8,7 @@ init(stage,g){
   const {cv,panel,area}=ui;cv.hidden=true;area.insertAdjacentHTML('beforeend','<div class="pzl" id="pz"></div>');const pz=area.querySelector('#pz'),pn=panel.querySelector('#pn'),ex=stage.querySelector('#ex');
   const COL=['#FF4F5E','#FF8A2B','#FFC83D','#24C786','#18BFD6','#3E67F0','#9A5BFF','#FF7FC8'];
   /* ---------- Tower of Hanoi ---------- */
-  const H={n:3,pegs:[[],[],[]],held:null,moves:0,done:false,drop:-1,tip:null,best:false,stars:new Set()};   /* one star per tower size, plus one more for its fewest-moves solve */
+  const H={n:3,pegs:[[],[],[]],held:null,moves:0,done:false,drop:-1,tip:null,best:false,stars:learn.firsts('puzzles.tower')};   /* one star per tower size, plus one more for its fewest-moves solve */
   function hanoiNew(n=H.n){H.n=n;H.pegs=[[...Array(n)].map((_,i)=>n-i),[],[]];H.held=null;H.moves=0;H.done=false;H.drop=-1;H.tip=null;H.best=false;hanoi()}
   /* the best next move from any position: put the biggest disk that is not home on peg 2, clearing the smaller ones to the spare peg first */
   function hanoiNext(){const pos=[];H.pegs.forEach((p,i)=>p.forEach(d=>pos[d]=i));

@@ -538,7 +538,7 @@ function physicsLab(stage,g){
   const settle=b=>{Body.setStatic(b,true);return b};
   function rampPts(x0,y0,dy){const dx=Math.min(W*.6,dy*1.43);return[{x:x0,y:y0},{x:x0+dx,y:y0+dy}]}
   function onRamp(k,p,d){const a=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x),x=p[0].x+Math.cos(a)*u*1.6+Math.sin(a)*d,y=p[0].y+Math.sin(a)*u*1.6-Math.cos(a)*d;const b=addOne(k,x,y);Body.setAngle(b,a);return settle(b)}
-  const expStars=new Set();   /* a right guess earns a star once per experiment, not on every re-run */
+  const expStars=learn.firsts('physics.exp');   /* a right guess earns a star once per experiment, not on every re-run */
   var EXPS={
     exdrop:{icon:'⬇️',name:'Drop race',q:'🧱 ⚽ ⬇️ ❓',say:'Heavy brick, light ball. Which lands first? Make a guess, then press go.',ch:[['a','🧱'],['b','⚽'],['same','🤝']],
       build(){const y=H*.2;return{a:settle(addOne('brick',W*.36,y-u*.45)),b:settle(addOne('ball',W*.64,y-u*.62)),top:y}},

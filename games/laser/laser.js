@@ -85,7 +85,7 @@ init(stage,g){
     showEv();
     /* a crystal that just lit chimes and sparkles (once until it goes dark again) */
     for(const t of pieces.filter(p=>p.k==='target')){if(lit.has(t)&&!t.wasLit){t.wasLit=true;const r=cv.getBoundingClientRect();chime(pieces.filter(p=>p.k==='target'&&p.wasLit).length+2);burst(r.left+ox+(t.i+.5)*cs,r.top+oy+(t.j+.5)*cs,18,['#9AF7FF','#fff','#FF7FC8'],5,'star')}else if(!lit.has(t))t.wasLit=false}
-    if(mode==='puz'&&!done){const ts=pieces.filter(p=>p.k==='target');if(ts.length&&ts.every(t=>lit.has(t))){done=true;learn.tried('laser','think.plan',true,'level '+(li+1));const my=li;g.later(()=>{if(li!==my||mode!=='puz')return;learn.spot('laser',li+1);win(stage,null,null,'All crystals lit!',true);g.later(()=>{if(li===my&&done&&mode==='puz')load(li+1)},2500)},300)}}}
+    if(mode==='puz'&&!done){const ts=pieces.filter(p=>p.k==='target');if(ts.length&&ts.every(t=>lit.has(t))){done=true;learn.tried('laser','think.plan',true,'level '+(li+1));const my=li;g.later(()=>{if(li!==my||mode!=='puz')return;learn.spot('laser',li+1);const first=!laserWon.has(li);laserWon.add(li);win(stage,null,null,'All crystals lit!',true,{star:first});g.later(()=>{if(li===my&&done&&mode==='puz')load(li+1)},2500)},300)}}}
   function showEv(){const el=panel.querySelector('#ev'),p=sel;const ev=events.filter(e=>!p||e.p===p).slice(-1)[0];
     if(!ev){el.innerHTML=`<div class="fx hot"><span class="tag">Measure</span><div class="row">Tap a mirror or glass the laser touches to see its angles.</div></div>`;return}
     el.innerHTML=ev.type==='reflect'?`<div class="fx big hot"><span class="tag">This mirror</span><div class="row">${V('θ','#E8384F')}<sub>in</sub> = <span class="num" style="color:#E8384F">${fmt(ev.in,1)}°</span></div><div class="row">${V('θ','#2F6FE0')}<sub>out</sub> = <span class="num" style="color:#2F6FE0">${fmt(ev.out,1)}°</span></div><div class="row note">measured from the line straight out of the mirror</div></div>`
@@ -99,6 +99,7 @@ init(stage,g){
   const cellAt=(x,y)=>{const i=Math.floor((x-ox)/cs),j=Math.floor((y-oy)/cs);return(i<0||j<0||i>=COLS||j>=ROWS)?null:[i,j]};
   function takeBack(p){if(mode==='puz'&&inv[p.k]!=null&&!p.fixed){pieces=pieces.filter(q=>q!==p);inv[p.k]++;invUI();if(sel===p)sel=null;trace();tone(300,.08,'triangle');return true}
     if(mode==='free'&&p.k!=='laser'){pieces=pieces.filter(q=>q!==p);if(sel===p)sel=null;trace();return true}return false}
+  const laserWon=learn.firsts('laser.win');   /* a star the first time each puzzle is solved, kept between visits */
   const fm=fingers(cv,{down(f){const c=cellAt(f.x,f.y);
       /* second finger twists the selected piece */
       /* only a finger close to that piece twists it, so a second child tapping elsewhere doesn't turn the first child's mirror */

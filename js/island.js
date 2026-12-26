@@ -1,4 +1,4 @@
-/* The garden island: where loot gets spent. Each player has 24 squares of island (saved with their rewards, so it
+/* The garden island: where loot gets spent. Each player starts with 24 squares of island (a new row of 6 grows when it is nearly full, up to 60) (saved with their rewards, so it
    travels in the player file). Pick something from the bag, then tap a square:
    - plant (🌱 🌼): plants a seedling; 💧 water or 🧪 potion on it makes it grow (🌱 → 🌿 → 🌳 / 🌻), and every plant
      also grows one step on each new day the island is opened (a reason to come back, never a penalty).
@@ -15,10 +15,12 @@ const island=(()=>{
   const PLANT={seed:['🌱','🌿','🌳','🌳'],flower:['🌱','🌿','🌷','🌻']};
   const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
   function tiles(r){if(!Array.isArray(r.island))r.island=[];while(r.island.length<N)r.island.push(null);return r.island}
+  /* the island grows a new row of 6 squares when it is nearly full, up to 60 squares, so it never runs out of room */
+  function widen(r){const t=tiles(r);if(t.length<60&&t.filter(Boolean).length>=t.length-3){for(let i=0;i<COLS;i++)t.push(null);return true}return false}
   function grow(r){const d=day();let n=0;for(const t of tiles(r))if(t&&PLANT[t.k]){const days=Math.max(0,d-(t.d||d));if(days>0){const g=Math.min(3,t.n+days);n+=g-t.n;t.n=g}t.d=d}return n}
   function face(t){if(!t)return'';if(PLANT[t.k])return PLANT[t.k][Math.min(3,t.n)];if(BUILD[t.k])return t.n>=5?BUILD[t.k]:rewards.ITEMS[t.k][0];
     if(FRIEND[t.k])return FRIEND[t.k][t.n%FRIEND[t.k].length];return rewards.ITEMS[t.k]?rewards.ITEMS[t.k][0]:'❔'}
-  function open(kid){const r=players.rec(kid);tiles(r);const grew=grow(r);if(grew)players.touch(kid);let pick=null,said='';
+  function open(kid){const r=players.rec(kid);tiles(r);const grew=grow(r),wider=widen(r);if(grew||wider)players.touch(kid);let pick=null,said='';
     const el=document.createElement('div');el.className='book isl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',kid.name+"'s island");el.style.setProperty('--kc',kid.color);
     const lit=i=>r.island.some((t,j)=>t&&t.k in{battery:1,magnet:1,atom:1}&&Math.abs(j%COLS-i%COLS)<=1&&Math.abs((j/COLS|0)-(i/COLS|0))<=1);
     const draw=()=>{const inv=Object.entries(r.inv).filter(([k,n])=>rewards.ITEMS[k]&&n>0);
@@ -28,7 +30,7 @@ const island=(()=>{
         <div class="isl-bag">${inv.length?inv.map(([k,n])=>`<button class="isl-i${pick===k?' on':''}" data-k="${k}" aria-label="${rewards.ITEMS[k][1]}">${rewards.ITEMS[k][0]}<b>${n}</b></button>`).join(''):'<span class="book-empty">🎒 …</span>'}</div></div>`;
       const pk=el.querySelector('.isl-i.on');if(pk)pk.focus({preventScroll:true})};
     draw();document.body.appendChild(el);
-    if(grew)setTimeout(()=>learn.say('Your plants grew while you were away!'),400);
+    if(grew)setTimeout(()=>learn.say('Your plants grew while you were away!'),400);else if(wider)setTimeout(()=>learn.say('Your island grew bigger! More room to build.'),400);
     const close=()=>{el.remove();document.dispatchEvent(new CustomEvent('wb-players'))};
     const spend=k=>{r.inv[k]--;if(r.inv[k]<=0){delete r.inv[k];pick=null}};
     el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

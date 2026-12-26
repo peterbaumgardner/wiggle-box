@@ -10,7 +10,7 @@
    reward is a picture first, so a child who can't read yet still gets it. With no players (guest) nothing here runs. */
 const rewards=(()=>{
   /* ---------- the pet ---------- */
-  const STAGES=[30,120,350];                     /* xp to grow: baby, child, big, grand */
+  const STAGES=[30,120,350,1200,3000];           /* xp to grow: baby, child, big, grand, winged, shining (keeps growing for months) */
   const stageOf=r=>!r.pet.born?0:1+STAGES.filter(x=>r.xp>=x).length;
   const HATS=[['bow','🎀',2],['cap','🧢',4],['flower','🌸',6],['party','🥳',8],['tophat','🎩',10],['crown','👑',14],['star','🌟',18],['grad','🎓',24]];
   const COLOURS=[['#FF8A2B',0],['#3E67F0',0],['#24C786',10],['#9A5BFF',25],['#FF4F7B',50],['#18BFD6',80],['#FFC83D',120],['#8B5A2B',200]];
@@ -31,7 +31,7 @@ const rewards=(()=>{
     const eyes=sleep?`<path d="M34 58 q6 5 12 0 M54 58 q6 5 12 0" stroke="#1D1842" stroke-width="4" fill="none" stroke-linecap="round"/>`
       :`<circle cx="40" cy="57" r="8" fill="#fff"/><circle cx="60" cy="57" r="8" fill="#fff"/><circle cx="41" cy="58" r="4.5" fill="#1D1842"/><circle cx="61" cy="58" r="4.5" fill="#1D1842"/><circle cx="43" cy="56" r="1.6" fill="#fff"/><circle cx="63" cy="56" r="1.6" fill="#fff"/>`;
     const hat=HATS.find(h=>h[0]===p.hat);
-    return`<svg viewBox="0 0 100 100" class="pet-svg" aria-hidden="true">${st>=4?'<text x="86" y="30" font-size="16">✨</text>':''}${ears}
+    return`<svg viewBox="0 0 100 100" class="pet-svg" aria-hidden="true">${st>=6?`<circle cx="50" cy="60" r="46" fill="none" stroke="#FFC83D" stroke-width="3" stroke-dasharray="4 6" opacity=".8"/>`:''}${st>=5?`<path d="M22 62 q-20 -18 -6 -34 q8 14 18 22 Z M78 62 q20 -18 6 -34 q-8 14 -18 22 Z" fill="#FFF8E8" stroke="#1D1842" stroke-width="3" stroke-linejoin="round"/>`:''}${st>=4?'<text x="86" y="30" font-size="16">✨</text>':''}${ears}
       ${st>=3?`<path d="M80 74 q16 -4 12 -18" stroke="#1D1842" stroke-width="4" fill="${c}"/>`:''}
       <ellipse cx="50" cy="64" rx="${26+st*2}" ry="${26+st}" fill="${c}" stroke="#1D1842" stroke-width="4"/>
       <ellipse cx="50" cy="74" rx="${13+st}" ry="9" fill="#fff" opacity=".45"/>${eyes}
@@ -187,7 +187,7 @@ const rewards=(()=>{
       el.innerHTML=`<div class="book-in">
         <div class="book-top"><button class="back book-x" aria-label="Back">←</button><span class="book-face">${kid.face}</span><b>${esc(kid.name)}</b><span class="book-stars">⭐ ${r.stars}</span><button class="book-c book-isl" aria-label="Island">🏝️</button></div>
         <div class="book-pet"><button class="book-petbtn" aria-label="Tickle the pet">${petSVG(kid,r)}</button>
-          <div class="book-grow" aria-label="Growing">${[1,2,3,4].map(s=>`<i class="${stageOf(r)>=s?'on':''}"></i>`).join('')}</div></div>
+          <div class="book-grow" aria-label="Growing">${[1,2,3,4,5,6].map(s=>`<i class="${stageOf(r)>=s?'on':''}"></i>`).join('')}</div></div>
         <div class="book-row" aria-label="Hats"><button class="book-c${!r.pet.hat?' on':''}" data-hat="">🚫</button>${HATS.map(h=>hats.includes(h)?`<button class="book-c${r.pet.hat===h[0]?' on':''}" data-hat="${h[0]}">${h[1]}</button>`:`<span class="book-c lock" title="${h[2]} stickers">🔒</span>`).join('')}</div>
         <div class="book-row" aria-label="Colours">${COLOURS.map(c=>cols.includes(c)?`<button class="book-c dot${(r.pet.color||kid.color)===c[0]?' on':''}" data-col="${c[0]}" style="--d:${c[0]}" aria-label="colour"></button>`:`<span class="book-c dot lock" title="${c[1]} stars">🔒</span>`).join('')}</div>
         <h3>🎒</h3><div class="book-inv">${inv.length?inv.map(([k,n])=>`<span class="book-item" title="${ITEMS[k][1]}">${ITEMS[k][0]}<b>${n}</b></span>`).join(''):'<span class="book-empty">🎒 …</span>'}</div>
