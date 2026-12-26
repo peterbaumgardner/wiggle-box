@@ -5,6 +5,14 @@ find the GCD and LCM of pairs.
 **Home tile:** Math Lab · ages 7+ · "Wilt the multiples. Only the primes keep blooming."
 
 ## How it plays
+- **🟦 Rectangles (opens here):** rounds of five numbers that adapt (`learn.level('math.multiply')`: 0 small even
+  numbers, 1 twelve and friends, 2 small primes mixed in, 3 up to 36, 4 up to 48). Tap a number of rows; every tap is said
+  ("It fits! Four in each row." / "Two left over. It does not fit."), and the end says whether the number is prime. A
+  number counts as tidy when the child tapped about √n row counts or fewer. A round with 3 of 5 tidy ends in a party; its
+  star comes the first time each level is finished (`learn.firsts('primes.round')`). The helping hand taps a row button.
+- **🔗 Common** is now a question: tap the biggest number in both lists (the GCD stays hidden until found); each tap is
+  said; a first-try answer earns a star once per pair. Hidden for named children under 8.
+- **🌸 Sieve:** each prime tapped is said aloud.
 - **Sieve:** 1-100; tapping 2, 3, 5 and 7 leaves exactly the 25 primes, which get crowned.
 - **Factor tree:** split a number until every leaf is prime.
 - **GCD / LCM:** twelve pairs (12 & 18, 8 & 12 ... 45 & 60); the next pair always differs from the last.

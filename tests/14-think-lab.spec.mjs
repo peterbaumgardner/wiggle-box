@@ -8,7 +8,7 @@ const gcd = (a, b) => b ? gcd(b, a % b) : a;
 /* ---------------- Prime Garden ---------------- */
 test.describe('21 Prime Garden', () => {
   test('sieve: tapping 2, 3, 5 and 7 leaves exactly the 25 primes up to 100', async ({ page }) => {
-    await home(page); await openGame(page, 'primes');
+    await home(page); await openGame(page, 'primes'); await page.locator('[data-pm="sieve"]').click();   // opens on Rectangles
     // independent check of the claim on screen
     expect([...Array(100)].map((_, i) => i + 1).filter(isPrime).length).toBe(25);
     for (const n of [2, 3, 5, 7]) {
@@ -25,7 +25,7 @@ test.describe('21 Prime Garden', () => {
   });
 
   test('tapping 1, a wilted number or a composite first all behave sensibly', async ({ page }) => {
-    await home(page); await openGame(page, 'primes');
+    await home(page); await openGame(page, 'primes'); await page.locator('[data-pm="sieve"]').click();   // opens on Rectangles
     await page.locator('.pot[data-n="1"]').click();
     await expect(page.locator('.simhint')).toContainText('not prime and not composite');
     await page.locator('.pot[data-n="4"]').click();

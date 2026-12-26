@@ -131,6 +131,13 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
   check('art', d.Q.lv === lv0 + 1, `three right should move Math Art from level ${lv0} to ${lv0 + 1}, it is ${d.Q.lv}`);
 }
 
+/* Prime Garden: every number in every round's pool fits the row buttons (up to 12 rows) and isn't a perfect giveaway */
+{
+  const d = await open('primes');
+  for (const [lv, pool] of d.POOLS.entries()) for (const n of pool) check('primes', n >= 4 && n <= 48, `level ${lv}: ${n} flowers don't suit the row buttons`);
+  check('primes', d.AR.round.length === 5 && d.AR.n === d.AR.round[0], 'a Rectangles round should have five numbers and start on the first');
+}
+
 doc.querySelector('#back').click();
 const errs = errors.filter(e => !/offline in node test/.test(e));
 for (const e of errs) fails.push('error: ' + e.slice(0, 300));

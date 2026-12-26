@@ -13,3 +13,9 @@
 .pr-r{min-width:46px;height:46px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:900;font-size:18px;box-shadow:0 3px 0 var(--ink)}
 .pr-r.on{background:var(--sun)}.pr-r.got{border-color:#1FA463;box-shadow:0 3px 0 #1FA463}
 @media (prefers-reduced-motion:reduce){.pr-f{animation:none}}
+/* Common: the factor chips are buttons now (tap the biggest number in both lists) */
+.frow button.pb.sm{min-width:48px;height:48px;font-size:17px;font-weight:900;cursor:pointer}
+/* Rectangles: five dots for the round */
+.pr-dots{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.pr-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:rgba(29,24,66,.12)}
+.pr-dots i.on{background:#FFC83D}
