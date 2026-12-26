@@ -27,6 +27,7 @@ working hardest, and the lesson is real: triangles win.
 - Building with real drags and taps: beams, materials, too long, underground, erase, undo, clear, budget.
 - The truck only drives on road that meets the ground (no jumping onto a floating road, no cliffs, no ramps over 35°).
 - Stop during a run puts everything back; Next changes the level.
+- Each child picks up at the next level they have not solved (learn.spot), so a returning player no longer starts at level 1. Children playing together start at the lowest of their levels. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Each finger keeps its own beam-in-progress (a set of drags), so two children can lay beams at the same time.

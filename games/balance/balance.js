@@ -4,7 +4,7 @@
 defineGame('balance',{
 init(stage,g){
   const LEVELS=[[1,2,0,5],[1,4,0,9],[2,0,0,8],[2,1,0,7],[3,2,0,14],[1,6,2,2],[2,5,3,1],[4,3,2,11],[3,1,1,9],[5,2,3,10]];
-  let mode='alg',li=0,x=0,L,R,tilt=0,tiltV=0,steps=[],hist=[],solved=false,frame=0,fly=[];
+  let mode='alg',li=learn.spot('balance'),x=0,L,R,tilt=0,tiltV=0,steps=[],hist=[],solved=false,frame=0,fly=[];
   // torque mode
   let tq={left:[],right:[],pick:1,bank:[],ang:0,av:0,solved:false};
   const ui=labShell(stage,{label:'Scale',top:`${chips('mode',[['alg','📦 Mystery box'],['torque','🛝 Seesaw']],'alg')}<span class="sep"></span><span class="lvl" id="lv"></span>
@@ -31,7 +31,7 @@ init(stage,g){
     const canSplit=bal&&!solved&&((L.u===0&&L.b>1&&R.b===0&&R.u%L.b===0)||(R.u===0&&R.b>1&&L.b===0&&L.u%R.b===0));
     stage.querySelector('#split').hidden=!canSplit;
     if(bal&&!solved&&((L.b===1&&L.u===0&&R.b===0)||(R.b===1&&R.u===0&&L.b===0))){solved=true;
-      const lv=li;g.later(()=>{if(mode!=='alg'||li!==lv||!solved)return;panel.querySelector('#steps').innerHTML+=`<div class="row"><b>${V('x',xC)} = <span class="num">${x}</span></b> 🎉</div>`;win(stage,null,null,`x = ${x}`,true);learn.tried('balance','math.algebra',true,'x='+x);g.later(()=>{if(mode==='alg'&&li===lv)loadAlg(li+1)},3400);noise(.3,1200,1,.1)},500)}}
+      learn.spot('balance',li+1);const lv=li;g.later(()=>{if(mode!=='alg'||li!==lv||!solved)return;panel.querySelector('#steps').innerHTML+=`<div class="row"><b>${V('x',xC)} = <span class="num">${x}</span></b> 🎉</div>`;win(stage,null,null,`x = ${x}`,true);learn.tried('balance','math.algebra',true,'x='+x);g.later(()=>{if(mode==='alg'&&li===lv)loadAlg(li+1)},3400);noise(.3,1200,1,.1)},500)}}
   function take(side,kind){learn.played('balance','math.algebra');if(solved)return;const s=side==='L'?L:R;if(!s[kind])return;hist.push(JSON.stringify([L,R,steps.length]));s[kind]--;
     const was=steps.length;log();if(steps.length>was){/* balanced again: good move */tone(660,.1,'triangle');tone(880,.12,'triangle',.15,.06)}else tone(300,.12,'sine',.12);sync()}
   function split(){const n=L.u===0?L.b:R.b;hist.push(JSON.stringify([L,R,steps.length]));

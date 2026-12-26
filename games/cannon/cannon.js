@@ -66,7 +66,7 @@ init(stage,g){
     if(hitT||hitW||s.y<0){s.done=true;if(s.y<0){s.y=0;s.x=s.v*s.v*Math.sin(2*r)/grav}trails.push(s);if(trails.length>5)trails.shift();
       for(let i=0;i<30;i++){const a=Math.random()*6.28,sp=Math.random()*5;boom.push({x:M.X(s.x),y:M.Y(s.y),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,l:1,c:hitT?pick(['#FFC83D','#FF4F7B','#FF8A2B']):'#C9B48A'})}
       const gl=judgeGuess(s.x);if(gl&&hitT)ui.hint(gl.trim(),3500);
-      if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!',true);if(!showPath)addStar();lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
+      if(hitT){noise(.7,400,.5,.5,0,80,'lowpass');target.hit=true;const lv=lvl;g.later(()=>{if(lvl!==lv)return;win(stage,null,null,showPath?'Bullseye!':'Bullseye! No path!',true);if(!showPath)addStar();learn.spot('cannon',lvl+1);lvl++;g.later(()=>{if(lvl===lv+1)newLevel()},2000)},300)}
       else{noise(.3,300,1,.2);ui.hint((hitW?'Bonk! The wall is in the way. Try a higher angle.':`Landed at ${fmt(s.x,1)} m. The target is at ${Math.round(target.x)} m.`)+gl,4500)}info()}}
   function draw(){const W=dims.w,H=dims.h;view();ctx.setTransform(dims.d,0,0,dims.d,0,0);
     const sky=ctx.createLinearGradient(0,0,0,H),bgs={earth:['#9FD8FF','#E8F7FF'],moon:['#14102E','#3B3770'],mars:['#E39A6B','#F7D3B5'],jup:['#C98B4F','#F4D9B0']}[PLANETS[gi][0]];
@@ -103,7 +103,7 @@ init(stage,g){
       ctx.fillStyle='#1D1842';ctx.beginPath();ctx.arc(bx,by,7,0,7);ctx.fill()}
     for(let i=boom.length-1;i>=0;i--){const p=boom[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.l-=.025;if(p.l<=0){boom.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill()}ctx.globalAlpha=1}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
-  newLevel();ui.hint('Drag anywhere to aim. Pull farther for more speed. Let go to fire!',5000);
+  lvl=learn.spot('cannon');newLevel();ui.hint('Drag anywhere to aim. Pull farther for more speed. Let go to fire!',5000);
   /* keyboard: up/down angle, left/right power, Space fires */
   g.key(e=>{const big=e.shiftKey?5:1;
     if(e.key==='ArrowUp'||e.key==='ArrowDown'){th=clamp(th+(e.key==='ArrowUp'?big:-big),5,85);syncSl();info();tone(200+th*6,.03,'sine',.04);return true}

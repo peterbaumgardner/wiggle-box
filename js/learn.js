@@ -91,6 +91,10 @@ const learn=(()=>{
   function set(name,value){base.settings[name]=value;if(name==='voice'){base.settings.voiceChosen=true;if(!value)voice.stop()}save()}
 
   if(typeof players!=='undefined')use(players.learnList());
-  return{saw,played,tried,level,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
+  /* how far a game has got for the children playing (furthest level reached), so a game can pick up where they left off.
+     Children together get the lowest, so nobody skips levels they haven't seen. spot(game) reads, spot(game,n) records. */
+  function spot(game,n){if(n==null){let m=Infinity;for(const a of act)m=Math.min(m,(a.d.spot||{})[game]||0);return m===Infinity?0:m}
+    for(const a of act){const s=a.d.spot||(a.d.spot={});if(n>(s[game]||0)){s[game]=n;save(a.key)}}}
+  return{saw,played,tried,level,spot,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
     get settings(){return{...base.settings}},get data(){return act[0].d},get key(){return act[0].key}};
 })();

@@ -101,7 +101,7 @@ init(stage,g){
       trail.push([rob.x,rob.y]);rob.x=nx;rob.y=ny;tone(300+run.i*10,.05,'triangle',.08);rob.squash=1;if(gems.delete(nx+','+ny)){run.got=(run.got||0)+1;chime(run.got);rob.joy=20;const sp=toScreen(nx,ny);burst(sp.x,sp.y,24,['#2FE0E8','#fff','#9AF7FF'],6,'star')}}
     if(!gems.size)finish()}
   function finish(){learn.played('robo','think.plan');run.done=true;run.cur=null;render();if(gems.size){ui.hint(`The program ended with ${gems.size} gem${gems.size>1?'s':''} left.`);buzz();return}
-    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);if(bugMode){bugMode=false;learn.tried('robo','think.debug',true);rewards.discover('robo.debug','🐞','Found and fixed a bug in a program');g.later(()=>ui.hint('Bug fixed! Programmers call this debugging.',3500),900)}const firstWin=!wonLv.has(li);wonLv.add(li);win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par,{star:firstWin});if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par&&!perfLv.has(li)){perfLv.add(li);addStar()}else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
+    const n=count(prog)+count(fnBody);rob.dance=80;const sp=toScreen(rob.x,rob.y);if(bugMode){bugMode=false;learn.tried('robo','think.debug',true);rewards.discover('robo.debug','🐞','Found and fixed a bug in a program');g.later(()=>ui.hint('Bug fixed! Programmers call this debugging.',3500),900)}learn.spot('robo',li+1);const firstWin=!wonLv.has(li);wonLv.add(li);win(stage,sp.x,sp.y,n<=L.par?'Perfect code!':'All gems!',n<=L.par,{star:firstWin});if(L.sense){learn.saw('robo','think.debug','sensor');rewards.discover('robo.sensor','🧱','A sensor lets a robot look and decide what to do.')}stage.querySelector('#nx').classList.add('pulse');if(n<=L.par&&!perfLv.has(li)){perfLv.add(li);addStar()}else g.later(()=>ui.hint(`You used ${n} blocks. Can you do it in ${L.par}?`,4000),1800)}
   let geo={ox:0,oy:0,cs:40};
   const toScreen=(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+geo.ox+(x+.5)*geo.cs,y:r.top+geo.oy+(y+.5)*geo.cs}};
   const hash=(x,y)=>((x*73856093)^(y*19349663))>>>0;
@@ -139,7 +139,7 @@ init(stage,g){
     if(rob.dizzy){for(let k=0;k<3;k++){const a=frame*.15+k*2.1;ctx.font=`${Math.round(cs*.22)}px serif`;ctx.textAlign='center';ctx.fillText('⭐',cx+Math.cos(a)*cs*.35,cy-cs*.45+Math.sin(a)*cs*.12)}}}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   g.hint=()=>panel.querySelector('[data-add="F"]');
-  load(0);g.loop(()=>{frame++;tick();draw()});
+  load(learn.spot('robo'));g.loop(()=>{frame++;tick();draw()});  /* picks up at the next level this child hasn't solved */
   /* keyboard: arrows add moves, R adds a repeat, Enter runs, Backspace removes the last block */
   g.key(e=>{if(run&&!run.done&&e.key!=='Enter')return false;const add=k=>{const b=panel.querySelector(`[data-add="${k}"]`);if(b){b.click();return true}return false};
     const m={ArrowUp:'F',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(m)return add(m);const k=e.key.toLowerCase();

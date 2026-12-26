@@ -24,6 +24,7 @@ height and flight time.
 - Dragging aims; levels 1-12 can all be won by aiming with the formula; the level advances.
 - A ball on a slow (20 fps) screen still hits the wall instead of passing through.
 - Path toggle, next level and planet keys work.
+- Each child picks up at the next level they have not solved (learn.spot), so a returning player no longer starts at level 1. Children playing together start at the lowest of their levels. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 One cannon: any finger aims it, the last one to let go fires. It's a take-turns game by nature.

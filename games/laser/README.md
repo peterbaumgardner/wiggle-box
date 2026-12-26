@@ -23,6 +23,7 @@ crystals; split white light into a rainbow.
 - The prism fans white light: violet bends most, red least; red matches Snell through a 60° prism.
 - Glass turns, bends red light by Snell's law and lets it out parallel; light is trapped only past the critical angle.
 - Pieces run out, come back when dragged off the board; fixed pieces can't be moved.
+- Each child picks up at the next level they have not solved (learn.spot), so a returning player no longer starts at level 1. Children playing together start at the lowest of their levels. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Fingers are tracked, but there is one selected piece: a second finger twists the selection rather than acting as a

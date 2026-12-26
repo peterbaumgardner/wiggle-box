@@ -20,6 +20,7 @@ and a seesaw mode that teaches torque (weight × distance).
 - All ten mystery-box levels can be solved by tapping, and x is right.
 - Unbalanced moves show ≠ and the scale tilts; Undo puts things back.
 - Every seesaw level can be balanced by tapping blocks and pegs, and the torque maths is right.
+- Each child picks up at the next level they have not solved (learn.spot), so a returning player no longer starts at level 1. Children playing together start at the lowest of their levels. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Tap-based: every tap is one move on the shared scale. There is no per-finger dragging.

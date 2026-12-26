@@ -20,6 +20,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
 - Every pour feeds the pet. (Dec 2026, not yet in the test suite.)
 - Twelve levels: the target can always be poured exactly by tapping bottles; the beaker shows the right sums.
 - Too much warns; Undo and Empty fix it.
+- Each child picks up at the next level they have not solved (learn.spot), so a returning player no longer starts at level 1. Children playing together start at the lowest of their levels. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Tap-based: every tap pours one bottle into the shared beaker.

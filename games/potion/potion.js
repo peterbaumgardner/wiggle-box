@@ -28,7 +28,7 @@ init(stage,g){
     panel.querySelector('#sum').innerHTML=pours.length?pours.map(fr).join(' + ')+' = '+mixed(sum)+(sum===target?' ✅':sum>target?' <b style="color:#E8384F">too much!</b>':''):'<span class="note">nothing yet</span>';
     panel.querySelector('#alt').innerHTML=`<span class="num">${fmt(sum/U,3)}</span> &nbsp;=&nbsp; <span class="num">${fmt(sum/U*100,1)}%</span>`;
     const[a,b]=simp(sum);panel.querySelector('#eqv').innerHTML=sum?[1,2,3,4].map(k=>frac(a*k,b*k)).join(' = '):'<span class="note">pour something!</span>';
-    if(sum===target&&!done){done=true;learn.tried('potion','math.fractions',undos===0&&pours.length<=4,String(target));const my=rid;g.later(()=>{if(my!==rid||!done)return;magic=1;magicPic=pick(['🐸','🦄','🐉','🧚','🦋','🐲','🌈','🦕','👑','🍄']);const rb=cv.getBoundingClientRect();burst(rb.left+dims.w/2,rb.top+dims.h*.1,40,['#FFC83D','#fff',BOT[pours[pours.length-1]][2]],8,'glow');win(stage,null,null,'Perfect potion! '+magicPic,true);lvl++;g.later(()=>{if(my===rid)gen()},2400)},700)}}
+    if(sum===target&&!done){done=true;learn.tried('potion','math.fractions',undos===0&&pours.length<=4,String(target));learn.spot('potion',lvl+1);const my=rid;g.later(()=>{if(my!==rid||!done)return;magic=1;magicPic=pick(['🐸','🦄','🐉','🧚','🦋','🐲','🌈','🦕','👑','🍄']);const rb=cv.getBoundingClientRect();burst(rb.left+dims.w/2,rb.top+dims.h*.1,40,['#FFC83D','#fff',BOT[pours[pours.length-1]][2]],8,'glow');win(stage,null,null,'Perfect potion! '+magicPic,true);lvl++;g.later(()=>{if(my===rid)gen()},2400)},700)}}
   function pourB(n,i){learn.played('potion','math.fractions');if(done)return;pours.push(n);anim.push({i,t:0,c:BOT[n][2]});noise(.5,700,1.5,.12,0,300);tone(330+n*25,.2,'sine',.12,.15);sync();
     if(pours.reduce((a,b)=>a+b,0)>target){g.later(()=>{buzz();ui.hint('Too much! Undo or empty the beaker.')},500)}}
   stage.querySelector('#undo').addEventListener('click',()=>{undos++;pours.pop();if(done){done=false;rid++}sync();tone(400,.08,'triangle')});
@@ -76,7 +76,7 @@ init(stage,g){
   }
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   g.hint=()=>{const h=hits[0];if(!h)return null;const r=cv.getBoundingClientRect();return{x:r.left+h.x,y:r.top+h.y}};
-  gen();ui.hint('Tap bottles to pour. Fill exactly to the gold line!',4500);
+  lvl=learn.spot('potion');gen();ui.hint('Tap bottles to pour. Fill exactly to the gold line!',4500);
   g.key(e=>{const k=e.key.toLowerCase();if(/^[1-9]$/.test(k)&&bottles[+k-1]!=null){pourB(bottles[+k-1],+k-1);return true}
     if(k==='z'||k==='backspace'){stage.querySelector('#undo').click();return true}if(k==='e'||k==='0'){stage.querySelector('#empty').click();return true}if(k==='n'){stage.querySelector('#next').click();return true}return false});
   g.loop(()=>{frame++;draw()});
