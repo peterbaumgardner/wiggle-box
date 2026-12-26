@@ -42,7 +42,8 @@ init(stage,g){
         // random combination of the cards gives the target
         let arr=n.map(v=>({v,leaf:true}));while(arr.length>1){const i=rint(0,arr.length-1);let j=rint(0,arr.length-2);if(j>=i)j++;const o=pick(ops),v=OPS[o](arr[i].v,arr[j].v);if(v===null||v<0||v>200)continue;
           const c={v,op:o,a:arr[i],b:arr[j]};arr=arr.filter((_,x)=>x!==i&&x!==j);arr.push(c)}t=arr[0].v;ok=t>0&&!n.includes(t)}while(!ok);start=n;target=t}
-    reset();stage.querySelector('#lv').textContent=mode==='24'?'Make 24':`Level ${lvl+1}`;panel.querySelector('#tg').textContent=target}
+    reset();stage.querySelector('#lv').textContent=mode==='24'?'Make 24':`Level ${lvl+1}`;panel.querySelector('#tg').textContent=target;
+    {const t=target;g.later(()=>{if(target===t&&!done)mode==='24'?say('Use all four cards to make twenty four!'):learn.sayN('Can you make {n}?',t)},500)}}
   function reset(){heatEl&&(heatEl.querySelector('b').style.width='8%',heatEl.classList.remove('hot'));cards=start.map((v,i)=>({v,leaf:true,id:i}));steps=[];hist=[];sel=null;op=null;done=false;rid++;render()}
   function opsFor(){return mode==='24'?['+','−','×','÷']:lvl<3?['+','−']:lvl<7?['+','−','×']:lvl<12||youngest()<8?['+','−','×','÷']:['+','−','×','÷','^']}
   /* powers (x to the y) only for players 8 and up */
@@ -58,7 +59,7 @@ init(stage,g){
     if(v===null){buzz();ui.hint(op==='÷'?'That does not split evenly. Try another pair!':'That number gets too big!',3200,true);shakeEl(cardsEl.children[j]);sel=null;op=null;render();return}
     if(v<0){buzz();ui.hint('No negative numbers here. Try the other order!',3200,true);sel=null;op=null;render();return}
     clang(i,j);hist.push(JSON.stringify(cards));const nc={v,op,a,b,fresh:true};cards=cards.filter((_,k)=>k!==i&&k!==j);cards.push(nc);steps.push(`<span class="num">${a.v} ${op==='^'?'^':op} ${b.v} = ${v}</span>`);
-    sel=null;op=null;tone(300+Math.min(v,60)*12,.14,'triangle',.18);noise(.15,1800,1,.1);
+    sel=null;op=null;tone(300+Math.min(v,60)*12,.14,'triangle',.18);noise(.15,1800,1,.1);if(v!==target)learn.sayN('You made {n}!',v);
     /* Make 24 means all four cards: a 24 with cards left over is close, not a win */
     if(v===target&&!done&&mode==='24'&&cards.length>1){ui.hint('That makes 24! Now use every card.',3000,true);learn.played('forge','math.add')}
     else if(v===target&&!done){done=true;learn.tried('forge',mode==='24'?'think.plan':'math.add',hist.length<=start.length,String(target));const all=cards.length===1,my=rid,mineC=cards.find(c=>c.v===target&&!c.leaf),alt=mineC?otherWay(mineC):null;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,all?'Used every number!':String(target),all,{star:all||mode==='24'});if(alt){ui.hint(`Another way to make ${target}: ${alt}`,2300);learn.saw('forge','create.remix','another way')}lvl++;g.later(()=>{if(my===rid)gen()},2400)},350)}

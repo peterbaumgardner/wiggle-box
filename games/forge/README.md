@@ -14,6 +14,7 @@
   `css/app.css`. Test hook: `GAMES.forge._debug` (cards, target, solve, pick, opsFor).
 
 ## Done (covered by tests, `13-math-lab` › 14 Number Forge)
+- Each round says its target ("Can you make twelve?" / "Use all four cards to make twenty four!") and each make says the number ("You made seven!"), numbers up to twenty recorded, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** many ways: after a win, the hint shows a different way to make the same number from the starting cards (`create.remix`).
 - **Dec 25 (not yet in the test suite):** the two cards fly together on the anvil with sparks and a clang, the new card pops
   out; a 🧊→🔥 meter shows how close the newest card is to the target; making the target with every card plays a fanfare.
