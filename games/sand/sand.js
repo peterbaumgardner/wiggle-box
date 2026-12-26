@@ -520,7 +520,8 @@ init(stage,g){
   g.listen(cv,'pointerdown',e=>{if(tool!=='draw'||!EL[cur])return;const el=EL[cur];nameTag.textContent=`${el[1][0]==='#'?'':el[1]+' '}${el[0]}`;tagId=e.pointerId;tagAt(e);nameTag.classList.add('show');clearTimeout(tagT)});
   g.listen(cv,'pointermove',e=>{if(e.pointerId===tagId)tagAt(e)});
   for(const t of ['pointerup','pointercancel'])g.listen(cv,t,e=>{if(e.pointerId!==tagId)return;tagId=null;clearTimeout(tagT);tagT=g.later(()=>nameTag.classList.remove('show'),500)});
-  const fmap=fingers(cv,{
+  const fmap=fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
+    keep:{get:()=>[tool,cur],set:v=>{[tool,cur]=v}},
     down(f){f.data.lx=f.x;f.data.ly=f.y;
       if(tool==='pick'){pickAt(f.x,f.y);f.data.done=true;return}
       remember();

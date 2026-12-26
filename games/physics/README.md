@@ -46,6 +46,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 ## Several children at once
 Every finger is tracked; each finger can grab and throw its own body. A second finger on empty space while something is
 held becomes a twist handle for that body.
+- The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (from `WIGGLE_BOX_AUDIT.md`)
 - The tap that added a balloon popped it, a new bomb went off at once, a new car flipped: fixed (the spawning tap is not

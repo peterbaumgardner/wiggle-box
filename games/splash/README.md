@@ -35,6 +35,7 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 ## Several children at once
 Every finger is tracked separately (`fingers()`): each finger can hold its own toy, draw its own wall or stir the water.
 A toy already held by one finger can't be grabbed by another.
+- The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History
 - Fish and octopus used to wander above the water surface and jump out; they now swim to targets kept inside the water

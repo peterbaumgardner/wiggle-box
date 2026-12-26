@@ -29,12 +29,15 @@ function fitCanvas(cv){const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingC
 /* tracks every finger on an element: down/move/up with position + velocity (px per frame) */
 function fingers(el,h){
   const map=new Map();
+  /* h.keep {get,set}: the game's tool (or tool + item) as it was when this finger touched down stays with that finger, so
+     another child picking a new tool mid-stroke doesn't turn the first child's line into an eraser */
+  const kept=(f,fn)=>{if(!h.keep||!('_k' in f.data))return fn();const now=h.keep.get();h.keep.set(f.data._k);try{fn()}finally{h.keep.set(now)}};
   const loc=e=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=loc(e);
-    const f={id:e.pointerId,x,y,sx:x,sy:y,vx:0,vy:0,t:performance.now(),data:{}};map.set(e.pointerId,f);h.down&&h.down(f,e)});
+    const f={id:e.pointerId,x,y,sx:x,sy:y,vx:0,vy:0,t:performance.now(),data:{}};map.set(e.pointerId,f);h.down&&h.down(f,e);if(h.keep)f.data._k=h.keep.get()});
   el.addEventListener('pointermove',e=>{const f=map.get(e.pointerId);if(!f)return;const[x,y]=loc(e),now=performance.now(),dt=Math.max(1,now-f.t)/16.7;
-    f.vx=lerp(f.vx,(x-f.x)/dt,.5);f.vy=lerp(f.vy,(y-f.y)/dt,.5);f.x=x;f.y=y;f.t=now;h.move&&h.move(f,e)});
-  const up=e=>{const f=map.get(e.pointerId);if(!f)return;map.delete(e.pointerId);if(performance.now()-f.t>80){f.vx=0;f.vy=0}h.up&&h.up(f,e)};
+    f.vx=lerp(f.vx,(x-f.x)/dt,.5);f.vy=lerp(f.vy,(y-f.y)/dt,.5);f.x=x;f.y=y;f.t=now;h.move&&kept(f,()=>h.move(f,e))});
+  const up=e=>{const f=map.get(e.pointerId);if(!f)return;map.delete(e.pointerId);if(performance.now()-f.t>80){f.vx=0;f.vy=0}h.up&&kept(f,()=>h.up(f,e))};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
   if(h.wheel)el.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=loc(e);h.wheel({x,y,dy:Math.sign(e.deltaY)*Math.min(3,Math.abs(e.deltaY)/40||1),shift:e.shiftKey},e)},{passive:false});
   return map;

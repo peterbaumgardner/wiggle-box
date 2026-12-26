@@ -218,7 +218,8 @@ function physicsLab(stage,g){
 
   /* ---------- input ---------- */
   const toWorld=(x,y)=>({x,y});
-  const fmap=fingers(cv,{
+  const fmap=fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
+    keep:{get:()=>[tool,item],set:v=>{[tool,item]=v}},
     down(f){const p=toWorld(f.x,f.y);f.data.t0=performance.now();
       if(puzzle&&tool!=='ramp'&&tool!=='erase'){tool='ramp';syncTools()}
       if(tool==='grab'||tool==='add'){

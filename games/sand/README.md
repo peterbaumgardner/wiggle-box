@@ -39,6 +39,7 @@ star).
 ## Several children at once
 Every finger paints, erases or draws a line/box on its own (per-finger state in `fingers()`). Undo is shared: it
 undoes the last change by anyone.
+- The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History
 - Reworked twice: "fine 2px grains, 30 elements, electricity, tools people ask for", then "19 more elements".
@@ -79,4 +80,4 @@ Upgrades, most learning first:
 - How could we stop the fire spreading?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

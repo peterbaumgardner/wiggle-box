@@ -353,7 +353,8 @@ init(stage,g){
   }
 
   /* ---------- input ---------- */
-  const fingersMap=fingers(cv,{
+  const fingersMap=fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
+    keep:{get:()=>[tool,toyPick],set:v=>{[tool,toyPick]=v}},
     down(f){const x=f.x/S,y=f.y/S;const b=toyAt(x,y);
       if(b&&tool!=='sponge'){if(b.held)return;f.data.toy=b;b.held=true;b.tx=x;b.ty=y;focus=b;tone(500,.08,'triangle');return}
       if(tool==='toys'){const t=TOYS[toyPick];addToy(t,x,y);pop(.9);say(t.n);return}

@@ -29,6 +29,7 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 
 ## Several children at once
 Each finger is tracked and keeps its own wire-in-progress, so two children can wire different parts at once.
+- The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
 - Parts at the edge broke when the screen narrowed: fixed (the board never shrinks under parts).
@@ -64,4 +65,4 @@ Upgrades, most learning first:
 - What things at home use circuits?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

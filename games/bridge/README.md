@@ -31,6 +31,7 @@ working hardest, and the lesson is real: triangles win.
 
 ## Several children at once
 Each finger keeps its own beam-in-progress (a set of drags), so two children can lay beams at the same time.
+- The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
 - **The physics used to be backwards** (a bare road held and adding triangles made bridges fail); results changed with

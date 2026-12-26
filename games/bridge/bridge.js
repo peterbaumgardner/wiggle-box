@@ -59,7 +59,8 @@ init(stage,g){
   stage.querySelector('#nx').addEventListener('click',()=>load(li+1));
   const snap=(x,y)=>[Math.round(x/grid)*grid,Math.round(y/grid)*grid];
   const nodeAt=(x,y)=>nodes.find(n=>Math.hypot(n.ox-x,n.oy-y)<grid*.4);
-  fingers(cv,{down(f){if(running){reset();info()}if(mat==='erase'){erase(f.x,f.y);return}/* a dot catches any finger within 24 px (a 48 px target), whatever the grid size on a small phone */
+  fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
+    keep:{get:()=>mat,set:v=>{mat=v}},down(f){if(running){reset();info()}if(mat==='erase'){erase(f.x,f.y);return}/* a dot catches any finger within 24 px (a 48 px target), whatever the grid size on a small phone */
     let n0=null,bd=Math.max(24,grid*.55);for(const q of nodes){const d=Math.hypot(q.ox-f.x,q.oy-f.y);if(d<bd){bd=d;n0=q}}
     const[x,y]=n0?[n0.ox,n0.oy]:snap(f.x,f.y);let n=n0||nodeAt(x,y);if(!n&&!nearBuilt(x,y)&&!pend){ui.hint('Start from a dot on the cliff or on your bridge.');return}f.data.d={from:n||null,x:f.x,y:f.y,sx:x,sy:y};drags.add(f.data.d)},
     move(f){if(mat==='erase'){erase(f.x,f.y);return}const d=f.data.d;if(d){d.x=f.x;d.y=f.y}},
