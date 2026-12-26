@@ -14,6 +14,7 @@
   (`.pzl` in the shared `css/app.css`; new hint and animation styles in `puzzles.css`). Test hook: `GAMES.puzzles._debug` (H, LO, BI, SU, press, setMode, countSol).
 
 ## Done (covered by tests, `14-think-lab` › 22 Puzzle Box)
+- Guests (age unknown) now get the small boards first, like the other games, Dec 26 2026.
 - Adapts and talks (Dec 26 2026, not yet in the test suite): Lights Out opens at 3×3, 4×4 or 5×5 by `learn.level('think.plan')`, Sudoku 4×4 has fewer gaps at first, the tower starts with 4 disks once a child is ready; 5×5 and 6×6 are hidden for named children under 7. Finishing a tower says how many moves; Lights Out, Sudoku and Binary say their results; Binary says each target.
 - Every press feeds the pet. (Dec 2026, not yet in the test suite.)
 - Hanoi 3-7 disks solved in the fewest moves earns the star; illegal moves refused.

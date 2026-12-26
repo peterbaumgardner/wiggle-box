@@ -2685,6 +2685,7 @@ const VOICE_CLIPS={
 "the tree has fourteen tips":"896054bc4d",
 "the tree has nine tips":"7507d9f8fc",
 "the tree has nineteen tips":"7b7b4cf660",
+"the tree has one tip":"729cfee150",
 "the tree has one tips":"333cd4bc46",
 "the tree has seven tips":"bf55781abf",
 "the tree has seventeen tips":"664b304c54",

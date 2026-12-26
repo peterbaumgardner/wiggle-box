@@ -95,7 +95,7 @@ init(stage,g){
       g.later(()=>{if(Q.on)qRound()},2600)},1600)}
   /* the count is said when it changes and holds still */
   let sayT=0,lastSaid='';function sayCount(){const my=++sayT;g.later(()=>{if(my!==sayT)return;const t=mode==='tree'?'t'+tipsOf():mode==='spiro'?'s'+pointsOf():'';if(!t||t===lastSaid)return;lastSaid=t;
-    if(mode==='tree')learn.sayN('The tree has {n} tips!',tipsOf());else learn.sayN('This star has {n} points!',pointsOf())},700)}
+    if(mode==='tree')tipsOf()===1?say('The tree has one tip!'):learn.sayN('The tree has {n} tips!',tipsOf());else learn.sayN('This star has {n} points!',pointsOf())},700)}
   function setMode(m,fromQuest){if(!fromQuest)Q.on=false;learn.played('art','math.patterns');mode=m;if(m==='spiro'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}if(m==='mand')S.mand.dirty=true;panelFor();showVals=m==='mand'?0:150;if(fromQuest){showVals=0;return}ui.hint({sun:'Slide sideways to turn each seed. Slide up for more seeds. Or press Golden angle!',spiro:'Drag sideways to change the gear. Drag up or down to move the pen.',tree:'Drag sideways to spread the branches. Drag up or down to make them longer.',mand:'Tap to zoom in. Drag to look around. Pinch or scroll to zoom.'}[m],4500,true)}
   /* a star for two right guesses in a row: one could be luck (1 in 3) */
   let guessRun=0;

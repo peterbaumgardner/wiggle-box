@@ -15,6 +15,7 @@ the box, for the youngest children.
 - Styles in the shared `css/app.css` (`.bubble`). Test hook: `GAMES.bubbles._debug` (bubs, pops).
 
 ## Done (covered by tests, `12-play-and-learn` › 07 Bubble Pop)
+- Fixed: turning Find off right after a new target no longer throws (the spoken target now checks it still exists), Dec 26 2026.
 - A gold bubble sparkles but pays no star (luck), Dec 26 2026.
 - **Dec 25 overhaul (not yet in the test suite):** a sunny sky over the sea (sun, drifting clouds, waves); real-looking
   wobbly bubbles that nudge each other and burst with drops and a note of a rising tune; 🌈 Colours mode; 🔍 Find it (a

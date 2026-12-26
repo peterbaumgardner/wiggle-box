@@ -20,6 +20,7 @@
 - `chance.js`. Styles in the shared `css/app.css`. Test hook: `GAMES.chance._debug` (bins, total, sums, rolls, coins, p).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 05 Chance Machine)
+- Fixed: on race levels where every horse has the same number of ways, no pick counts as the smart one, so random picks no longer earn the round star, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 🕵️ Secret coin (Coins): the coin is secretly fair or tricky (70% or 30% heads); flip it, then press ⚖️ Fair or 🎭 Tricky; the answer says which it was and what you saw; a right call after 50+ flips is "Detective!" with a sticker, before that it is a lucky guess (`think.evidence`).
 - **Dec 25 (not yet in the test suite):** 🤔 Guess in the bean machine: tap the bin where most balls will land, 200 balls fall, and the guess is checked (`think.predict`; right = fanfare, star and a sticker; one off = "So close!").
 - Every bean drop feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)

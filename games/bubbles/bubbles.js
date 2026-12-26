@@ -30,7 +30,7 @@ init(stage,g){
     else if(mode==='col'){const c=pick(COLS);target={key:c[0],show:`<i class="bub-sw" style="--h:${c[1]}"></i>`,say:cap(c[0])+'!'}}
     else{const a=pick(ANIMALS);target={key:a[0],show:a[0],say:a[1]+'!'}}
     target.glow=L===0;cardT.innerHTML=target.show;cardD.innerHTML=Array.from({length:5},(_,k)=>`<i class="${k<found?'on':''}"></i>`).join('');
-    card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump');g.later(()=>say(target.say),250);
+    card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump');g.later(()=>{if(target)say(target.say)},250);
     bubs.forEach(b=>b.el.classList.toggle('glow',target.glow&&b.key===target.key))}
   const cap=s=>s[0].toUpperCase()+s.slice(1);
   stage.querySelector('.chip[data-find]').addEventListener('click',e=>{find=!find;e.currentTarget.classList.toggle('on',find);card.hidden=!find;found=0;if(find)newTarget();else{target=null;bubs.forEach(b=>b.el.classList.remove('glow'))}});

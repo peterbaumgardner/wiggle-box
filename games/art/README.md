@@ -25,6 +25,7 @@ Opens on 🎯 Quest: rounds of five pattern challenges.
 - `art.js`: four modes in `S`. Styles in the shared `css/app.css`. Test hook: `GAMES.art._debug` (S, setMode, orbit, mode).
 
 ## Done
+- Fixed: a tree with one tip says 'The tree has one tip!' (it used to say 'one tips'), Dec 26 2026.
 - **Dec 26 (Node test `tests/node/logic.mjs`):** every tree and star challenge can be reached with the game's controls; three right answers level the quest up. (covered by tests, `13-math-lab` › 18 Math Art)
 - **Dec 25 (not yet in the test suite):** 🤔 Guess the points (Spirograph): a new gear is picked, the child guesses how many points the star will have from three answers, then it draws and the guess is checked (`think.predict`; right = fanfare and a sticker). Golden angle plays a fanfare. Styles in `art.css`.
 - Every change of mode or zoom feeds the pet (`learn.played`). (Dec 2026, not yet in the test suite.)

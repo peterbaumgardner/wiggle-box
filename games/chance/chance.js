@@ -29,7 +29,7 @@ init(stage,g){
     const f=[...Array(RC.cfg.d)].map(()=>rint(1,6)),sum=f.reduce((a,b)=>a+b,0);showDice=f;RC.spin=14;RC.last=sum;noise(.25,2400,.8,.1);
     g.later(()=>{if(mode!=='race'||RC.done)return;if(sum in RC.pos){RC.pos[sum]++;tone(400+RC.pos[sum]*90,.08,'triangle');learn.sayN('{n}! That horse moves.',sum)}else learn.sayN('{n}! No horse has that number.',sum);
       if(RC.pos[sum]>=RC.cfg.to)raceEnd(sum);info()},500)}
-  function raceEnd(w){RC.done=true;const c=RC.cfg,ways=c.h.map(h=>waysOf(c.d,h)),best=Math.max(...ways),smart=waysOf(c.d,RC.pick)===best;RC.round++;if(smart)RC.smart++;
+  function raceEnd(w){RC.done=true;const c=RC.cfg,ways=c.h.map(h=>waysOf(c.d,h)),best=Math.max(...ways),smart=waysOf(c.d,RC.pick)===best&&ways.some(w=>w<best);   /* when every horse has the same ways, no pick is the smart one */RC.round++;if(smart)RC.smart++;
     learn.tried('chance','think.predict',smart,'race '+RC.pick);const won=w===RC.pick;
     if(won){const r=cv.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.4,40,['#FFC83D','#FF4F7B','#24C786','#fff'],7,'star');cheer()}else chime(3);
     g.later(()=>{learn.sayN('Horse {n} wins!',w);
