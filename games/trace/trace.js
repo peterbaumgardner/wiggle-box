@@ -195,7 +195,7 @@ init(stage,g){
   function dens(poly){const o=[];for(let i=1;i<poly.length;i++){const a=poly[i-1],b=poly[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/2));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}o.push(poly[poly.length-1]);return o}
   function load(i,L=lanes[0],quiet){const n=SETS[set].length;L.idx=(i+n)%n;L.ch=SETS[set][L.idx];L.strokes=GL[L.ch].map(dens);L.si=0;L.p=0;L.done=false;L.celebrate=0;L.rid++;L.tracing=null;L.pop=0;
     layout();if(!quiet)say(set==='abc'?`Let's trace ${L.ch}.`:set==='low'?`Let's trace little ${L.ch.toUpperCase()}.`:`Let's trace the number ${NUMW[+L.ch]}`);}
-  const toPxL=(L,q)=>[L.ox+q[0]*L.k,L.oy+q[1]*L.k],tolL=L=>Math.max(16,L.k*15);
+  const toPxL=(L,q)=>[L.ox+q[0]*L.k,L.oy+q[1]*L.k],tolL=L=>Math.max(16,L.k*(19-learn.level('motor.trace',4)*1.5));   /* wide path to start; narrows as tracing gets steady (levels 0 to 4) */
   const laneAt=x=>two&&x>=dims.w/2?lanes[1]:lanes[0];
   function startTrace(f){learn.played('trace','motor.trace');const L=laneAt(f.x);if(L.done)return;const s=L.strokes[L.si],q=toPxL(L,s[L.p]);
     if(Math.hypot(f.x-q[0],f.y-q[1])<tolL(L)*1.7){L.tracing=f.id;tone(500,.06,'triangle',.1)}
@@ -203,7 +203,7 @@ init(stage,g){
   function follow(f){const L=lanes.find(l=>l.tracing===f.id);if(!L||L.done)return;const s=L.strokes[L.si];let best=-1;
     for(let j=L.p;j<Math.min(s.length,L.p+24);j++){const q=toPxL(L,s[j]),d=Math.hypot(f.x-q[0],f.y-q[1]);if(d<tolL(L)&&j>=best){best=j}}
     if(best>L.p){if(((best/6)|0)!==((L.p/6)|0))tone(400+L.si*90+best*2,.05,'triangle',.06);L.p=best}
-    else{const q=toPxL(L,s[L.p]);if(Math.hypot(f.x-q[0],f.y-q[1])>tolL(L)*3){L.tracing=null;L.nudge=30}}
+    else{const q=toPxL(L,s[L.p]);if(Math.hypot(f.x-q[0],f.y-q[1])>tolL(L)*3){L.tracing=null;L.nudge=30;L.slips=(L.slips||0)+1}}
     trail.push({x:f.x,y:f.y,l:1,c:PAINTS[(frame>>2)%PAINTS.length]});
     if(L.p>=s.length-3)strokeDone(L)}
   function strokeDone(L){const s=L.strokes[L.si],e=toPxL(L,s[s.length-1]),r=cv.getBoundingClientRect();
@@ -211,7 +211,7 @@ init(stage,g){
     if(L.si>=L.strokes.length){L.done=true;finish(L)}else{hint(`Great! Now line ${L.si+1}.`,1600)}}
   function finish(L){L.celebrate=1;addStar();cheer();const r=cv.getBoundingClientRect();burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,70);burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,16,['#fff','#FFE27A'],3,'glow');
     if(set!=='num'){const U=L.ch.toUpperCase(),X=LETTERS.find(l=>l[0]===U);say(`${U}! ${U} is for ${X[1]}!`);if(set==='low'&&L.idx===25)rewards.discover('trace.low','🔡','Traced every little letter from a to z')}else say(`${NUMW[+L.ch]}! You traced ${NUMW[+L.ch]}!`);
-    learn.saw('trace',set!=='num'?'reading.letters':'math.count',L.ch);
+    learn.saw('trace',set!=='num'?'reading.letters':'math.count',L.ch);learn.tried('trace','motor.trace',(L.slips||0)<=1,L.ch);L.slips=0;
     const my=L.rid;g.later(()=>{if(g.alive&&L.done&&my===L.rid)load(L.idx+(two?2:1),L)},3800)}
   fingers(cv,{down(f){startTrace(f)},move(f){follow(f)},up(f){const L=lanes.find(l=>l.tracing===f.id);if(L)L.tracing=null}});
   traceControls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=lanes[0];

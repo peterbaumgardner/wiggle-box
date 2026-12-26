@@ -26,6 +26,7 @@ activities: discover, find, match and simple words.
 - `33-alphabet-literacy`: every new activity is tappable and moves between rounds; wrong taps guide without advancing,
   replay is available; Trace stays the default and its controls still advance letters; word rounds show a correctly
   sized incomplete word and can be completed.
+- Each finished letter or number is logged as a try (steady if the finger left the line at most once). The path starts wider and narrows as the child gets steady (learn.level motor.trace, 0 to 4). (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
 Yes with 👫 Two: two lanes, each with its own letter and its own tracing finger. In one lane, any finger that touches
@@ -68,4 +69,4 @@ Upgrades, most learning first:
 - Can you draw this letter in the air with your finger?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._
