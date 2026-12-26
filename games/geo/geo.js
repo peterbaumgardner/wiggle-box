@@ -32,16 +32,16 @@ init(stage,g){
   const namesOf=pts=>{const n=nameOf(pts);return[n,...(ALSO[n]||[])]};
   /* ---------- panels ---------- */
   function extraUI(){const ex=stage.querySelector('#extra');
-    ex.innerHTML=mode==='quest'?`<button class="pbtn geo-big" id="qadd" aria-label="Add a corner">➕</button><button class="pbtn geo-big" id="qsub" aria-label="Take away a corner">➖</button><button class="pbtn small" id="qhelp">💡 Help</button><button class="pbtn small" id="qskip">↷ Next</button>`
+    ex.innerHTML=mode==='quest'?`<button class="pbtn geo-big" id="qadd" aria-label="Add a corner">➕</button><button class="pbtn geo-big" id="qsub" aria-label="Take away a corner">➖</button><button class="pbtn geo-big" id="qsay" aria-label="Say it again">🔊</button><button class="pbtn small" id="qhelp">💡 Help</button><button class="pbtn small" id="qskip">↷ Next</button>`
       :mode==='poly'?`<button class="pbtn small" id="addc">➕ Corner</button><button class="pbtn small" id="subc">➖ Corner</button><button class="pbtn small" id="reg">✨ Make it perfect</button><button class="pbtn small go" id="hunt">🎯 Shape hunt</button><button class="pbtn small" id="garea">🔢 Guess the area</button>`
       :mode==='circ'?`<button class="pbtn small go" id="unroll">🛞 Unroll it</button>`:mode==='unit'?`<button class="pbtn small" id="snap">🎯 Special angles</button>`:`<span class="note" id="trip">Find whole-number triangles: 0 found</span>`}
   stage.querySelector('#extra').addEventListener('click',e=>{let id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
     if(id==='garea'){askArea();return}
-    if(id==='qhelp'){questHelp();return}if(id==='qskip'){questSkip();return}
+    if(id==='qsay'){if(Q.c)say(Q.c[2]);return}if(id==='qhelp'){questHelp();return}if(id==='qskip'){questSkip();return}
     if(id==='qadd')id='addc';if(id==='qsub')id='subc';
     if(id==='addc'&&poly.length<8){let bi=0,bl=0;for(let i=0;i<poly.length;i++){const l=dist(poly[i],poly[(i+1)%poly.length]);if(l>bl){bl=l;bi=i}}const a=poly[bi],b=poly[(bi+1)%poly.length],sg=Math.sign(area(poly))||1,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
       /* push the new corner out from the middle of the longest side, so it is a real corner and not a dot on a straight side */
-      const nx=dy/L*sg,ny=-dx/L*sg,mid=[(a[0]+b[0])/2+nx*1.2,(a[1]+b[1])/2+ny*1.2];poly.splice(bi+1,0,[Math.round(mid[0]*2)/2,Math.round(mid[1]*2)/2]);
+      const nx=dy/L*sg,ny=-dx/L*sg,mid=[(a[0]+b[0])/2+nx*1.2,(a[1]+b[1])/2+ny*1.2];poly.splice(bi+1,0,[Math.round(mid[0]*2)/2,Math.round(mid[1]*2)/2]);for(const f of fm.values())if(typeof f.data.i==='number'&&f.data.i>bi)f.data.i++;
       if(!simple(poly)||angles(poly).some(v=>Math.abs(v-180)<1))poly[bi+1]=[Math.round(((a[0]+b[0])/2+nx*2)*2)/2,Math.round(((a[1]+b[1])/2+ny*2)*2)/2]}
     if(id==='subc'&&poly.length>3){poly.pop();for(const f of fm.values())if(f.data.i>=poly.length)f.data.i=null}
     if(id==='addc'||id==='subc'){if(mode==='quest')questCheck();sayName()}
@@ -54,7 +54,7 @@ init(stage,g){
     if(id==='snap'){const S=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];const d=((unit.t*180/Math.PI)%360+360)%360;const nx=S.find(v=>v>d+.5)??0;unit.t=nx*Math.PI/180}panelHTML()});
   const sqrtStr=v=>{const r=Math.round(v);if(Math.abs(Math.sqrt(r)-Math.round(Math.sqrt(r)))<1e-9)return `<span class="num">${Math.round(Math.sqrt(r))}</span>`;return `√<span class="num">${r}</span> ≈ <span class="num">${fmt(Math.sqrt(v),2)}</span>`};
   const EX={0:['1','0'],30:['√3/2','1/2'],45:['√2/2','√2/2'],60:['1/2','√3/2'],90:['0','1'],120:['−1/2','√3/2'],135:['−√2/2','√2/2'],150:['−√3/2','1/2'],180:['−1','0'],210:['−√3/2','−1/2'],225:['−√2/2','−√2/2'],240:['−1/2','−√3/2'],270:['0','−1'],300:['1/2','−√3/2'],315:['√2/2','−√2/2'],330:['√3/2','−1/2']};
-  let hunt=null,areaQ=null;const areaStars=learn.firsts('geo.area');
+  let hunt=null,areaQ=null;const areaStars=learn.firsts('geo.area'),pythStars=learn.firsts('geo.pyth');
   /* ---------- 🎯 Quest: the main game. Rounds of five shape challenges that get harder as a child gets them right
      (learn.level for math.geometry, a staircase: up after three right, down after two misses). Every prompt and hint is a
      whole recorded sentence, so the voice reads it all. Levels: 0 count corners, 1-3 name shapes, 4 area of a rectangle,
@@ -90,13 +90,13 @@ init(stage,g){
   /* a jumbled start with the right number of corners, never already the answer */
   function jumble(c){const n=c[0]==='corners'?pick([3,4,5,6].filter(v=>v!==c[1])):c[0]==='tri'||/triangle/i.test(c[1])?3:4;
     for(let t=0;t<60;t++){const pts=[...Array(n)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n+.3+Math.random()*.4;return[Math.round(3*Math.cos(a)+rint(-1,1)),Math.round(-3*Math.sin(a)+rint(-1,1))]});
-      if(simple(pts)&&!questOK(c,pts)&&Math.abs(area(pts))>2)return pts}
+      if(simple(pts)&&!questOK(c,pts)&&Math.abs(area(pts))>2&&nameOf(pts)!=='Flat corner')return pts}
     return n===3?[[-3,-2],[2,-1],[0,3]]:[[-3,-2],[2,-3],[3,2],[-1,3]]}
   function questRound(){const was=Q.lv,had=!!Q.list.length;Q.lv=learn.level('math.geometry',QL.length-1);
-    if(had&&Q.lv>was){g.later(()=>{floaty(stage,innerWidth/2,innerHeight*.3,'⬆️ Level up!');fanfare();say('Level up! New shapes to make.')},300)}Q.list=shuffle(QL[Q.lv].slice()).concat(shuffle(QL[Q.lv].slice())).slice(0,5);Q.i=0;Q.wins=0;questNext(true)}
-  function questNext(first){for(const f of fm.values())f.data.i=null;Q.c=Q.list[Q.i];Q.done=false;Q.helped=false;Q.t0=performance.now();poly=jumble(Q.c);lastName=null;
+    if(had&&Q.lv>was){g.later(()=>{floaty(stage,innerWidth/2,innerHeight*.3,'⬆️ Level up!');fanfare();say('Level up! New shapes to make.')},300)}{const a=shuffle(QL[Q.lv].slice()),b=shuffle(QL[Q.lv].slice()).filter(c=>c!==a[a.length-1]);Q.list=a.concat(b).slice(0,5)}Q.i=0;Q.wins=0;questNext(true)}
+  function questNext(first){for(const f of fm.values())f.data.i=null;Q.c=Q.list[Q.i];Q.done=false;Q.helped=false;Q.tries=0;Q.t0=performance.now();poly=jumble(Q.c);lastName=null;
     if(mode==='quest'){extraUI();panelHTML();ui.hint(Q.c[2],5000,true);g.later(()=>{if(mode==='quest'&&Q.c&&!Q.done)say(Q.c[2])},first?600:200)}}
-  function questCheck(){if(mode!=='quest'||!Q.c||Q.done||!questOK(Q.c,poly))return;Q.done=true;const ok=!Q.helped;learn.tried('geo','math.geometry',ok,Q.c[1]);if(ok)Q.wins++;
+  function questCheck(){if(mode!=='quest'||!Q.c||Q.done||fm.size||!questOK(Q.c,poly)){if(mode==='quest'&&Q.c&&!Q.done&&!fm.size)nudge();return}Q.done=true;const ok=!Q.helped;learn.tried('geo','math.geometry',ok,Q.c[1]);if(ok)Q.wins++;
     noteMade(nameOf(poly));
     const r=cv.getBoundingClientRect();burst(r.left+P.X(0),r.top+P.Y(0),40,['#FFC83D','#24C786','#3E67F0','#fff'],7,'star');chime(Q.i+3);Q.glow=1;
     g.later(()=>say(pick(['You did it!','Yes! That is it!','Great shape!'])),250);
@@ -105,6 +105,10 @@ init(stage,g){
       const key='lv'+Q.lv,good=Q.wins>=3,first=good&&!roundsWon.has(key);if(good)roundsWon.add(key);
       if(good)win(stage,null,null,Q.wins>=5?'Shape master!':'Round done!',true,{star:first});else{chime(4);say('Round done! Let us try some more.')}
       rewards.discover('geo.quest','🎯','Finished a shape quest.');g.later(()=>{if(mode==='quest')questRound()},2600)},1500)}
+  /* after a few tries that don't fit, the hint is read for free and says what the shape is now */
+  function nudge(){if(!Q.c||Q.c[0]==='corners'||!lastRelease)return;lastRelease=false;Q.tries=(Q.tries||0)+1;if(Q.tries%3!==0)return;
+    const h=QHINT[Q.c[0]==='name'?Q.c[1]:Q.c[0]];if(h){ui.hint(h,6000,true);say(h)}}
+  let lastRelease=false;
   function questHelp(){if(!Q.c)return;Q.helped=true;panelHTML();const h=QHINT[Q.c[0]==='name'?Q.c[1]:Q.c[0]];if(h){ui.hint(h,6000,true);say(h)}}
   function questSkip(){if(!Q.c||Q.done)return;learn.tried('geo','math.geometry',false,'skip '+Q.c[1]);Q.i++;if(Q.i<Q.list.length)questNext();else questRound()}
   /* a new shape for the 📗 shape book (in the quest or the free board) */
@@ -118,9 +122,9 @@ init(stage,g){
     const A=Math.abs(area(poly)),opts=shuffle([A,...shuffle([-3,-2,-1.5,-1,1,1.5,2,3]).map(d=>A+d).filter(v=>v>0&&v!==A).slice(0,2)]);
     areaQ={A,key:JSON.stringify(poly)};const el=document.createElement('div');el.className='geo-guess';
     el.innerHTML=`<b>How many squares inside?</b><div>${opts.map(v=>`<button data-av="${v}">${fmt(v,1)}</button>`).join('')}</div>`;ui.area.appendChild(el);panelHTML();
-    el.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b||!areaQ)return;const v=+b.dataset.av,right=Math.abs(v-areaQ.A)<1e-9;learn.tried('geo','math.measure',right);
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b||!areaQ)return;const v=+b.dataset.av,right=Math.abs(v-areaQ.A)<1e-9,seen=areaStars.has(String(areaQ.A));if(!right)areaStars.add(String(areaQ.A));learn.tried('geo','math.measure',right);
       el.innerHTML=right?`<b>✅ ${fmt(areaQ.A,1)} squares!</b>`:`<b>It's ${fmt(areaQ.A,1)} squares.</b><span>Count the whole squares, then put the half squares together.</span>`;
-      if(right){const ak=String(areaQ.A),first=!areaStars.has(ak);areaStars.add(ak);win(stage,null,null,'Good counting!',first,{star:first});rewards.discover('geo.area','🔢','Area is how many squares fit inside.')}else chime(2);areaQ=null;panelHTML();g.later(()=>el.isConnected&&el.remove(),3500)})}
+      if(right){const ak=String(areaQ.A),first=!seen;areaStars.add(ak);win(stage,null,null,'Good counting!',first,{star:first});rewards.discover('geo.area','🔢','Area is how many squares fit inside.')}else chime(2);areaQ=null;panelHTML();g.later(()=>el.isConnected&&el.remove(),3500)})}
   function panelHTML(){const pn=panel.querySelector('#pn');
     if(mode==='quest'){questCheck();sayName();const ok=simple(poly),nm=ok?nameOf(poly):'Tangled shape!',c=Q.c||['corners',3,''];
       const bookHTML=BOOK.map(b=>`<span class="geo-bk ${made.has(b)?'on':''}" title="${b}">${made.has(b)?'✅':'⬜'} ${b}</span>`).join('');
@@ -129,7 +133,7 @@ init(stage,g){
          ${Q.helped&&(c[0]==='area'||c[0]==='tri')?`<div class="row">Squares inside: <span class="num" style="color:${GRN}">${fmt(Math.abs(area(poly)),1)}</span></div>`:''}${Q.helped&&c[0]==='perim'?`<div class="row">All the way around: <span class="num" style="color:${ORG}">${fmt(perimOf(poly),1)}</span></div>`:''}${c[0]==='corners'?`<div class="row">Corners: <span class="num" style="color:${PUR}">${poly.length}</span></div>`:''}</div>
        <div class="fx"><span class="tag">📗 Shape book</span><div class="row geo-book">${bookHTML}</div></div>`;return}if(areaQ&&(mode!=='poly'||JSON.stringify(poly)!==areaQ.key)){areaQ=null;stage.querySelector('.geo-guess')?.remove()}
     if(mode==='poly'&&hunt&&simple(poly)&&namesOf(poly).includes(hunt)){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
-    if(mode==='poly'){const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
+    if(mode==='poly'){if(!fm.size)sayName();const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
       pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b>${ok&&ALSO[nameOf(poly)]?`<div class="row note">It is also a ${ALSO[nameOf(poly)].map(x=>x.toLowerCase()).join(', a ')}.</div>`:''}</div></div>
        ${ages.length&&young<8?'':`<div class="fx"><span class="tag">Corners add up to</span><div class="row">(${V('n',PUR)} − 2) × 180° = (<span class="num" style="color:${PUR}">${n}</span> − 2) × 180° = <span class="num">${(n-2)*180}°</span></div>
          <div class="row note">${an.map(a=>Math.round(a)+'°').join(' + ')} = ${Math.round(an.reduce((s,a)=>s+a,0))}°</div></div>`}
@@ -171,11 +175,11 @@ init(stage,g){
       if(mode==='circ'){const r=clamp(Math.round(Math.hypot(wx-2*Math.PI*circ.r*circ.unroll,wy)*2)/2,.5,5);if(r!==circ.r){circ.r=r;circ.roll=false;circ.unroll=0;panelHTML();tone(300+r*60,.04,'sine',.05)}}
       if(mode==='unit'){let t=Math.atan2(wy,wx);const prev=unit.t%(2*Math.PI);let d=t-prev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;unit.t+=d;
         const deg=((unit.t*180/Math.PI)%360+360)%360;for(const sp of [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360])if(Math.abs(deg-sp)<2.2){unit.t+=(sp-deg)*Math.PI/180;break}panelHTML()}},
-    up(){if((mode==='poly'||mode==='quest')&&!fm.size&&poly.some(p=>p.some(v=>Math.abs(v*2-Math.round(v*2))>1e-9))){const snap=poly.map(p=>p.map(v=>Math.round(v*2)/2));if(simple(snap))poly=snap}
+    up(){if(mode==='quest'&&!fm.size)lastRelease=true;if((mode==='poly'||mode==='quest')&&!fm.size&&poly.some(p=>p.some(v=>Math.abs(v*2-Math.round(v*2))>1e-9))){const snap=poly.map(p=>p.map(v=>Math.round(v*2)/2));if(simple(snap))poly=snap}
       if(mode==='poly'||mode==='quest')panelHTML();if(!fm.size)tri.o=null},
     wheel(w){if(mode==='unit'){unit.t-=w.dy*Math.PI/36;panelHTML()}if(mode==='circ'){circ.r=clamp(circ.r-w.dy*.5,.5,5);circ.roll=false;circ.unroll=0;panelHTML()}}});
   function checkTrip(){panelHTML();const{a,b}=tri,c=Math.sqrt(a*a+b*b);tone(300+(a+b)*30,.05,'sine',.05);
-    if(Math.abs(c-Math.round(c))<1e-9){const k=[a,b].sort((x,y)=>x-y).join('-');if(!found.has(k)){found.add(k);const r=cv.getBoundingClientRect();win(stage,r.left+P.X(0),r.top+P.Y(0),`${a}² + ${b}² = ${Math.round(c)}²`);
+    if(Math.abs(c-Math.round(c))<1e-9){const k=[a,b].sort((x,y)=>x-y).join('-');if(!found.has(k)){found.add(k);const first=!pythStars.has(k);pythStars.add(k);const r=cv.getBoundingClientRect();win(stage,r.left+P.X(0),r.top+P.Y(0),`${a}² + ${b}² = ${Math.round(c)}²`,false,{star:first});
       stage.querySelector('#trip').textContent=`Whole-number triangles found: ${found.size}`}}}
   /* ---------- drawing ---------- */
   function poly2(pts,fill,stroke,w=4){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(P.X(p[0]),P.Y(p[1])):ctx.moveTo(P.X(p[0]),P.Y(p[1])));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.lineJoin='round';ctx.stroke()}}

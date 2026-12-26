@@ -8,8 +8,9 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
 - **🎯 Quest (opens here):** rounds of five challenges. Levels follow `learn.level('math.geometry')` (up after three right,
   down after two misses): 0 count corners (big ➕ ➖ buttons), 1-3 name shapes (square, rectangle, right and isosceles
   triangles, kite, rhombus, parallelogram, trapezoid), 4 rectangle area, 5 rectangle perimeter, 6 triangle area. Every
-  prompt and hint is a whole recorded sentence; the shape's name is said when it changes. 💡 Help reads a hint (that
-  answer then counts as a miss), ↷ Next skips (a miss). Sides of the same length get tick marks; angles show from level 3,
+  prompt and hint is a whole recorded sentence; the shape's name is said when it changes. 🔊 says the prompt again (free).
+  💡 Help reads a hint (that answer then counts as a miss), ↷ Next skips (a miss); after every third try that doesn't fit,
+  the hint is read for free. An answer counts only once every finger has let go. Sides of the same length get tick marks; angles show from level 3,
   side lengths only for perimeter. A round ends in a party; its star comes the first time each level's round is finished
   (`learn.firsts('geo.round')`). Level 7 mixes every challenge. The 📗 shape book (14 shapes) fills as shapes are made in
   the quest or the free board (kept between visits). The helping hand taps ➕/➖ or drags a corner outward.
@@ -43,6 +44,9 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
 Each finger drags its own corner in polygon mode (per-finger handle), so two children can pull different corners.
 
 ## History (audit)
+- Dec 26 (pass 3): a wrong area guess showed the answer and the next guess paid a sure star (now that shape's star is
+  spent); ➕ moved a held corner; the free board didn't fill the shape book; some starting shapes had a flat corner;
+  Pythagoras stars paid again each visit (now once, kept); a round could repeat a challenge.
 - Dec 26 (Shape Lab re-score): ➕ put the new corner on the side, so a square with a dot on one side was called a pentagon
   (now the corner is pushed out, and a flat corner is named "Flat corner" and never answers a challenge); a finger holding a
   removed corner threw on every move; the shape's name cut off long prompts; a two-finger twist left corners off the grid
