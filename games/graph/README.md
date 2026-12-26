@@ -28,6 +28,7 @@ One track: fingers act as one- and two-finger gestures on it, not as separate pl
 ## History (audit)
 - The growth curve had no handle for its starting value, so some levels could only be solved by luck: fixed with the
   second dot. A stale timer could fire after a level change: fixed (timers tied to the ride).
+- Dec 26 2026 (critic panel fixes): Practice is logged on touch, not every frame; rides log a win or a miss.
 
 ## Not done / known gaps
 - Levels are random from each family's generator; there is no fixed lesson order.
@@ -56,4 +57,4 @@ Upgrades, most learning first:
 - What does the number in front of x do?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

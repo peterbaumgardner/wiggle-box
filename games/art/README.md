@@ -30,6 +30,7 @@ Fingers are tracked (two-finger pinch/twist), but each mode has one picture: fin
 
 ## History (audit)
 - The leaf-tip count on the panel didn't match the tree; arrow keys did nothing in three modes: fixed.
+- Dec 26 2026 (critic panel fixes): Golden angle earns a star only when found by dragging (the button shows it with no star). The points guess needs two right in a row for a star; guess boxes never stack.
 
 ## Not done / known gaps
 - No way to save or print a picture (Magic Paint has a Save button; Math Art doesn't).
@@ -58,4 +59,4 @@ Upgrades, most learning first:
 - What would you change to make your own pattern?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

@@ -26,6 +26,7 @@ Tap-based: every tap pours one bottle into the shared beaker.
 
 ## History (audit)
 - A win's delayed timers kept running after Start over or a level change and could jump to the wrong level: fixed.
+- Dec 26 2026 (critic panel fixes): Decimals and percents appear only for players 8 and up. Wins are logged as tries.
 
 ## Not done / known gaps
 - After the last bottle set the bottles stay the same; only the target size and the number of pours keep growing.
@@ -54,4 +55,4 @@ Upgrades, most learning first:
 - How many quarters make a whole?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

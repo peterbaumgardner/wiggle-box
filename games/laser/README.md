@@ -30,6 +30,7 @@ second player.
 
 ## History (audit)
 - Glass blocks ignored their angle, so tapping one did nothing: fixed.
+- Dec 26 2026 (critic panel fixes): Auto-advance can no longer skip a level. A second finger only twists a mirror it is near.
 
 ## Not done / known gaps
 - Only six puzzles.
@@ -61,4 +62,4 @@ Upgrades, most learning first:
 - How could you get the light around a corner?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

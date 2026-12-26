@@ -27,6 +27,7 @@ Tap-based on a shared board.
 
 ## History (audit)
 - A mode switch mid-sieve kept wilting; the common-factor pair could repeat: both fixed.
+- Dec 26 2026 (critic panel fixes): Rectangle mode starts with nothing found, so primes are no longer a free win.
 
 ## Not done / known gaps
 - The sieve stops at 100; the GCD/LCM pairs are twelve hand-picked ones plus made-up pairs under 100.
@@ -55,4 +56,4 @@ Upgrades, most learning first:
 - Is 1 a prime? Why or why not?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

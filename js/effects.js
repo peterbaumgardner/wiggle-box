@@ -84,7 +84,7 @@ function shakeEl(el){if(calmMotion())return;el.classList.remove('shake');void el
 
 /* a big win: confetti, cheer, a star, a label. Pass big=true for the end of a level (fanfare and a party), and {star:false}
    as the last argument for a celebration that earns no star (a lucky guess, a replay, a single press). */
-const win=(stage,x,y,label,big,opt)=>{if(big){try{fanfare()}catch(e){}setTimeout(party,200)}const r=stage.getBoundingClientRect();burst(x??r.left+r.width/2,y??r.top+r.height/2,60);cheer();if(!opt||opt.star!==false)addStar();if(label)floaty(stage,(x??r.left+r.width/2),(y??r.top+r.height/2)-40,label)};
+const win=(stage,x,y,label,big,opt)=>{if(big){try{fanfare()}catch(e){}setTimeout(party,200)}const r=stage.getBoundingClientRect();burst(x??r.left+r.width/2,y??r.top+r.height/2,60);cheer();if(!opt||opt.star!==false)addStar();/* say the win out loud when it has a recorded clip (so a pre-reader hears it) */if(label&&typeof voice==='object'&&voice.has(String(label))&&typeof learn==='object')setTimeout(()=>learn.say(String(label)),450);if(label)floaty(stage,(x??r.left+r.width/2),(y??r.top+r.height/2)-40,label)};
 
 /* ripples: taps on the game stage (games can turn them off with ripple:false in games/registry.js) */
 document.getElementById('stage').addEventListener('pointerdown',e=>{const k=curGame();if(!k||GAMES[k]&&GAMES[k].ripple===false)return;ripple(e.clientX,e.clientY)},{capture:true,passive:true});

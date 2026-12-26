@@ -47,5 +47,15 @@ const miss = missingFromShell();
 if (miss.length) bad('sw.js', `offline list is missing ${miss.join(', ')} (run: npm run stamp)`);
 else if (appHash() !== stampedVersion()) bad('sw.js', 'offline version is stale (run: npm run stamp)');
 
+/* every line the games can say should have a recorded clip, or a child hears the robot voice (fix: record the clips,
+   see tools/make-voice.py) */
+try {
+  const lines = execFileSync(process.execPath, [join(root, 'tools/voice-lines.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(l => l.split('\t')[0]);
+  const clipSrc = readFileSync(join(root, 'audio/voice/clips.js'), 'utf8');
+  const have = new Set([...clipSrc.matchAll(/"([^"]+)":/g)].map(m => m[1]));
+  const missing = lines.filter(k => !have.has(k));
+  if (missing.length) bad('audio/voice/', `${missing.length} spoken line(s) have no recorded clip, e.g. "${missing.slice(0, 3).join('", "')}" (run: node tools/voice-lines.mjs > /tmp/lines.txt && python3 tools/make-voice.py /tmp/lines.txt /tmp/tts)`);
+} catch (e) { bad('tools/voice-lines.mjs', 'could not list spoken lines: ' + e.message.split('\n')[0]); }
+
 if (problems.length) { console.error(`✗ ${problems.length} problem(s):\n  ` + problems.join('\n  ')); process.exit(1); }
 console.log(`✓ ${reg.games.length} games in ${SECTIONS.length} sections, every file present and parsing, offline cache up to date`);

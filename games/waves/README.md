@@ -29,6 +29,7 @@ Ripples: every finger can add or remove sources. Pendulum and string: one pendul
 
 ## History (audit)
 - Turning sound off, or leaving the game, left the string humming: fixed (audit D18).
+- Dec 26 2026 (critic panel fixes): Ripples now spread out from each drip at the wave speed instead of appearing everywhere at once. One guess box at a time.
 
 ## Not done / known gaps
 - Age 8+: nothing simplified for younger children.
@@ -58,4 +59,4 @@ Upgrades, most learning first:
 - How does a guitar make different notes?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

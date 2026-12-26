@@ -35,6 +35,7 @@ Each finger keeps its own beam-in-progress (a set of drags), so two children can
 - **The physics used to be backwards** (a bare road held and adding triangles made bridges fail); results changed with
   screen size; opening an info tab erased the bridge: all fixed with the new truss model.
 - The truck used to jump onto whichever road was highest: it now follows the surface it's on.
+- Dec 26 2026 (critic panel fixes): Wins are logged as tries. Dots catch a finger within 24 px.
 
 ## Not done / known gaps
 - Bridges aren't saved between visits.
@@ -66,4 +67,4 @@ Upgrades, most learning first:
 - Which beam do you think works hardest? Why?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

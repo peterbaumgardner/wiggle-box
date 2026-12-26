@@ -32,6 +32,7 @@ Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 
 ## History (audit)
 - Lit keys stayed lit after switching mode: fixed.
+- Dec 26 2026 (critic panel fixes): Switching modes clears only that mode's timers, so the helping hand and recorder keep going.
 
 ## Not done / known gaps
 - One song only; no recording or playback of what a child played.
@@ -64,4 +65,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

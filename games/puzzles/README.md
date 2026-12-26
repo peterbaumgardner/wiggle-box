@@ -31,6 +31,7 @@ Tap-based on one shared board.
 
 ## History (audit)
 - Switching puzzles right after winning Lights Out swapped the new puzzle back: fixed (post-win timers check the mode).
+- Dec 26 2026 (critic panel fixes): Tower pays one star per tower size (or a new best). Lights, Binary and Sudoku log their tries.
 
 ## Not done / known gaps
 - No 9×9 Sudoku; no difficulty choice for Lights Out beyond board size.
@@ -59,4 +60,4 @@ Upgrades, most learning first:
 - How would you explain Sudoku to a friend?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

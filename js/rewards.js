@@ -143,13 +143,13 @@ const rewards=(()=>{
   function toast(pic,text,say=true){queue.push([pic,text,say]);if(!showing)next()}
   function next(){const t=queue.shift();if(!t){showing=false;return}showing=true;
     const el=document.createElement('div');el.className='wbtoast-one';el.innerHTML=`<span class="wbtoast-pic">${t[0]}</span><span class="wbtoast-t">${t[1]}</span>`;
-    toastBox.appendChild(el);tone(784,.1,'triangle',.12);tone(1047,.14,'triangle',.12,.1);if(t[2])learn.say(t[1].replace(/<[^>]+>/g,''));
+    toastBox.appendChild(el);tone(784,.1,'triangle',.12);tone(1047,.14,'triangle',.12,.1);if(t[2])learn.say(typeof t[2]==='string'?t[2]:t[1].replace(/<[^>]+>/g,''));
     setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();next()},350)},2600)}
 
   /* ---------- earning ---------- */
   function sticker(kid,r,id,custom){if(r.stickers[id])return false;const info=custom||STICKERS[id];if(!info)return false;
     const hats=hatsFor(r).length;r.stickers[id]=custom?{t:Date.now(),i:custom[0],x:custom[1]}:{t:Date.now()};players.touch(kid);
-    toast(`<span class="wbtoast-st">${info[0]}</span>`,`${players.active.length>1?esc(kid.name)+': ':''}New sticker! ${esc(info[1])}`);
+    toast(`<span class="wbtoast-st">${info[0]}</span>`,`${players.active.length>1?esc(kid.name)+': ':''}New sticker! ${esc(info[1])}`,`New sticker! ${info[1]}`);
     if(hatsFor(r).length>hats){const h=hatsFor(r).pop();toast(h[1],'A new hat for your pet!',false)}return true}
   function earn(gameKey,skill,xp,big,worked){const pops=[];let redraw=false;
     for(const kid of players.active){const r=players.rec(kid),before=stageOf(r);

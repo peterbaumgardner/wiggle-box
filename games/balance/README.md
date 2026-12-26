@@ -27,6 +27,7 @@ Tap-based: every tap is one move on the shared scale. There is no per-finger dra
 ## History (audit)
 - Tapping an empty pan added a dead Undo step; Undo on the seesaw left the equation wrong; the seesaw block picker sat
   in a panel that was always hidden: all fixed.
+- Dec 26 2026 (critic panel fixes): Made-up levels are capped at about 30 coins so coins stay big enough to tap. Blocks can stack on one peg; tapping the stack takes the last one back.
 
 ## Not done / known gaps
 - Every answer is a positive whole number (x = 3, 4 or 5): no negatives or fractions yet.
@@ -55,4 +56,4 @@ Upgrades, most learning first:
 - What makes the seesaw tip?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

@@ -62,6 +62,7 @@ Yes, by design (the whole point of version 2): separate fingers move separate fo
   wishes that never lock play, plus food names, colour words and counting in the bowl and garden.
 - Replaced turn-like counting rounds with continuous shared touch play (feat(feed) commits); responsive kitchen
   layout; every ingredient visible on narrow portrait screens.
+- Dec 26 2026 (critic panel fixes): Counting wishes say the number as a word, so the recorded voice speaks the whole line.
 
 ## Not done / known gaps (compared with `docs/HUNGRY_MONSTER_2_PLAN.md`)
 The plan's phases 4-7 are only partly built. Not found in the code:
@@ -104,4 +105,4 @@ Upgrades, most learning first:
 - How many things did Munch eat? Let's count.
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

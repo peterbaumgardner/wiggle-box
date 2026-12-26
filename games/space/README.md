@@ -32,6 +32,7 @@ Several fingers can aim and throw planets at the same time (each finger is its o
 
 ## History
 - Rotating the screen used to fling planets out of orbit: fixed with the k / k³ rescale (audit D19).
+- Dec 26 2026 (critic panel fixes): Inner planets orbit at true distance ratios (Mercury about 4 laps per Earth lap). The 17th body never removes a planet. The race picks a new near and far pair and shuffles the buttons.
 
 ## Not done / known gaps
 
@@ -61,4 +62,4 @@ Upgrades, most learning first:
 - What would happen if the Sun disappeared?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

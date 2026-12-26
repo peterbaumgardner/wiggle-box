@@ -27,6 +27,7 @@ Any finger drops balls or tilts the board; all share one machine.
 
 ## History (audit)
 - With one die the panel claimed 1 was the most likely roll: ties are now reported as ties.
+- Dec 26 2026 (critic panel fixes): Peak guess is right for the expected or the observed tallest bin. No secret-coin verdict before 20 flips; a star only after 50. Tilting only from the top of the board.
 
 ## Not done / known gaps
 - No custom dice (e.g. 4- or 20-sided) and no spinner.
@@ -55,4 +56,4 @@ Upgrades, most learning first:
 - What games use chance?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

@@ -189,7 +189,7 @@ init(stage, g) {
     function wishDone(w) {
       stats.wishes++;
       learn.tried('feed', w.skill, w.misses<=Math.max(2,w.need), wishText.textContent);
-      const said = w.kind==='count' ? `${w.need} ${nameOf(w.food,w.need)}! Yum yum!`
+      const said = w.kind==='count' ? `${(t=>t[0].toUpperCase()+t.slice(1))(word(w.need))} ${nameOf(w.food,w.need)}! Yum yum!`
         : w.kind==='add' ? `${w.a} + ${w.b} = ${w.need}! Yum yum!`
         : w.kind==='colour' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)}! Thank you!` : w.kind==='two' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)} and ${w.feel}! Thank you!` : `${w.letter} is for… yum!`;
       setCaption(w.kind==='add' ? `<b>${w.a} + ${w.b} = ${w.need}</b> ${w.food.icon} Yum yum!` : said);

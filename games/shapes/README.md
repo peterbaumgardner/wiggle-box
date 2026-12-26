@@ -30,6 +30,7 @@ Yes: each shape is its own draggable, so different children can drag different s
 
 ## History (audit)
 - A shape dropped in its hole turned into a grey dashed outline (looked like the hole was still empty): fixed.
+- Dec 26 2026 (critic panel fixes): Word-clue rounds can happen now (the turn round no longer blocks them).
 
 ## Not done / known gaps
 - At most six shapes, all different kinds; no lookalike shapes (square vs rectangle) yet.
@@ -61,4 +62,4 @@ Upgrades, most learning first:
 - What would a house look like made only of triangles?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._

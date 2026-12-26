@@ -2,8 +2,8 @@
 
    Most lines are recorded clips (audio/voice/, listed in audio/voice/clips.js) in one warm, clear voice: Kokoro-82M
    (af_heart, Apache 2.0), made by tools/make-voice.py from the list in tools/voice-lines.mjs. A line is split into
-   sentences; when every sentence has a clip they play back to back. Anything not recorded (a child's name, a rare
-   combination) uses the device's best built-in voice instead, so the two voices never mix inside one line.
+   sentences; the recorded ones play back to back and an unrecorded sentence (a child's name, a rare combination) is left
+   out. A short line with nothing recorded uses the device's best built-in voice, so the two voices never mix inside one line.
 
    Clips are fetched when first needed and kept by the service worker (sw.js, cache "wbvoice-1"); voice.warm() quietly
    fetches the rest in the background so they work offline later. Respects the sound button (soundOn). */
@@ -35,8 +35,12 @@ const voice=(()=>{
   let lastText='';
   function speak(text,{rate=1,now=false}={}){if(typeof soundOn!=='undefined'&&!soundOn||!text)return;const a=typeof audio==='function'&&audio(),ids=idsFor(text);
     const left=a&&until?until-a.currentTime:0;if(text===lastText&&left>0)return;const queue=!now&&left>0&&left<2.5;if(!queue)stop();lastText=text;const my=gen;
-    if(!ids||!a){device(text,rate);return}
-    Promise.all(ids.map(load)).then(list=>{if(my!==gen)return;let t=Math.max(a.currentTime+.03,queue?until+.15:0);
+    /* recorded sentences play; an unrecorded sentence inside a line (a name, a rare number) is left out rather than switching
+       to the robot voice mid-line. Only a short line with nothing recorded at all uses the device voice. */
+    let use=ids;if(!use&&a){const part=sentences(text).map(x=>clips[keyOf(x)]).filter(Boolean);if(part.length)use=part}
+    if(!use||!a){if(String(text).split(/\s+/).length<=8)device(text,rate);return}
+    const idsUse=use;
+    Promise.all(idsUse.map(load)).then(list=>{if(my!==gen)return;let t=Math.max(a.currentTime+.03,queue?until+.15:0);
       for(const b of list){const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(bus(a));s.start(t);playing.push(s);t+=b.duration/rate+.12}until=t;
     }).catch(()=>{if(my===gen)device(text,rate)})}
 

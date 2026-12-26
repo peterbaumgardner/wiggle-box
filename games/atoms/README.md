@@ -40,6 +40,7 @@ can drag bonds at once. Reactions: any finger can spark the chamber.
 - Science model, drag-to-build, connectivity-based molecules, reaction chamber: a dedicated rework.
 - Dragging an atom onto another used to push the target away: held atoms no longer repel (audit).
 - The info card resized as text changed, moving the bins under the child's finger: fixed with the steady note row.
+- Dec 26 2026 (critic panel fixes): Guesses are logged right or wrong once the reaction shows the answer; tapping a guess counts as practice.
 
 ## Not done / known gaps
 - Elements 1-20 only.
@@ -73,4 +74,4 @@ Upgrades, most learning first:
 - What do you think happens to atoms when something burns?
 
 ---
-_Checked against the code on 2026-12-25._
+_Checked against the code on 2026-12-26._
