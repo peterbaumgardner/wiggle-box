@@ -4,15 +4,20 @@
 defineGame('circuit',{
 init(stage,g){let pend=null;
   const KIND={wire:{n:'Wire',i:'〰️',R:.001},bat:{n:'Battery',i:'🔋'},bulb:{n:'Bulb',i:'💡',R:6},res:{n:'Resistor',i:'🟫',R:10},sw:{n:'Switch',i:'🔘',R:.001},motor:{n:'Fan',i:'🌀',R:4}};
-  const TASKS=[['one','Light up one bulb',s=>s.bulbs.some(b=>b.lit)],['series','Light two bulbs in a single loop (series)',s=>s.series],['par','Light two bulbs side by side (parallel)',s=>s.par],
-    ['fan','Make the fan spin',s=>s.motors.some(m=>Math.abs(m.I)>.2)],['switch','Turn a bulb on and off with a switch',s=>s.switchUsed],['three','Light three bulbs at once',s=>s.bulbs.filter(b=>b.lit).length>=3],
+  const TASKS=[['one','Light up one bulb!',s=>s.bulbs.some(b=>b.lit)],['series','Light two bulbs in one single loop!',s=>s.series],['par','Light two bulbs side by side, each in its own loop!',s=>s.par],
+    ['fan','Make the fan spin!',s=>s.motors.some(m=>Math.abs(m.I)>.2)],['switch','Turn a bulb on and off with a switch!',s=>s.switchUsed],['three','Light three bulbs at once!',s=>s.bulbs.filter(b=>b.lit).length>=3],
     /* design challenges: more than one part working together */
-    ['fanlight','Make a fan spin and a bulb shine at the same time',s=>s.motors.some(m=>Math.abs(m.I)>.2)&&s.bulbs.some(b=>b.lit)],
-    ['dim','Make a bulb glow softly with a resistor in its loop',s=>{const r=[...edges.values()].some(c=>c.kind==='res'&&Math.abs(c.I||0)>.01);return r&&s.bulbs.some(b=>b.lit&&b.P<1.2)}],
-    ['bright','Make a bulb shine extra bright (without popping it)',s=>s.bulbs.some(b=>b.lit&&b.P>4)],
-    ['two','Light two bulbs with two batteries',s=>s.bats.length>=2&&s.bulbs.filter(b=>b.lit).length>=2]];
-  let tool='wire',edges=new Map(),sel=null,NX=8,NY=6,sp=80,ox=0,oy=0,sol=null,frame=0,done=new Set(),switchUsed=false,dots=[];
-  const ui=labShell(stage,{label:'Circuit board',top:`${chips('ct',[...Object.entries(KIND).map(([k,v])=>[k,v.i+' '+v.n]),['meter','🔍 Meter'],['erase','🧽 Erase']],'wire')}<span class="sep"></span><button class="pbtn small" id="clr">🧹 Clear</button><button class="pbtn small" id="fix">🔧 Fix it</button>`,
+    ['fanlight','Make a fan spin and a bulb shine at the same time!',s=>s.motors.some(m=>Math.abs(m.I)>.2)&&s.bulbs.some(b=>b.lit)],
+    ['dim','Make a bulb glow softly with a resistor in its loop!',s=>{const r=[...edges.values()].some(c=>c.kind==='res'&&Math.abs(c.I||0)>.01);return r&&s.bulbs.some(b=>b.lit&&b.P<1.2)}],
+    ['bright','Make a bulb shine extra bright, without popping it!',s=>s.bulbs.some(b=>b.lit&&b.P>4)],
+    ['two','Light two bulbs with two batteries!',s=>s.bats.length>=2&&s.bulbs.filter(b=>b.lit).length>=2]];
+  let tool='wire',edges=new Map(),sel=null,NX=8,NY=6,sp=80,ox=0,oy=0,sol=null,frame=0,switchUsed=false,dots=[];
+  /* missions: the next one not yet done is shown on the board and said aloud; finished missions are kept between visits
+     (learn.firsts), so a star comes once per mission */
+  const doneP=learn.firsts('circuit.task'),done=new Set(TASKS.map(t=>t[0]).filter(id=>doneP.has(id)));let glow=0,litOnce=false;
+  const mission=()=>TASKS.find(t=>!done.has(t[0]));
+  const sayMission=(next)=>{const m=mission();if(m)say((next?'Next mission! ':'')+m[1]);else say('You finished every mission! Build anything you like.')};
+  const ui=labShell(stage,{label:'Circuit board',top:`${chips('ct',[...Object.entries(KIND).map(([k,v])=>[k,v.i+' '+v.n]),['meter','🔍 Meter'],['erase','🧽 Erase']],'wire')}<span class="sep"></span><button class="pbtn small" id="csay" aria-label="Say the mission">🔊</button><button class="pbtn small" id="clr">🧹 Clear</button><button class="pbtn small" id="fix">🔧 Fix it</button>`,
     panel:`<div id="sel"></div><div class="fx"><span class="tag">Challenges</span><div id="tasks"></div></div>
       <div class="fx"><span class="tag">The big rule (Ohm's law)</span><div class="row">${V('V','#E8384F')} = ${V('I','#FF8A2B')} × ${V('R','#2F6FE0')}</div><div class="row note">voltage push = current flow × resistance</div></div>
       <div class="fx"><span class="tag">Power (how bright)</span><div class="row">${V('P','#9A5BFF')} = ${V('V','#E8384F')} × ${V('I','#FF8A2B')}</div></div>
@@ -58,8 +63,10 @@ init(stage,g){let pend=null;
       if(jn(A)===jn(B)){st.par=true;continue}
       if(!st.series&&Math.abs(Math.abs(edges.get(A).I)-Math.abs(edges.get(B).I))<.02&&currentIn(B,nodal(A))<.01&&currentIn(A,nodal(B))<.01)st.series=true}
     st.short=st.bats.some(b=>Math.abs(b.I)>4);st.switchUsed=switchUsed;sol=st;
-    TASKS.forEach(([id,,test])=>{if(!done.has(id)&&test(st)){done.add(id);win(stage,null,null,'Challenge done!',true)}});drawTasks();showSel()}
-  function drawTasks(){panel.querySelector('#tasks').innerHTML=TASKS.map(([id,t])=>`<div class="txt">${done.has(id)?'✅':'⬜'} ${t}</div>`).join('')}
+    const was=mission();TASKS.forEach(([id,,test])=>{if(!done.has(id)&&test(st)){done.add(id);const first=!doneP.has(id);doneP.add(id);learn.tried('circuit','think.plan',true,id);
+      win(stage,null,null,'Mission done!',true,{star:first});glow=1;if(was&&id===was[0])g.later(()=>sayMission(true),1600);if(!mission())rewards.discover('circuit.all','⚡','Finished every circuit mission.')}});
+    if(!litOnce&&st.bulbs.some(b=>b.lit)){litOnce=true;g.later(()=>say('The bulb lights up! The loop is complete.'),300)}drawTasks();showSel()}
+  function drawTasks(){const m=mission();panel.querySelector('#tasks').innerHTML=TASKS.map(([id,t])=>`<div class="txt ${m&&m[0]===id?'cur':''}">${done.has(id)?'✅':m&&m[0]===id?'👉':'⬜'} ${t}</div>`).join('')}
   function showSel(){const el=panel.querySelector('#sel');const c=sel&&edges.get(sel);
     if(!c){el.innerHTML=`<div class="fx hot"><span class="tag">Meter</span><div class="row">Tap a part with 🔍 Meter to measure it.</div></div>`;return}
     const R=c.kind==='bat'?null:(c.R??KIND[c.kind].R),Iv=Math.abs(c.I||0),Vv=Math.abs(c.dV||0);
@@ -105,14 +112,14 @@ init(stage,g){let pend=null;
     if(c.kind==='res'){lead(L*.24);ctx.strokeStyle='#1D1842';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-L*.24,0);for(let i=0;i<6;i++)ctx.lineTo(-L*.24+L*.08*(i+.5),i%2?L*.1:-L*.1);ctx.lineTo(L*.24,0);ctx.stroke();ctx.save();ctx.rotate(-ang);ctx.fillStyle='#2F6FE0';ctx.font=`900 ${L*.15}px Nunito`;ctx.textAlign='center';ctx.fillText(`${c.R}Ω`,0,-L*.17);ctx.restore()}
     if(c.kind==='sw'){ctx.strokeStyle='#1D1842';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-L/2,0);ctx.lineTo(-L*.2,0);ctx.moveTo(L*.2,0);ctx.lineTo(L/2,0);ctx.stroke();
       ctx.lineWidth=5;ctx.strokeStyle=c.on?'#1FA463':'#E8384F';ctx.beginPath();ctx.moveTo(-L*.2,0);ctx.lineTo(c.on?L*.2:L*.12,c.on?0:-L*.25);ctx.stroke();ctx.fillStyle='#fff';ctx.strokeStyle='#1D1842';ctx.lineWidth=2.5;
-      for(const xx of [-L*.2,L*.2]){ctx.beginPath();ctx.arc(xx,0,5,0,7);ctx.fill();ctx.stroke()}}
+      for(const xx of [-L*.2,L*.2]){ctx.beginPath();ctx.arc(xx,0,7,0,7);ctx.fill();ctx.stroke()}}
     if(c.kind==='motor'){lead(L*.22);ctx.fillStyle='#9AA6D6';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,L*.22,0,7);ctx.fill();ctx.stroke();c.rot=(c.rot||0)+(c.I||0)*.12;
       ctx.save();ctx.rotate(c.rot);ctx.fillStyle='#FFC83D';for(let i=0;i<3;i++){ctx.rotate(2.094);ctx.beginPath();ctx.ellipse(0,-L*.11,L*.05,L*.1,0,0,7);ctx.fill();ctx.stroke()}ctx.restore()}
     if(hot){ctx.strokeStyle='rgba(154,91,255,.8)';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.strokeRect(-L/2+6,-L*.32,L-12,L*.64);ctx.setLineDash([])}
     ctx.restore()}
   function draw(){const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.fillStyle='#1F6B54';ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;for(let x=0;x<W;x+=12){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
-    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(ox+i*sp,oy+j*sp,5,0,7);ctx.fill()}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(ox+i*sp,oy+j*sp,8,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox+i*sp,oy+j*sp,13,0,7);ctx.stroke()}
     for(const [k,c] of edges)drawPart(k,c);
     if(pend){const px=ox+pend[0]*sp,py=oy+pend[1]*sp,r=10+Math.sin(performance.now()/160)*3;ctx.strokeStyle='#FFE23D';ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.stroke();ctx.fillStyle='rgba(255,226,61,.35)';for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const qi=pend[0]+dx,qj=pend[1]+dy;if(qi>=0&&qj>=0&&qi<NX&&qj<NY){ctx.beginPath();ctx.arc(ox+qi*sp,oy+qj*sp,9,0,7);ctx.fill()}}}
     // moving charge: yellow dots along each part, speed ~ current
@@ -143,8 +150,14 @@ init(stage,g){let pend=null;
     g.later(()=>ui.hint(f==='gap'?'A gap stops the current. The loop has to be complete.':f==='switch'?'An open switch is a gap you can close.':'A burned-out bulb breaks the loop, so nothing in it lights.',4500),900)}
   // starter circuit with a gap to close
   edges.set(key(1,1,'v'),{kind:'bat',V:3,flip:true});edges.set(key(1,1,'h'),{kind:'wire'});edges.set(key(2,1,'h'),{kind:'bulb'});edges.set(key(3,1,'v'),{kind:'wire'});edges.set(key(1,2,'h'),{kind:'wire'});
-  solve();drawTasks();ui.hint('Draw a wire to close the gap and light the bulb!',5000);
-  g.loop(()=>{frame++;draw();if(frame%15===0)fixCheck()});
+  solve();drawTasks();ui.hint('Draw a wire to close the gap and light the bulb!',5000);g.later(()=>sayMission(false),5200);
+  stage.querySelector('#csay').addEventListener('click',()=>sayMission(false));
+  /* the mission, on the board itself, glowing gold for a moment when one is done */
+  function drawMission(){const m=mission(),W=dims.w,H=dims.h;if(glow>0)glow=Math.max(0,glow-.012);const t=m?'👉 '+m[1]:'⭐ Every mission done! Build anything.';
+    ctx.save();ctx.font=`900 ${clamp(W/42,13,19)}px Nunito,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';const w=Math.min(W-20,ctx.measureText(t).width+28);
+    ctx.fillStyle=glow>0?`rgba(255,200,61,${.7+glow*.3})`:'rgba(255,255,255,.92)';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(W/2-w/2,H-46,w,38,13);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#1D1842';ctx.fillText(t,W/2,H-27,W-36);ctx.restore()}
+  g.loop(()=>{frame++;draw();drawMission();if(frame%15===0)fixCheck()});
   /* Keep and bring back circuits (js/makes.js): every part on the board, by its grid key. */
   makesBar(ui.top,{game:'circuit',canvas:ui.cv,get(){return edges.size?{e:[...edges].map(([k,c])=>[k,{...c}])}:null},
     put(d){edges.clear();sel=null;for(const [k,c] of d.e)if(c&&KIND[c.kind])edges.set(k,c);solve()}});

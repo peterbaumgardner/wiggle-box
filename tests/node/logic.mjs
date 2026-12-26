@@ -138,6 +138,15 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
   check('primes', d.AR.round.length === 5 && d.AR.n === d.AR.round[0], 'a Rectangles round should have five numbers and start on the first');
 }
 
+/* Chance Machine dice race: every horse can be rolled, and a race ends */
+{
+  const d = await open('chance');
+  for (const [lv, c] of d.RL.entries()) for (const h of c.h) check('chance', d.waysOf(c.d, h) > 0, `level ${lv}: horse ${h} can never be rolled with ${c.d} dice`);
+  d.racePick(d.RC.cfg.h[0]);
+  for (let k = 0; k < 400 && !d.RC.done; k++) { d.raceRoll(); await new Promise(r => setTimeout(r, 520)); if (k > 60) break }
+  check('chance', Object.values(d.RC.pos).some(v => v > 0), 'rolling should move a horse');
+}
+
 doc.querySelector('#back').click();
 const errs = errors.filter(e => !/offline in node test/.test(e));
 for (const e of errs) fails.push('error: ' + e.slice(0, 300));

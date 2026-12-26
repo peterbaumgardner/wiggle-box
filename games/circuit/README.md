@@ -5,6 +5,10 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 **Home tile:** Science Lab · ages 7+ · "Wire batteries, bulbs and fans. See the current flow."
 
 ## How it plays
+- **Missions:** the next mission not yet done is drawn on the board, marked 👉 in the list and said aloud (🔊 says it
+  again); finishing one says the next. Finished missions are kept between visits (`learn.firsts('circuit.task')`), so each
+  mission's star comes once, and each is logged as a try. The first lit bulb says "The bulb lights up! The loop is
+  complete." Dots are bigger (8 px with a 13 px ring) and part ends 7 px.
 - Parts: wire, battery, bulb, resistor, switch, fan (`motor` in code); plus meter and erase tools. Drag from dot to dot to place the chosen part, or tap one dot then a neighbour (no dragging needed).
 - Tap a selected battery or resistor again to step its value (no sliders).
 - Challenges: the starter circuit, series, parallel, three bulbs, fan and switch; plus four design challenges (fan and bulb together, a soft glow through a resistor, an extra-bright bulb that doesn't pop, two bulbs on two batteries).

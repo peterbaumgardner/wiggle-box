@@ -4,6 +4,12 @@
 **Home tile:** Math Lab · ages 7+ · "Drop 1,000 balls. Watch a bell curve appear."
 
 ## How it plays
+- **🏇 Dice race (opens here):** tap the horse you think will win, then 🎲 Roll (or Roll 5). Each horse is a sum; a roll
+  moves the horse with that number one step, and every roll is said ("Seven! That horse moves." / "No horse has that
+  number."). Levels follow `learn.level('think.predict')`: one die (all equal), two dice with 2, 7, 12, then 3, 6, 8, 11,
+  then 4, 5, 7, 10, then three dice. A pick counts as right when it is a horse with the most ways to be rolled, whoever
+  wins, and the end says which number has the most ways; the panel shows the ways after the first race. Five races make a
+  round; 3 smart picks earn the round's star the first time each level is finished (`learn.firsts('chance.race')`).
 - **Bean machine:** Drop 1 / 10 / 200 balls (a tap drops one). Slide a finger sideways to tilt the board: that sets p,
   the chance each ball bounces right.
 - **Dice:** roll 1, 2 or 3 dice, 1 / 100 / 1,000 times; the sums chart fills in.

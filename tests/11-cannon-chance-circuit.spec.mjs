@@ -140,7 +140,7 @@ test.describe('05 Chance Machine', () => {
 
   test('1,000 balls make a binomial bell curve; average and chart agree', async ({ page }) => {
     test.setTimeout(120_000);
-    await home(page); await openGame(page, 'chance');
+    await home(page); await openGame(page, 'chance'); await page.locator('[data-cm="bean"]').click();   // opens on the Dice race
     for (let i = 0; i < 5; i++) await page.locator('#ex [data-n="200"]').click();
     await waitDbg(page, 'chance', d => d.total === 1000, { timeout: 90_000 });
     const bins = await dbg(page, 'chance', d => d.bins.slice());
@@ -156,7 +156,7 @@ test.describe('05 Chance Machine', () => {
 
   test('sliding sideways tilts the machine; a tilted machine averages 10·p', async ({ page }) => {
     test.setTimeout(120_000);
-    await home(page); await openGame(page, 'chance');
+    await home(page); await openGame(page, 'chance'); await page.locator('[data-cm="bean"]').click();   // opens on the Dice race
     const box = await canvasBox(page);
     // slide right: p = 0.5 + dx/(0.7 W), rounded to 0.05
     const dx = box.width * .7 * .2;
