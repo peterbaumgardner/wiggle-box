@@ -12,7 +12,7 @@ init(stage,g){
   const RED='#E8384F',BLUE='#2F6FE0',GRN='#1FA463',PUR='#9A5BFF',ORG='#FF8A2B';
   function ex(){const e=stage.querySelector('#ex');
     const gp=pickName(PLANETS,PD.g),dp=pickName(DRIPS,RP.f),np=pickName(NOTES,ST.f);
-    e.innerHTML=mode==='pend'?`<button class="pbtn small" id="gmenu">${gp[0]} ${gp[1]} <span class="caret">▾</span></button><button class="pbtn small" id="many">${PD.many?'1️⃣ One pendulum':'🎐 Pendulum wave'}</button><button class="pbtn small" id="rel">↺ Let go</button>${PD.many?'':'<button class="pbtn small go" id="pguess">🤔 Guess</button>'}`
+    e.innerHTML=mode==='pend'?`<button class="pbtn small go" id="beat">${BT.on?'⏹ Stop drum':'🥁 Match the beat'}</button><button class="pbtn small" id="gmenu">${gp[0]} ${gp[1]} <span class="caret">▾</span></button><button class="pbtn small" id="many">${PD.many?'1️⃣ One pendulum':'🎐 Pendulum wave'}</button><button class="pbtn small" id="rel">↺ Let go</button>${PD.many?'':'<button class="pbtn small go" id="pguess">🤔 Guess</button>'}`
       :mode==='ripple'?`<button class="pbtn small" id="fmenu">${dp[0]} ${dp[1]} drips <span class="caret">▾</span></button><button class="pbtn small" id="two">💧💧 Two drips</button><button class="pbtn small" id="slit">🧱 ${RP.gap?'Remove wall':'Wall with gaps'}</button><button class="pbtn small" id="clr">🧹 Clear</button>`
       :`<button class="pbtn small go" id="play">${ST.on?'🔇 Stop sound':'🔊 Play sound'}</button><button class="pbtn small" id="nmenu">${np[0]} ${np[1]} note <span class="caret">▾</span></button><span class="hbar">${[1,2,3,4,5,6].map(n=>`<button class="pbtn small ${n===ST.n?'on':''}" data-hn="${n}" aria-label="${n} loops">${'〰'.repeat(1)}${n}</button>`).join('')}</span>`}
   function info(){const pn=panel.querySelector('#pn');
@@ -36,6 +36,14 @@ init(stage,g){
   const PLANETS=[['🌙','Moon',1.6],['🔴','Mars',3.7],['🌍','Earth',9.8],['🪐','Jupiter',24.8]],DRIPS=[['🐢','Slow',.6],['🚶','Medium',1.2],['🐇','Fast',2.2]],NOTES=[['🐻','Low',110],['🙂','Middle',220],['🐦','High',440]];
   const pickName=(L,v)=>L.reduce((a,b)=>Math.abs(b[2]-v)<Math.abs(a[2]-v)?b:a);
   function menuOf(btn,L,cur,cb){popMenu(btn,`<div class="popgrid">${L.map(([e,n,v])=>`<button class="popitem ${Math.abs(v-cur)<1e-6?'on':''}" data-v="${v}"><span class="pe">${e}</span>${n}</button>`).join('')}</div>`,b=>{cb(+b.dataset.v);ex();info()})}
+  /* drum periods by level (learn.level think.cause): easy middling beats first, then very slow and very fast ones */
+  const BEATS=[2,1.6,2.6,1.2,3],BT={on:false,T:2,next:0,lv:0,tries:0};const beatStars=learn.firsts('waves.beat');
+  const period=()=>2*Math.PI*Math.sqrt(PD.L/PD.g);
+  function beatTick(){if(!BT.on||mode!=='pend'||PD.many)return;if(t>=BT.next){BT.next=t+BT.T;tone(110,.12,'sine',.35);noise(.05,200,.5,.25);BT.flash=1}}
+  function beatJudge(){if(!BT.on)return;BT.tries++;const r=period()/BT.T;
+    if(Math.abs(r-1)<.06){BT.on=false;learn.tried('waves','think.cause',BT.tries<=3,'beat '+BT.T);const key=String(BT.T),first=!beatStars.has(key);beatStars.add(key);ex();
+      win(stage,null,null,'In time with the drum! 🥁',true,{star:first});say('Perfect! The swing matches the drum.');rewards.discover('waves.beat','🥁','A longer string swings slower, so you can tune a pendulum to a beat.')}
+    else say(r<1?'Too fast! Make the string longer.':'Too slow! Make the string shorter.')}
   function release(){learn.played('waves','think.cause');PD.th=PD.amp*Math.PI/180;PD.w=0;PD.swings=0;PD.t0=t;PD.lastSign=1;PD.bobs=null}
   stage.querySelector('#ex').addEventListener('click',e=>{const hb=e.target.closest('[data-hn]');if(hb){ST.n=+hb.dataset.hn;if(ST.on)setOsc();tone(ST.f*ST.n,.4,'triangle',.15);ex();info();return}
     const id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
@@ -43,6 +51,9 @@ init(stage,g){
     if(id==='fmenu'){menuOf(e.target.closest('button'),DRIPS,RP.f,v=>{RP.f=v});return}
     if(id==='nmenu'){menuOf(e.target.closest('button'),NOTES,ST.f,v=>{ST.f=v;if(ST.on)setOsc()});return}
     if(id==='rel')release();
+    if(id==='beat'){if(BT.on){BT.on=false;ex();return}if(PD.g!==9.8||PD.many){PD.g=9.8;PD.many=false;release()}   /* drum beats are tuned for Earth */
+      BT.lv=learn.level('think.cause',BEATS.length-1);BT.T=BEATS[BT.lv];BT.on=true;BT.next=t+.5;BT.tries=0;ex();
+      say('Make the swing match the drum! Drag the string longer or shorter.');return}
     /* 🤔 Guess: the string is about to get longer or shorter. Will it swing faster or slower? Then watch. */
     if(id==='pguess'){stage.querySelector('.wv-guess')?.remove();const longer=PD.L<1.6?true:PD.L>2.4?false:Math.random()<.5,nl=clamp(+(PD.L*(longer?1.8:.5)).toFixed(2),.25,3);
       const box=document.createElement('div');box.className='wv-guess';box.innerHTML=`<b>${longer?'A longer string!':'A shorter string!'} Faster or slower?</b><button data-g="fast" aria-label="Faster">🐇</button><button data-g="slow" aria-label="Slower">🐢</button>`;
@@ -64,7 +75,7 @@ init(stage,g){
       if(mode==='pend'&&!PD.many){f.data.p=true;this.move(f)}if(mode==='string'){f.data.s=true;ST.pluck={x:f.x,y:f.y,a:1}}},
     move(f){if(f.data.p){const px=dims.w/2,py=dims.h*.06,sc=Math.min((dims.h*.82)/3.1,dims.w*.3);PD.L=clamp(Math.round(Math.hypot(f.x-px,f.y-py)/sc*20)/20,.2,3);PD.bobs=null;PD.th=clamp(Math.atan2(f.x-px,f.y-py),-1.4,1.4);PD.w=0;PD.amp=Math.round(Math.abs(PD.th)*180/Math.PI);PD.swings=0;PD.t0=t;PD.hold=true}
       if(f.data.s&&ST.pluck){ST.pluck.x=f.x;ST.pluck.y=f.y}},
-    up(f){if(f.data.p){PD.hold=false;PD.t0=t;PD.lastSign=Math.sign(PD.th)||1;info()}if(f.data.s&&ST.pluck){ST.pluck.rel=true;tone(ST.f*ST.n,1.2,'triangle',.2)}}});
+    up(f){if(f.data.p){PD.hold=false;PD.t0=t;PD.lastSign=Math.sign(PD.th)||1;info();beatJudge()}if(f.data.s&&ST.pluck){ST.pluck.rel=true;tone(ST.f*ST.n,1.2,'triangle',.2)}}});
   /* ---------- drawing ---------- */
   function drawPend(dt){const W=dims.w,H=dims.h,px=W/2,py=H*.06,sc=Math.min((H*.82)/3.1,W*.3);ctx.fillStyle='#FDFBF4';ctx.fillRect(0,0,W,H);ctx.fillStyle='#7E8BB8';ctx.fillRect(W*.2,py-8,W*.6,10);
     if(PD.many){if(!PD.bobs){PD.bobs=[...Array(12)].map((_,i)=>{const n=40+i,T=60/n;return{L:PD.g*(T/(2*Math.PI))**2,th:.45,w:0}})}
@@ -90,7 +101,7 @@ init(stage,g){
     /* each drip's rings spread out from it at the wave speed: nothing moves beyond the front yet */
     let srcs=RP.sources.map(s=>({x:s.x*W/sc,y:s.y*H/sc,R:RP.sp*(t-s.t0)}));if(RP.gap)srcs=srcs.filter(s=>s.y<wallY);
     const slitSrc=srcs.length?slits.map(sx=>({x:sx,d:Math.hypot(sx-srcs[0].x,wallY-srcs[0].y)*sc/ux,R:srcs[0].R})):[];
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;
+    if(frame%2===0)for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;
       if(RP.gap&&y>wallY){for(const sl of slitSrc){const r=Math.hypot(x-sl.x,y-wallY)*sc/ux;if(r+sl.d<sl.R)a+=1.4*Math.sin(k*(r+sl.d)-om*t)/Math.sqrt(1+r*.6)*Math.min(1,(sl.R-r-sl.d)*2)}}
       else for(const s of srcs){const r=Math.hypot(x-s.x,y-s.y)*sc/ux;if(r<s.R)a+=Math.sin(k*r-om*t)/Math.sqrt(1+r*.6)*Math.min(1,(s.R-r)*2)}
       const o=(y*w+x)*4,v=clamp(a*.55,-1,1);d[o]=40+v*60+(v>0?v*120:0);d[o+1]=110+v*70+(v>0?v*110:0);d[o+2]=200+v*55;d[o+3]=255;
@@ -121,7 +132,10 @@ init(stage,g){
     if(mode==='pend'&&(k==='ArrowUp'||k==='ArrowDown')){PD.L=clamp(PD.L+(k==='ArrowUp'?-.05:.05),.2,3);PD.swings=0;info();return true}
     if(mode==='string'&&(k==='ArrowUp'||k==='ArrowDown')){ST.n=clamp(ST.n+(k==='ArrowUp'?1:-1),1,6);if(ST.on)setOsc();ex();info();return true}return false});ui.hint('Drag the orange ball and let go. Pull it farther out for a longer string!',4500);
   let last=performance.now();
-  g.loop(()=>{frame++;const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;ctx.setTransform(dims.d,0,0,dims.d,0,0);
-    if(mode==='pend')drawPend(dt);if(mode==='ripple')drawRipple();if(mode==='string')drawString()});
-  GAMES.waves._debug={PD,RP,ST,setMode(m){stage.querySelector(`[data-wm="${m}"]`).click()},get t(){return t},get mode(){return mode},get dims(){return dims}};
+  g.loop(()=>{frame++;const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;beatTick();ctx.setTransform(dims.d,0,0,dims.d,0,0);
+    if(mode==='pend')drawPend(dt);if(mode==='ripple')drawRipple();if(mode==='string')drawString();
+    /* the drum pulses on its beat; the swing time and the beat time sit side by side */
+    if(BT.on&&mode==='pend'){BT.flash=Math.max(0,(BT.flash||0)-.05);const W=dims.w,H=dims.h,sz=34+BT.flash*14;ctx.font=`${sz}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🥁',W-50,H-60);
+      ctx.font='900 15px Nunito,system-ui';ctx.fillStyle='#1D1842';ctx.fillText(`drum ${fmt(BT.T,1)} s · swing ${fmt(period(),1)} s`,W-120,H-22)}});
+  GAMES.waves._debug={BT,BEATS,period,PD,RP,ST,setMode(m){stage.querySelector(`[data-wm="${m}"]`).click()},get t(){return t},get mode(){return mode},get dims(){return dims}};
 }});

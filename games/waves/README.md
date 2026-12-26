@@ -16,6 +16,7 @@ sound string you can hear.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.waves._debug` (PD, RP, ST, setMode, t, mode, dims).
 
 ## Done (covered by tests, `16-science-labs` › 28 Wave Lab)
+- 🥁 Match the beat (Pendulum, Dec 26 2026, not yet in the test suite): a drum beats at a period chosen by `learn.level('think.cause')` (2, 1.6, 2.6, 1.2, 3 s, Earth gravity); drag the string longer or shorter; each lift says "Too fast! Make the string longer." or "Too slow!"; within 6% wins (a star once per beat, kept); the drum pulses and the swing time sits beside the beat time. Ripples are worked out every other frame.
 - **Dec 25 (not yet in the test suite):** 🤔 Guess (Pendulum): the string is about to get longer or shorter; guess 🐇 faster or 🐢 slower, then watch (`think.predict`; right = fanfare and a sticker).
 - Dropping a source or changing the tone feeds the pet. (Dec 2026, not yet in the test suite.)
 - Pendulum period matches T = 4√(L/g)·K(sin θ/2) on four worlds; big swings take longer by the right amount; energy is

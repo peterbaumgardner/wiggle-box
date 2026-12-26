@@ -147,6 +147,12 @@ const click = sel => doc.querySelector('#stage ' + sel).click();
   check('chance', Object.values(d.RC.pos).some(v => v > 0), 'rolling should move a horse');
 }
 
+/* Wave Lab drum: every beat can be matched by a string the game allows (0.2 m to 3 m on the default planet) */
+{
+  const d = await open('waves');
+  for (const T of d.BEATS) { const L = d.PD.g * (T / (2 * Math.PI)) ** 2; check('waves', L >= 0.2 && L <= 3, `a ${T} s beat needs a ${L.toFixed(2)} m string`) }
+}
+
 doc.querySelector('#back').click();
 const errs = errors.filter(e => !/offline in node test/.test(e));
 for (const e of errs) fails.push('error: ' + e.slice(0, 300));
