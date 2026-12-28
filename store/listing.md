@@ -45,6 +45,6 @@ in-app purchases: yes (digital goods)
 
 **Assets still to make** (from real gameplay, no text overlays that promise anything the app doesn't do):
 - 512×512 icon (icons/icon-512.png can be used)
-- 1024×500 feature graphic
+- 1024×500 feature graphic: DONE, store/feature-graphic.png (24-bit, no alpha; source store/feature-graphic.svg, wordmark in Baloo 2 OFL as paths)
 - 2-8 phone screenshots, 4+ for 7-inch and 4+ for 10-inch tablets (1080 px or more on the short side)
 - at least three 1920×1080 landscape gameplay shots for featuring

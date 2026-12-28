@@ -55,6 +55,7 @@ undoes the last change by anyone.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History
+- Dec 28, 2026: ice floating in water froze the game (the 'icefloat' discovery had no equation card); the card list now skips it.
 - Dec 28, 2026: the two standing info cards spoke nothing (their lines sat inside HTML strings, and one started with a
   bracket), so voice-lines never found them. They are now plain sentence strings.
 - Dec 28, 2026: bar buttons now track the press per finger (pointerId), so two children pressing two buttons at once both work.

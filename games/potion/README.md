@@ -28,6 +28,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
 Tap-based: every tap pours one bottle into the shared beaker.
 
 ## History (audit)
+- Dec 28, 2026: the hidden-line rule now uses players.youngest(), like every game (guests count as little kids).
 - Dec 28 2026: pour-and-undo could solve every level by watching the gold line; the line now hides at higher levels (above). The hint always pointed at the first bottle, often a wrong one.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - A win's delayed timers kept running after Start over or a level change and could jump to the wrong level: fixed.

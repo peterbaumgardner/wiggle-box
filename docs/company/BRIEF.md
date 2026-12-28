@@ -51,6 +51,8 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
 - 2026-12-28 Store assets: feature graphic 1024x500, phone and tablet screenshots, manifest screenshots.
 
 ## Pushed
+- 2026-12-28 Re-score fixes: Element Box ice freeze, Paint shape lines, gate new question per try + lock kept over reload, Potion age rule; feature graphic.
+- 2026-12-28 b7c6125 Round 4: Robo, Graph, Forge, Geo, Physics, Paint, Circuit. Independent re-score at b7c6125: 6.6 (was 6.3).
 - 2026-12-28 d06e098 Round 3: 5 bug fixes, Bubble/Fireworks/Feed come-back reasons, Splash toy box, Space aim, 9 songs; 5,829 clips.
 - 2026-12-28 d880011 Round 1 and 2: eight games rebuilt, island goals, spoken onboarding, lines recorded.
 - 2026-12-28 ffe63cb Circuit and Bridge: tap-to-place for two kids at once.

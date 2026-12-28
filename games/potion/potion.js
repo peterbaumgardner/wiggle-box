@@ -21,7 +21,7 @@ init(stage,g){
     if(target>maxT||target===0){need=[pool[0]];target=pool[0]}
     cap=Math.max(U,Math.ceil(target/U)*U);magic=0;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])].slice(0,Math.max(6,new Set(need).size));   /* never more than 6 bottles on the shelf */
     /* decimals and percents only for players 8 and up (and guests past level 8); fractions for everyone else */
-    {const ag=players.active.map(k=>k.age),old=ag.length?Math.min(...ag)>=8:lvl>=8;show=lvl<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;
+    {const old=players.youngest()>=8;show=lvl<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;
     /* the hidden line: with the gold line showing, pour-and-undo finds any target by eye. From a level that suits the age, the
        line hides and the child pours from the number alone (the ticks stay). Under-6s always see it. */
     const was=hide,yg=players.youngest(),from=yg>=8?4:yg>=6?8:Infinity;hide=lvl>=from;

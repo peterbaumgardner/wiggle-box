@@ -145,7 +145,7 @@ init(stage,g){
   const CARD_HI=['Mix things and watch for a reaction.','Its equation shows up here.'],
     CARD_READ=['First what you start with, then an arrow, then what you get.','In real chemistry, atoms never disappear. They just swap partners.','In this game, fire, acid and the eraser do make things vanish, to keep the screen tidy.'];
   const ov=fxOverlay($('.simarea'));
-  function ovUpdate(){ov.set((eqLog.length?eqLog.slice(-3).reverse().map(k=>{const e=EQ[k];return `<div class="fx ${k===eqLog[eqLog.length-1]?'hot':''}"><span class="tag">${e[0]}</span><div class="row">${e[1]}</div><div class="row note">${e[2]}</div></div>`}).join('')
+  function ovUpdate(){ov.set((eqLog.length?eqLog.slice(-3).reverse().map(k=>{const e=EQ[k];if(!e)return'';return `<div class="fx ${k===eqLog[eqLog.length-1]?'hot':''}"><span class="tag">${e[0]}</span><div class="row">${e[1]}</div><div class="row note">${e[2]}</div></div>`}).join('')
       :`<div class="fx hot"><span class="tag">Chemistry</span><div class="row">${CARD_HI.join(' ')}</div></div>`)+
       `<div class="fx"><span class="tag">Reading an equation</span><div class="row">${CARD_READ[0]}</div><div class="row note">${CARD_READ[1]} ${CARD_READ[2]}</div></div>`)}
   ovUpdate();

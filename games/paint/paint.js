@@ -131,6 +131,9 @@ init(stage,g){
     return p}
 
   /* ---------- coloring pages: each piece has a name and the shape it is ---------- */
+  /* what a coloured part says: one recorded line per shape (the colour and part show on screen) */
+  const SHAPE_SAY={'a circle':"It's a circle!",'a big circle':"It's a big circle!",'a medium circle':"It's a medium circle!",'a small circle':"It's a small circle!",
+    'a rectangle':"It's a rectangle!",'a square':"It's a square!",'a star':"It's a star!",'a triangle':"It's a triangle!",'an oval':"It's an oval!"};
   function pageParts(){const S=Math.min(W,H)*.86,ox=W/2,oy=H/2+S*.02,P=(k,name,sh,x,y,w,h,count=true)=>({path:shapePath(k,ox+x*S,oy+y*S,w*S,(h??w)*S),name,shape:sh,count,area:Math.abs(w*(h??w))});
     switch(page.id){
       case 'house':return[P('triangle','roof','a triangle',0,-.27,.7,.3),P('square','wall','a square',0,.13,.5),P('rectangle','door','a rectangle',0,.25,.12,.24),
@@ -265,7 +268,7 @@ init(stage,g){
     if(hit>=0){filled.add(hit);const part=parts[hit];
       if(page.id==='num'){const k=filled.size;tell(`<span class="pp-big">${k}</span> ${word(k)}`,word(k),c);
         if(k===parts.length&&!doneTold){doneTold=true;g.later(()=>{tell(`🎉 You counted ${word(k)}!`,`You counted ${word(k)}!`);cheer();party();addStar()},700)}return}
-      tell(`${cw(name,c)} ${part.name} — it's ${part.shape}!`,`${name} ${part.name}. It's ${part.shape}.`,c);
+      tell(`${cw(name,c)} ${part.name} — it's ${part.shape}!`,SHAPE_SAY[part.shape]||'',c);
       if(!doneTold&&parts.every((p,i)=>!p.count||filled.has(i))){doneTold=true;{const pg=PAGES.find(p=>p[0]===page.id);g.later(()=>{tell(`🎉 You colored the whole ${lc(pg[2])}!`,`You colored the whole ${lc(pg[2])}!`);cheer();party();addStar()},900)}}}
     else if(page.id==='abc'){const l=LETTERS[letterI];tell(`<span class="pp-big">${l[0]}</span> ${l[0]} is for ${l[1]}`,`${l[0]} is for ${l[1]}`,c)}
     else tell(`Splash! ${cw(name,c)} fills the space`,`${name}!`,c)}

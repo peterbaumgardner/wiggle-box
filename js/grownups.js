@@ -17,12 +17,13 @@
   /* the grown-up check: a times-table answer typed on a number pad (6-9 times 6-9). No choices are shown, so tapping
      around never gets in (a 4-choice question let a random tap through one time in four). Three wrong answers lock it
      for a minute. Purchases (js/shop.js) ask it again every time. */
-  let fails=0,lockUntil=0;
+  /* the lock outlives a reload (saved on this device), and every wrong answer brings a new question */
+  let fails=0,lockUntil=0;try{lockUntil=+localStorage.getItem('wb-gate-lock')||0}catch(e){}
   function gate(pass,title){document.querySelector('.gw-gate')?.remove();
     const el=document.createElement('div');el.className='grown gw-gate';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
     if(Date.now()<lockUntil){el.innerHTML=`<div class="grown-in"><h2>Grown-ups</h2><p>Too many tries. Try again in a minute.</p><div class="grown-row"><button class="grown-close">OK</button></div></div>`;
       document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('button'))el.remove()});return}
-    const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4),r=a*b;let typed='';
+    let a,b,r,typed='';const ask=()=>{a=6+Math.floor(Math.random()*4);b=6+Math.floor(Math.random()*4);r=a*b};ask();
     const draw=()=>{el.innerHTML=`<div class="grown-in gw-pad"><h2>Grown-ups</h2><p>${title||'Type the answer'}: ${a} × ${b}</p>
       <div class="gw-typed" aria-live="polite">${typed||'&nbsp;'}</div>
       <div class="gw-keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-key="${k}"${k==='OK'?' class="grown-close"':''}>${k}</button>`).join('')}</div>
@@ -32,7 +33,7 @@
       if(k==='back'){el.remove();return}
       if(k==='⌫'){typed=typed.slice(0,-1);draw();return}
       if(k==='OK'){if(+typed===r&&typed){fails=0;el.remove();pass();return}
-        fails++;typed='';if(fails>=3){fails=0;lockUntil=Date.now()+60000;el.remove();return}draw();el.querySelector('.gw-typed').textContent='Not quite, try again';return}
+        fails++;typed='';if(fails>=3){fails=0;lockUntil=Date.now()+60000;try{localStorage.setItem('wb-gate-lock',String(lockUntil))}catch(e){}el.remove();return}ask();draw();el.querySelector('.gw-typed').textContent='Not quite, try again';return}
       if(typed.length<3){typed+=k;draw()}});
     el.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key)&&typed.length<3){typed+=e.key;draw()}else if(e.key==='Backspace'){typed=typed.slice(0,-1);draw()}
       else if(e.key==='Enter')el.querySelector('[data-key="OK"]').click();else if(e.key==='Escape'){e.stopPropagation();el.remove()}});
