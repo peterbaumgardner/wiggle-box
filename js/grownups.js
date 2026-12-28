@@ -14,13 +14,29 @@
 
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let seeing=null;   /* whose practice the view shows: a player id, or null for the guest */
-  /* the grown-up check after the hold: a times-table question a young child can't answer by tapping around (a 2-second
-     hold alone is found by a 7-year-old in a day). A wrong answer just closes it. */
-  function gate(pass){document.querySelector('.gw-gate')?.remove();const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4),r=a*b;
-    const opts=[r,r+a,r-b,r+1+Math.floor(Math.random()*3)].sort(()=>Math.random()-.5);
-    const el=document.createElement('div');el.className='grown gw-gate';el.setAttribute('role','dialog');
-    el.innerHTML=`<div class="grown-in"><h2>Grown-ups</h2><p>What is ${a} × ${b}?</p><div class="grown-row">${opts.map(v=>`<button data-v="${v}"${v===r?' data-ok="1"':''}>${v}</button>`).join('')}</div><div class="grown-row"><button data-x="no" class="grown-close">Back</button></div></div>`;
-    document.body.appendChild(el);el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t&&e.target!==el)return;el.remove();if(t&&t.dataset.ok)pass()})}
+  /* the grown-up check: a times-table answer typed on a number pad (6-9 times 6-9). No choices are shown, so tapping
+     around never gets in (a 4-choice question let a random tap through one time in four). Three wrong answers lock it
+     for a minute. Purchases (js/shop.js) ask it again every time. */
+  let fails=0,lockUntil=0;
+  function gate(pass,title){document.querySelector('.gw-gate')?.remove();
+    const el=document.createElement('div');el.className='grown gw-gate';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+    if(Date.now()<lockUntil){el.innerHTML=`<div class="grown-in"><h2>Grown-ups</h2><p>Too many tries. Try again in a minute.</p><div class="grown-row"><button class="grown-close">OK</button></div></div>`;
+      document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('button'))el.remove()});return}
+    const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4),r=a*b;let typed='';
+    const draw=()=>{el.innerHTML=`<div class="grown-in gw-pad"><h2>Grown-ups</h2><p>${title||'Type the answer'}: ${a} × ${b}</p>
+      <div class="gw-typed" aria-live="polite">${typed||'&nbsp;'}</div>
+      <div class="gw-keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-key="${k}"${k==='OK'?' class="grown-close"':''}>${k}</button>`).join('')}</div>
+      <div class="grown-row"><button data-key="back">Back</button></div></div>`};
+    draw();document.body.appendChild(el);
+    el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target===el)el.remove();return}const k=t.dataset.key;
+      if(k==='back'){el.remove();return}
+      if(k==='⌫'){typed=typed.slice(0,-1);draw();return}
+      if(k==='OK'){if(+typed===r&&typed){fails=0;el.remove();pass();return}
+        fails++;typed='';if(fails>=3){fails=0;lockUntil=Date.now()+60000;el.remove();return}draw();el.querySelector('.gw-typed').textContent='Not quite, try again';return}
+      if(typed.length<3){typed+=k;draw()}});
+    el.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key)&&typed.length<3){typed+=e.key;draw()}else if(e.key==='Backspace'){typed=typed.slice(0,-1);draw()}
+      else if(e.key==='Enter')el.querySelector('[data-key="OK"]').click();else if(e.key==='Escape'){e.stopPropagation();el.remove()}});
+    el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
   function open(){
     const K=players.kids;if(seeing&&!players.find(seeing))seeing=null;if(!seeing&&K.length)seeing=(players.active[0]||K[0]).id;
     const who=seeing&&players.find(seeing),key=who?players.learnKey(who):'wb-learn-v1';
@@ -38,6 +54,7 @@
         :'<p class="grown-tip">No players yet: everyone plays as a guest and shares one set of stars.</p>'}</div>
       <div class="grown-row"><button data-k="add">＋ Add a player</button><button data-k="load">📂 Load a player file</button><input type="file" accept=".json,application/json" hidden class="gw-file"></div>
       <p class="grown-tip gw-msg" aria-live="polite">A player file moves a child (pet, stickers, practice) to another tablet. Keep it private: it has their name and age.</p>
+      ${typeof shop==='object'?`<h3>Extras</h3><div class="gw-extras"><span aria-hidden="true">🛍️</span><div><b>Every game is free.</b> Extras add looks for the pets, home screen and island, for every child here.${Object.keys(shop.owned).length?` <span class="grown-ok">${shop.owns('supporter')?'Thank you for supporting Wiggle Box':Object.keys(shop.owned).length+' owned.'}</span>`:''}</div><button data-k="shop">See Extras</button></div>`:''}
       <h3>Bedtime</h3>
       <div class="gw-bed">${toggle2('bed','🌙','Bedtime',bed.on,'The pet falls asleep and the games wind down gently.')}
         <label>Sleep at <input type="time" data-k="sleep" value="${bed.sleep}"></label><label>Wake at <input type="time" data-k="wake" value="${bed.wake}"></label></div>
@@ -49,6 +66,7 @@
       <h3>Settings</h3>
       <div class="grown-ts">${toggle('voice','🗣️','Spoken words','Games say letters, numbers and names out loud.')}${toggle('talk','💬','Talk about it','Now and then a game shows one open question to talk about together.')}</div>
       <p class="grown-tip">The best way to use Wiggle Box: play alongside, and ask the "Talk about it" questions out loud.</p>
+      <p class="grown-tip"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
       <div class="grown-row"><button data-g="export">⬇️ Save learning data</button><button data-g="reset">🗑️ Start fresh</button><button data-g="close" class="grown-close">Done</button></div>
     </div>`;
     document.body.appendChild(el);
@@ -67,6 +85,7 @@
       else if(k==='file'&&kid)players.exportKid(id);
       else if(k==='remove'&&kid){if(armedKid!==id){armedKid=id;b.textContent='Tap again';msg(`Tap 🗑️ again to remove ${kid.name} and their pet, stickers and practice from this device.`);
           setTimeout(()=>{if(armedKid===id){armedKid=null;if(b.isConnected)b.textContent='🗑️'}},3000)}else{players.remove(id);again()}}
+      else if(k==='shop'){el.remove();shop.open(open)}
       else if(k==='load')el.querySelector('.gw-file').click();
       else if(k==='see'){seeing=id;again()}
       else if(b.dataset.g==='export')learn.export(key);

@@ -24,7 +24,8 @@ const island=(()=>{
     const el=document.createElement('div');el.className='book isl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',kid.name+"'s island");el.style.setProperty('--kc',kid.color);
     const lit=i=>r.island.some((t,j)=>t&&t.k in{battery:1,magnet:1,atom:1}&&Math.abs(j%COLS-i%COLS)<=1&&Math.abs((j/COLS|0)-(i/COLS|0))<=1);
     const draw=()=>{const inv=Object.entries(r.inv).filter(([k,n])=>rewards.ITEMS[k]&&n>0);
-      el.innerHTML=`<div class="book-in"><div class="book-top"><button class="back book-x" aria-label="Back">←</button><span class="book-face">🏝️</span><b>${kid.face}</b></div>
+      const th=typeof shop==='object'&&shop.owns('islands');if(typeof shop==='object')el.classList.remove(...Object.values(shop.ISLANDS));if(th&&shop.ISLANDS[r.look.isl])el.classList.add(shop.ISLANDS[r.look.isl]);
+      el.innerHTML=`<div class="book-in"><div class="book-top"><button class="back book-x" aria-label="Back">←</button><span class="book-face">🏝️</span><b>${kid.face}</b>${th?`<span class="isl-looks">${[['','🏝️'],['snow','❄️'],['beach','🏖️'],['moon','🌙'],['jungle','🌴']].map(([k,e])=>`<button class="book-c${(r.look.isl||'')===k?' on':''}" data-look="${k}" aria-label="Island look">${e}</button>`).join('')}</span>`:''}</div>
         <div class="isl-sea"><div class="isl-grid">${r.island.map((t,i)=>{const b=t&&BUILD[t.k]&&t.n<5;
           return`<button class="isl-t${t?' full':''}${lit(i)?' lit':''}" data-i="${i}" aria-label="Square ${i+1}"><span class="isl-f">${face(t)}</span>${b?`<span class="isl-dots">${'●'.repeat(t.n)}${'○'.repeat(5-t.n)}</span>`:''}</button>`}).join('')}</div></div>
         <div class="isl-bag">${inv.length?inv.map(([k,n])=>`<button class="isl-i${pick===k?' on':''}" data-k="${k}" aria-label="${rewards.ITEMS[k][1]}">${rewards.ITEMS[k][0]}<b>${n}</b></button>`).join(''):'<span class="book-empty">🎒 …</span>'}</div></div>`;
@@ -35,6 +36,7 @@ const island=(()=>{
     const spend=k=>{r.inv[k]--;if(r.inv[k]<=0){delete r.inv[k];pick=null}};
     el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
       if(b.classList.contains('book-x')){close();tone(400,.1,'triangle');return}
+      if('look'in b.dataset){r.look.isl=b.dataset.look;players.touch(kid);tone(760,.08,'triangle');draw();return}
       if(b.dataset.k){pick=pick===b.dataset.k?null:b.dataset.k;tone(620,.06,'triangle');draw();return}
       if(b.dataset.i==null)return;const i=+b.dataset.i,t=r.island[i],use=pick&&rewards.ITEMS[pick][2];
       const done=(msg,big)=>{spend(pick);players.touch(kid);tone(big?880:700,.1,'triangle');if(big){tone(1175,.16,'triangle',.12,.1);burst(e.clientX,e.clientY,18)}if(msg)learn.say(msg);draw()};

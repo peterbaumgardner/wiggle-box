@@ -33,6 +33,7 @@ export function pageFiles() {
 export function appFiles() {
   const files = ['index.html', ...pageFiles(), ...readRegistry().games.flatMap(g => g.files),
     'matter.min.js',   // Physics Lab loads its engine itself
+    'fonts/Baloo2.woff2', 'fonts/Nunito.woff2', 'fonts/STIXTwoText.woff2', 'fonts/STIXTwoText-i.woff2',   // css/fonts.css
     'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
   return [...new Set(files)].filter(f => f !== './');
 }

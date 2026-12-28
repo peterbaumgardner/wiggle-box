@@ -84,7 +84,9 @@ test.describe('grown-ups view', () => {
     const b = await star.boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
     await page.waitForTimeout(2300); await page.mouse.up();
-    await page.locator('.gw-gate [data-ok]').click();  // the grown-up check
+    { const q = (await page.locator('.gw-gate p').textContent()).match(/(\d) × (\d)/);  // the grown-up check: type the answer
+    for (const ch of String(q[1] * q[2])) await page.locator(`.gw-gate [data-key="${ch}"]`).click();
+    await page.locator('.gw-gate [data-key="OK"]').click(); }
     const g = page.locator('.grown');
     await expect(g).toBeVisible();
     await expect(g).toContainText('Reading');

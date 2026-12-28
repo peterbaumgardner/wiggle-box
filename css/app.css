@@ -769,3 +769,43 @@ button:not(:disabled):active{transition:transform .06s}
 .cb .cbx{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;background:#E8384F;color:#fff;font-size:14px;font-style:normal;display:grid;place-items:center;border:2px solid var(--ink)}
 @keyframes cbWig{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.cb.arm{animation:none}}
+
+/* ---------- Extras (js/shop.js), the typed grown-ups check, today's goals, home worlds, island looks, the ad space ---------- */
+.gw-pad{width:min(380px,100%);text-align:center}
+.gw-typed{min-height:52px;margin:6px auto 10px;padding:6px 12px;border:3px solid var(--ink);border-radius:14px;background:var(--cloud);font-family:var(--font-display);font-size:30px;font-weight:800;letter-spacing:4px}
+.gw-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gw-keys button{min-height:58px;border:3px solid var(--ink);border-radius:16px;background:var(--paper);font-size:24px;font-weight:900;color:var(--ink)}
+.gw-keys .grown-close{background:var(--sun)}
+.gw-extras{display:flex;align-items:center;gap:12px;padding:10px 12px;border:3px solid var(--ink);border-radius:16px;background:#FFF4D6}
+.gw-extras>span{font-size:32px}.gw-extras div{flex:1;font-weight:700}
+.gw-extras button{min-height:48px;padding:6px 16px;border:3px solid var(--ink);border-radius:999px;background:var(--sun);font-weight:900;color:var(--ink)}
+.shop-list{display:grid;gap:10px}
+.shop-p{display:flex;align-items:center;gap:12px;padding:10px 12px;border:3px solid var(--ink);border-radius:16px;background:var(--cloud)}
+.shop-p.best{background:#FFE7F0}.shop-p.own{background:#DFF7EA}
+.shop-pic{font-size:38px;width:52px;text-align:center}
+.shop-t{flex:1;display:grid;gap:2px}.shop-t small{font-weight:700;opacity:.8}.shop-show{font-size:20px;letter-spacing:2px}
+.shop-p button{min-height:48px;min-width:84px;padding:6px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--sun);font-weight:900;color:var(--ink)}
+.shop-own{font-weight:900;color:#127a4f}
+.book-c.lock.paid{font-size:30px;filter:grayscale(1)}
+.who-isl{font-size:28px}
+.goals{display:flex;align-items:center;gap:10px;margin-top:10px}
+.goal{position:relative;width:64px;height:64px;display:grid;place-items:center;font-size:34px;border:var(--edge);border-radius:20px;background:var(--c,var(--paper));box-shadow:0 5px 0 var(--ink);touch-action:manipulation}
+.goal.done{filter:saturate(.6)}
+.goal i{position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--leaf);border:3px solid var(--ink);color:#fff;font-style:normal;font-size:16px;font-weight:900}
+.goal-all{font-size:34px;animation:goalPop 1.6s ease-in-out infinite}
+@keyframes goalPop{50%{transform:scale(1.15) rotate(8deg)}}
+.wb-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.wb-deco i{position:absolute;font-style:normal;font-size:40px;opacity:.28;animation:decoFloat 9s ease-in-out infinite}
+@keyframes decoFloat{50%{transform:translateY(-18px) rotate(6deg)}}
+#game:not([hidden])~.wb-deco{display:none}
+@media (prefers-reduced-motion:reduce){.wb-deco i,.goal-all{animation:none}}
+.isl-looks{display:flex;gap:6px;margin-left:auto}.isl-looks .book-c{width:48px;height:48px;font-size:24px}
+.isl-th-snow .isl-sea{background:radial-gradient(ellipse at center,#F4F8FF 0 62%,#9CC9F0 64%)}.isl-th-snow .isl-t{background:#EAF3FF;border-color:#8AA8CF;box-shadow:0 3px 0 #6E8CB5}
+.isl-th-beach .isl-sea{background:radial-gradient(ellipse at center,#FFE9A8 0 62%,#2EC4E6 64%)}.isl-th-beach .isl-t{background:#F7D98B;border-color:#C9A24E;box-shadow:0 3px 0 #A9853A}
+.isl-th-moon .isl-sea{background:radial-gradient(ellipse at center,#C9C6D9 0 62%,#1D1842 64%)}.isl-th-moon .isl-t{background:#A9A5C2;border-color:#6E6A8F;box-shadow:0 3px 0 #514D72}
+.isl-th-jungle .isl-sea{background:radial-gradient(ellipse at center,#6FBF4A 0 62%,#1E7F5C 64%)}.isl-th-jungle .isl-t{background:#3FA34D;border-color:#24703A;box-shadow:0 3px 0 #1A5229}
+/* the banner space: only at the very bottom of the home screen, well clear of every button (Play Families: one placement,
+   clearly an ad, never where a child taps for something else). Off unless js/shop.js CONFIG.ads is on. */
+.wb-ad{margin-top:56px;display:grid;justify-items:center;gap:4px}
+.wb-ad small{font-weight:900;color:var(--paper);opacity:.8}
+.wb-ad-box{width:320px;max-width:100%;height:50px;border-radius:8px;background:rgba(255,255,255,.25);border:2px dashed rgba(255,255,255,.6)}

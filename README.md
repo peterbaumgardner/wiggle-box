@@ -32,6 +32,14 @@ tests/                     browser tests; tests/games/<key>.spec.mjs for games m
 A game's files load only when a child opens it. A mistake in one game shows "Oops" in that game; the home screen and
 every other game keep working.
 
+## Extras and Google Play
+
+Every game is free. Grown-ups can buy optional looks (new pets, pet patterns, hats, home screen worlds, island looks, a
+Supporter bundle) from the grown-ups area; children never see prices. Purchases go through Google Play Billing in the
+Android app, which wraps this site as a Trusted Web Activity. The rules, prices and plan: [docs/PLAY_STORE.md](docs/PLAY_STORE.md);
+building the Android app: [android/README.md](android/README.md); the listing text: [store/listing.md](store/listing.md).
+Fonts are bundled (css/fonts.css, SIL Open Font License), so the app calls no outside server.
+
 ## Learning
 
 Wiggle Box is built as a research template for incidental learning (ages 3-10): motor skills, reading, talking, maths,
