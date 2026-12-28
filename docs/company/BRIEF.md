@@ -58,6 +58,7 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
 - 2026-12-28 Store assets: feature graphic 1024x500, phone and tablet screenshots, manifest screenshots.
 
 ## Pushed
+- 2026-12-28 27143b3 Round 5: adaptive levels in 6 games, per-child picks in 5, loop failure message; round-5 gate fixes. 5,945 clips.
 - 2026-12-28 cc253a8 Extras test reads the new question after a wrong answer.
 - 2026-12-28 ae9a838 Platform: g.loop survives a bad frame (stops after 30 in a row); reading panels closed under 9;
   guest shelf up to guest age + 1.
