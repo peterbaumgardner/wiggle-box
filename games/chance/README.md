@@ -20,6 +20,7 @@
 - `chance.js`. Styles in the shared `css/app.css`. Test hook: `GAMES.chance._debug` (bins, total, sums, rolls, coins, p).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 05 Chance Machine)
+- **Dec 28 (checked in a jsdom run, not in the test suite):** race level 0 (one die) is honest now: picks there are not marked right or wrong, a losing pick hears a calm "Not this time. Try again!", and after three races a question card asks "Did one horse have a better chance, or were they all the same?" (🟰 All the same / 🏇 One was better). Right moves the child on to two dice for good (`learn.firsts('chance.race')` key `lv0`) with a first-time star and a 🎲 sticker; wrong is a calm "Not quite... Try again!" and the card stays. On two-dice levels a smart pick that loses hears "Good pick! Luck went the other way this time.", and a round without 3 smart picks ends with "Good try! Look at the ways, then pick again." The helping hand points at the right answer on the question card.
 - Fixed: on race levels where every horse has the same number of ways, no pick counts as the smart one, so random picks no longer earn the round star, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 🕵️ Secret coin (Coins): the coin is secretly fair or tricky (70% or 30% heads); flip it, then press ⚖️ Fair or 🎭 Tricky; the answer says which it was and what you saw; a right call after 50+ flips is "Detective!" with a sticker, before that it is a lucky guess (`think.evidence`).
 - **Dec 25 (not yet in the test suite):** 🤔 Guess in the bean machine: tap the bin where most balls will land, 200 balls fall, and the guess is checked (`think.predict`; right = fanfare, star and a sticker; one off = "So close!").
@@ -34,9 +35,11 @@ Any finger drops balls or tilts the board; all share one machine.
 
 ## History (audit)
 - With one die the panel claimed 1 was the most likely roll: ties are now reported as ties.
+- Dec 28 2026: race level 0 paid nothing and could never be passed (no pick there is smart, so the level stayed at 0); now it ends in the all-the-same question above.
 - Dec 26 2026 (critic panel fixes): Peak guess is right for the expected or the observed tallest bin. No secret-coin verdict before 20 flips; a star only after 50. Tilting only from the top of the board.
 
 ## Not done / known gaps
+- Two children still share one pick and one roll in the race.
 - No custom dice (e.g. 4- or 20-sided) and no spinner.
 
 ## Keep it this way
@@ -63,4 +66,4 @@ Upgrades, most learning first:
 - What games use chance?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

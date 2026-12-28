@@ -7,6 +7,11 @@
    can help. How big a wish is follows the children (learn.level('math.count')). Food names show (and are spoken, when
    a grown-up switched voice on) whenever a food is picked up.
 
+   Munch's patch (cross-day): every wish the children finish gives a seed of that food, which lands in one of four plots
+   under Munch. It sprouts at once, buds after a few minutes (or when it rains), and is ripe the next day: tap it to
+   pick it, and Munch loves a food you grew. Kept per child between visits (learn.firsts('feed.garden')); plants never
+   wilt and nothing is ever lost.
+
    Coordinates: everything is measured from the top-left of the stage, and food is drawn in a layer that covers the
    whole stage, so a dragged food is always exactly where the finger is (lifted a little above a fingertip so the child
    can see it), and drops are judged where the food is. */
@@ -39,6 +44,8 @@ init(stage, g) {
       '<div class="feed-world" id="feed-world">' +
         '<div class="feed-sky" aria-hidden="true"><span class="feed-cloud">☁️</span><span class="feed-sun">☀️</span></div>' +
         '<div class="feed-wish" id="feed-wish" aria-live="polite" hidden><div class="feed-wish-text" id="feed-wish-text"></div><div class="feed-wish-dots" id="feed-wish-dots"></div></div>' +
+        '<div class="feed-patch" id="feed-patch" aria-label="Munch\'s garden">' +
+          [0,1,2,3].map(i => '<button type="button" class="feed-plot" data-slot="'+i+'" aria-label="Garden plot"><span class="feed-soil"></span><span class="feed-plant"></span></button>').join('') + '</div>' +
         '<div class="feed-monster-area"><div class="monster" id="mon" role="button" tabindex="0" aria-label="Tickle Munch">' +
           '<div class="horn l"></div><div class="horn r"></div><div class="mbody"></div>' +
           '<div class="eye l"><div class="pupil"></div></div><div class="eye r"><div class="pupil"></div></div>' +
@@ -177,7 +184,7 @@ init(stage, g) {
         if (wish.kind==='count'||wish.kind==='add') return `Yum, ${f.name.toLowerCase()}! I still want <b>${left}</b> ${wish.food.icon}`;
         return null;
       }
-      wish.got++; drawWish();
+      wish.got++; wish.lastFood = f; drawWish();
       const w = wish, n = w.got;
       learn.saw('feed', w.kind==='colour' ? 'talk.vocab' : w.kind==='letter' ? 'reading.letters' : w.kind==='two' ? 'think.sort' : 'math.count', f.name);
       if (w.got>=w.need) { wish = null; pause(() => wishDone(w), 450); }
@@ -200,7 +207,7 @@ init(stage, g) {
       if (stats.wishes===1 || stats.wishes%3===0) addStar();
       if (stats.wishes%2===1) pause(() => learn.talk('feed', pick(['Which food do you think Munch likes best? Why?',
         'How many fingers do you need to show '+w.need+'?','What colour food would you give Munch next?','Can you think of a food that starts with the same letter as your name?']), {at:'top'}), 1800);
-      newWish(2600);
+      newWish(giveSeed(w) ? 3600 : 2600);
     }
 
     /* ---------- food ---------- */
@@ -256,6 +263,7 @@ init(stage, g) {
       totalLabel.textContent = '🍽️ '+stats.fed;
       totalLabel.setAttribute('aria-label', stats.fed+' foods eaten');
       const label = reaction(item);
+      if (item.home) homeFed(item);
       const line = item.spec.colour ? wishBite(item.spec) : null;
       const tw=item.spec.taste;
       setCaption(line || (item.spec.colour ? `${label} <small>${item.spec.colour} ${item.name.toLowerCase()}${tw?` · <b>${tw.replace(/!$/,'')}</b>`:''}</small>` : label));
@@ -384,6 +392,8 @@ init(stage, g) {
         startDrag(e, createItem(spec, local(e)), true);
         return;
       }
+      const plot = e.target.closest('.feed-plot');
+      if (plot) { e.preventDefault(); tapPlot(+plot.dataset.slot); return; }
       const food = e.target.closest('.feed-food');
       if (food) { const item = items.get(Number(food.dataset.foodId)); if (item) startDrag(e, item, false); return; }
       if (e.target.closest('#mon')) { e.preventDefault(); pat(local(e), { x:e.clientX, y:e.clientY }); return; }
@@ -414,6 +424,7 @@ init(stage, g) {
       else if (e.target.closest('#mon')) pat(monsterCenter(), center(mon));
       else if (e.target.closest('#feed-bowl')) stir();
       else if (e.target.closest('#feed-garden')) grow();
+      else if (e.target.closest('.feed-plot')) tapPlot(+e.target.closest('.feed-plot').dataset.slot);
     });
     g.listen(window,'resize',() => { for (const item of items.values()) if (item.state==='ready') position(item, { x:item.x, y:item.y }, true); });
     g.onEnd(() => {
@@ -421,6 +432,93 @@ init(stage, g) {
       for (const item of items.values()) { item.owner = null; item.el.remove(); }
       items.clear(); bowlContents.length = 0;
     });
+
+    /* ---------- Munch's patch: seeds from finished wishes grow over days, kept per child ---------- */
+    const PATCH = 'feed.garden', PLOTS = 4, patchEl = $('#feed-patch'), plotEls = [...patchEl.querySelectorAll('.feed-plot')];
+    let rainBoost = false, patchSig = '', lastPlotTalk = -1e9;
+    const keysNow = () => { try { const a = players.active; return a.length ? a.map(k => players.learnKey(k)) : ['wb-learn-v1']; } catch (e) { return ['wb-learn-v1']; } };
+    const listFor = key => { try { return ((learn.dataFor(key)||{}).firsts||{})[PATCH] || []; } catch (e) { return []; } };
+    /* the garden shown is the first child's; everything planted or picked is written for every child playing */
+    const mainList = () => listFor(keysNow()[0]);
+    const nowMin = () => Math.floor(Date.now()/60000);
+    const dayOf = min => { const d = new Date(min*60000); return d.getFullYear()*500 + d.getMonth()*40 + d.getDate(); };
+    /* events: p<n>.<plot>.<food>.<minute> (planted) and h<n> (picked); replayed in order */
+    function readPatch(key) {
+      const plots = Array(PLOTS).fill(null);
+      for (const id of (key ? listFor(key) : mainList())) {
+        let m = /^p(\d+)\.(\d)\.([a-z]+)\.(\d+)$/.exec(id);
+        if (m) { if (+m[2]<PLOTS && BY_ID.has(m[3])) plots[+m[2]] = { n:+m[1], food:BY_ID.get(m[3]), min:+m[4] }; continue; }
+        m = /^h(\d+)$/.exec(id);
+        if (m) { const i = plots.findIndex(p => p && p.n===+m[1]); if (i>=0) plots[i] = null; }
+      }
+      return plots;
+    }
+    /* 1 = sprout, 2 = bud (after 3 minutes, or rain), 3 = ripe (the next day or later) */
+    const stageOf = p => dayOf(nowMin())>dayOf(p.min) ? 3 : (nowMin()-p.min>=3 || rainBoost) ? 2 : 1;
+    function drawPatch(force, fresh) {
+      const plots = readPatch(), sig = plots.map(p => p ? p.n+':'+stageOf(p) : '-').join(',');
+      if (!force && sig===patchSig) return plots; patchSig = sig;
+      plots.forEach((p,i) => {
+        const el = plotEls[i], plant = el.querySelector('.feed-plant'), st = p ? stageOf(p) : 0;
+        el.dataset.stage = st;
+        el.setAttribute('aria-label', !p ? 'Empty garden plot' : st===3 ? p.food.name+' is ready to pick' : p.food.name+' is growing');
+        plant.innerHTML = !p ? '' : '<i class="feed-stem"></i><i class="feed-leaf l"></i><i class="feed-leaf r"></i>' +
+          (st===2 ? '<i class="feed-bud">🌼</i>' : st===3 ? '<i class="feed-fruit">'+p.food.icon+'</i>' : '');
+        if (fresh===i) { el.classList.remove('feed-planted'); void el.offsetWidth; el.classList.add('feed-planted'); }
+      });
+      return plots;
+    }
+    function nextN() { let mx = 0; for (const k of keysNow()) for (const id of listFor(k)) { const m = /^p(\d+)\./.exec(id); if (m) mx = Math.max(mx, +m[1]); } return mx+1; }
+    /* a finished wish gives a seed of the food Munch asked for; it flies from Munch into the first plot that is empty for
+       every child playing (the seed is written for all of them, so it must never land on another child's plant); with no
+       such plot there is simply no seed this time and nothing anyone grew is touched */
+    function freePlot() {
+      const gardens = keysNow().map(k => readPatch(k));
+      for (let i = 0; i<PLOTS; i++) if (gardens.every(pl => !pl[i])) return i;
+      return -1;
+    }
+    function giveSeed(w) {
+      const f = w.food || w.lastFood; if (!f || !BY_ID.has(f.id)) return false;
+      const slot = freePlot(); if (slot<0) return false;
+      const n = nextN(); learn.firsts(PATCH).add('p'+n+'.'+slot+'.'+f.id+'.'+nowMin());
+      const from = monsterCenter(), to = centreOf(plotEls[slot]), s = document.createElement('span');
+      s.className = 'feed-seed'; s.innerHTML = '<i>'+f.icon+'</i>'; s.style.left = from.x+'px'; s.style.top = from.y+'px'; itemsRoot.appendChild(s);
+      try { s.animate([{ transform:'translate(-50%,-50%) scale(.4) rotate(0)' }, { transform:`translate(calc(-50% + ${(to.x-from.x)/2}px),calc(-50% + ${Math.min(0,to.y-from.y)/2-90}px)) scale(1.2) rotate(200deg)` },
+        { transform:`translate(calc(-50% + ${to.x-from.x}px),calc(-50% + ${to.y-from.y}px)) scale(.7) rotate(360deg)` }], { duration:900, easing:'ease-in-out', fill:'forwards' }); } catch (e) {}
+      whoosh(false);
+      pause(() => { s.remove(); drawPatch(true, slot); sparkle('🌱', to, 3); thud(); tone(660,.12,'sine',.08,.08); setCaption(`${f.icon} A seed for the garden!`); say('A seed for our garden!');
+        learn.saw('feed','think.cause','seed'); }, 1300);
+      return true;
+    }
+    function tapPlot(i) {
+      const p = readPatch()[i], el = plotEls[i], c = centreOf(el), now = performance.now();
+      el.classList.remove('feed-wiggle'); void el.offsetWidth; el.classList.add('feed-wiggle');
+      if (!p) { squish(); sparkle('🟤', c, 2); setCaption('Help Munch and he gives you a seed!'); if (now-lastPlotTalk>9000) { lastPlotTalk = now; say('Help Munch and he gives you a seed!'); } return; }
+      const st = stageOf(p);
+      if (st<3) { sparkle('💧', { x:c.x, y:c.y-20 }, 4); noise(.4,2400,.8,.05,0,1400); tone(520+st*90,.12,'sine',.07,.15);
+        setCaption(`${p.food.icon} 💧🌱`); learn.played('feed','think.cause','water');
+        if (now-lastPlotTalk>9000) { lastPlotTalk = now; say('Grow, little plant!'); } return; }
+      /* ripe: pick it! It pops out as a food the children grew themselves */
+      learn.firsts(PATCH).add('h'+p.n);
+      drawPatch(true);
+      const it = createItem(p.food, { x:c.x, y:c.y-40 }); it.home = true; it.el.classList.add('feed-homegrown'); position(it, { x:it.x, y:it.y-30 }, true);
+      sparkle('✨', c, 6); boing(); [523,659,784].forEach((f,k) => tone(f,.18,'triangle',.1,k*.08));
+      setCaption(`🌱 ➜ ${p.food.icon} <b>${p.food.name}</b>!`); say('Look! It grew!');
+      learn.saw('feed','think.cause','grew');
+      rewards.discover('feed.grew','🌻','Seeds grow into food!');
+    }
+    /* Munch loves food the children grew */
+    function homeFed(item) {
+      pause(() => { setMood('giggle', 1200); sparkle('🌟', monsterCenter(), 6); fanfare(); say('My favourite!'); addStar(); }, 350);
+    }
+    /* coming back to a garden that grew overnight */
+    function patchHello() {
+      const ripe = drawPatch(true).filter(p => p && stageOf(p)===3);
+      if (!ripe.length) return false;
+      pause(() => { plotEls.forEach(el => { if (el.dataset.stage==='3') { el.classList.remove('feed-wiggle'); void el.offsetWidth; el.classList.add('feed-wiggle'); } });
+        sparkle('✨', centreOf(patchEl), 5); chime(3); setCaption(ripe.map(p => p.food.icon).join(' ')+' 👆'); say('Look! Our garden grew!'); }, 1100);
+      return true;
+    }
 
     /* ---------- surprises: every so often something lovely happens in Munch's world (never a task, never in the way) ---------- */
     let lastTouch = performance.now(), lastSurprise = performance.now(), surprises = 0;
@@ -449,7 +547,7 @@ init(stage, g) {
         const g0 = rectOf(garden), c = evEl('feed-rain','🌧️','Rain cloud'); c.style.left = (g0.l-wl+g0.w/2-40)+'px'; c.style.top = '6px';
         for (let i=0;i<10;i++) { const d = document.createElement('i'); d.className='feed-drop'; d.style.left = (10+i*7)+'px'; d.style.animationDelay = (i*.13)+'s'; c.appendChild(d); }
         setCaption('RAIN! THE GARDEN IS DRINKING.'); noise(2.4,1800,.6,.05,0,1200);
-        pause(() => { rainGrow(); say('Rain helps the garden grow!'); learn.saw('feed','think.cause','rain');
+        pause(() => { rainGrow(); rainBoost = true; drawPatch(true); say('Rain helps the garden grow!'); learn.saw('feed','think.cause','rain');
           const rb = evEl('feed-rainbow','🌈','Rainbow'); rb.style.left = (g0.l-wl+g0.w/2-50)+'px'; rb.style.top = '10px'; pause(() => rb.remove(), 3500); }, 2600);
         pause(() => c.remove(), 3200);
       }
@@ -470,14 +568,17 @@ init(stage, g) {
         pause(() => { setMood('giggle', 900); setCaption('ACHOO! BLESS YOU, MUNCH!'); noise(.35,900,.8,.18,0,300); sparkle('💨', mouthCenter(), 4); say('Bless you!'); }, 1000);
       }
     }
-    const surpriseCheck = () => { const now = performance.now();
+    const surpriseCheck = () => { const now = performance.now(); drawPatch();
       if (now-lastTouch < 60000 && now-lastSurprise > 36000 + Math.random()*20000 && !heldItems.size) surprise();
       g.later(surpriseCheck, 4000); };
     g.later(surpriseCheck, 4000);
     g.hint = () => ({ from: stage.querySelector('.feed-source'), to: mon });
-    newWish(1800);
+    newWish(patchHello() ? 3800 : 1800);
 
     GAMES.feed._debug = {
+      get patch(){ return readPatch().map((p,i) => p && { food:p.food.id, stage:stageOf(p) }); }, giveSeed: (food) => giveSeed({ food:BY_ID.get(food) }), tapPlot: i => tapPlot(i),
+      /* tests: pretend a plot was planted some minutes ago */
+      agePlot(i, minutes){ const p = readPatch()[i]; if (!p) return false; const l = mainList(), k = l.findIndex(x => x.startsWith('p'+p.n+'.')); const parts = l[k].split('.'); parts[3] = String(+parts[3]-minutes); l[k] = parts.join('.'); drawPatch(true); return true; },
       get fed(){return stats.fed}, get mixed(){return stats.mixed}, get planted(){return stats.planted}, get pats(){return stats.pats},
       get simultaneous(){return stats.simultaneous}, get activePointers(){return pointerActions.size}, get looseFood(){return items.size},
       get recipes(){return discoveries.size}, get bowlItems(){return bowlContents.length}, get mood(){return monsterMood},

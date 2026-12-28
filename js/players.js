@@ -84,8 +84,8 @@ const players=(()=>{
   function remove(id){const i=st.kids.findIndex(k=>k.id===id);if(i<0)return;const kid=st.kids[i];st.kids.splice(i,1);
     if(active.includes(kid))pick(active.filter(k=>k!==kid).map(k=>k.id));
     recs.delete(id);dirty.delete(id);try{localStorage.removeItem('wb-kid-'+id);localStorage.removeItem(learnKey(kid));
-      /* a game's own saves for this child (Bridge Builder's bridge, Word Builder's shelf, the last game played) go too */
-      for(let j=localStorage.length-1;j>=0;j--){const k=localStorage.key(j);if(k&&/^wb-(bridge-now|words|last)-/.test(k)&&k.split(/[-+]/).includes(id))localStorage.removeItem(k)}}catch(e){}save();changed()}
+      /* a game's own saves for this child (Bridge Builder's bridge, Word Builder's shelf, saved makes, the last game played) go too */
+      for(let j=localStorage.length-1;j>=0;j--){const k=localStorage.key(j);if(k&&/^wb-(bridge-now|words|last|make)-/.test(k)&&k.split(/[-+]/).includes(id))localStorage.removeItem(k)}}catch(e){}save();changed()}
 
   /* ---------- a player's file: move a child to another device ---------- */
   function fileFor(id){const kid=find(id);if(!kid)return null;flush();if(typeof learn!=='undefined')learn.flush();

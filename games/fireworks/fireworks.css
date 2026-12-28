@@ -12,3 +12,20 @@
 .fw-ans{width:clamp(56px,9vw,72px);aspect-ratio:1;border-radius:18px;border:4px solid var(--ink);background:var(--sun);font-family:var(--font-display);font-weight:800;font-size:clamp(28px,5vw,40px);box-shadow:0 4px 0 var(--ink)}
 .fw-ans:disabled{opacity:.35}
 .fw-opt{display:grid;place-items:center;font-size:clamp(20px,3.4vw,28px);color:rgba(29,24,66,.75);font-family:system-ui,sans-serif}.fw-row i{color:rgba(29,24,66,.75);font-family:system-ui,sans-serif}
+/* Firework Sky: the child picks the next colour or shape. Big swatches float on the lake. */
+.fw-pick{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(5px,1.4vw,10px);padding:6px 10px;max-width:calc(100% - 12px);
+  background:rgba(14,10,46,.55);border:3px solid rgba(255,255,255,.35);border-radius:999px;backdrop-filter:blur(2px)}
+.fw-pick[hidden]{display:none}
+.fw-sw{flex:0 0 auto;width:clamp(48px,7.5vw,58px);aspect-ratio:1;border-radius:50%;padding:0;border:4px solid var(--ink);background:var(--c,#fff);
+  box-shadow:0 0 14px var(--c,transparent),inset -4px -5px 0 rgba(0,0,0,.18),inset 4px 4px 0 rgba(255,255,255,.35);display:grid;place-items:center;transition:transform .12s;touch-action:manipulation}
+.fw-sw.on{transform:scale(1.18);outline:4px solid #FFF6D0;outline-offset:3px}
+.fw-sw.fw-boing{animation:fwBoing .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes fwBoing{0%{transform:scale(.8,1.2)}60%{transform:scale(1.28,.9)}100%{transform:scale(1.18)}}
+.fw-dice{background:#fff;font-size:clamp(20px,3.6vw,28px)}
+.fw-shp{background:#2B2366}
+.fw-shp svg{width:78%;height:78%;overflow:visible}
+.fw-shp svg>*{fill:#FFD93D;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.fw-shp svg .fw-ink{fill:var(--ink);stroke:none}.fw-shp svg .fw-line{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.fw-shp.on svg>*:not(.fw-ink):not(.fw-line){fill:#FF7FC8}
+@media(max-width:420px){.fw-pick{gap:6px;padding:6px 8px;border-radius:30px;width:max-content;max-width:calc(100% - 12px)}.fw-sw{width:48px;border-width:3px}}
+@media(prefers-reduced-motion:reduce){.fw-sw.fw-boing{animation:none}}

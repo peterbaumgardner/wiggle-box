@@ -18,9 +18,12 @@ init(stage,g){
      with 2, 7 and 12, 2 two dice with 3, 6, 8 and 11, 3 two dice with 4, 5, 7 and 10, 4 three dice. A pick counts as
      right when it is a horse with the most ways to be rolled, whoever wins this time, because that is the lesson. ---------- */
   const RL=[{d:1,h:[1,2,3,4,5,6],to:4},{d:2,h:[2,7,12],to:5},{d:2,h:[3,6,8,11],to:5},{d:2,h:[4,5,7,10],to:6},{d:3,h:[3,10,14,18],to:5}];
-  const RC={lv:0,cfg:RL[0],pos:{},pick:null,done:false,round:0,smart:0,last:null,spin:0};const raceRounds=learn.firsts('chance.race');
+  const RC={lv:0,cfg:RL[0],pos:{},pick:null,done:false,round:0,smart:0,last:null,spin:0,ask:false,miss:false};
+  /* level 0 (one die) has no smart pick, so it is not marked right or wrong: three races, then one honest question, "were
+     they all the same?". Answering it once moves the child on to two dice for good (kept in learn.firsts). */
+  const perRound=()=>RC.lv===0?3:5;const raceRounds=learn.firsts('chance.race');
   const waysOf=(d,sum)=>diceWays(d)[sum]||0;
-  function raceNew(first){if(RC.round>=5||first===true){RC.round=0;RC.smart=0;const was=RC.lv;RC.lv=learn.level('think.predict',RL.length-1);
+  function raceNew(first){RC.ask=false;if(RC.round>=perRound()||first===true){RC.round=0;RC.smart=0;const was=RC.lv;RC.lv=Math.min(RL.length-1,Math.max(learn.level('think.predict',RL.length-1),raceRounds.has('lv0')?1:0));
       if(first!==true&&RC.lv>was){floaty(stage,innerWidth/2,innerHeight*.3,'⬆️ Level up!');say('Level up! A new race.')}}
     RC.cfg=RL[RC.lv];RC.pos={};RC.cfg.h.forEach(h=>RC.pos[h]=0);RC.pick=null;RC.done=false;RC.last=null;info();
     g.later(()=>{if(mode==='race'&&!RC.pick)say('Which horse will win? Tap a horse!')},first?600:300)}
@@ -29,17 +32,26 @@ init(stage,g){
     const f=[...Array(RC.cfg.d)].map(()=>rint(1,6)),sum=f.reduce((a,b)=>a+b,0);showDice=f;RC.spin=14;RC.last=sum;noise(.25,2400,.8,.1);
     g.later(()=>{if(mode!=='race'||RC.done)return;if(sum in RC.pos){RC.pos[sum]++;tone(400+RC.pos[sum]*90,.08,'triangle');learn.sayN('{n}! That horse moves.',sum)}else learn.sayN('{n}! No horse has that number.',sum);
       if(RC.pos[sum]>=RC.cfg.to)raceEnd(sum);info()},500)}
-  function raceEnd(w){RC.done=true;const c=RC.cfg,ways=c.h.map(h=>waysOf(c.d,h)),best=Math.max(...ways),smart=waysOf(c.d,RC.pick)===best&&ways.some(w=>w<best);   /* when every horse has the same ways, no pick is the smart one */RC.round++;if(smart)RC.smart++;
-    learn.tried('chance','think.predict',smart,'race '+RC.pick);const won=w===RC.pick;
+  function raceEnd(w){RC.done=true;const c=RC.cfg,ways=c.h.map(h=>waysOf(c.d,h)),best=Math.max(...ways),even=!ways.some(w=>w<best),smart=!even&&waysOf(c.d,RC.pick)===best;   /* when every horse has the same ways, no pick is smart or silly: nothing is recorded */RC.round++;if(smart)RC.smart++;
+    if(!even)learn.tried('chance','think.predict',smart,'race '+RC.pick);const won=w===RC.pick;
     if(won){const r=cv.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.4,40,['#FFC83D','#FF4F7B','#24C786','#fff'],7,'star');cheer()}else chime(3);
     g.later(()=>{learn.sayN('Horse {n} wins!',w);
-      g.later(()=>{if(mode!=='race')return;if(c.d===1)say('With one die, every horse has the same chance.');else{const top=c.h.filter((h,i)=>ways[i]===best);learn.sayN('{n} has the most ways to be rolled.',top[0])}
-        if(RC.round>=5){const key='lv'+RC.lv,good=RC.smart>=3,first=good&&!raceRounds.has(key);if(good)raceRounds.add(key);
-          g.later(()=>{if(mode!=='race')return;if(good){win(stage,null,null,'Smart picks!',true,{star:first});rewards.discover('chance.race','🏇','Sums with more ways to be made come up more often.')}raceNew()},2200)}
+      g.later(()=>{if(mode!=='race')return;if(even){if(!won)say('Not this time. Try again!')}else if(smart&&!won)say('Good pick! Luck went the other way this time.');else{const top=c.h.filter((h,i)=>ways[i]===best);learn.sayN('{n} has the most ways to be rolled.',top[0])}
+        if(RC.round>=perRound()&&even){g.later(()=>{if(mode!=='race')return;RC.ask=true;RC.miss=false;info();say('Did one horse have a better chance, or were they all the same?')},2200);return}
+        if(RC.round>=perRound()){const key='lv'+RC.lv,good=RC.smart>=3,first=good&&!raceRounds.has(key);if(good)raceRounds.add(key);
+          g.later(()=>{if(mode!=='race')return;if(good){win(stage,null,null,'Smart picks!',true,{star:first});rewards.discover('chance.race','🏇','Sums with more ways to be made come up more often.')}else say('Good try! Look at the ways, then pick again.');raceNew()},2200)}
         else g.later(()=>{if(mode==='race')raceNew()},2600)},1400)},400)}
+  /* the level 0 question: right moves on to two dice; wrong is a calm "try again" with the reason, and the card stays */
+  function raceAnswer(same){if(!RC.ask)return;learn.tried('chance','think.predict',same,'race even');
+    if(same){const first=!RC.miss&&!raceRounds.has('lv0');raceRounds.add('lv0');RC.ask=false;info();win(stage,null,null,'All the same! 🎲',true,{star:first});say('You got it! With one die, every horse has the same chance.');
+      rewards.discover('chance.even','🎲','With one die, every number has the same chance.');g.later(()=>{if(mode==='race')raceNew(true)},2600)}
+    else{RC.miss=true;tone(330,.15,'sine',.1);say('Not quite. Each number is on the die just once. Try again!')}}
+  panel.addEventListener('click',e=>{const b=e.target.closest('[data-even]');if(b)raceAnswer(b.dataset.even==='1')});
   function info(){const pn=panel.querySelector('#pn');
     if(mode==='race'){const c=RC.cfg,ways=c.h.map(h=>waysOf(c.d,h)),tot=6**c.d;
-      pn.innerHTML=`<div class="fx big hot"><span class="tag">Race ${Math.min(RC.round+1,5)} of 5</span><div class="row">${RC.pick==null?'Tap the horse you think will win.':`You picked <b>${RC.pick}</b>.`}</div></div>
+      if(RC.ask){pn.innerHTML=`<div class="fx big hot"><span class="tag">What did you see?</span><div class="row">Did one horse have a better chance, or were they all the same?</div>
+        <div class="row ch-ask"><button class="pbtn ch-big" data-even="1">🟰 All the same</button><button class="pbtn ch-big" data-even="0">🏇 One was better</button></div></div>`;return}
+      pn.innerHTML=`<div class="fx big hot"><span class="tag">Race ${Math.min(RC.round+1,perRound())} of ${perRound()}</span><div class="row">${RC.pick==null?'Tap the horse you think will win.':`You picked <b>${RC.pick}</b>.`}</div></div>
         ${RC.done||RC.round>0?`<div class="fx"><span class="tag">Ways to roll each number</span><div class="row">${c.h.map((h,i)=>`<span class="pb sm ${ways[i]===Math.max(...ways)?'both':''}">${h}</span> ${ways[i]}`).join(' &nbsp; ')}</div><div class="row note">out of ${tot} ways the dice can land</div></div>`:''}
         <div class="fx"><span class="tag">How it works</span><div class="row">Roll ${c.d===1?'one die':c.d===2?'two dice':'three dice'}. The horse with that number moves one step. First to the flag wins!</div></div>`;return}
     if(mode==='bean'){const mean=total?bins.reduce((s,c,k)=>s+c*k,0)/total:0;
@@ -141,11 +153,11 @@ init(stage,g){
     ctx.fillStyle='#1D1842';ctx.font=`900 ${r*.8}px Nunito,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(coins.n?(heads?'H':'T'):'?',0,2);ctx.restore()}
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   ex();raceNew(true);
-  g.hint=()=>{if(mode!=='race')return null;if(RC.pick==null){const G=raceGeom(),r=cv.getBoundingClientRect();return{x:r.left+40,y:r.top+G.top+G.lane/2}}return RC.done?null:stage.querySelector('#roll')};
+  g.hint=()=>{if(mode!=='race')return null;if(RC.ask)return panel.querySelector('[data-even="1"]');if(RC.pick==null){const G=raceGeom(),r=cv.getBoundingClientRect();return{x:r.left+40,y:r.top+G.top+G.lane/2}}return RC.done?null:stage.querySelector('#roll')};
   g.key(e=>{const k=e.key;if(/^[1-4]$/.test(k)&&!e.shiftKey&&mode!=='race'){ui.top.querySelectorAll('[data-cm]')[+k-1].click();return true}
     if(mode==='race'){if(/^[0-9]$/.test(k)){const h=RC.cfg.h[+k-1];if(h!=null)racePick(h);return true}if(k===' '||k==='Enter'){raceRoll();return true}}
     if(k===' '||k==='Enter'){const bs=[...stage.querySelectorAll('#ex [data-n]')].filter(b=>b.dataset.n!=='0');(e.shiftKey?bs[bs.length-1]:bs[0]).click();return true}
     if(k.toLowerCase()==='c'){stage.querySelector('#ex [data-n="0"]').click();return true}return false});
   g.loop(()=>{frame++;ctx.setTransform(dims.d,0,0,dims.d,0,0);if(mode==='bean'){stepBean();drawBean()}if(mode==='dice')drawDice();if(mode==='coin')drawCoin();if(mode==='race')drawRace()});
-  GAMES.chance._debug={RC,RL,raceNew,racePick,raceRoll,waysOf,get bins(){return bins},get total(){return total},get sums(){return sums},get rolls(){return rolls},get coins(){return coins},get p(){return p}};
+  GAMES.chance._debug={RC,RL,raceNew,racePick,raceRoll,raceAnswer,waysOf,get bins(){return bins},get total(){return total},get sums(){return sums},get rolls(){return rolls},get coins(){return coins},get p(){return p}};
 }});

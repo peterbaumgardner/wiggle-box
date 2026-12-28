@@ -17,6 +17,10 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
 - Tap Munch to pat him (he repeats his wish), tap the bowl to stir, tap the garden to grow; his mood changes with what
   happens. The bowl and garden count too ("1 in the bowl, add 1 more", "2 planted, 1 more to grow a snack").
 - Discovered recipes are remembered between visits.
+- **Munch's patch:** four plots of soil under Munch. Every wish the children finish gives a seed of the food he asked for;
+  it flies into the first empty plot and sprouts. A few minutes later (or when it rains) it buds; the next day it is ripe.
+  Tap a ripe plant to pick a golden home-grown food; Munch calls it his favourite and gives a star. Tap a growing plant to
+  water it. Kept per child between visits; plants never wilt.
 
 ## Code map
 - `feed.js`: a per-pointer action registry (every finger owns the item it holds; feeding commits exactly once).
@@ -29,11 +33,18 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
 - Test hook: fed, mixed, planted, pats, simultaneous, activePointers, looseFood, recipes, bowlItems, mood, wish,
   wishes, foodAt(), sampleWish(), setWish().
 - `feed.css`: all `.feed-v2` styles, including a reduced-motion rule.
-- Saved in `localStorage`: `wb-feed-recipes-v2` (discoveries).
+- Saved in `localStorage`: `wb-feed-recipes-v2` (discoveries). Munch's patch is per child in `learn.firsts('feed.garden')`
+  as events `p<n>.<plot>.<food>.<minute>` and `h<n>` (picked), replayed by `readPatch()`; the first child playing's
+  garden is shown, and planting or picking is written for every child playing.
+- Test hook additions: `patch`, `giveSeed(foodId)`, `tapPlot(i)`, `agePlot(i, minutes)` (in memory only).
 - Design spec: `docs/HUNGRY_MONSTER_2_PLAN.md`. CI: `.github/workflows/hungry-monster.yml` runs this game's tests on
   every push to main that touches `games/feed/**`, then refreshes the offline cache version.
 
 ## Done (covered by tests, `12-play-and-learn` › 09 Hungry Monster)
+- **Dec 28 2026 (jsdom smoke only, no Playwright test yet):** Munch's patch (cross-day goal from the plan's garden phase):
+  seed packet flies from Munch to the plot ("A seed for our garden!"), soil mounds with ink outlines, swaying stem and
+  leaves, a 🌼 bud, a glowing ripe food with a sparkle; coming back to a ripe plant: "Look! Our garden grew!"; picking makes
+  a golden home-grown food (sticker "Seeds grow into food!" the first time); feeding it: fanfare, "My favourite!" and a star.
 - Counting lines and food names now use the recorded sentences ('Three apples!', 'Apple.'), Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** taste words: each food has one (crunchy, sour, juicy, sweet, soft); the caption shows it after a bite and Munch says it now and then (once per food every 15 s, never over a wish line) (`talk.vocab`). From counting level 2, Munch also wishes for two things at once: a colour and a taste word that one food has ("I want something red and crunchy!") (`think.sort`).
 - **Dec 25 (not yet in the test suite):** surprises in Munch's world, at most one every 36-56 s and only while children are
@@ -54,6 +65,8 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
 Yes, by design (the whole point of version 2): separate fingers move separate food at the same time.
 
 ## History
+- Dec 28, 2026: Munch's patch added (nothing to work toward across days was the Replay gap in the Dec 26 review).
+- Dec 28, 2026: in Together a seed could land in a plot where another child had a plant growing and replace it; seeds now go only into a plot that is empty for every child playing (no such plot, no seed that time). Plots and the patch are at least 48 px on every screen.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - **Touch and drag fix (2026-11-28):** food was positioned from the stage's corner but drawn inside the play world,
   so it appeared about 70 px below and right of the finger, was invisible (clipped) while leaving the shelf, and drops
@@ -74,7 +87,9 @@ The plan's phases 4-7 are only partly built. Not found in the code:
   without a finger or mouse;
 - the plan's real-device and observed-play validation (phase 7) has not been done.
 - Shelf food can only be picked by dragging or tapping; on a very narrow phone the shelf wraps to two rows.
-- Wishes don't yet use the garden or the bowl (e.g. "mix me something yellow").
+- Wishes don't yet use the bowl (e.g. "mix me something yellow"); the patch only takes seeds from wishes, not food dragged onto it.
+- With two children together the patch shows the first child's garden only.
+- Ripe means a new calendar day on this device; a child who plays at 11 pm sees it ripe at midnight.
 
 ## Keep it this way
 - No global locks, no turns, no scolding: plan section 3's hard requirements.

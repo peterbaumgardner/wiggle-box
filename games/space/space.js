@@ -17,8 +17,8 @@ init(stage,g){
     rock:{n:'Asteroid',r:5,c:['#B8A898','#6E6258'],lumpy:true,f:'Asteroids are space rocks. Lots of them circle the Sun between Mars and Jupiter!'}};
   const ORDER=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
   stage.innerHTML=`<div class="simwrap"><div class="simarea"><canvas class="simcv" aria-label="Space"></canvas><div class="simhint" id="hint"></div></div>
-    <div class="dock"><div class="drow wrap" id="tools"><button class="tool" id="planet" aria-haspopup="menu"><span class="ti pdot2"></span><span id="pname">Earth</span><span class="caret">▾</span></button><span class="sep"></span><button class="tool scene" data-a="system"><span class="ti">☀️</span>Solar system</button><button class="tool" data-a="hole"><span class="ti">🕳️</span>Black hole</button>
-      <button class="tool" id="sporder"><span class="ti">🔢</span>Order</button><button class="tool" data-a="fast"><span class="ti">⏩</span>Fast</button><button class="tool on" data-a="names"><span class="ti">🏷️</span>Names</button><button class="tool" data-a="paths"><span class="ti">〰️</span>Paths</button><button class="tool" data-a="see"><span class="ti">👁️</span>Forces</button><button class="tool scene" data-a="race"><span class="ti">🏁</span>Near or far?</button><button class="tool scene" data-a="clear"><span class="ti">🧹</span>Clear</button>
+    <div class="dock"><div class="drow wrap" id="tools"><button class="tool" id="planet" aria-haspopup="menu"><span class="ti pdot2"></span><span id="pname">Earth</span><span class="caret">▾</span></button><button class="tool" data-a="aim"><span class="ti">🎯</span>Aim</button><span class="sep"></span><button class="tool scene" data-a="system"><span class="ti">☀️</span>Solar system</button><button class="tool" data-a="hole"><span class="ti">🕳️</span>Black hole</button>
+      <button class="tool" id="sporder"><span class="ti">🔢</span>Order</button><button class="tool" data-a="fast"><span class="ti">⏩</span>Fast</button><button class="tool on" data-a="names"><span class="ti">🏷️</span>Names</button><button class="tool" data-a="paths"><span class="ti">〰️</span>Paths</button><button class="tool" data-a="see"><span class="ti">👁️</span>Forces</button><button class="tool scene" data-a="race"><span class="ti">🏁</span>Near or far?</button><button class="tool scene" data-a="race2"><span class="ti">⚖️</span>Big or small?</button><button class="tool scene" data-a="clear"><span class="ti">🧹</span>Clear</button>
       </div></div></div>`;
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const ov=fxOverlay(stage.querySelector('.simarea'));let focus=null;
@@ -48,12 +48,21 @@ init(stage,g){
   const hint=makeHint(hintEl);
   let dims=fitCanvas(cv),W=dims.w,H=dims.h,cx=W/2,cy=H/2,S=Math.min(W,H)/600,GM=0;
   let pick_='earth',hole=false,fast=false,names=true,paths=true,frame=0;
+  /* 🎯 Aim (on by default for children under 6): drag out a line from where the planet starts; dots show its whole trip
+     before letting go (green: it stays in orbit, red: it falls into the Sun), it can never be thrown out of the sky, and
+     a throw close to the right speed snaps to a perfect circle. Off, a swipe flicks the planet at any speed. */
+  let aimMode=players.youngest()<6,snaps=0;
   const bodies=[];let stars=[];
   function setup(){W=dims.w;H=dims.h;cx=W/2;cy=H/2;S=clamp(Math.min(W,H)/560,.6,1.8);const R0=Math.min(W,H)*.32,T0=7,v0=2*Math.PI*R0/T0;GM=v0*v0*R0;
     stars=[];for(let i=0;i<Math.round(W*H/2600);i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,t:Math.random()*6})}
   setup();
   const sunR=()=>(hole?18:30)*S,gm=()=>GM*(hole?2.2:1);
   function add(kind,x,y,vx,vy){learn.played('space','think.cause');const p=P[kind];const b={kind,p,x,y,vx,vy,r:p.r*S*1.25,trail:[],born:frame,ang:Math.random()*6};if(bodies.length>=16){const j=bodies.findIndex(o=>!o.solar&&o.kind!=='moon');if(j<0)return b;bodies.splice(j,1)}bodies.push(b);   /* the 17th thing replaces the oldest added one, never a real planet */if(kind!=='moon')focus=b;return b}
+  /* the throw in Aim mode: the drag sets the speed and way, capped below the speed that escapes (so it always comes
+     back round), and snapped to a circle when it is close to the circle speed and nearly sideways */
+  function aimVel(x,y,dx,dy){let vx=dx*2.4,vy=dy*2.4;const rx=x-cx,ry=y-cy,r=Math.hypot(rx,ry)||1,g2=gm(),vc=Math.sqrt(g2/r),vmax=.9*Math.SQRT2*vc,v=Math.hypot(vx,vy)||1;
+    if(v>vmax){vx*=vmax/v;vy*=vmax/v}const tx=-ry/r,ty=rx/r,vt=vx*tx+vy*ty,vr=(vx*rx+vy*ry)/r,sp=Math.hypot(vx,vy);
+    if(Math.abs(sp/vc-1)<.15&&Math.abs(vr)<.25*sp){const sg=Math.sign(vt)||1;return{vx:tx*vc*sg,vy:ty*vc*sg,snap:true}}return{vx,vy,snap:false}}
   function circular(x,y,dir=1){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,v=Math.sqrt(gm()/d);return[-dy/d*v*dir,dx/d*v*dir]}
   function solar(){bodies.length=0;const m=Math.min(W,H)/2-26*S;
     /* the four inner planets sit at their true distances compared with Earth (so Mercury really goes round about 4 times a year);
@@ -73,25 +82,28 @@ init(stage,g){
       if(Math.hypot(f.x-cx,f.y-cy)<sunR()+10){if(hole){say('A black hole pulls so hard that not even light can escape!')}else{say('The Sun is a star! It gives us light and keeps us warm.')}tone(300,.3,'sine',.2,0,600);f.data.done=true;return}
       aims.add(f);f.data.t=performance.now()},
     up(f){aims.delete(f);if(f.data.done)return;const dx=f.x-f.sx,dy=f.y-f.sy,d=Math.hypot(dx,dy);let vx,vy;
-      if(d<14){[vx,vy]=circular(f.sx,f.sy)}else{vx=dx*2.4;vy=dy*2.4}
+      let snap=false;
+      if(d<14){[vx,vy]=circular(f.sx,f.sy)}else if(aimMode){const a=aimVel(f.sx,f.sy,dx,dy);vx=a.vx;vy=a.vy;snap=a.snap}else{vx=dx*2.4;vy=dy*2.4}
       add(pick_,f.sx,f.sy,vx,vy);noise(.3,900,.6,.12,0,2500);tone(400,.25,'sine',.1,0,900);
+      if(snap){tone(1047,.18,'triangle',.1,.15);tone(1319,.25,'triangle',.08,.28);if(snaps++<3)say('A perfect circle orbit!')}
       if(d<14)tone(800,.1,'triangle',.08,.2)}});
 
   /* ---------- UI ---------- */
   function syncOpts(){const p=P[pick_],d=stage.querySelector('#planet .pdot2');if(d)d.style.background=`radial-gradient(circle at 35% 35%,${p.c[0]},${p.c[1]})`;const n=stage.querySelector('#pname');if(n)n.textContent=p.n}
   function planetMenu(btn){popMenu(btn,`<div class="popgrid">${Object.entries(P).map(([k,p])=>`<button class="popitem ${k===pick_?'on':''}" data-p="${k}"><span class="pdot" style="width:38px;height:38px;background:radial-gradient(circle at 35% 35%,${p.c[0]},${p.c[1]})"></span>${p.n}</button>`).join('')}</div>`,b=>{pick_=b.dataset.p;syncOpts();hint('Tap the sky to put '+(P[pick_].comet||P[pick_].lumpy?'it':P[pick_].n)+' in orbit. Swipe to throw it!',2600,true)})}
   stage.querySelector('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(b.id==='planet'){planetMenu(b);return}const a=b.dataset.a;
-    if(a!=='see'&&a!=='fast'&&a!=='names'&&a!=='paths'&&a!=='hole')raceStop();
+    if(a!=='see'&&a!=='fast'&&a!=='names'&&a!=='paths'&&a!=='hole'&&a!=='aim')raceStop();
     if(a==='system')solar();
     if(a==='see'){see=!see;b.classList.toggle('on',see);if(see)say('The red arrow is the pull of the Sun. The blue arrow is where the planet is going.')}
-    if(a==='race')raceStart();
+    if(a==='race')raceStart('near');if(a==='race2')raceStart('size');
+    if(a==='aim'){aimMode=!aimMode;b.classList.toggle('on',aimMode);say(aimMode?'Aim! Drag a line and the dots show where it goes.':'Flick! Swipe fast to throw.')}
     if(a==='hole'){hole=!hole;b.classList.toggle('on',hole);if(hole){say('A black hole! It pulls really hard.');hint('A black hole! Get too close and it swallows you.')}else say('The Sun is back!');tone(hole?120:500,.6,'sine',.2,0,hole?40:900)}
-    if(a==='fast'){fast=!fast;b.classList.toggle('on',fast);say(fast?'Faster!':'Normal speed')}
+    if(a==='fast'){fast=!fast;b.classList.toggle('on',fast);say(fast?'Faster!':'Normal speed.')}
     if(a==='names'){names=!names;b.classList.toggle('on',names)}
     if(a==='paths'){paths=!paths;b.classList.toggle('on',paths);bodies.forEach(x=>x.trail.length=0)}
     if(a==='clear'){bodies.length=0;say('All clear!')}
     tone(520,.08,'triangle')});
-  stage.querySelector('[data-a=paths]').classList.add('on');
+  stage.querySelector('[data-a=paths]').classList.add('on');stage.querySelector('[data-a=aim]').classList.toggle('on',aimMode);
   syncOpts();
 
   /* ---------- physics ---------- */
@@ -101,8 +113,8 @@ init(stage,g){
       if(b.hold)continue;if(b.parent){if(!bodies.includes(b.parent)){b.parent=null;continue}b.ma+=dt*2.4;const R=b.parent.r+14*S;b.x=b.parent.x+Math.cos(b.ma)*R;b.y=b.parent.y+Math.sin(b.ma)*R;b.vx=b.parent.vx;b.vy=b.parent.vy;continue}
       const dx=cx-b.x,dy=cy-b.y,d2=dx*dx+dy*dy+25,d=Math.sqrt(d2),a=g2/d2;b.vx+=dx/d*a*dt;b.vy+=dy/d*a*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.ang+=dt*1.5;
       if(d<sr+b.r*.4){bodies.splice(i,1);const r=cv.getBoundingClientRect();burst(r.left+b.x,r.top+b.y,30,hole?['#9A5BFF','#2F1C5C','#fff']:['#FFC83D','#FF8A2B','#FFF3B0'],6);
-        noise(.4,hole?150:1500,.5,.2,0,hole?60:300);if(hole)say('Gulp! The black hole ate '+(b.kind==='rock'||b.kind==='comet'?'the '+b.p.n.toLowerCase():b.p.n)+'!');else if(Math.random()<.5)say('Too hot! '+b.p.n+' fell into the Sun.');continue}
-      if(Math.hypot(b.x-cx,b.y-cy)>Math.max(W,H)*2.5){bodies.splice(i,1);say('Bye bye, '+b.p.n+'!');continue}
+        noise(.4,hole?150:1500,.5,.2,0,hole?60:300);if(hole)say('Gulp! The black hole ate it!');else if(Math.random()<.5)say('Too hot! It fell into the Sun.');continue}
+      if(Math.hypot(b.x-cx,b.y-cy)>Math.max(W,H)*2.5){bodies.splice(i,1);say('Bye bye! Off into deep space!');continue}
     }
   }
 
@@ -142,11 +154,24 @@ init(stage,g){
     drawSee();
     // aiming
     for(const aim of aims){const dx=aim.x-aim.sx,dy=aim.y-aim.sy,d=Math.hypot(dx,dy);
+      if(aimMode){drawAim(aim,dx,dy,d);continue}
       ctx.fillStyle=P[pick_].c[0];ctx.beginPath();ctx.arc(aim.sx,aim.sy,P[pick_].r*S*1.25,0,7);ctx.fill();
       if(d>14){let x=aim.sx,y=aim.sy,vx=dx*2.4,vy=dy*2.4;ctx.fillStyle='rgba(255,255,255,.7)';const g2=gm(),h=1/60;
         for(let i=0;i<220;i++){const ddx=cx-x,ddy=cy-y,d2=ddx*ddx+ddy*ddy+25,dd=Math.sqrt(d2),a=g2/d2;vx+=ddx/dd*a*h;vy+=ddy/dd*a*h;x+=vx*h;y+=vy*h;if(dd<sunR())break;if(i%4===0){ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}}
         ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(aim.sx,aim.sy);ctx.lineTo(aim.x,aim.y);ctx.stroke()}}
   }
+  /* Aim mode's preview: the planet glows where it starts, a stretchy line goes to the finger, and dots trace the whole
+     trip (up to one lap): green when it stays in orbit, red when it would fall into the Sun, gold for a perfect circle. */
+  function drawAim(aim,dx,dy,d){const p=P[pick_],r=p.r*S*1.25,pulse=1+.12*Math.sin(frame*.2);
+    ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(aim.sx,aim.sy,(r+10*S)*pulse,0,7);ctx.stroke();
+    const gr=ctx.createRadialGradient(aim.sx-r*.35,aim.sy-r*.35,r*.1,aim.sx,aim.sy,r);gr.addColorStop(0,p.c[0]);gr.addColorStop(1,p.c[1]);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(aim.sx,aim.sy,r,0,7);ctx.fill();
+    if(d<14)return;const a=aimVel(aim.sx,aim.sy,dx,dy),g2=gm(),h=1/60,sr=sunR();let x=aim.sx,y=aim.sy,vx=a.vx,vy=a.vy,crash=false,turn=0,last=Math.atan2(y-cy,x-cx);const pts=[];
+    for(let i=0;i<1400;i++){const ddx=cx-x,ddy=cy-y,d2=ddx*ddx+ddy*ddy+25,dd=Math.sqrt(d2),ac=g2/d2;vx+=ddx/dd*ac*h;vy+=ddy/dd*ac*h;x+=vx*h;y+=vy*h;
+      if(dd<sr+r*.4){crash=true;break}const an=Math.atan2(y-cy,x-cx);let q=an-last;if(q>Math.PI)q-=2*Math.PI;if(q<-Math.PI)q+=2*Math.PI;turn+=q;last=an;if(Math.abs(turn)>2*Math.PI)break;if(i%5===0)pts.push([x,y])}
+    const col=a.snap?'#FFC83D':crash?'#FF6B5E':'#7CFFB2';ctx.fillStyle=col;pts.forEach(([px,py],k)=>{ctx.globalAlpha=.95-.5*k/pts.length;ctx.beginPath();ctx.arc(px,py,a.snap?3.4:3,0,7);ctx.fill()});ctx.globalAlpha=1;
+    if(crash){ctx.font=`${Math.round(22*S+6)}px serif`;ctx.textAlign='center';ctx.fillText('🔥',x,y)}
+    ctx.strokeStyle=col;ctx.lineWidth=5;ctx.lineCap='round';ctx.setLineDash([2,10]);ctx.beginPath();ctx.moveTo(aim.sx,aim.sy);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(aim.x,aim.y,9*S+3,0,7);ctx.fill()}
   /* ---------- 👁️ forces and the 🏁 near-or-far race ----------
      Forces: a red arrow points at the Sun (longer when closer: the pull is stronger), a blue arrow shows the way the
      planet moves. Together they show why an orbit bends into a circle. Race: two planets start side by side, one near
@@ -158,29 +183,41 @@ init(stage,g){
     if(see)for(const b of bodies){if(b.parent)continue;const dx=cx-b.x,dy=cy-b.y,d=Math.hypot(dx,dy)||1,a=g2/(d*d),a0=g2/(ref*ref),len=clamp(28*S*a/a0,8*S,90*S);
       arrow(b.x,b.y,dx/d*len,dy/d*len,'#FF4F5E');const v=Math.hypot(b.vx,b.vy)||1,v0=Math.sqrt(g2/ref),lv=clamp(34*S*v/v0,8*S,110*S);arrow(b.x,b.y,b.vx/v*lv,b.vy/v*lv,'#3DA0FF')}
     if(!race)return;ctx.font=`bold ${Math.round(15*S)}px system-ui,sans-serif`;ctx.textAlign='center';
-    ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.max(W,H),cy);ctx.stroke();ctx.setLineDash([]);
+    ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(race.type==='size'?cx-Math.max(W,H):cx,cy);ctx.lineTo(cx+Math.max(W,H),cy);ctx.stroke();ctx.setLineDash([]);
     for(const k of ['a','b']){const b=race[k];if(!bodies.includes(b))continue;const t=`${Math.floor(race.lap[k])} 🔁`,w=ctx.measureText(t).width+12;ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(b.x-w/2,b.y-b.r-30*S,w,22*S);ctx.fillStyle='#1D1842';ctx.fillText(t,b.x,b.y-b.r-14*S)}}
   var raceEl=document.createElement('div');raceEl.className='spc-exp';raceEl.hidden=true;stage.querySelector('.simarea').appendChild(raceEl);
   ['pointerdown','touchstart'].forEach(t=>raceEl.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
   function raceStop(){race=null;raceEl.hidden=true}
-  function raceStart(){bodies.length=0;if(hole){hole=false;stage.querySelector('[data-a=hole]').classList.remove('on')}
-    const m=Math.min(W,H)/2-26*S,mk=(kind,R)=>{const b=add(kind,cx+R,cy,0,0);b.vx=0;b.vy=0;b.hold=true;return b};
-    /* a different near/far pair each time, and the buttons in a random order, so the answer can't be learned by position */
-    const pr=pick([['mercury','saturn'],['venus','uranus'],['mars','neptune'],['earth','jupiter'],['mercury','neptune'],['venus','saturn']]);
-    race={a:mk(pr[0],m*(.3+Math.random()*.1)),b:mk(pr[1],m*(.8+Math.random()*.1)),lap:{a:0,b:0},last:{},guess:null,on:false,out:null};
-    const dot=k=>`<span class="spc-dot" style="background:radial-gradient(circle at 35% 35%,${P[k].c[0]},${P[k].c[1]})"></span>`;
-    raceEl.hidden=false;raceEl.innerHTML=`<span class="spc-q">☀️ ❓</span>${shuffle([`<button class="spc-c" data-g="a">${dot(pr[0])}</button>`,`<button class="spc-c" data-g="b">${dot(pr[1])}</button>`]).join('')}<button class="spc-go" aria-label="Go">▶</button><button class="spc-re" aria-label="Again">↺</button>`;
-    const t='Two planets, one near the Sun and one far away. Which one goes all the way around first?';hint(t,6000,true);say(t)}
+  /* two kinds of race. near: one planet near the Sun, one far (near wins). size: a big and a small planet at the same
+     distance, on opposite sides of the Sun (a tie: how big a planet is doesn't change its orbit) */
+  function raceStart(type='near'){bodies.length=0;if(hole){hole=false;stage.querySelector('[data-a=hole]').classList.remove('on')}
+    const m=Math.min(W,H)/2-26*S,mk=(kind,R,ang=0)=>{const b=add(kind,cx+Math.cos(ang)*R,cy+Math.sin(ang)*R,0,0);b.vx=0;b.vy=0;b.hold=true;return b};
+    const dot=(k,px)=>`<span class="spc-dot" style="background:radial-gradient(circle at 35% 35%,${P[k].c[0]},${P[k].c[1]})${px?`;width:${px}px;height:${px}px`:''}"></span>`;let t;
+    if(type==='size'){const pr=pick([['jupiter','mercury'],['saturn','mars'],['jupiter','mars'],['uranus','mercury']]),R=Math.max(m*(.55+Math.random()*.12),sunR()+P[pr[0]].r*S*1.25+24*S);
+      race={type,a:mk(pr[0],R,0),b:mk(pr[1],R,Math.PI),lap:{a:0,b:0},last:{},guess:null,on:false,out:null};
+      raceEl.hidden=false;raceEl.innerHTML=`<span class="spc-q">☀️ ❓</span>${shuffle([`<button class="spc-c" data-g="a" aria-label="Big">${dot(pr[0],44)}</button>`,`<button class="spc-c" data-g="b" aria-label="Small">${dot(pr[1],20)}</button>`]).join('')}<button class="spc-c" data-g="t" aria-label="Same time">🤝</button><button class="spc-go" aria-label="Go">▶</button><button class="spc-re" aria-label="Again">↺</button>`;
+      t='A big planet and a small planet, the same distance from the Sun. Which one goes all the way around first? Or is it a tie?'}
+    else{/* a different near/far pair each time, and the buttons in a random order, so the answer can't be learned by position */
+      const pr=pick([['mercury','saturn'],['venus','uranus'],['mars','neptune'],['earth','jupiter'],['mercury','neptune'],['venus','saturn']]);
+      race={type,a:mk(pr[0],m*(.3+Math.random()*.1)),b:mk(pr[1],m*(.8+Math.random()*.1)),lap:{a:0,b:0},last:{},guess:null,on:false,out:null};
+      raceEl.hidden=false;raceEl.innerHTML=`<span class="spc-q">☀️ ❓</span>${shuffle([`<button class="spc-c" data-g="a">${dot(pr[0])}</button>`,`<button class="spc-c" data-g="b">${dot(pr[1])}</button>`]).join('')}<button class="spc-go" aria-label="Go">▶</button><button class="spc-re" aria-label="Again">↺</button>`;
+      t='Two planets, one near the Sun and one far away. Which one goes all the way around first?'}
+    hint(t,6000,true);say(t)}
   function raceGo(){if(!race||race.on)return;race.on=true;for(const k of ['a','b']){const b=race[k];b.hold=false;[b.vx,b.vy]=circular(b.x,b.y,-1);race.last[k]=Math.atan2(b.y-cy,b.x-cx)}
     raceEl.querySelector('.spc-go').disabled=true;tone(520,.1,'triangle');tone(780,.12,'triangle',.12,.08)}
   function raceTick(){if(!race||!race.on)return;for(const k of ['a','b']){const b=race[k];if(!bodies.includes(b))continue;const an=Math.atan2(b.y-cy,b.x-cx);let d=race.last[k]-an;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;race.lap[k]+=d/(2*Math.PI);race.last[k]=an}
-    if(race.out||race.lap.a<1)return;race.out='a';const right=race.guess?race.guess==='a':null;learn.saw('space','think.cause','race');if(right!=null)learn.tried('space','think.predict',right,'race');
+    if(race.out)return;
+    if(race.type==='size'){if(Math.max(Math.abs(race.lap.a),Math.abs(race.lap.b))<1)return;race.out='t';const right=race.guess?race.guess==='t':null;learn.saw('space','think.cause','race2');if(right!=null)learn.tried('space','think.predict',right,'race2');
+      raceEl.querySelector('.spc-q').textContent=right?'🤝 🎯':right===false?'🤝 😮':'🤝 🏆';if(right)addStar();
+      const t='A tie! Big or small, planets the same distance from the Sun go around at the same speed.';g.later(()=>{if(race&&race.out){say(t);hint(t,7000,true)}},300);
+      rewards.discover('space.race2','⚖️',t);return}
+    if(race.lap.a<1)return;race.out='a';const right=race.guess?race.guess==='a':null;learn.saw('space','think.cause','race');if(right!=null)learn.tried('space','think.predict',right,'race');
     raceEl.querySelector('.spc-q').textContent=right?'🔴 🎯':right===false?'🔴 😮':'🔴 🏆';if(right)addStar();
     const t='The near planet wins! Close to the Sun the pull is stronger, so planets go faster and have a shorter trip.';g.later(()=>{if(race&&race.out){say(t);hint(t,7000,true)}},300);
     rewards.discover('space.race','🏁',t)}
   raceEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!race)return;
     if(b.dataset.g){if(race.on)return;race.guess=b.dataset.g;raceEl.querySelectorAll('.spc-c').forEach(x=>x.classList.toggle('on',x===b));tone(700,.08,'triangle');return}
-    if(b.classList.contains('spc-go'))raceGo();if(b.classList.contains('spc-re'))raceStart()});
+    if(b.classList.contains('spc-go'))raceGo();if(b.classList.contains('spc-re'))raceStart(race.type)});
   /* Rotating or resizing rescales space: positions and speeds by k and GM by k³ keeps every orbit's shape and timing
      exactly (it used to change gravity under the planets and fling them away). */
   function resize(){const nd=fitCanvas(cv);if(Math.abs(nd.w-W)<2&&Math.abs(nd.h-H)<2&&nd.d===dims.d)return;const ox=cx,oy=cy,oS=S,oR=Math.min(W,H);dims=nd;setup();
@@ -196,7 +233,7 @@ init(stage,g){
             for(const o of bodies)o.mark=o.laps||0;
             if(best&&(b.laps<=3||b.laps%5===0)){const r=cv.getBoundingClientRect();floaty(stage,r.left+b.x,r.top+b.y-30,`🌍 Earth went around once. ${NAME(best.o.kind)} went around <b>${best.n}</b> times!`);chime(5);learn.saw('space','math.compare','laps')}}}}
       b.prevA=a}}
-  GAMES.space._debug={get bodies(){return bodies},get simT(){return simT},get loopN(){return loopN},gm,get cx(){return cx},get cy(){return cy},get hole(){return hole},get fast(){return fast},get names(){return names},get paths(){return paths},get pick(){return pick_},get focus(){return focus},sunR,get W(){return W},get H(){return H},get S(){return S}};
+  GAMES.space._debug={get bodies(){return bodies},get simT(){return simT},get loopN(){return loopN},gm,get cx(){return cx},get cy(){return cy},get hole(){return hole},get fast(){return fast},get names(){return names},get paths(){return paths},get pick(){return pick_},get aim(){return aimMode},get race(){return race},aimVel,get focus(){return focus},sunR,get W(){return W},get H(){return H},get S(){return S}};
   kbPointer(g,cv);
   const PK=Object.keys(P);
   g.key(e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)){const i=k==='0'?9:+k-1;if(PK[i]){pick_=PK[i];syncOpts();return true}}

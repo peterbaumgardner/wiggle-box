@@ -17,6 +17,9 @@ init(stage,g){
       :`<button class="pbtn small go" id="play">${ST.on?'🔇 Stop sound':'🔊 Play sound'}</button><button class="pbtn small" id="nmenu">${np[0]} ${np[1]} note <span class="caret">▾</span></button><span class="hbar">${[1,2,3,4,5,6].map(n=>`<button class="pbtn small ${n===ST.n?'on':''}" data-hn="${n}" aria-label="${n} loops">${'〰'.repeat(1)}${n}</button>`).join('')}</span>`}
   function info(){const pn=panel.querySelector('#pn');
     if(mode==='pend'){const T=2*Math.PI*Math.sqrt(PD.L/PD.g),meas=PD.swings>1?(t-PD.t0)/((PD.swings-1)/2):0;
+      /* Match the beat: no seconds anywhere while the drum plays, so the match is made by ear (the numbers come back after) */
+      if(BT.on){patchPanel(pn,`<div class="fx big hot"><span class="tag">🥁 Listen!</span><div class="row">Listen to the swing's ticks. Do they keep time with the drum?</div><div class="row note">Too fast? Make the string longer. Too slow? Make it shorter.</div></div>
+        <div class="fx"><span class="tag">Tries</span><div class="row"><span class="num">${BT.tries}</span></div></div>`);return}
       patchPanel(pn,`
         <div class="fx big hot"><span class="tag">One swing (period)</span><div class="row">${V('T',GRN)} = 2${V('π','#1D1842')}√${frac(V('L',BLUE),V('g',PUR))} = <span class="num" style="color:${GRN}">${fmt(T,2)}</span> s</div><div class="row note">Exact for small swings. Big swings take a little longer.</div></div>
         <div class="fx"><span class="tag">Stopwatch says</span><div class="row"><span class="num">${meas?fmt(meas,2):'…'}</span> s per swing <span class="note">(${Math.floor(PD.swings/2)} swings)</span></div></div>
@@ -43,7 +46,7 @@ init(stage,g){
   function beatJudge(){if(!BT.on)return;BT.tries++;const r=period()/BT.T;
     if(Math.abs(r-1)<.06){BT.on=false;learn.tried('waves','think.cause',BT.tries<=3,'beat '+BT.T);const key=String(BT.T),first=!beatStars.has(key);beatStars.add(key);ex();
       win(stage,null,null,'In time with the drum! 🥁',true,{star:first});say('Perfect! The swing matches the drum.');rewards.discover('waves.beat','🥁','A longer string swings slower, so you can tune a pendulum to a beat.')}
-    else say(r<1?'Too fast! Make the string longer.':'Too slow! Make the string shorter.')}
+    else say(r<1?'Too fast! Make the string longer.':'Too slow! Make the string shorter.');info()}
   function release(){learn.played('waves','think.cause');PD.th=PD.amp*Math.PI/180;PD.w=0;PD.swings=0;PD.t0=t;PD.lastSign=1;PD.bobs=null}
   stage.querySelector('#ex').addEventListener('click',e=>{const hb=e.target.closest('[data-hn]');if(hb){ST.n=+hb.dataset.hn;if(ST.on)setOsc();tone(ST.f*ST.n,.4,'triangle',.15);ex();info();return}
     const id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
@@ -51,8 +54,8 @@ init(stage,g){
     if(id==='fmenu'){menuOf(e.target.closest('button'),DRIPS,RP.f,v=>{RP.f=v});return}
     if(id==='nmenu'){menuOf(e.target.closest('button'),NOTES,ST.f,v=>{ST.f=v;if(ST.on)setOsc()});return}
     if(id==='rel')release();
-    if(id==='beat'){if(BT.on){BT.on=false;ex();return}if(PD.g!==9.8||PD.many){PD.g=9.8;PD.many=false;release()}   /* drum beats are tuned for Earth */
-      BT.lv=learn.level('think.cause',BEATS.length-1);BT.T=BEATS[BT.lv];BT.on=true;BT.next=t+.5;BT.tries=0;ex();
+    if(id==='beat'){if(BT.on){BT.on=false;ex();info();return}if(PD.g!==9.8||PD.many){PD.g=9.8;PD.many=false;release()}   /* drum beats are tuned for Earth */
+      BT.lv=learn.level('think.cause',BEATS.length-1);BT.T=BEATS[BT.lv];BT.on=true;BT.next=t+.5;BT.tries=0;ex();info();
       say('Make the swing match the drum! Drag the string longer or shorter.');return}
     /* 🤔 Guess: the string is about to get longer or shorter. Will it swing faster or slower? Then watch. */
     if(id==='pguess'){stage.querySelector('.wv-guess')?.remove();const longer=PD.L<1.6?true:PD.L>2.4?false:Math.random()<.5,nl=clamp(+(PD.L*(longer?1.8:.5)).toFixed(2),.25,3);
@@ -136,6 +139,6 @@ init(stage,g){
     if(mode==='pend')drawPend(dt);if(mode==='ripple')drawRipple();if(mode==='string')drawString();
     /* the drum pulses on its beat; the swing time and the beat time sit side by side */
     if(BT.on&&mode==='pend'){BT.flash=Math.max(0,(BT.flash||0)-.05);const W=dims.w,H=dims.h,sz=34+BT.flash*14;ctx.font=`${sz}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🥁',W-50,H-60);
-      ctx.font='900 15px Nunito,system-ui';ctx.fillStyle='#1D1842';ctx.fillText(`drum ${fmt(BT.T,1)} s · swing ${fmt(period(),1)} s`,W-120,H-22)}});
+      ctx.font='900 15px Nunito,system-ui';ctx.fillStyle='#1D1842';ctx.fillText('Listen to the drum!',W-120,H-22)}});
   GAMES.waves._debug={BT,BEATS,period,PD,RP,ST,setMode(m){stage.querySelector(`[data-wm="${m}"]`).click()},get t(){return t},get mode(){return mode},get dims(){return dims}};
 }});

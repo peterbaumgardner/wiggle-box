@@ -7,7 +7,7 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 ## How it plays
 - Drag a finger through the water to push it around; pour from the nozzle; tools in the dock: toys, walls (draw a
   wall), springs/fountains, sponge, drains.
-- Toys (picked from a menu, dropped with a tap) float or sink by their density; fish and octopus swim inside the water.
+- Toys (picked from the 🦆 toy box: twelve big pictures, no words; dropped with a tap) float or sink by their density; fish and octopus swim inside the water.
 - Paint mixing uses RYB rules (yellow + blue = green, red + yellow = orange), with a "colour-mix detective" message.
 - Scenes (several presets, including a dam to break).
 - 👁️ Forces (Dec 2026): each toy shows a red arrow for its weight and a blue arrow for the water pushing up. A floater
@@ -16,10 +16,12 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 ## Code map
 - `splash.js`: `FluidSim` class at the top (double-density relaxation, Clavet et al. 2005; capsule walls, rigid toys,
   Archimedes buoyancy by measuring the area under the water line), then the game (`defineGame('splash')`).
-- Styles: still in the shared `css/app.css` (not yet moved into this folder).
-- Test hook: `GAMES.splash._debug` (sim, perf, scene, TOYS, tool, springs, addToy).
+- Styles: the shared lab styles in `css/app.css`; the guess bubble, sorting tray and toy box in `splash.css` (`spl-` prefix).
+- Test hook: `GAMES.splash._debug` (tankGet, tankPut, sim, perf, scene, TOYS, tool, springs, addToy).
 
 ## Done (covered by tests)
+- **Dec 28 2026 (jsdom check, not yet in the Playwright suite):** the toy box is twelve big picture buttons (4 across, each on its own soft colour, popping in one after another), with no words to read; picking one says its name ("A rubber duck!"), wiggles it into the Toys button, and the next tap on the water drops it. Dropping no longer says the bare toy name on every tap. The tiles keep `.popitem[data-toy]`, so the toy test still finds them.
+- **Dec 28 2026 (jsdom check):** 💾 Keep / 📂 My makes (js/makes.js): each child keeps up to 8 tanks with a picture: the water and its colours, walls, toys, fountains and drains. Water is packed to 5 letters a drop (about 10-16 KB a tank); a tank opens stretched to fit the screen it opens on. Colours already in a saved tank give no new star when it opens.
 - Each finger also keeps the water colour it started with, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** sorting tray: every toy tested lands on a ⬆️🌊 Floats or 🌊⬇️ Sinks shelf in the corner (`think.sort`); six toys sorted gives a sticker.
 - Picture challenge cards for the four colour mixes (🟥 + 🟦 = ❓). (Dec 2026, not yet in the test suite.)
@@ -39,6 +41,7 @@ A toy already held by one finger can't be grabbed by another.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History
+- Dec 28, 2026: the 12-item toy menu (small emoji over words) became the big-picture toy box; when a toy's float-or-sink question is going to show, the "tap the water" hint no longer talks over it.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Fish and octopus used to wander above the water surface and jump out; they now swim to targets kept inside the water
   every frame (commit "Fix flaky Atom Builder, Hungry Monster lifecycle, Splash Lab...").
@@ -48,7 +51,7 @@ A toy already held by one finger can't be grabbed by another.
 ## Not done / known gaps
 - One of the two heaviest games for frame rate (with Element Box); only measured in a 2-core container with software
   rendering (`WIGGLE_BOX_TEST_REPORT.md` › Performance), never on a real tablet.
-- No saved tanks: a scene is lost when the child leaves.
+- The toy box and saved tanks have no Playwright tests yet (checked in jsdom only; localStorage can't be checked there).
 
 ## Keep it this way
 - Physics claims are tested against independent formulas: run `npm run test:game -- "Splash Lab"` after any change to

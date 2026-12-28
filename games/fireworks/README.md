@@ -7,13 +7,26 @@
 - Three modes: Colors (each burst names its colour), Shapes (bursts form shapes), Count (bursts count up to ten; ten
   earns a star).
 - Tap or scribble anywhere: every tap launches a rocket toward it. If the sky is empty for a while, one launches by itself.
+- In Colors and Shapes, a strip of big swatches floats on the lake: tap a colour (or a shape) and every firework is that
+  one until you change it; 🎲 goes back to surprises.
+- My sky: eight bursts (a held, big burst counts two; a finished pattern, a count to ten or a right "How many?" add more) make
+  a show, and a show earns a star that shoots into the child's own night sky. Six stars join into a star picture
+  (dipper, house, W, kite, crown). Kept per child between visits; at most six new stars a day, five pictures in all.
 
 ## Code map
 - `fireworks.js`: rockets and sparks in arrays, drawn every frame with `g.loop`. Limits: at most 12 rockets and 4,000
   sparks (the oldest are dropped). Styles in the shared `css/app.css`. Test hook: `GAMES.fireworks._debug`
-  (rockets, sparks, count, mode).
+  (rockets, sparks, count, mode, pat, quiz, sky, show, `showAdd(n)`, pick, `choose(value)`).
+- My sky is kept with `learn.firsts('fireworks.sky')`, ids `k.j:c.s@MMDD` (picture, star, colour, size, day); read back per
+  child through `learn.dataFor` (children together see everyone's stars).
 
 ## Done (covered by tests, `12-play-and-learn` › 13 Firework Sky)
+- **Dec 28 2026 (jsdom smoke only, no Playwright test yet):** pick the next colour or shape (swatches with thick outlines;
+  shapes drawn in SVG; the picked one boings and says "Blue!" / "A heart!"; the rocket glows in the picked colour). My sky:
+  the next star waits as a dashed ring that brightens with each burst; when the show is big enough a shooting star flies from
+  the last burst to its place, lands with a star-shaped burst and "A new star for your sky!"; the sixth star of a picture
+  joins the lines, glows, plays a fanfare, gives a star and a sticker ("You made a star picture!"). Star colour = the show's
+  most used colour; bigger star for a held burst or three or more colours.
 - The 'what comes next' choices are picked once per pattern, so they no longer shuffle under a finger, Dec 26 2026.
 - **Dec 25 overhaul (not yet in the test suite):** glowing sprite sparks with trails; burst kinds (peony, golden willow,
   crackling glitter, ring, palm); hold a finger to charge a bigger burst (a ring shows the charge); the show is mirrored in
@@ -29,8 +42,13 @@
 Yes: every finger launches its own rockets.
 
 ## Not done / known gaps
-- Counting narration ("Ten! You counted to ten!") uses `say()`: silent unless a grown-up turns Spoken words on.
-- No way to choose which colour or shape comes next.
+- Two children share one pick (the strip is for the whole sky, not per finger).
+- The star pictures have no names said out loud yet.
+- Once five pictures are made (30 stars), the sky stops growing.
+
+## History
+- Dec 28 2026: after a Together sky a child's star list could have gaps, so a new star could aim at a slot they already had and not be saved; the next star now takes the first slot empty in the sky shown (free for every child playing). Pick swatches are at least 48 px and the strip wraps to two rows on narrow phones.
+- Dec 28 2026: "No way to choose which colour or shape comes next" closed (pick strip); My sky added.
 
 ## Keep it this way
 - Keep the rocket and spark caps: they protect slow tablets when several children tap at once.
@@ -58,4 +76,4 @@ Upgrades, most learning first:
 - What shape would you like to see in the sky?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

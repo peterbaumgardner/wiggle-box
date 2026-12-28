@@ -5,16 +5,27 @@ the box, for the youngest children.
 **Home tile:** Play & Learn · ages 2+ · "Pop letters, numbers and animals"
 
 ## How it plays
-- Three modes (chips at the top): ABC (A-Z in order, "A is for Apple"), 123 (1-10 with stars), Animals.
+- Four modes (chips at the top): ABC (A-Z in order, "A is for Apple"), 123 (1-10 with stars), Animals, 🌈 Colours.
+- 🔍 Find shows what to hunt for; 👂 Listen is the same hunt by ear only ("Can you find B?"), for children who can't read yet.
+- 🍯 My jar (bottom right): each letter, number, colour or animal a child pops for the first time flies into their own jar
+  and stays there between visits. A full jar is a party, a star and a sticker. One jar per mode.
 - Up to 8 bubbles at once; each pop shows a floating label and confetti; every 10 pops earns a star.
 - Keyboard: type the letter or number you see, or Space to pop the nearest bubble.
 
 ## Code map
 - `bubbles.js` (small): each bubble is a `<button>` moved with a CSS transform; `place(b)` sets its position the moment
   it exists. Words and pictures come from `LETTERS`, `NUMW` and `ANIMALS` in `js/data.js`.
-- Styles in the shared `css/app.css` (`.bubble`). Test hook: `GAMES.bubbles._debug` (bubs, pops).
+- Styles in `bubbles.css` (`.bub-*`; the base `.bubble` in `css/app.css`). Test hook: `GAMES.bubbles._debug` (bubs, pops,
+  target, found, mode, ear, `jar()` = what is in this mode's jar, `spawn(kind)`).
+- The jar is kept with `learn.firsts('bubbles.jar.<mode>')` (per child; with two children together it shows what both have).
 
 ## Done (covered by tests, `12-play-and-learn` › 07 Bubble Pop)
+- **Dec 28 2026 (jsdom smoke only, no Playwright test yet):** 👂 Listen round: the card shows a wiggling ear, the voice
+  asks "Can you find B?" (letters, numbers 1-9, colours, animal names), a tap on the card says it again, a right pop shows
+  the answer on the card for a moment, two wrong pops or 9 s make the right bubbles glow, five finds give a star ("You listened so
+  well!"). 🍯 My jar: a glass jar that fills from the bottom with marbles; each first pop arcs a marble into it with a
+  clink and the jar squashes; tap the jar to rattle it and hear how many are inside; full jar = gold jar with a ⭐, confetti,
+  fanfare, star and a sticker. Uses `learn.firsts`, so it is each child's own and lasts between visits.
 - Fixed: turning Find off right after a new target no longer throws (the spoken target now checks it still exists), Dec 26 2026.
 - A gold bubble sparkles but pays no star (luck), Dec 26 2026.
 - **Dec 25 overhaul (not yet in the test suite):** a sunny sky over the sea (sun, drifting clouds, waves); real-looking
@@ -31,13 +42,17 @@ the box, for the youngest children.
 Yes: any finger pops any bubble, and 👫 splits the screen into two zones with their own counts.
 
 ## History
+- Dec 28 2026: Find's card no longer only works by reading: 👂 Listen added; Find's target line now goes through one
+  `sayTarget()` (numbers in Listen use `learn.sayN`).
 - Bubbles flashed in the top-left corner for one frame when made: fixed (commit "Bubble Pop: place each bubble when it
   is made").
 
 ## Not done / known gaps
-- The spoken letter/word (`say()`) only plays when a grown-up turns Spoken words on (grown-ups view); otherwise only the
-  floating label shows.
-- No difficulty or speed setting.
+- No speed setting (Find and Listen do get harder with `learn.level`).
+- Listen uses letter *names*, not letter sounds (/b/): sounds need new recordings (Learning plan 1).
+- The jar in two-kid zones is shared: it shows only what both children have popped, not one jar per side.
+- A full jar stays full; there is no second jar to fill after that.
+- The jar sits over the bottom-right corner, so a bubble passing behind it can't be tapped for a moment.
 
 ## Keep it this way
 - Keep the hit test round (a tap in the bubble's square corner must not pop it).
@@ -66,4 +81,4 @@ Upgrades, most learning first:
 - Which animal would you like to be? Why?
 
 ---
-_Checked against the code on 2026-12-25 (Dec 25 overhaul)._
+_Checked against the code on 2026-12-28._

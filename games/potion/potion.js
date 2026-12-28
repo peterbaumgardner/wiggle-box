@@ -9,9 +9,9 @@ init(stage,g){
   const simp=n=>{if(n===0)return[0,1];const g2=gcd(n,U);return[n/g2,U/g2]};
   const fr=n=>{const[a,b]=simp(n);return b===1?`<span class="num">${a}</span>`:frac(a,b)};
   const mixed=n=>{if(n<=U)return fr(n);const w=Math.floor(n/U),r=n%U;return r?`<span class="num">${w}</span>${fr(r)}`:`<span class="num">${w}</span>`};
-  let undos=0,magic=0,magicPic='',lvl=0,target=0,pours=[],cap=U,bottles=[],level=0,show=0,done=false,frame=0,anim=[],rid=0;
+  let hide=false,undos=0,magic=0,magicPic='',lvl=0,target=0,pours=[],cap=U,bottles=[],level=0,show=0,done=false,frame=0,anim=[],rid=0;
   const ui=labShell(stage,{label:'Potion beaker',top:`<span class="lvl" id="lv">Level 1</span><button class="pbtn small" id="undo">↩ Undo</button><button class="pbtn small" id="empty">🥛 Empty</button><button class="pbtn small" id="next">➜ Next</button>`,
-    panel:`<div class="fx big hot"><span class="tag">Fill to the line</span><div class="row" id="tg"></div><div class="row note">Tap a bottle to pour it in. Hit the line exactly!</div></div>
+    panel:`<div class="fx big hot"><span class="tag">Fill to the line</span><div class="row" id="tg"></div><div class="row note" id="tn">Tap a bottle to pour it in. Hit the line exactly!</div></div>
       <div class="fx"><span class="tag">In the beaker</span><div class="row" id="sum"></div></div>
       <div class="fx"><span class="tag">Same amount, other ways</span><div class="row" id="alt"></div></div>
       <div class="fx"><span class="tag">Twins (equivalent)</span><div class="row" id="eqv"></div></div>`});
@@ -21,7 +21,12 @@ init(stage,g){
     if(target>maxT||target===0){need=[pool[0]];target=pool[0]}
     cap=Math.max(U,Math.ceil(target/U)*U);magic=0;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])].slice(0,Math.max(6,new Set(need).size));   /* never more than 6 bottles on the shelf */
     /* decimals and percents only for players 8 and up (and guests past level 8); fractions for everyone else */
-    {const ag=players.active.map(k=>k.age),old=ag.length?Math.min(...ag)>=8:lvl>=8;show=lvl<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;sync()}
+    {const ag=players.active.map(k=>k.age),old=ag.length?Math.min(...ag)>=8:lvl>=8;show=lvl<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;
+    /* the hidden line: with the gold line showing, pour-and-undo finds any target by eye. From a level that suits the age, the
+       line hides and the child pours from the number alone (the ticks stay). Under-6s always see it. */
+    const was=hide,yg=players.youngest(),from=yg>=8?4:yg>=6?8:Infinity;hide=lvl>=from;
+    panel.querySelector('#tn').textContent=hide?'The line is hidden! Read the number, then pour exactly that much.':'Tap a bottle to pour it in. Hit the line exactly!';
+    if(hide&&!was)g.later(()=>say('The line is hidden! Read the number, then pour.'),900);sync()}
   function tgHTML(){const[a,b]=simp(target);if(show===1)return `<span class="num">${fmt(target/U,3)}</span>`;if(show===2)return `<span class="num">${fmt(target/U*100,1)}%</span>`;return mixed(target)}
   function sync(){const sum=pours.reduce((a,b)=>a+b,0);
     panel.querySelector('#tg').innerHTML=tgHTML()+(show?` <span class="note">(that's ${mixed(target)})</span>`:'');
@@ -49,8 +54,8 @@ init(stage,g){
     // ticks: denominator of the target
     const lcm=(a,b)=>a/gcd(a,b)*b,tb=[target,...bottles].map(v=>simp(v)[1]).reduce(lcm,1),den=tb*(cap/U);for(let k=1;k<den;k++){const y=by+bh-k*bh/den;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,y);ctx.lineTo(bx+(k%tb===0?bw*.35:bw*.18),y);ctx.stroke()}
     // target line
-    const ty=by+bh-target*unitH;ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.lineDashOffset=-frame*.5;ctx.beginPath();ctx.moveTo(bx-30,ty);ctx.lineTo(bx+bw+30,ty);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#FFC83D';ctx.font='900 18px Nunito,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('★',bx+bw+36,ty);
+    const ty=by+bh-target*unitH;if(hide&&!done){ctx.fillStyle='#FFC83D';ctx.font='900 22px Nunito,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('?',bx+bw+20,by+12)}else{ctx.strokeStyle='#FFC83D';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.lineDashOffset=-frame*.5;ctx.beginPath();ctx.moveTo(bx-30,ty);ctx.lineTo(bx+bw+30,ty);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#FFC83D';ctx.font='900 18px Nunito,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('★',bx+bw+36,ty)}
     /* a number line beside the beaker: 0 at the bottom, 1 at each whole, the same fractions marked, and a pointer that rides the level */
     {const nx=bx-Math.min(70,bx*.55),txt=n=>{if(!n)return '0';const w=Math.floor(n/U),r=n%U,[a2,b2]=simp(r);return (w?w+' ':'')+(r?a2+'/'+b2:'')||'0'};
       ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(nx,by+bh);ctx.lineTo(nx,by);ctx.stroke();
@@ -75,10 +80,12 @@ init(stage,g){
     for(let k=anim.length-1;k>=0;k--){const a=anim[k];a.t+=.04;if(a.t>1){anim.splice(k,1);continue}const h=hits[a.i];if(!h)continue;ctx.strokeStyle=a.c;ctx.lineWidth=8*(1-a.t)+2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h.x,h.y-r);ctx.quadraticCurveTo((h.x+W/2)/2,by-40,W/2,by+bh-level*unitH);ctx.stroke()}
   }
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
-  g.hint=()=>{const h=hits[0];if(!h)return null;const r=cv.getBoundingClientRect();return{x:r.left+h.x,y:r.top+h.y}};
-  lvl=learn.spot('potion');gen();ui.hint('Tap bottles to pour. Fill exactly to the gold line!',4500);
+  g.hint=()=>{const sum=pours.reduce((a,b)=>a+b,0),left=target-sum;if(done)return null;if(left<0)return stage.querySelector('#undo');
+    const can=new Set([0]);for(let v=0;v<=left;v++)if(can.has(v))for(const b of bottles)can.add(v+b);
+    const h=hits.find(o=>o.n<=left&&can.has(left-o.n));if(!h)return stage.querySelector('#empty');const r=cv.getBoundingClientRect();return{x:r.left+h.x,y:r.top+h.y}};
+  lvl=learn.spot('potion');gen();ui.hint(hide?'Tap bottles to pour. The line is hidden: read the number!':'Tap bottles to pour. Fill exactly to the gold line!',4500);
   g.key(e=>{const k=e.key.toLowerCase();if(/^[1-9]$/.test(k)&&bottles[+k-1]!=null){pourB(bottles[+k-1],+k-1);return true}
     if(k==='z'||k==='backspace'){stage.querySelector('#undo').click();return true}if(k==='e'||k==='0'){stage.querySelector('#empty').click();return true}if(k==='n'){stage.querySelector('#next').click();return true}return false});
   g.loop(()=>{frame++;draw()});
-  GAMES.potion._debug={get target(){return target},get bottles(){return bottles},pourB,get lvl(){return lvl},gen,setLvl(v){lvl=v;gen()},get hits(){return hits},get pours(){return pours},U,get cap(){return cap}};
+  GAMES.potion._debug={get hide(){return hide},get target(){return target},get bottles(){return bottles},pourB,get lvl(){return lvl},gen,setLvl(v){lvl=v;gen()},get hits(){return hits},get pours(){return pours},U,get cap(){return cap}};
 }});

@@ -16,6 +16,7 @@ sound string you can hear.
 - Styles in the shared `css/app.css`. Test hook: `GAMES.waves._debug` (PD, RP, ST, setMode, t, mode, dims).
 
 ## Done (covered by tests, `16-science-labs` › 28 Wave Lab)
+- **Dec 28 (not yet in the test suite):** 🥁 Match the beat is matched by ear: while the drum plays, the bottom readout says "Listen to the drum!" instead of "drum 2.0 s · swing 1.8 s", and the panel swaps the period formula and stopwatch for a 🥁 Listen card (keep time with the drum, longer = slower) and a tries count. The numbers come back when the drum stops or the match is made.
 - 🥁 Match the beat (Pendulum, Dec 26 2026, not yet in the test suite): a drum beats at a period chosen by `learn.level('think.cause')` (2, 1.6, 2.6, 1.2, 3 s, Earth gravity); drag the string longer or shorter; each lift says "Too fast! Make the string longer." or "Too slow!"; within 6% wins (a star once per beat, kept); the drum pulses and the swing time sits beside the beat time. Ripples are worked out every other frame.
 - **Dec 25 (not yet in the test suite):** 🤔 Guess (Pendulum): the string is about to get longer or shorter; guess 🐇 faster or 🐢 slower, then watch (`think.predict`; right = fanfare and a sticker).
 - Dropping a source or changing the tone feeds the pet. (Dec 2026, not yet in the test suite.)
@@ -29,6 +30,7 @@ sound string you can hear.
 Ripples: every finger can add or remove sources. Pendulum and string: one pendulum / one string, so fingers share it.
 
 ## History (audit)
+- Dec 28 2026: the on-screen "drum 2.0 s · swing 1.8 s" (and the panel's period) let a reader match numbers instead of listening; both are hidden during the match.
 - Turning sound off, or leaving the game, left the string humming: fixed (audit D18).
 - Dec 26 2026 (critic panel fixes): Ripples now spread out from each drip at the wave speed instead of appearing everywhere at once. One guess box at a time.
 
@@ -60,4 +62,4 @@ Upgrades, most learning first:
 - How does a guitar make different notes?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

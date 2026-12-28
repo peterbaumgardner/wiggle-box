@@ -131,3 +131,33 @@
 .feed-bird{pointer-events:none;animation:feedLand .6s ease-out}
 .feed-bird.away{transition:transform 1s ease-in,opacity 1s;transform:translate(160px,-120px) rotate(-20deg);opacity:0}
 @keyframes feedLand{0%{transform:translate(-120px,-80px)}}
+/* Hungry Monster: Munch's patch, four plots of soil under Munch where seeds from his wishes grow over days */
+.feed-v2 .feed-patch{position:absolute;left:19%;right:19%;bottom:1%;height:12%;min-height:48px;max-height:110px;display:flex;gap:2%;align-items:flex-end;justify-content:center;z-index:1;pointer-events:none}
+.feed-v2 .feed-plot{position:relative;flex:1 1 0;max-width:120px;min-width:48px;height:100%;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:pointer;font-size:clamp(12px,2.1vw,20px)}
+.feed-v2 .feed-soil{position:absolute;left:4%;right:4%;bottom:0;height:42%;border-radius:50% 50% 14px 14px / 70% 70% 14px 14px;background:radial-gradient(circle at 30% 30%,#a8714a 0 8%,transparent 9%),radial-gradient(circle at 70% 55%,#7d4f31 0 7%,transparent 8%),linear-gradient(#946143,#6e4329);
+  border:3px solid var(--ink);box-shadow:inset 0 4px 0 rgba(255,255,255,.18),0 3px 0 rgba(50,80,49,.35)}
+.feed-v2 .feed-plot[data-stage="0"] .feed-soil{opacity:.8}
+.feed-v2 .feed-plant{position:absolute;left:50%;bottom:30%;width:0;height:0;pointer-events:none}
+.feed-v2 .feed-plant i{position:absolute;font-style:normal;line-height:1}
+.feed-v2 .feed-stem{left:-.14em;bottom:0;width:.28em;height:1em;border-radius:.2em;background:#3CC46F;border:2px solid var(--ink);transform-origin:50% 100%;animation:feed-sway 3s ease-in-out infinite}
+.feed-v2 .feed-leaf{bottom:.35em;width:.9em;height:.5em;background:#62D48C;border:2px solid var(--ink);border-radius:0 100% 0 100%}
+.feed-v2 .feed-leaf.l{right:.05em;transform:scaleX(-1)}.feed-v2 .feed-leaf.r{left:.05em}
+.feed-v2 .feed-plot[data-stage="2"] .feed-stem,.feed-v2 .feed-plot[data-stage="3"] .feed-stem{height:1.9em}
+.feed-v2 .feed-plot[data-stage="2"] .feed-leaf,.feed-v2 .feed-plot[data-stage="3"] .feed-leaf{bottom:.7em;width:1.15em;height:.65em}
+.feed-v2 .feed-bud{left:-.6em;bottom:1.6em;font-size:1.2em;animation:feed-sway 3s ease-in-out infinite}
+.feed-v2 .feed-fruit{left:-.95em;bottom:1.5em;font-size:1.9em;filter:drop-shadow(0 0 6px #fff6a8) drop-shadow(0 0 2px #ffd23f);animation:feed-ripe 1.2s ease-in-out infinite}
+.feed-v2 .feed-plot[data-stage="3"]::after{content:"✨";position:absolute;right:0;top:-.4em;font-size:1em;animation:feed-shine 1.4s ease-in-out infinite;pointer-events:none}
+.feed-v2 .feed-plot.feed-planted .feed-plant{animation:feed-sprout .6s cubic-bezier(.3,1.7,.5,1)}
+.feed-v2 .feed-plot.feed-wiggle .feed-plant{animation:feed-wobble .4s ease-in-out 2}
+.feed-v2 .feed-plot.feed-wiggle .feed-soil{animation:feed-squash .35s ease-out}
+.feed-v2 .feed-seed{position:absolute;left:0;top:0;z-index:6;transform:translate(-50%,-50%);width:38px;height:46px;border-radius:8px;border:3px solid var(--ink);background:#FFF6D0;display:grid;place-items:center;pointer-events:none;box-shadow:0 3px 0 var(--ink)}
+.feed-v2 .feed-seed i{font-style:normal;font-size:22px;line-height:1}
+.feed-v2 .feed-food.feed-homegrown{background:radial-gradient(circle,#fffbe0 0 55%,#ffe27a 100%);border:3px solid #e0a400;box-shadow:0 0 14px 4px #ffd23faa,0 3px 0 #b07d00}
+.feed-v2 .feed-food.feed-homegrown::before{content:"🌱";position:absolute;right:-.15em;top:-.25em;font-size:.45em}
+@keyframes feed-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes feed-ripe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-.12em) scale(1.08)}}
+@keyframes feed-sprout{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes feed-squash{40%{transform:scale(1.1,.85)}100%{transform:none}}
+@media(max-width:530px) and (orientation:portrait){.feed-v2 .feed-patch{left:max(8px,calc(50% - 112px));right:max(8px,calc(50% - 112px));bottom:2%;height:13%}}
+@media(max-height:460px){.feed-v2 .feed-patch{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.feed-v2 .feed-stem,.feed-v2 .feed-bud,.feed-v2 .feed-fruit,.feed-v2 .feed-plot::after{animation:none!important}}

@@ -35,3 +35,4 @@
 .hole.sh-clue{display:grid;place-items:center;background:#FFF7DC;border:4px dashed var(--ink)}
 .sh-cw{font-family:var(--font-display);font-weight:800;font-size:clamp(14px,2.2vw,19px);text-align:center;padding:6px;line-height:1.15}
 .hole.sh-clue[data-f] .sh-cw{display:none}.hole.sh-clue[data-f]{border-style:solid;background:transparent}
+.shapes .pile .sh-gap{flex:none;pointer-events:none;visibility:hidden}

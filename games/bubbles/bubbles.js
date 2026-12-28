@@ -4,7 +4,9 @@
    mode into a gentle hunt ("Find the B!") that grows harder with the child (glow hints, then lower-case letters,
    dots to count, colour words). Hold a finger on the sky to blow your own bubble. Rare golden bubbles give a star,
    rainbow bubbles pop their neighbours in a chain, and giant bubbles split: a giant A into little a's, a giant 3 into
-   three 1's, a giant purple into red and blue. 👫 splits the screen for two children. */
+   three 1's, a giant purple into red and blue. 👫 splits the screen for two children.
+   👂 Listen is Find by ear only ("Can you find B?"), and every child has a jar that keeps each letter, number, colour
+   and animal they have popped, across visits, with a party when it is full. */
 defineGame('bubbles',{
 init(stage,g){
   const COLS=[['red',0,'🍓'],['orange',28,'🍊'],['yellow',50,'🍌'],['green',130,'🥦'],['blue',215,'🫐'],['purple',275,'🍇'],['pink',325,'🌸']];
@@ -13,34 +15,54 @@ init(stage,g){
   stage.innerHTML=`<div class="bub-world"><div class="bub-sun"></div><div class="bub-cloud c1"></div><div class="bub-cloud c2"></div><div class="bub-cloud c3"></div>
       <div class="bub-sea"><i></i><i></i></div></div>
     <div class="chips float"><button class="chip on" data-m="abc">ABC</button><button class="chip" data-m="num">123</button><button class="chip" data-m="ani">🐾</button><button class="chip" data-m="col" aria-label="Colours">🌈</button>
-      <button class="chip" data-find aria-label="Find it">🔍</button><button class="chip" data-two aria-label="Two players">👫</button></div>
-    <div class="bub-card" hidden><div class="bub-card-t"></div><div class="bub-card-dots"></div></div>`;
+      <button class="chip" data-find aria-label="Find it">🔍</button><button class="chip" data-ear aria-label="Listen and find">👂</button><button class="chip" data-two aria-label="Two players">👫</button></div>
+    <div class="bub-card" hidden><div class="bub-card-t"></div><div class="bub-card-dots"></div></div>
+    <button class="bub-jar" aria-label="My jar"><svg class="bub-jar-glass" viewBox="0 0 100 124" aria-hidden="true">
+      <rect class="bub-jar-lid" x="22" y="4" width="56" height="16" rx="6"/><rect class="bub-jar-neck" x="27" y="18" width="46" height="10" rx="3"/>
+      <path class="bub-jar-body" d="M27 26 C10 32 6 44 6 60 L6 104 C6 114 14 120 24 120 L76 120 C86 120 94 114 94 104 L94 60 C94 44 90 32 73 26 Z"/>
+      <path class="bub-jar-shine" d="M18 56 C18 48 21 42 27 38 M16 70 L16 96"/></svg>
+      <div class="bub-jar-in"></div><span class="bub-jar-n"></span></button>`;
   let mode='abc',li=0,ni=1,ci=0,pops=0,last=performance.now(),spawnIn=0,spawnN=0,runN=0,runT=0;const bubs=[];
   const card=stage.querySelector('.bub-card'),cardT=card.querySelector('.bub-card-t'),cardD=card.querySelector('.bub-card-dots');
   const skillOf=()=>mode==='abc'?'reading.letters':mode==='num'?'math.count':mode==='col'?'talk.vocab':'talk.vocab';
   stage.querySelectorAll('.chip[data-m]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;stage.querySelectorAll('.chip[data-m]').forEach(c=>c.classList.toggle('on',c===b));li=0;ni=1;ci=0;spawnN=0;
-    bubs.splice(0).forEach(x=>x.el.remove());say(mode==='abc'?'Letters!':mode==='num'?'Numbers!':mode==='col'?'Colours!':'Animals!');if(find)newTarget()}));
+    bubs.splice(0).forEach(x=>x.el.remove());say(mode==='abc'?'Letters!':mode==='num'?'Numbers!':mode==='col'?'Colours!':'Animals!');drawJar();if(find)newTarget()}));
 
   /* ---------- 🔍 Find it: a target card; about a third of the bubbles match. Harder as the child succeeds. ---------- */
-  let find=false,target=null,found=0;
+  /* 👂 Listen: the same hunt by ear only. The card shows an ear, not the answer; the voice says "Can you find B?" and a tap
+     on the card says it again. Two wrong pops (or a long wait) and the right bubbles start to glow, so nobody gets stuck. */
+  let find=false,ear=false,target=null,found=0;
   const lvl=()=>learn.level(skillOf(),3);
+  const EARCOL={red:'Can you find red?',orange:'Can you find orange?',yellow:'Can you find yellow?',green:'Can you find green?',blue:'Can you find blue?',purple:'Can you find purple?',pink:'Can you find pink?'};
+  function sayTarget(){if(!target)return;if(target.n!=null)learn.sayN('Can you find {n}?',target.n);else say(target.say)}
+  const glowNow=()=>bubs.forEach(b=>b.el.classList.toggle('glow',!!(target&&target.glow&&b.key===target.key)));
+  const drawCardDots=()=>{cardD.innerHTML=Array.from({length:5},(_,k)=>`<i class="${k<found?'on':''}"></i>`).join('')};
   function newTarget(){const L=lvl();
-    if(mode==='abc'){const x=pick(LETTERS);target={key:x[0],show:x[0],say:`Find ${x[0]}.`,lower:L>=2}}
-    else if(mode==='num'){const n=rint(1,L>=1?6:4);target={key:String(n),show:L>=2?'●'.repeat(n):String(n),say:cap(NUMW[n])+'!',dots:L===1}}
-    else if(mode==='col'){const c=pick(COLS);target={key:c[0],show:`<i class="bub-sw" style="--h:${c[1]}"></i>`,say:cap(c[0])+'!'}}
+    if(mode==='abc'){const x=pick(LETTERS);target={key:x[0],show:x[0],say:ear?`Can you find ${x[0]}?`:`Find ${x[0]}.`,lower:L>=2}}
+    else if(mode==='num'){const n=ear?rint(1,L>=1?9:5):rint(1,L>=1?6:4);target={key:String(n),show:L>=2&&!ear?'●'.repeat(n):String(n),say:cap(NUMW[n])+'!',dots:L===1&&!ear,n:ear?n:null}}
+    else if(mode==='col'){const c=pick(COLS);target={key:c[0],show:`<i class="bub-sw" style="--h:${c[1]}"></i>`,say:ear?EARCOL[c[0]]:cap(c[0])+'!'}}
     else{const a=pick(ANIMALS);target={key:a[0],show:a[0],say:a[1]+'!'}}
-    target.glow=L===0;cardT.innerHTML=target.show;cardD.innerHTML=Array.from({length:5},(_,k)=>`<i class="${k<found?'on':''}"></i>`).join('');
-    card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump');g.later(()=>{if(target)say(target.say)},250);
-    bubs.forEach(b=>b.el.classList.toggle('glow',target.glow&&b.key===target.key))}
+    target.reveal=target.show;target.miss=0;
+    if(ear)target.show='<span class="bub-earicon">👂</span>';
+    target.glow=L===0&&!ear;cardT.innerHTML=target.show;drawCardDots();
+    card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump');g.later(sayTarget,250);
+    if(ear){const t0=target;g.later(()=>{if(target===t0&&!t0.glow){t0.glow=true;glowNow()}},9000)}
+    glowNow()}
   const cap=s=>s[0].toUpperCase()+s.slice(1);
-  stage.querySelector('.chip[data-find]').addEventListener('click',e=>{find=!find;e.currentTarget.classList.toggle('on',find);card.hidden=!find;found=0;if(find)newTarget();else{target=null;bubs.forEach(b=>b.el.classList.remove('glow'))}});
+  const fBtn=stage.querySelector('.chip[data-find]'),eBtn=stage.querySelector('.chip[data-ear]');
+  function setFind(on,byEar){find=on;ear=on&&byEar;fBtn.classList.toggle('on',find&&!ear);eBtn.classList.toggle('on',ear);card.hidden=!find;card.classList.toggle('bub-ear',ear);found=0;
+    if(find)newTarget();else{target=null;bubs.forEach(b=>b.el.classList.remove('glow'))}}
+  fBtn.addEventListener('click',()=>setFind(!(find&&!ear),false));
+  eBtn.addEventListener('click',()=>{setFind(!ear,true);if(ear)tone(660,.12,'sine',.08)});
+  /* in Listen, the card is a big button: tap it to hear the sound again */
+  card.addEventListener('click',()=>{if(!ear||!target)return;card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump');sayTarget()});
 
   /* Two-kid zones (👫): a line down the middle, bubbles take turns rising on each side, and each side fills its own
      row of ten dots for a star. Nobody loses: both rows just grow. */
   let two=false,side=0;const sp=[0,0],split=document.createElement('div');split.className='bub-split';split.hidden=true;
   split.innerHTML='<div class="bub-line"></div><div class="bub-dots" data-s="0"></div><div class="bub-dots" data-s="1"></div>';stage.appendChild(split);
   const dots=i=>{split.querySelector(`[data-s="${i}"]`).innerHTML=Array.from({length:10},(_,k)=>`<i class="${k<sp[i]%10||(sp[i]&&sp[i]%10===0)?'on':''}"></i>`).join('')};
-  stage.querySelector('.chip[data-two]').addEventListener('click',e=>{two=!two;e.currentTarget.classList.toggle('on',two);split.hidden=!two;sp[0]=sp[1]=0;dots(0);dots(1);
+  stage.querySelector('.chip[data-two]').addEventListener('click',e=>{two=!two;e.currentTarget.classList.toggle('on',two);split.hidden=!two;jar.classList.toggle('bub-jar-up',two);sp[0]=sp[1]=0;dots(0);dots(1);
     say(two?'Two players! One on each side.':'Everybody together!')});
 
   /* ---------- what a bubble carries ---------- */
@@ -80,18 +102,21 @@ init(stage,g){
     /* in Find, a wrong pop gets a small plain pop and a reminder of what to find; the confetti is for the right one */
     const miss=find&&target&&!chain&&b.kind!=='gold'&&b.kind!=='rainbow'&&b.key!==target.key;
     popSound(b);const hc=`hsl(${b.hue},90%,62%)`;if(miss)burst(x,y,6,['#fff',hc],3,'glow');else{burst(x,y,22,[hc,'#fff','#bfefff'],7,'mix');burst(x,y,8,['#fff',hc],3,'glow')}
-    if(miss)g.later(()=>{if(target)say(target.say)},1100);
+    if(miss){target.miss++;if(ear&&target.miss>=2&&!target.glow){target.glow=true;glowNow()}g.later(sayTarget,1100)}
     if(!chain)floaty(stage,x,y,b.show);if(!chain||b.kind)say(b.speak);
     learn.saw('bubbles',skillOf(),b.speak);
+    if(!b.kind||b.kind==='giant')toJar(b,x,y);
     /* specials */
     if(b.kind==='gold'){burst(x,y,40,['#FFC83D','#fff','#FFE27A'],9,'star');sparkle()}   /* luck: a sparkle, no star */
     if(b.kind==='rainbow'){const near=bubs.filter(o=>Math.hypot(o.x+o.s/2-(b.x+b.s/2),o.y+o.s/2-(b.y+b.s/2))<Math.max(260,stage.clientWidth*.35)).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y));
       near.forEach((o,k)=>g.later(()=>{if(bubs.includes(o)){const r=o.el.getBoundingClientRect();popB(o,r.left+r.width/2,r.top+r.height/2,true)}},120+k*110))}
     if(b.kind==='giant')splitGiant(b);
     if(find&&target&&!chain&&b.kind!=='gold'&&b.kind!=='rainbow'){const hit=b.key===target.key;learn.tried('bubbles',skillOf(),hit,b.key);
-      if(hit){found++;cardD.innerHTML=Array.from({length:5},(_,k)=>`<i class="${k<found?'on':''}"></i>`).join('');card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump');
-        if(found>=5){found=0;g.later(()=>{const r=card.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+r.height/2,'⭐',true);say('You found them all!')},500);g.later(newTarget,2400)}
-        else if(found%2===0)g.later(newTarget,900)}}
+      if(hit){found++;drawCardDots();card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump');
+        /* by ear, a right pop shows what the sound looks like for a moment */
+        if(ear){const t0=target;cardT.innerHTML=t0.reveal;card.classList.add('bub-reveal');g.later(()=>{card.classList.remove('bub-reveal');if(target===t0)cardT.innerHTML=t0.show},1300)}
+        if(found>=5){found=0;const byEar=ear;g.later(()=>{const r=card.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+r.height/2,'⭐',true);say(byEar?'You listened so well!':'You found them all!')},500);g.later(newTarget,2400)}
+        else if(found%2===0)g.later(newTarget,ear?1500:900)}}
     if(pops+1===10)g.later(()=>learn.talk('bubbles',mode==='abc'?'Which letter does your name start with?':mode==='num'?'Can you count five things you can see right now?':mode==='col'?'What is your favourite colour? Can you find it in the room?':'Which animal would you like to be? Why?'),1500);
     if(two&&b.side!=null){sp[b.side]++;dots(b.side);if(sp[b.side]%10===0){const r=split.querySelector(`[data-s="${b.side}"]`).getBoundingClientRect();g.later(()=>{floaty(stage,r.left+r.width/2,r.top+40,'⭐');addStar();cheer()},500)}pops++;return}
     if(++pops%10===0){g.later(()=>{cheer();addStar();party();say('Ten pops! You got a star!')},700)}
@@ -107,9 +132,42 @@ init(stage,g){
     else kids=[0,1,2].map(()=>({...c}));
     kids.forEach((k,i)=>{const a=-Math.PI/2+(i-(kids.length-1)/2)*.8;spawn({content:k,s:small,x:cx-small/2+Math.cos(a)*20,y:cy-small/2,vx:Math.cos(a)*120,vy:60+Math.random()*30,side:b.side})})}
 
+  /* ---------- the jar: every letter (number, colour, animal) a child pops for the first time flies into their own jar,
+     kept between visits (learn.firsts, per child). A full jar is a big party and a sticker. Nothing is ever taken out. ---------- */
+  const jar=stage.querySelector('.bub-jar'),jarIn=jar.querySelector('.bub-jar-in'),jarN=jar.querySelector('.bub-jar-n');
+  const JAR={abc:LETTERS.map(l=>l[0]),num:['1','2','3','4','5','6','7','8','9','10'],col:COLS.map(c=>c[0]),ani:ANIMALS.map(a=>a[0])};
+  const jarHue=(m,k,i)=>m==='col'?colBy(k)[1]:(i*47)%360;
+  const jarBook=()=>learn.firsts('bubbles.jar.'+mode);
+  function drawJar(fresh){const list=JAR[mode],book=jarBook(),have=list.filter(k=>book.has(k));
+    jar.dataset.m=mode;jar.classList.toggle('full',have.length===list.length);
+    jarIn.innerHTML=have.map(k=>{const i=list.indexOf(k),lab=mode==='col'?'':mode==='ani'?k:k;
+      return `<i class="${k===fresh?'new':''}" style="--h:${jarHue(mode,k,i)}">${lab}</i>`}).join('');
+    jarN.textContent=have.length+'/'+list.length;jar.setAttribute('aria-label',`My jar: ${have.length} of ${list.length}`);return have.length}
+  function toJar(b,x,y){const list=JAR[mode],k=String(b.key);if(!list.includes(k))return;const book=jarBook();if(book.has(k))return;
+    book.add(k);
+    /* a little marble arcs from the popped bubble into the jar */
+    const sr=stage.getBoundingClientRect(),jr=jarIn.getBoundingClientRect(),fx=x-sr.left,fy=y-sr.top,tx=jr.left-sr.left+jr.width/2,ty=jr.top-sr.top+jr.height*.4;
+    const m=document.createElement('i');m.className='bub-fly';m.style.setProperty('--h',jarHue(mode,k,list.indexOf(k)));m.textContent=mode==='col'?'':k;m.style.left=fx+'px';m.style.top=fy+'px';stage.appendChild(m);
+    const mid=Math.min(fy,ty)-90;
+    try{m.animate([{transform:'translate(-50%,-50%) scale(1.4)'},{transform:`translate(calc(-50% + ${(tx-fx)/2}px),calc(-50% + ${mid-fy}px)) scale(1.1)`},{transform:`translate(calc(-50% + ${tx-fx}px),calc(-50% + ${ty-fy}px)) scale(.6)`}],{duration:700,easing:'ease-in-out',fill:'forwards'})}catch(e){}
+    g.later(()=>{m.remove();const n=drawJar(k);jar.classList.remove('gulp');void jar.offsetWidth;jar.classList.add('gulp');
+      plink(1.2+n%5*.1);tone(1568,.06,'sine',.04,.05);
+      if(n===list.length)jarFull()},720)}
+  function jarFull(){const r=jar.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    jar.classList.add('party');g.later(()=>jar.classList.remove('party'),2200);
+    burst(cx,cy,50,['#FFD23F','#fff','#FF7FC8','#7fd3ff'],9,'star');
+    g.later(()=>{win(stage,cx,cy-40,'🍯',true);say('Your jar is full!')},300);
+    const T={abc:['🔤','You popped every letter from A to Z!'],num:['🔢','You popped every number from 1 to 10!'],col:['🌈','You popped every colour!'],ani:['🐾','You popped every animal!']}[mode];
+    rewards.discover('bubbles.jar.'+mode,T[0],T[1]);learn.saw('bubbles',skillOf(),'jar full')}
+  /* tap the jar: the marbles jiggle and clink, and it says how many are inside */
+  jar.addEventListener('click',()=>{const n=drawJar();jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
+    for(let i=0;i<Math.min(6,n+1);i++)tone(1400+Math.random()*900,.05,'sine',.04,i*.06);
+    if(!n)say('Pop a bubble to fill your jar!');else if(jar.classList.contains('full'))say('Your jar is full!');else if(n<=20)learn.sayN('{n} in your jar!',n);else say('Your jar is nearly full!')});
+  drawJar();
+
   /* ---------- blow your own bubble: hold a finger on the sky, it grows under the finger, let go and it floats ---------- */
   const blowing=new Map();
-  g.listen(stage,'pointerdown',e=>{if(e.target.closest('.chip,.bubble,.bub-card'))return;const r=stage.getBoundingClientRect();
+  g.listen(stage,'pointerdown',e=>{if(e.target.closest('.chip,.bubble,.bub-card,.bub-jar'))return;const r=stage.getBoundingClientRect();
     blowing.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now(),b:null})});
   g.listen(stage,'pointermove',e=>{const w=blowing.get(e.pointerId);if(!w)return;const r=stage.getBoundingClientRect();w.x=e.clientX-r.left;w.y=e.clientY-r.top});
   const endBlow=e=>{const w=blowing.get(e.pointerId);if(!w)return;blowing.delete(e.pointerId);if(w.b){w.b.blowing=false;w.b.vy=30+Math.random()*20;tone(880,.12,'sine',.08);learn.played('bubbles','motor.timing','blow')}};
@@ -139,7 +197,7 @@ init(stage,g){
     g.raf(frame);
   }
   for(let k=0;k<3;k++){const b=spawn({kind:'none'});b.y=stage.clientHeight*(.35+k*.2);place(b)}
-  GAMES.bubbles._debug={get bubs(){return bubs},get pops(){return pops},get target(){return target},get found(){return found},get mode(){return mode},
+  GAMES.bubbles._debug={get bubs(){return bubs},get pops(){return pops},get target(){return target},get found(){return found},get mode(){return mode},get ear(){return ear},jar:()=>JAR[mode].filter(k=>jarBook().has(k)),
     spawn:(kind)=>spawn({kind})};
   g.hint=()=>{const b=bubs.filter(b=>b.y>60&&b.y<stage.clientHeight-b.s).sort((p,q)=>q.s-p.s)[0];return b?b.el:null};
   g.raf(frame);

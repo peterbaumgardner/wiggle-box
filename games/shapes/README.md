@@ -11,9 +11,11 @@
 
 ## Code map
 - `shapes.js` (small): SVG shapes; dragging uses the shared `draggable()` from `js/input.js`.
-- Styles in the shared `css/app.css` (`.holes`, `.hole`, `.piece`, `.pile`).
+- Styles in the shared `css/app.css` (`.holes`, `.hole`, `.piece`, `.pile`) and `shapes.css` (`.sh-gap` keeps a placed shape's spot in the pile).
 
 ## Done (covered by tests)
+- **Dec 28 (checked in a jsdom run, not in the test suite):** a held shape never moves. A shape that goes home leaves a same-size invisible gap in the pile (`.sh-gap`), so the pile doesn't reflow under another child's finger; the gaps close once no shape is being dragged. Test hook `_debug.gaps`.
+- **Dec 28 (not yet in the test suite):** lookalike boards. From shapes level 2, about 45% of shape boards hold a square and a rectangle, or a circle and an oval, side by side; the game says "Look closely! A square has four sides the same. A rectangle has two long sides." (or the circle/oval line) and logs `math.spatial`.
 - Clue and outline rounds say what to do; tapping a clue home reads its clue aloud, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** feel for it: from shapes level 2, some rounds show the homes as outlines only; from level 3 (when the holes are not turned) some rounds show a clue in words instead ("3 sides", "round, no corners") (`think.sort`, `reading.words`).
 - **Dec 25 overhaul (not yet in the test suite):** wooden toy look, recessed holes, shapes with faces that blink and smile
@@ -31,11 +33,12 @@ Yes: each shape is its own draggable, so different children can drag different s
 
 ## History (audit)
 - A shape dropped in its hole turned into a grey dashed outline (looked like the hole was still empty): fixed.
+- Dec 28 2026: placing a shape reflowed the pile, so a shape another child was holding jumped (the drag is a transform from its own spot): fixed with gaps that wait until every finger lifts.
 - Dec 26 2026 (critic panel fixes): Word-clue rounds can happen now (the turn round no longer blocks them).
 
 ## Not done / known gaps
-- At most six shapes, all different kinds; no lookalike shapes (square vs rectangle) yet.
-- No test hook (`_debug`); tests read the DOM.
+- At most six shapes, all different kinds. Lookalikes are square/rectangle and circle/oval only; no bigger rotations yet.
+- Test hook `_debug` (mode, turn, gaps, place); the Playwright tests still read the DOM.
 
 ## Keep it this way
 - The hole's dashed outline style must not reach a placed shape (`.hole>svg *` only).
@@ -51,7 +54,7 @@ What it teaches now:
 - Wired to the learning layer: each drop records `math.shapes` (right or wrong); rounds grow from 4 to 6 shapes as the child gets them right; a "find this shape in the room" question after a full board (off-screen follow-up).
 
 Upgrades, most learning first:
-1. **Bigger rotations and lookalikes** (`math.spatial`, rule 7): at higher levels shapes turn further and similar shapes appear (square vs rectangle, oval vs circle).
+1. **Bigger rotations** (`math.spatial`, rule 7): at higher levels shapes turn further (lookalikes done Dec 28).
 2. ~~Feel-for-it holes~~ (done Dec 25: outline and clue rounds).
 3. **Sort by two rules** (`think.sort`): later rounds sort by colour *and* shape into a 2×2 grid.
 4. **Build a picture** (`create.make`): shapes placed on a board make a house or a rocket, then the game names what each shape became.
@@ -63,4 +66,4 @@ Upgrades, most learning first:
 - What would a house look like made only of triangles?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

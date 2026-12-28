@@ -54,3 +54,41 @@
 .bub-dots[data-s="0"]{left:2%}.bub-dots[data-s="1"]{right:2%}
 .bub-dots i{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.15)}
 .bub-dots i.on{background:#FFD23F;border-color:#fff}
+
+/* Bubble Pop: 👂 Listen card (a big tap-to-hear-again button) */
+.bub-card.bub-ear{pointer-events:auto;cursor:pointer;background:#FFF6D0}
+.bub-card.bub-ear::before{content:"🔊"}
+.bub-earicon{display:inline-block;animation:bubEar 1.6s ease-in-out infinite}
+@keyframes bubEar{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+.bub-card.bub-reveal{background:#D8FFE4;animation:bump .5s}
+
+/* Bubble Pop: the jar. A glass jar in the corner, thick ink outline, that fills from the bottom with marbles */
+.bub-jar{position:absolute;z-index:3;right:10px;bottom:10px;width:clamp(84px,15vw,140px);aspect-ratio:100/124;padding:0;border:none;background:none;cursor:pointer;
+  filter:drop-shadow(0 5px 0 rgba(29,24,66,.22));transform-origin:50% 100%;touch-action:manipulation}
+.bub-jar.bub-jar-up{bottom:64px}
+.bub-jar-glass{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bub-jar-body{fill:rgba(255,255,255,.38);stroke:var(--ink);stroke-width:5}
+.bub-jar-neck{fill:rgba(255,255,255,.5);stroke:var(--ink);stroke-width:4}
+.bub-jar-lid{fill:#FF7FA8;stroke:var(--ink);stroke-width:4}
+.bub-jar[data-m="num"] .bub-jar-lid{fill:#4F8BFF}.bub-jar[data-m="col"] .bub-jar-lid{fill:#24C786}.bub-jar[data-m="ani"] .bub-jar-lid{fill:#FF9A3D}
+.bub-jar-shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.85}
+.bub-jar-in{position:absolute;left:11%;right:11%;top:30%;bottom:7%;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:1px;container-type:inline-size;pointer-events:none}
+.bub-jar-in i,.bub-fly{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);font-style:normal;font-family:var(--font-display);font-weight:800;line-height:1;color:var(--ink);
+  background:radial-gradient(circle at 32% 28%,#fff 0 14%,hsl(var(--h),90%,72%) 15% 60%,hsl(var(--h),80%,52%) 100%)}
+.bub-jar-in i{width:calc(100% / 6 - 1px);font-size:10px;font-size:9.5cqw}
+.bub-jar[data-m="num"] .bub-jar-in i,.bub-jar[data-m="col"] .bub-jar-in i{width:calc(100% / 4 - 1px);font-size:13px;font-size:13cqw}
+.bub-jar[data-m="ani"] .bub-jar-in i{width:calc(100% / 5 - 1px);font-size:11px;font-size:11cqw}
+.bub-jar-in i.new{animation:bubMarble .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bubMarble{0%{transform:translateY(-60%) scale(1.6)}100%{transform:none}}
+.bub-jar-n{position:absolute;left:50%;top:1%;transform:translateX(-50%);font:800 clamp(11px,1.8vw,14px)/1 var(--font-body);color:#fff;text-shadow:0 1px 0 var(--ink);pointer-events:none}
+.bub-jar.gulp{animation:bubGulp .45s ease-out}
+@keyframes bubGulp{30%{transform:scale(1.14,.86)}60%{transform:scale(.94,1.08)}100%{transform:none}}
+.bub-jar.shake{animation:bubShake .5s ease-in-out}
+@keyframes bubShake{20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}100%{transform:none}}
+.bub-jar.full .bub-jar-body{fill:rgba(255,226,122,.55)}
+.bub-jar.full .bub-jar-lid{fill:#FFD23F}
+.bub-jar.full::after{content:"⭐";position:absolute;left:50%;top:-24%;transform:translateX(-50%);font-size:clamp(22px,4vw,34px);animation:bubSun 2s ease-in-out infinite}
+.bub-jar.party{animation:bubParty 1s ease-in-out 2}
+@keyframes bubParty{0%,100%{transform:none}25%{transform:scale(1.2,.85) rotate(-6deg)}50%{transform:scale(.9,1.15) rotate(5deg)}75%{transform:scale(1.1) rotate(-3deg)}}
+.bub-fly{position:absolute;z-index:6;width:34px;font-size:18px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.bub-jar,.bub-jar-in i,.bub-earicon,.bub-jar.full::after{animation:none!important}}

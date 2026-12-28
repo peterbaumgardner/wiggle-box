@@ -197,19 +197,20 @@ init(stage,g){
   const TOOLS=[['pour','💧','Pour'],['push','✋','Push'],['wall','✏️','Build'],['sponge','🧽','Sponge'],['toys','🦆','Toys'],['spring','⛲','Fountain'],['drain','🕳️','Drain']];
   const SCENES=[['pool','🏊','Pool'],['dam','🧱','Dam'],['falls','🏞️','Waterfall'],['mix','🎨','Color Mix'],['empty','🧹','Empty']];
   const PAINT=[['blue','#2E7CF6',[0,0,1]],['red','#F0334A',[1,0,0]],['yellow','#FFD21F',[0,1,0]]];
+  /* s: what is said when the toy is picked from the toy box (a whole sentence, so it is recorded) */
   const TOYS=[
-    {e:'🦆',n:'duck',d:.4,r:1.25,f:'The duck floats!'},
-    {e:'⚽',n:'ball',d:.12,r:1.15,f:'The ball floats! It is full of air.'},
-    {e:'🍎',n:'apple',d:.8,r:1.0,f:'The apple floats! Apples have air inside them.'},
-    {e:'🧊',n:'ice cube',d:.92,r:1.0,f:'Ice floats, but only just! Most of it stays under water, like an iceberg.'},
-    {e:'🪵',n:'log',d:.5,r:1.3,f:'Wood floats!'},
-    {e:'⛵',n:'boat',d:.3,r:1.3,f:'The boat floats!'},
-    {e:'🥚',n:'egg',d:1.08,r:.95,f:'The egg sinks slowly. A fresh egg is a tiny bit heavier than water.'},
-    {e:'🪨',n:'rock',d:2.6,r:1.1,f:'The rock sinks! Rocks are heavy for their size.'},
-    {e:'🔑',n:'key',d:8.5,r:.9,f:'The key sinks fast! Brass metal is heavy.'},
-    {e:'⚓',n:'anchor',d:7.9,r:1.2,f:'The iron anchor sinks to the bottom!'},
-    {e:'🐟',n:'fish',d:1,r:1.05,fish:1,f:'The fish swims! Fish can float in the middle.'},
-    {e:'🐙',n:'octopus',d:1,r:1.15,fish:1,f:'The octopus swims!'}];
+    {e:'🦆',n:'duck',s:'A rubber duck!',d:.4,r:1.25,f:'The duck floats!'},
+    {e:'⚽',n:'ball',s:'A ball!',d:.12,r:1.15,f:'The ball floats! It is full of air.'},
+    {e:'🍎',n:'apple',s:'An apple!',d:.8,r:1.0,f:'The apple floats! Apples have air inside them.'},
+    {e:'🧊',n:'ice cube',s:'An ice cube!',d:.92,r:1.0,f:'Ice floats, but only just! Most of it stays under water, like an iceberg.'},
+    {e:'🪵',n:'log',s:'A log!',d:.5,r:1.3,f:'Wood floats!'},
+    {e:'⛵',n:'boat',s:'A boat!',d:.3,r:1.3,f:'The boat floats!'},
+    {e:'🥚',n:'egg',s:'An egg!',d:1.08,r:.95,f:'The egg sinks slowly. A fresh egg is a tiny bit heavier than water.'},
+    {e:'🪨',n:'rock',s:'A rock!',d:2.6,r:1.1,f:'The rock sinks! Rocks are heavy for their size.'},
+    {e:'🔑',n:'key',s:'A key!',d:8.5,r:.9,f:'The key sinks fast! Brass metal is heavy.'},
+    {e:'⚓',n:'anchor',s:'An anchor!',d:7.9,r:1.2,f:'The iron anchor sinks to the bottom!'},
+    {e:'🐟',n:'fish',s:'A fish!',d:1,r:1.05,fish:1,f:'The fish swims! Fish can float in the middle.'},
+    {e:'🐙',n:'octopus',s:'An octopus!',d:1,r:1.15,fish:1,f:'The octopus swims!'}];
   stage.innerHTML=`<div class="simwrap"><div class="simarea"><canvas class="simcv" aria-label="Water play area"></canvas><div class="simhint" id="hint"></div></div>
     <div class="dock"><div class="drow wrap" id="tools">
       ${TOOLS.map(t=>`<button class="tool" data-t="${t[0]}"${t[0]==='toys'?' aria-haspopup="menu"':''}><span class="ti">${t[1]}</span>${t[2]}${t[0]==='toys'?'<span class="caret">▾</span>':''}</button>`).join('')}<span class="sep"></span>
@@ -343,12 +344,12 @@ init(stage,g){
   const chal=challengeCards(stage.querySelector('.simarea'),g,{game:'splash',cards:[
     {id:'gr',pic:'🟦 + 🟨 = ❓',say:'Pour blue and yellow together. What colour do they make?'},{id:'o',pic:'🟥 + 🟨 = ❓',say:'Pour red and yellow together. What colour do they make?'},
     {id:'p',pic:'🟥 + 🟦 = ❓',say:'Pour red and blue together. What colour do they make?'},{id:'k',pic:'🟥 + 🟨 + 🟦 = ❓',say:'Pour all three colours together. What do you get?'}]});
-  function checkMix(){
+  function checkMix(silent){
     let cnt={gr:0,o:0,p:0,k:0},sx={gr:0,o:0,p:0,k:0},sy={gr:0,o:0,p:0,k:0};
     for(let i=0;i<sim.n;i+=2){const r=sim.cr[i],y=sim.cyl[i],b=sim.cb[i],m=Math.max(r,y,b);if(m<=0)continue;const R=r/m,Y=y/m,B=b/m;
       let k=null;if(R>.45&&Y>.45&&B>.45)k='k';else if(Y>.45&&B>.45&&R<.25)k='gr';else if(R>.45&&Y>.45&&B<.25)k='o';else if(R>.45&&B>.45&&Y<.25)k='p';
       if(k){cnt[k]++;sx[k]+=sim.x[i];sy[k]+=sim.y[i]}}
-    for(const m of MIXES){const k=m[0];if(cnt[k]>14&&!announced.has(k)){announced.add(k);chal.hit(k);say(m[3]);rewards.discover('splash.'+k,Array.from(m[4]).pop(),m[3]);const r=cv.getBoundingClientRect();
+    for(const m of MIXES){const k=m[0];if(cnt[k]>14&&!announced.has(k)){announced.add(k);if(silent)continue;chal.hit(k);say(m[3]);rewards.discover('splash.'+k,Array.from(m[4]).pop(),m[3]);const r=cv.getBoundingClientRect();
       floaty(stage,r.left+sx[k]/cnt[k]*S,r.top+sy[k]/cnt[k]*S-40,m[4]);tone(660,.15,'triangle');tone(990,.25,'triangle',.18,.12);addStar();break}}
   }
 
@@ -357,7 +358,7 @@ init(stage,g){
     keep:{get:()=>[tool,toyPick,paint],set:v=>{[tool,toyPick,paint]=v}},
     down(f){const x=f.x/S,y=f.y/S;const b=toyAt(x,y);
       if(b&&tool!=='sponge'){if(b.held)return;f.data.toy=b;b.held=true;b.tx=x;b.ty=y;focus=b;tone(500,.08,'triangle');return}
-      if(tool==='toys'){const t=TOYS[toyPick];addToy(t,x,y);pop(.9);say(t.n);return}
+      if(tool==='toys'){const t=TOYS[toyPick];addToy(t,x,y);pop(.9);return}
       if(tool==='wall'){f.data.pts=[[x,y]];return}
       if(tool==='spring'){const i=springs.findIndex(s=>Math.hypot(s.x-x,s.y-y)<1.6);if(i>=0){springs.splice(i,1);tone(300,.12);return}
         if(springs.length>=4)springs.shift();const upward=y>sim.H*.55;springs.push({x,y,vx:0,vy:upward?-.36:.12,ci:paint,w:upward?.95:1.4});tone(700,.15,'triangle');
@@ -377,8 +378,13 @@ init(stage,g){
     sponge:'Rub to soak up water and wipe away walls.',toys:'Tap the water to drop a toy in.',spring:'Tap the bottom for a fountain, the top for a faucet.',drain:'Tap to make a drain hole. Tap it again to close it.'};
   function syncTools(){stage.querySelectorAll('.tool[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool));stage.querySelectorAll('.cdot').forEach(b=>b.classList.toggle('on',+b.dataset.p===paint));
     const tb=stage.querySelector('.tool[data-t="toys"] .ti');if(tb)tb.textContent=TOYS[toyPick].e}
-  function toyMenu(btn){popMenu(btn,`<div class="popgrid">${TOYS.map((t,i)=>`<button class="popitem ${i===toyPick?'on':''}" data-toy="${i}"><span class="pe">${t.e}</span>${t.n}</button>`).join('')}</div>`,b=>{
-    toyPick=+b.dataset.toy;tool='toys';syncTools();hint('Tap the water to drop the '+TOYS[toyPick].n+'.',2600,true);askGuess(TOYS[toyPick])})}
+  /* the toy box: twelve big pictures, no reading needed. Each picture is a big soft button; picking one says its name,
+     wiggles it into the Toys button, and the next tap on the water drops it in. */
+  const TOYBG=['#FFF3B0','#D9F2FF','#FFE0E0','#E3F7FF','#F4E3CF','#E0ECFF','#FFF6E5','#ECECEC','#FFF0C2','#E6E9F2','#DDF6EC','#F7E2FF'];
+  function toyMenu(btn){popMenu(btn,`<div class="spl-toys">${TOYS.map((t,i)=>`<button class="popitem spl-toy ${i===toyPick?'on':''}" data-toy="${i}" aria-label="${t.n}" style="--bg:${TOYBG[i]};--d:${i*28}ms"><span class="spl-te">${t.e}</span></button>`).join('')}</div>`,b=>{
+    toyPick=+b.dataset.toy;tool='toys';syncTools();const t=TOYS[toyPick];learn.say(t.s);tone(520+toyPick*40,.08,'triangle');tone(780+toyPick*40,.1,'triangle',.1,.07);
+    const ti=stage.querySelector('.tool[data-t="toys"]');if(ti){ti.classList.remove('spl-wig');void ti.offsetWidth;ti.classList.add('spl-wig')}
+    if(t.fish||t.n in guesses)hint('Tap the water to drop it in!',2600,true);askGuess(t)})}
   /* Predict, then see: the first time a toy is picked, a bubble asks "float ⬆️ or sink ⬇️?". When that toy lands in
      the water, a right guess gets a star; a wrong one is a happy surprise. Each toy then goes in the sticker book. */
   const guesses={},guessEl=document.createElement('div');guessEl.className='spl-guess';guessEl.hidden=true;stage.querySelector('.simarea').appendChild(guessEl);
@@ -402,6 +408,27 @@ init(stage,g){
     if(b.dataset.t==='toys'){tool='toys';syncTools();toyMenu(b);return}
     tool=b.dataset.t;syncTools();tone(520,.08,'triangle');hint(TIP[tool],2600)});
   syncTools();
+
+  /* ---------- 💾 saved tanks: each child keeps up to 8 tanks (water, colours, walls, toys, fountains, drains) ----------
+     Water is packed small: 5 letters a drop (x and y as 2 letters each, 0-4095 across the tank, and one letter for its
+     red / yellow / blue paint, 4 steps each), so a full tank is about 16 KB. A tank saved on a phone opens stretched
+     to fit a tablet's tank, and the other way round. */
+  const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',r2=v=>Math.round(v*100)/100;
+  function tankGet(){if(!sim.n&&!sim.bodies.length&&!sim.walls.length)return null;const W=sim.W,H=sim.H;let p='';
+    for(let i=0;i<sim.n;i++){const qx=clamp(Math.round(sim.x[i]/W*4095),0,4095),qy=clamp(Math.round(sim.y[i]/H*4095),0,4095),m=Math.max(sim.cr[i],sim.cyl[i],sim.cb[i],1e-6);
+      const c=Math.round(sim.cr[i]/m*3)*16+Math.round(sim.cyl[i]/m*3)*4+Math.round(sim.cb[i]/m*3);p+=A64[qx>>6]+A64[qx&63]+A64[qy>>6]+A64[qy&63]+A64[c]}
+    return{v:1,W:r2(W),H:r2(H),p,w:sim.walls.map(w=>[r2(w.x1),r2(w.y1),r2(w.x2),r2(w.y2),r2(w.r)]),t:sim.bodies.filter(b=>TOYS.includes(b.t)).map(b=>[TOYS.indexOf(b.t),r2(b.x),r2(b.y)]),
+      s:springs.map(q=>({x:r2(q.x),y:r2(q.y),vx:q.vx,vy:q.vy,ci:q.ci,w:q.w,left:q.left})),d:sim.drains.map(q=>[r2(q.x),r2(q.y),q.r])}}
+  function tankPut(d){if(!d||d.v!==1)throw new Error('not a tank');clearAll();tool='pour';const fx=sim.W/d.W,fy=sim.H/d.H,ix=c=>A64.indexOf(c),p=String(d.p||'');
+    for(const w of d.w||[])sim.addWall(w[0]*fx,w[1]*fy,w[2]*fx,w[3]*fy,w[4]);
+    for(const q of d.d||[])sim.drains.push({x:q[0]*fx,y:q[1]*fy,r:q[2]});
+    for(const q of d.s||[])springs.push({...q,x:q.x*fx,y:q.y*fy});
+    for(let i=0;i+4<p.length&&sim.n<sim.cap;i+=5){const qx=ix(p[i])*64+ix(p[i+1]),qy=ix(p[i+2])*64+ix(p[i+3]),c=ix(p[i+4]);if(qx<0||qy<0||c<0)continue;
+      sim.add(clamp(qx/4095*sim.W,sim.pr,sim.W-sim.pr),clamp(qy/4095*sim.H,sim.pr,sim.H-sim.pr),0,0,(c>>4)/3,((c>>2)&3)/3,(c&3)/3)}
+    for(const q of d.t||[])if(TOYS[q[0]])addToy(TOYS[q[0]],q[1]*fx,q[2]*fy);
+    checkMix(true);   /* colours already in a saved tank were found before: no new stars for opening it */
+    syncTools();learn.say('Here is your tank!')}
+  makesBar(stage.querySelector('#tools'),{game:'splash',canvas:cv,get:tankGet,put:tankPut});
 
   /* ---------- per-frame ---------- */
   let frame=0,pourTick=0,soundTick=0,perf=0;
@@ -494,5 +521,5 @@ init(stage,g){
   g.loop(()=>{const t0=performance.now();update();draw();if(frame%12===0)ovUpdate();perf=lerp(perf,performance.now()-t0,.05);if(perf>30&&sim.cap>900&&frame>240&&frame%90===0){sim.cap=Math.max(900,Math.floor(sim.n*.9))}});
   /* helping hand: tap the water */
   g.hint=()=>{const c=stage.querySelector('canvas');if(!c)return null;const r=c.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*.35}};
-  GAMES.splash._debug={sim,get perf(){return perf},announced,scene,TOYS,get tool(){return tool},get springs(){return springs},get S(){return S},addToy};
+  GAMES.splash._debug={tankGet,tankPut,sim,get perf(){return perf},announced,scene,TOYS,get tool(){return tool},get springs(){return springs},get S(){return S},addToy};
 }});

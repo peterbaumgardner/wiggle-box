@@ -40,6 +40,7 @@ Opens on 🎯 Quest: rounds of five pattern challenges.
 Fingers are tracked (two-finger pinch/twist), but each mode has one picture: fingers act on it together.
 
 ## History (audit)
+- Dec 28 2026: the helping hand on "One more level: how many tips?" pointed at the first button, and the buttons are shuffled, so it was often a wrong number; it now points at the right answer (double the tips now).
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - The leaf-tip count on the panel didn't match the tree; arrow keys did nothing in three modes: fixed.
 - Dec 26 2026 (critic panel fixes): Golden angle earns a star only when found by dragging (the button shows it with no star). The points guess needs two right in a row for a star; guess boxes never stack.

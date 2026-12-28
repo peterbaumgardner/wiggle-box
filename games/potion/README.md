@@ -13,6 +13,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
   `css/app.css`. Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
 
 ## Done (covered by tests, `13-math-lab` › 15 Potion Lab)
+- **Dec 28 (checked in a jsdom run, not in the test suite):** the hidden line. From level 5 for a youngest player of 8+, and from level 9 for 6-7, the gold line and its ★ are hidden (a gold ? sits by the beaker instead) until the potion is made, so the child pours from the number in the panel, not by eye with Undo. The ticks and the number line stay. Under-6s and guests set to little kids always see the line. The first hidden level says "The line is hidden! Read the number, then pour." The helping hand now points at a bottle that still leads to the target (Undo when it is too full, Empty when no bottle fits), not just the first bottle.
 - A level done with an undo still finishes but pays no star, and the voice suggests working it out before pouring; a first-time potion says so, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** a number line beside the beaker: 0 at the bottom, each whole marked, the same fraction ticks labelled, and a pointer with the fraction riding up as you pour (yellow, green on target, red over) (`math.numberline`).
 - **Dec 25 (not yet in the test suite):** from level 13 targets go up to three wholes with 3-5 pours (a line for each
@@ -27,6 +28,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
 Tap-based: every tap pours one bottle into the shared beaker.
 
 ## History (audit)
+- Dec 28 2026: pour-and-undo could solve every level by watching the gold line; the line now hides at higher levels (above). The hint always pointed at the first bottle, often a wrong one.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - A win's delayed timers kept running after Start over or a level change and could jump to the wrong level: fixed.
 - Dec 26 2026 (critic panel fixes): Decimals and percents appear only for players 8 and up. Wins are logged as tries.

@@ -45,12 +45,19 @@ init(stage,g){
          then turned holes */
       const L=learn.level('math.shapes',3);turnRound=L>=3;
       const pool=L>=2?shuffle([...shuffle(BASIC).slice(0,3),...shuffle(MORE).slice(0,3)]):shuffle(BASIC);
-      let names=pool.slice(0,[4,5,6,6][L]);if(turnRound&&names.includes('square')&&names.includes('diamond'))names=names.filter(n=>n!=='diamond');count=names.length;
+      let names=pool.slice(0,[4,5,6,6][L]);
+      /* lookalikes (math.spatial): from level 2 some boards hold a square and a rectangle, or a circle and an oval, side by
+         side, so the child has to look at the sides, not just "four corners" or "round" */
+      const twin=L>=2&&Math.random()<.45?pick([['square','rectangle'],['circle','oval']]):null;
+      if(twin){names=[...twin,...names.filter(n=>!twin.includes(n))].slice(0,names.length);names=shuffle(names)}
+      if(turnRound&&names.includes('square')&&names.includes('diamond'))names=names.filter(n=>n!=='diamond');count=names.length;
       hint.textContent=turnRound?'Tap a shape to turn it. Then drag it home.':'Drag each shape to its home.';
       /* feel for it: from level 2 some rounds show only the outline of each home, and from level 3 (not turned) some show a clue in words */
       const look=L>=3&&Math.random()<.3?'clue':L>=2&&Math.random()<.4?'outline':'';if(look==='clue')turnRound=false;   /* a clue round is never also a turned round */holesEl.classList.toggle('sh-outline',look==='outline');
       const CLUE_SAY={circle:'Round, with no corners.',square:'Four sides, all the same.',triangle:'Three sides.',star:'Five points.',heart:'A love shape.',diamond:'Four sides, standing on a point.',oval:'Round and stretched.',rectangle:'Four sides, two of them long.',hexagon:'Six sides.',pentagon:'Five sides.',moon:'A curved crescent.'};
       const CLUE={circle:'round, no corners',square:'4 equal sides',triangle:'3 sides',star:'5 points',heart:'a love shape',diamond:'4 sides, standing on a point',oval:'round and stretched',rectangle:'4 sides, 2 long',hexagon:'6 sides',pentagon:'5 sides',moon:'a curved crescent'};
+      if(twin&&!look){if(!turnRound)hint.textContent=twin[0]==='square'?'Look closely! A square and a rectangle.':'Look closely! A circle and an oval.';learn.saw('shapes','math.spatial','lookalike '+twin.join('/'));
+        g.later(()=>say(twin[0]==='square'?'Look closely! A square has four sides the same. A rectangle has two long sides.':'Look closely! A circle is round all the way. An oval is stretched.'),500)}
       if(look){hint.textContent=look==='clue'?'Read the clues! Which shape fits each home?':'Only the outlines! Which shape fits each home?';const t=look==='clue'?'Tap a home to hear its clue. Which shape fits?':'Only the outlines! Which shape fits each home?';g.later(()=>say(t),500)}
       names.forEach(n=>{const ang=turnRound&&SH[n][1]<360?pick([45,90,135,180,225,270,315].filter(a=>a%SH[n][1])):0;const h=makeHole(n,n,n+' home',{angle:ang||0});
         if(look==='clue'){h.classList.add('sh-clue');h.innerHTML=`<span class="sh-cw">${CLUE[n]||n}</span>`;h.addEventListener('pointerdown',()=>{if(CLUE_SAY[n])say(CLUE_SAY[n])})}holesEl.appendChild(h)});
@@ -77,7 +84,7 @@ init(stage,g){
     if(!fits(p,h)){if(!h.dataset.f)learn.tried('shapes',mode==='shape'?'math.shapes':'think.sort',false,p.dataset.k);
       if(h.dataset.k===p.dataset.k&&turnRound){boing();floaty(stage,center(h).x,center(h).y-40,'↻');shakeEl(p)}else{buzz();shakeEl(h)}return false}
     const sk=mode==='shape'?'math.shapes':mode==='size'?'math.measure':'think.sort';learn.tried('shapes',sk,true,p.dataset.k);learn.saw('shapes','talk.vocab',p._say);
-    p.style.transform='';p.tabIndex=-1;p.classList.remove('sh-near');
+    keepSpot(p);p.style.transform='';p.tabIndex=-1;p.classList.remove('sh-near');
     if(h.classList.contains('sh-basket')){p.classList.add('sh-in-bk');h.querySelector('.sh-bk-in').appendChild(p);h.classList.remove('bk-pop');void h.offsetWidth;h.classList.add('bk-pop')}
     else{h.dataset.f=1;h.appendChild(p);const r=p.querySelector('.rot');if(r)r.style.setProperty('--placed',`rotate(${h._ang}deg) scale(${p.style.getPropertyValue('--sc')||1})`)}
     const cc=center(h);burst(cc.x,cc.y,26,[p._col,'#fff','#FFC83D'],6);burst(cc.x,cc.y,6,['#fff'],2,'glow');
@@ -87,7 +94,12 @@ init(stage,g){
       g.later(()=>{const r=holesEl.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+r.height/2,null,true);learn.saw('shapes','think.sort','board');if(turnRound)rewards.discover('shapes.turn','🔄','A shape turned around is still the same shape.');if(mode==='size')rewards.discover('shapes.size','📏','Put things in order: smallest, bigger, biggest.');if(mode==='color')rewards.discover('shapes.sort','🧺','Sorting means putting things that match together.')},700);
       g.later(()=>{if(rid===myRid())learn.talk('shapes',mode==='shape'?`Can you find something shaped like a <b>${pick(pieces).dataset.k}</b> in the room?`:mode==='color'?'What else could we sort by colour at home?':'Who is the biggest in your family? Who is the smallest?')},1500);
       const r0=rid;g.later(()=>{if(r0===rid)round()},3300)}
-    return true}
+    tidy();return true}
+  /* a piece leaving the pile leaves a same-size gap, so the pile never reflows under another child's finger (a dragged piece
+     is moved by a transform from its own spot, so a reflow would make it jump). The gaps close once no piece is held. */
+  function keepSpot(p){if(p.parentElement!==pile)return;const gp=document.createElement('div');gp.className='sh-gap';gp.setAttribute('aria-hidden','true');
+    gp.style.width=p.offsetWidth+'px';gp.style.height=p.offsetHeight+'px';pile.insertBefore(gp,p)}
+  function tidy(){if(pile.querySelector('.piece.dragging'))return;pile.querySelectorAll('.sh-gap').forEach(x=>x.remove())}
   const myRid=()=>rid,cap=s=>s[0].toUpperCase()+s.slice(1);
   /* the hole under a finger, or the right hole when the finger is close to it (a gentle magnet for small hands) */
   function holeAt(p,x,y){const hs=[...holesEl.children];const under=hs.find(h=>inRect(x,y,h,24));if(under)return under;
@@ -99,11 +111,11 @@ init(stage,g){
         const cc=center(p);floaty(stage,cc.x,cc.y-50,p._say)},
       onStart:()=>{squish()},
       onMove:(x,y)=>{const h=holeAt(p,x,y);holesEl.querySelectorAll('.hole').forEach(o=>o.classList.toggle('sh-glow',o===h&&fits(p,o)))},
-      onEnd:()=>holesEl.querySelectorAll('.sh-glow').forEach(o=>o.classList.remove('sh-glow')),
+      onEnd:()=>{holesEl.querySelectorAll('.sh-glow').forEach(o=>o.classList.remove('sh-glow'));g.later(tidy,0)},
       onDrop:(x,y)=>{const h=holeAt(p,x,y);if(!h)return false;return place(p,h)}})}
   round();
   g.hint=()=>{const p=pile.querySelector('.piece');if(!p)return null;const h=[...holesEl.children].find(h=>fits(p,h));return h?{from:p,to:h}:p};
-  GAMES.shapes._debug={get mode(){return mode},get turn(){return turnRound},place:(k)=>{const p=pile.querySelector(`.piece[data-k="${k}"]`),h=[...holesEl.children].find(h=>p&&fits(p,h));return p&&h?place(p,h):false}};
+  GAMES.shapes._debug={get mode(){return mode},get gaps(){return pile.querySelectorAll('.sh-gap').length},get turn(){return turnRound},place:(k)=>{const p=pile.querySelector(`.piece[data-k="${k}"]`),h=[...holesEl.children].find(h=>p&&fits(p,h));return p&&h?place(p,h):false}};
   /* keyboard: Tab to a shape, Enter to pick it up, Tab to a home, Enter to drop; R turns the held shape */
   g.key(e=>{const t=document.activeElement;
     if((e.key==='r'||e.key==='R')&&(held||t&&t.classList.contains('piece'))){const p=held||t;if(turnRound){p._ang=(p._ang+45)%360;p.querySelector('.rot').style.transform=`rotate(${p._ang}deg)`;sfxSlide(true)}return true}

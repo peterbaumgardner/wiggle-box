@@ -146,7 +146,7 @@ init(stage,g){
   function resize(){dims=fitCanvas(cv);S.mand.dirty=true;S.spiro.t=0}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   qRound();
   g.hint=()=>{if(!Q.on||!Q.c||Q.done)return null;const c=Q.c;if(c[0]==='tips')return stage.querySelector(tipsOf()<c[1]?'#more':'#less');const r=cv.getBoundingClientRect();
-    return c[0]==='guess'?stage.querySelector('.art-gb'):{from:{x:r.left+r.width*.35,y:r.top+r.height*.5},to:{x:r.left+r.width*.65,y:r.top+r.height*.5}}};
+    return c[0]==='guess'?stage.querySelector(`.art-guess .art-gb[data-k="${tipsOf()*2}"]`):{from:{x:r.left+r.width*.35,y:r.top+r.height*.5},to:{x:r.left+r.width*.65,y:r.top+r.height*.5}}};
   g.key(e=>{const k=e.key;if(/^[1-5]$/.test(k)){const b=ui.top.querySelectorAll('[data-am]')[+k-1];if(b&&!b.hidden)b.click();return true}
     if(mode!=='mand'&&/^Arrow/.test(k)){const side=k==='ArrowLeft'||k==='ArrowRight',dir=(k==='ArrowRight'||k==='ArrowUp')?1:-1,big=e.shiftKey?5:1;showVals=90;
       if(mode==='sun'){const q=S.sun;if(side)q.a=clamp(Math.round((q.a+dir*.1*big)*10)/10,0,360);else q.n=clamp(q.n+dir*20*big,20,1500);sunUI();goldCheck()}

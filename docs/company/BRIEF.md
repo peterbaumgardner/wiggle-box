@@ -16,6 +16,8 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
 - 2026-12-25 No new games (polish the 28).
 
 ## Decisions
+- 2026-12-28 Gate round 3 (11 games, uncommitted): pressure, sales, data, public-domain songs (notes only), youngest(),
+  READMEs, smoke 11/11, logic pass. Failed on 4 items in Open items. Round 2 FAILs confirmed fixed.
 - 2026-12-28 Gate passed: island goals (stickerFor, owner only, loop stops; literal done lines). Round 2 passed on
   pressure, sales, data, per-finger, cleanup, voice ranges, youngest(), emoji 14+ gone; smoke/logic/extras pass.
 - 2026-12-28 Cannon (8+) and Balance (6+) don't read players.youngest(); age gating is the shelf's. Puzzle Box still
@@ -26,20 +28,21 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
   No ads $0.99 (Peter's price; $2.99 modelled at about twice the revenue), Supporter $9.99.
 
 ## Open items
-- 2026-12-28 FAIL (gate, round 2) game-designer: games/bridge/bridge.js:15,322 saves the bridge under its own key
-  wb-bridge-now-<id> (Together: first kid only). players.remove (js/players.js:86) never clears it, it isn't in the
-  player file, guest takeover skips it. Fix: keep it in players.rec(kid) (+players.touch) or clear it in remove.
-- 2026-12-28 FAIL (gate, round 2) game-designer: games/words/words.css:27 room tabs 46 px and :35 scene pictures
-  ~32-48 px; house minimum is 48 px. Fix: tabs 52 px, .wd-thing min 48x48.
-- 2026-12-28 FAIL (gate, round 2) docs: emoji swap changed feed/paint/potion but their README date lines still say
-  2026-12-26 (games/feed/README.md:110, paint:126, potion:62). Fix: refresh to 2026-12-28.
-- 2026-12-28 note: games/words/words.js:41 wb-words-<ids> (older) has the same not-cleared-on-remove gap.
+- 2026-12-28 FAIL (gate, round 3) platform: js/players.js:88 remove() skips wb-make-<id>-<game> (js/makes.js:6), so
+  saved tanks, tunes, pictures and bridges stay after a child is removed. Fix: add make to the regex.
+- 2026-12-28 FAIL (gate, round 3) game-designer: games/feed/feed.js:475 Together writes a seed to every child at the
+  first child's free plot, overwriting another child's growing or ripe plant there. Fix: pick a plot free for all.
+- 2026-12-28 FAIL (gate, round 3) game-designer: games/fireworks/fireworks.js:134 next star = skyStars.length; after a
+  Together sky the slot can already exist, so one earned star is lost each visit. Fix: first free k.j slot.
+- 2026-12-28 FAIL (gate, round 3) game-designer: touch targets under 48 px: games/fireworks/fireworks.css:19,30
+  (40/36 px), games/feed/feed.css:136,162 (44/34 px). Fix: 48 px minimum, wrap the strip.
 - 2026-12-28 voice-audio: record island goals, onboarding, game names, numbers 21-100 for Forge/Primes/Puzzles/Art.
 - 2026-12-28 product-lead: next gaps from the plan Doc: little-kid modes per game, emoji to SVG for old tablets,
   Visual-5 games (Bridge, Puzzle Box, Balance, Primes, Cannon), adaptive levels in 15 games, replay for little-kid games.
 - 2026-12-28 Store assets: feature graphic 1024x500, phone and tablet screenshots, manifest screenshots.
 
 ## Pushed
+- 2026-12-28 d880011 Round 1 and 2: eight games rebuilt, island goals, spoken onboarding, lines recorded.
 - 2026-12-28 ffe63cb Circuit and Bridge: tap-to-place for two kids at once.
 - 2026-12-28 9451c45 players.youngest(): one age rule; guests little by default.
 - 2026-12-28 07c5584 Extras shop, typed check, pet kinds/patterns, level hats, weekly present, daily goals, island button,
