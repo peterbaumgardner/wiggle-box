@@ -42,6 +42,7 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
 - 2026-12-28 Store assets: feature graphic 1024x500, phone and tablet screenshots, manifest screenshots.
 
 ## Pushed
+- 2026-12-28 d06e098 Round 3: 5 bug fixes, Bubble/Fireworks/Feed come-back reasons, Splash toy box, Space aim, 9 songs; 5,829 clips.
 - 2026-12-28 d880011 Round 1 and 2: eight games rebuilt, island goals, spoken onboarding, lines recorded.
 - 2026-12-28 ffe63cb Circuit and Bridge: tap-to-place for two kids at once.
 - 2026-12-28 9451c45 players.youngest(): one age rule; guests little by default.
