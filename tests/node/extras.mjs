@@ -11,7 +11,9 @@ const q = doc.querySelector('.gw-gate p').textContent.match(/(\d) × (\d)/); if 
 const press = s => { for (const ch of s) doc.querySelector(`.gw-gate [data-key="${ch}"]`).click() };
 if (doc.querySelectorAll('.gw-gate [data-key]').length !== 13) fail('gate should be a 12-key pad plus Back');
 press('1'); doc.querySelector('.gw-gate [data-key="OK"]').click(); if (passed) fail('wrong answer passed');
-press(String(q[1] * q[2])); doc.querySelector('.gw-gate [data-key="OK"]').click(); if (passed !== 1) fail('right answer did not pass');
+// a wrong answer brings a new question
+const q2 = doc.querySelector('.gw-gate p').textContent.match(/(\d) × (\d)/);
+press(String(q2[1] * q2[2])); doc.querySelector('.gw-gate [data-key="OK"]').click(); if (passed !== 1) fail('right answer did not pass');
 // three wrong answers lock it
 G.gate(() => passed++); for (let i = 0; i < 3; i++) { press('1'); doc.querySelector('.gw-gate [data-key="OK"]')?.click() }
 G.gate(() => passed++); if (!/Too many tries/.test(doc.querySelector('.gw-gate').textContent)) fail('three wrong answers did not lock'); doc.querySelector('.gw-gate button').click();
