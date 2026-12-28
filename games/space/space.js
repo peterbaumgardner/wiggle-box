@@ -25,16 +25,23 @@ init(stage,g){
   /* ---------- 🔢 Order: put the eight planets in order from the Sun, then see how far apart they really are ---------- */
   const ordEl=document.createElement('div');ordEl.className='sp-ord';ordEl.hidden=true;stage.querySelector('.simarea').appendChild(ordEl);let ordN=0;
   const ball=k=>{const q=P[k];return`<span class="sp-ball${q.rings?' rings':''}" style="--a:${q.c[0]};--b:${q.c[1]};--s:${Math.round(18+q.r*2.6)}px"></span>`};
-  function orderOpen(){ordN=0;ordEl.hidden=false;
+  /* just hard enough (learn.level('think.sort'), a staircase: up after three planets put in the right place in a row, down
+     after two wrong picks in a row): the four rocky planets first, then six, then all eight. Two wrong picks for the same
+     place make the right planet glow (a late, small hint). */
+  let ordList=ORDER,ordMiss=0;
+  function orderOpen(){ordN=0;ordMiss=0;const lv=learn.level('think.sort',2);ordList=ORDER.slice(0,[4,6,8][lv]);ordEl.hidden=false;
     ordEl.innerHTML=`<div class="sp-ord-in"><button class="back sp-ord-x" aria-label="Close">✕</button><p class="sp-ord-t">Which planet comes next from the Sun?</p>
-      <div class="sp-row"><span class="sp-sun">☀️</span>${ORDER.map((k,i)=>`<span class="sp-slot" data-i="${i}"></span>`).join('')}</div>
-      <div class="sp-pile">${shuffle(ORDER.slice()).map(k=>`<button class="sp-pick" data-k="${k}" aria-label="${P[k].n}">${ball(k)}<small>${P[k].n}</small></button>`).join('')}</div>
+      <div class="sp-row"><span class="sp-sun">☀️</span>${ordList.map((k,i)=>`<span class="sp-slot" data-i="${i}"></span>`).join('')}</div>
+      <div class="sp-pile">${shuffle(ordList.slice()).map(k=>`<button class="sp-pick" data-k="${k}" aria-label="${P[k].n}">${ball(k)}<small>${P[k].n}</small></button>`).join('')}</div>
       <div class="sp-line" hidden></div></div>`;say('Which planet comes next from the Sun?')}
   ordEl.addEventListener('click',e=>{if(e.target.closest('.sp-ord-x')){ordEl.hidden=true;return}const b=e.target.closest('.sp-pick');if(!b||b.disabled)return;const k=b.dataset.k;
-    if(k===ORDER[ordN]){const slot=ordEl.querySelector(`.sp-slot[data-i="${ordN}"]`);slot.innerHTML=ball(k);slot.classList.add('on');b.disabled=true;b.classList.add('used');chime(ordN);say(P[k].n+'.');learn.tried('space','think.sort',true,k);ordN++;
-      if(ordN===ORDER.length){const line=ordEl.querySelector('.sp-line');line.hidden=false;line.innerHTML=`<b>Real distances</b><div class="sp-au">${ORDER.map(q=>`<i style="left:${(AU[q]/30.1*100).toFixed(1)}%;--a:${P[q].c[0]};--b:${P[q].c[1]}" title="${P[q].n}"></i>`).join('')}<span class="sp-au-sun">☀️</span></div><small>Neptune is 30 times as far from the Sun as Earth!</small>`;
-        const r=ordEl.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+60,'☀️ 🪐',true);rewards.discover('space.order','🔢','Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune: the planets in order from the Sun.')}}
-    else{shakeEl(b);boing();learn.tried('space','think.sort',false,k);const want=P[ORDER[ordN]];floaty(stage,center(b).x,center(b).y-40,ordN?'Farther out? Closer in?':'The closest one is small and grey')}});
+    if(k===ordList[ordN]){const slot=ordEl.querySelector(`.sp-slot[data-i="${ordN}"]`);slot.innerHTML=ball(k);slot.classList.add('on');b.disabled=true;b.classList.add('used');b.classList.remove('sp-glow');chime(ordN);say(P[k].n+'.');learn.tried('space','think.sort',true,k);ordN++;ordMiss=0;
+      if(ordN===ordList.length){const line=ordEl.querySelector('.sp-line'),far=AU[ordList[ordList.length-1]],all=ordList.length===ORDER.length;line.hidden=false;line.innerHTML=`<b>Real distances</b><div class="sp-au">${ordList.map(q=>`<i style="left:${(AU[q]/far*100).toFixed(1)}%;--a:${P[q].c[0]};--b:${P[q].c[1]}" title="${P[q].n}"></i>`).join('')}<span class="sp-au-sun">☀️</span></div><small>${all?'Neptune is 30 times as far from the Sun as Earth':ordList.length===4?'The four rocky planets are the closest to the Sun':'Two more planets live even farther out'}</small>`;
+        const r=ordEl.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+60,'☀️ 🪐',true);
+        if(all)rewards.discover('space.order','🔢','Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune: the planets in order from the Sun.');
+        else g.later(()=>say(ordList.length===4?'Those are the four rocky planets, closest to the Sun!':'Six planets in order! Two more live farther out.'),900)}}
+    else{shakeEl(b);boing();learn.tried('space','think.sort',false,k);ordMiss++;floaty(stage,center(b).x,center(b).y-40,ordN?'Farther out? Closer in?':'The closest one is small and grey');
+      if(ordMiss>=2)ordEl.querySelector(`.sp-pick[data-k="${ordList[ordN]}"]`)?.classList.add('sp-glow')}});
   stage.querySelector('#sporder').addEventListener('click',()=>{tone(600,.08,'triangle');orderOpen()});
   const AU={mercury:0.39,venus:0.72,earth:1,mars:1.52,jupiter:5.2,saturn:9.6,uranus:19.2,neptune:30.1};
   function ovUpdate(){const b=focus&&bodies.includes(focus)&&!focus.parent?focus:bodies.find(x=>x.kind==='earth'&&!x.parent);const GM=gm(),U=(Math.min(W,H)/2-26*S)*(.2+.8*2/7);  /* Earth's orbit radius in the solar system layout = 1 */

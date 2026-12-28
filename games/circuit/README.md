@@ -36,10 +36,12 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 - A finger draws the wire that lights the bulb on touch screens.
 
 ## Several children at once
-Each finger is tracked and keeps its own wire-in-progress, so two children can wire different parts at once. Tap-to-place works for two at once too (Dec 28): a tapped dot waits for its other end separately on each half of the screen, so one child's tap no longer finishes the other child's part.
+Each finger is tracked and keeps its own wire-in-progress, so two children can wire different parts at once. Tap-to-place works for two at once too (Dec 28): a tapped dot waits for its other end separately on each half of the screen, so one child's tap no longer finishes the other child's part. A tap only finishes the waiting dot on its own half, even when the other half's waiting dot is right next to it (fixed Dec 28; checked in jsdom, not in the suite). A child working alone across the middle line has to tap both dots on one half, or drag.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- Dec 28, 2026: the screen only splits into halves when two or more children play, so one child's tap-tap works anywhere again.
+- Dec 28, 2026 (re-score bug 4): the per-half waiting dots leaked: a tap next to *any* waiting dot finished it, whichever half it was on (circuit.js `up`). Now a tap only looks at its own half's dot.
 - Dec 28, 2026: medals as pictures, happy bulb faces, glowing wires, and the board kept between visits.
 - Dec 28, 2026: one shared "waiting dot" for tap-to-place let a second child finish the first child\'s part; now each half of the screen has its own.
 - Parts at the edge broke when the screen narrowed: fixed (the board never shrinks under parts).

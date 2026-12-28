@@ -29,6 +29,10 @@ init(stage,g){
       else if(v===1){const x0=rint(28,50);target={x:x0,x0,y:rint(8,18),r:2,kind:'balloon',drift:rint(4,8)}}
       else{target={x:rint(40,60),y:rint(5,12),r:2,kind:'balloon'};wall={x:target.x*rint(45,65)/100,h:target.y+rint(4,10)}}}
     if(k>=9&&k%3===0){const pl=pick(PLANETS.slice(1));setPlanet(pl[0],true)}
+    /* just hard enough (learn.level think.plan, a staircase: up after three hits in three shots or fewer, down after two
+       misses): the target is bigger after misses and a little smaller after a run of quick hits. The kind of target still
+       follows the level number, so nobody loses progress. */
+    eas=learn.level('think.plan',6);if(!target.cliff)target.r*=[1.6,1.35,1.15,1,.92,.85,.8][eas];
     /* every target must be hittable with the strongest shot (40 m/s) under this planet's gravity: the highest a ball can be
        at distance x is v²/2g − g·x²/2v²; move the target closer until it fits (heavy Jupiter used to make some levels impossible) */
     {const top=x=>1600/(2*grav)-grav*x*x/3200,need=()=>target.y+(target.kind==='castle'?target.r*.8:0)+1.5,far=()=>(target.x0??target.x)+(target.drift||0);
@@ -44,7 +48,7 @@ init(stage,g){
   function fire(){learn.played('cannon','think.predict');if(shot&&!shot.done)return;shot={t:0,x:0,y:0,done:false,th,v,pts:[]};noise(.6,200,.5,.5,0,60,'lowpass');tone(90,.4,'sine',.4,0,40);onFire()}
   stage.querySelector('#fire').addEventListener('click',fire);
   /* 🚩 Guess first: tap the ground where you think the ball will land, then aim and fire; the gap is measured in metres */
-  let guessMode=false,guessX=null,goodGuesses=0,shots=0;
+  let guessMode=false,guessX=null,goodGuesses=0,shots=0,eas=0;
   stage.querySelector('#guess').addEventListener('click',e=>{guessMode=!guessMode;e.currentTarget.classList.toggle('on',guessMode);tone(620,.07,'triangle');if(guessMode)ui.hint('Tap the ground where you think the ball will land.',3500)});
   function judgeGuess(x){if(guessX==null)return '';const off=Math.abs(x-guessX),g0=guessX;guessX=null;learn.tried('cannon','think.predict',off<=3);
     if(off<=3){chime(7);goodGuesses++;if(goodGuesses===3)rewards.discover('cannon.guess','🚩','Guessed where the ball would land, three times');return ` You guessed ${fmt(g0,0)} m: only ${fmt(off,1)} m off. Great guess!`}
@@ -110,8 +114,8 @@ init(stage,g){
         const d=s.x-target.x,off=Math.round(Math.abs(d));if(hitW)say('Bonk! The wall is in the way. Try a higher angle.');else if(hitC)say('Bonk! The cliff is in the way. Aim higher.');
         else{say(d<-15?'Much too short! Pull farther, or aim higher.':d<0?'A little short! A bit more power.':d>15?'Much too far! Pull back a little.':'A little too far! A bit less power.');
           floaty(stage,innerWidth/2,innerHeight*.4,`${off} m ${d<0?'short':'too far'}`)}
-        /* after six misses on one target, a closer one: struggling is not the lesson */
-        if(shots>=6&&!target.cliff){shots=0;learn.tried('cannon','think.plan',false,'level '+(lvl+1));target.x=Math.max(12,Math.round(target.x*.75));if(target.x0!=null)target.x0=target.x;if(wall)wall.x=Math.min(wall.x,target.x*.6);
+        /* after six misses on one target (four for a child the game has made it easier for), a closer one: struggling is not the lesson */
+        if(shots>=(eas<=1?4:6)&&!target.cliff){shots=0;learn.tried('cannon','think.plan',false,'level '+(lvl+1));target.x=Math.max(12,Math.round(target.x*.75));if(target.x0!=null)target.x0=target.x;if(wall)wall.x=Math.min(wall.x,target.x*.6);
           g.later(()=>say('Here is a closer target. You can do it!'),1800)}}info()}}
   /* after a miss the ball doesn't vanish: it hops once or twice and rolls to a stop. This is only for the eyes; the shot
      (and every number shown) still lands where the formula says, marked with a dent. Hops use this planet's gravity,
@@ -281,5 +285,5 @@ init(stage,g){
     if(k==='p'){stage.querySelector('#path').click();return true}if(k==='n'){stage.querySelector('#skip').click();return true}
     if(/^[1-4]$/.test(k)){setPlanet(PLANETS[+k-1][0]);return true}return false});
   let last=performance.now();g.loop(()=>{frame++;const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw()});
-  GAMES.cannon._debug={get target(){return target},get wall(){return wall},set(a,b){th=a;v=b;syncSl();info()},fire,get shot(){return shot},grav:()=>grav,setPlanet,get lvl(){return lvl},range,hmax,tof};
+  GAMES.cannon._debug={get target(){return target},get wall(){return wall},set(a,b){th=a;v=b;syncSl();info()},fire,get shot(){return shot},grav:()=>grav,setPlanet,get lvl(){return lvl},get ease(){return eas},range,hmax,tof};
 }});

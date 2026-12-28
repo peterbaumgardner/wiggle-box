@@ -73,6 +73,7 @@ Yes, by design: every finger paints with its own brush for its whole stroke, and
 different colour.
 
 ## History
+- Dec 28, 2026: idea cards now count as play, not as a miss (they were pulling other games' design levels down).
 - Dec 28, 2026: colouring-page parts spoke a made-up sentence in the robot voice; they now say one recorded line per shape ("It's a triangle!").
 - Dec 28, 2026: "{colour} dot" was built from the colour name, so it never matched a recording and went to the device voice for every colour; now each colour has its own sentence and the count uses `learn.sayN`. Added the glitter brush, the trail and ring juice and the brush hook.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.

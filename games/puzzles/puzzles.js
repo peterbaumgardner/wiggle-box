@@ -60,20 +60,25 @@ init(stage,g){
     if(v===BI.target&&!BI.done){BI.done=true;BI.lvl++;learn.tried('puzzles','math.place',true,String(BI.target));win(stage,null,null,`${BI.target} = ${BI.bits.slice(8-used).join('')}`);learn.sayN('Yes! The bulbs add up to {n}.',BI.target);g.later(()=>{if(mode==='binary'&&BI.done)binNew()},2200)}}
   /* ---------- Sudoku 4×4 and 6×6 ---------- */
   const PIC=['🐶','🐱','🐰','🐸','🐵','🦊'];
-  const SU={n:4,sol:[],grid:[],fixed:[],sel:null,done:false,pic:players.youngest()<6,cheered:new Set(),tip:null,hints:0,slips:0,last:null};
+  /* Number grid with two or more children: the grid is split down the middle and each half has its own number pad, so each
+     child keeps their own picked square (SU.sels, one per half by column); SU.sel is the square picked last (keys, hint) */
+  const split=players.active.length>=2,half=c=>split&&c>=SU.n/2?1:0;
+  const SU={n:4,sol:[],grid:[],fixed:[],sel:null,sels:[null,null],done:false,pic:players.youngest()<6,cheered:new Set(),tip:null,hints:0,slips:0,last:null};
   const face=v=>v?(SU.pic?PIC[v-1]:v):'';
   function suNew(n=SU.n){SU.n=n;const bw=n===4?2:3,bh=2;let base=[...Array(n)].map((_,r)=>[...Array(n)].map((_,c)=>((r%bh)*bw+Math.floor(r/bh)+c)%n+1));
     const perm=shuffle([...Array(n)].map((_,i)=>i+1));base=base.map(r=>r.map(v=>perm[v-1]));
     const band=k=>shuffle([...Array(k)].map((_,i)=>i));const rows=[].concat(...band(n/bh).map(b=>band(bh).map(r=>b*bh+r))),cols=[].concat(...band(n/bw).map(b=>band(bw).map(c=>b*bw+c)));
     SU.sol=rows.map(r=>cols.map(c=>base[r][c]));SU.grid=SU.sol.map(r=>r.slice());const holes=n===4?(PL()===0?rint(4,6):rint(7,10)):rint(16,20);   /* fewer gaps while a child is new to it */
     let k=0;for(const i of shuffle([...Array(n*n).keys()])){if(k>=holes)break;const r=(i/n)|0,c=i%n,keep=SU.grid[r][c];SU.grid[r][c]=0;if(countSol(SU.grid.map(x=>x.slice()),2)!==1)SU.grid[r][c]=keep;else k++}
-    SU.fixed=SU.grid.map(r=>r.map(v=>!!v));SU.sel=null;SU.done=false;SU.cheered=new Set();SU.tip=null;SU.hints=0;SU.slips=0;SU.last=null;sudoku()}
+    SU.fixed=SU.grid.map(r=>r.map(v=>!!v));SU.sel=null;SU.sels=[null,null];SU.done=false;SU.cheered=new Set();SU.tip=null;SU.hints=0;SU.slips=0;SU.last=null;sudoku()}
   function ok(G,r,c,v){const n=SU.n,bw=n===4?2:3,bh=2;for(let i=0;i<n;i++)if(G[r][i]===v||G[i][c]===v)return false;const r0=r-r%bh,c0=c-c%bw;for(let y=r0;y<r0+bh;y++)for(let x=c0;x<c0+bw;x++)if(G[y][x]===v)return false;return true}
   function countSol(G,lim){const n=SU.n;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!G[r][c]){let s=0;for(let v=1;v<=n;v++)if(ok(G,r,c,v)){G[r][c]=v;s+=countSol(G,lim-s);G[r][c]=0;if(s>=lim)return s}return s}return 1}
+  const isSel=(r,c)=>(split?SU.sels:[SU.sel]).some(q=>q&&q[0]===r&&q[1]===c);
+  const suPick=(r,c)=>{SU.sel=[r,c];SU.sels[half(c)]=[r,c]};
   function sudoku(){const n=SU.n,bw=n===4?2:3,bh=2;theme('sudoku');ex.innerHTML=`<button class="opt ${n===4?'on':''}" data-sn="4">4 × 4${shelf('s4')}</button>${young?'':`<button class="opt ${n===6?'on':''}" data-sn="6">6 × 6${shelf('s6')}</button>`}<button class="opt ${SU.pic?'on':''}" id="spic">🐾 Pictures</button><button class="pbtn small" id="shint">💡 Hint</button>`;
     const clash=(r,c)=>{const v=SU.grid[r][c];if(!v)return false;SU.grid[r][c]=0;const bad=!ok(SU.grid,r,c,v);SU.grid[r][c]=v;return bad};
-    pz.innerHTML=`<div class="sgrid" style="--n:${n}">${SU.grid.map((row,r)=>row.map((v,c)=>`<button class="sc ${SU.pic?'pic':''} ${SU.tip&&SU.tip[0]===r&&SU.tip[1]===c?'pz-hint':''} ${SU.fixed[r][c]?'fx2':''} ${SU.sel&&SU.sel[0]===r&&SU.sel[1]===c?'sel':''} ${clash(r,c)?'bad':''} ${SU.last&&SU.last[0]===r&&SU.last[1]===c&&v?'pz-pop':''} ${c%bw===bw-1&&c<n-1?'br':''} ${r%bh===bh-1&&r<n-1?'bb':''}" data-sc="${r},${c}" style="${v?`--c:${COL[v-1]}`:''}">${face(v)}</button>`).join('')).join('')}</div>
-      <div class="spad">${[...Array(n)].map((_,i)=>`<button class="sp ${SU.pic?'pic':''} ${SU.tip&&SU.tip[2]===i+1?'pz-hint':''}" data-sv="${i+1}" style="--c:${COL[i]}">${face(i+1)}</button>`).join('')}<button class="sp" data-sv="0">⌫</button></div>`;SU.last=null;reghost();
+    pz.innerHTML=`<div class="sgrid ${split?'pz-sgrid2':''}" style="--n:${n}">${SU.grid.map((row,r)=>row.map((v,c)=>`<button class="sc ${SU.pic?'pic':''} ${SU.tip&&SU.tip[0]===r&&SU.tip[1]===c?'pz-hint':''} ${SU.fixed[r][c]?'fx2':''} ${isSel(r,c)?'sel':''} ${split?'pz-s'+half(c):''} ${clash(r,c)?'bad':''} ${SU.last&&SU.last[0]===r&&SU.last[1]===c&&v?'pz-pop':''} ${c%bw===bw-1&&c<n-1?'br':''} ${r%bh===bh-1&&r<n-1?'bb':''}" data-sc="${r},${c}" style="${v?`--c:${COL[v-1]}`:''}">${face(v)}</button>`).join('')).join('')}</div>
+      ${split?'<div class="pz-pads">':''}${(split?[0,1]:[0]).map(sd=>`<div class="spad ${split?'pz-pad pz-s'+sd:''}" data-side="${sd}">${[...Array(n)].map((_,i)=>`<button class="sp ${SU.pic?'pic':''} ${SU.tip&&SU.tip[2]===i+1&&(!split||half(SU.tip[1])===sd)?'pz-hint':''}" data-sv="${i+1}" style="--c:${COL[i]}">${face(i+1)}</button>`).join('')}<button class="sp" data-sv="0" aria-label="Erase">⌫</button></div>`).join('')}${split?'</div>':''}`;SU.last=null;reghost();
     const empty=SU.grid.flat().filter(v=>!v).length;
     patchPanel(pn,`<div class="fx big hot"><span class="tag">Empty squares</span><div class="row"><span class="num">${empty}</span></div></div>
       <div class="fx"><span class="tag">Rules</span><div class="row">Every row, every column and every box has 1 to ${n} exactly once.</div></div>
@@ -91,8 +96,9 @@ init(stage,g){
       hanoi();return}
     const lamp=t.closest('[data-lamp]');if(lamp&&!LO.done){const before=LO.b.filter(Boolean).length;press(+lamp.dataset.lamp);LO.tip=-1;const after=LO.b.filter(Boolean).length;if(after<before)chime(Math.max(0,8-after));else tone(400,.06,'square',.05);lights();return}
     const bit=t.closest('[data-bit]');if(bit&&!BI.done){const i=+bit.dataset.bit;BI.bits[i]^=1;BI.last=BI.bits[i]?i:-1;tone(BI.bits[i]?300+(8-i)*80:200,.07,'square',.05);binary();return}
-    const sc=t.closest('[data-sc]');if(sc){const[r,c]=sc.dataset.sc.split(',').map(Number);if(!SU.fixed[r][c]){SU.sel=[r,c];tone(600,.04,'sine');sudoku()}return}
-    const sv=t.closest('[data-sv]');if(sv&&SU.sel&&!SU.done){if(muted('num')&&quiet.ids.includes(+sv.dataset.sv))return;place(SU.sel[0],SU.sel[1],+sv.dataset.sv)}});
+    const sc=t.closest('[data-sc]');if(sc){const[r,c]=sc.dataset.sc.split(',').map(Number);if(!SU.fixed[r][c]){suPick(r,c);tone(600,.04,'sine');sudoku()}return}
+    /* a pad fills the square picked on its own half (one pad when one child plays) */
+    const sv=t.closest('[data-sv]'),mine=sv&&(split?SU.sels[+(sv.closest('[data-side]')?.dataset.side||0)]:SU.sel);if(sv&&mine&&!SU.done){if(muted('num')&&quiet.ids.includes(+sv.dataset.sv))return;SU.sel=mine;place(mine[0],mine[1],+sv.dataset.sv)}});
   /* one disk move, from a tap-tap or a drag. A refused move bounces the disk and the peg. */
   function tryMove(from,to){const fromP=H.pegs[from],p=H.pegs[to],d=fromP[fromP.length-1];if(d===undefined||from===to||H.done)return false;
     if(p.length&&p[p.length-1]<d){buzz();H.bad=from;g.later(()=>{const el=pz.querySelector(`[data-peg="${to}"]`);if(el)shakeEl(el)},0);ui.hint('A big disk cannot go on a smaller one!');return false}
@@ -132,7 +138,7 @@ init(stage,g){
     const over=overAt(D,e.clientX,e.clientY);if(over!==D.over){D.over&&D.over.classList.remove('pz-over');over&&over.classList.add('pz-over');D.over=over}});
   const dragEnd=(e,cancel)=>{const D=drags.get(e.pointerId);if(!D)return;drags.delete(e.pointerId);if(!D.moved)return;D.el.remove();D.over&&D.over.classList.remove('pz-over');
     if(D.kind==='disk'){const to=cancel?-1:pegAt(e.clientX,e.clientY);quiet={kind:'disk',ids:[D.from,to],until:performance.now()+400};if(to>=0&&to!==D.from)tryMove(D.from,to);if(mode==='hanoi')hanoi()}
-    else{const c=cancel?null:cellAt(e.clientX,e.clientY);quiet={kind:'num',ids:[D.v],until:performance.now()+400};if(c&&mode==='sudoku'){SU.sel=c;place(c[0],c[1],D.v)}}};
+    else{const c=cancel?null:cellAt(e.clientX,e.clientY);quiet={kind:'num',ids:[D.v],until:performance.now()+400};if(c&&mode==='sudoku'){suPick(c[0],c[1]);place(c[0],c[1],D.v)}}};
   g.listen(window,'pointerup',e=>dragEnd(e,false));g.listen(window,'pointercancel',e=>dragEnd(e,true));
   const dropAll=()=>{for(const D of drags.values())if(D.el)D.el.remove();drags.clear();area.querySelector('.pz-win')?.remove()};
   /* a row, column or box finished with no clashes gets its own little party, once */
@@ -147,7 +153,7 @@ init(stage,g){
     if(t.id==='hhint'&&!H.done){H.held=null;H.hints++;H.tip=hanoiNext();ui.hint(H.tip?`Move the top disk from the ${['left','middle','right'][H.tip.from]} peg to the ${['left','middle','right'][H.tip.to]} peg.`:'',3500);hanoi()}
     if(t.id==='lhint'&&!LO.done){LO.hints++;const todo=LO.gen.map((v,i)=>v^LO.pressed[i]?i:-1).filter(i=>i>=0);LO.tip=todo.length?pick(todo):-1;ui.hint('Try the glowing one!',2500);lights()}
     if(t.id==='spic'){SU.pic=!SU.pic;sudoku()}
-    if(t.id==='shint'&&!SU.done){const h=suHint();if(h){SU.hints++;SU.tip=h;SU.sel=[h[0],h[1]];ui.hint('Only one fits in the glowing square. Which one?',3500);sudoku()}}});
+    if(t.id==='shint'&&!SU.done){const h=suHint();if(h){SU.hints++;SU.tip=h;suPick(h[0],h[1]);ui.hint('Only one fits in the glowing square. Which one?',3500);sudoku()}}});
   bindChips(ui.top,'pz',m=>{mode=m;dropAll();({hanoi:()=>hanoiNew(),lights:()=>lightsNew(young?Math.min(4,3+PL()):3+PL()),binary:binNew,sudoku:()=>suNew()})[m]();ui.hint({hanoi:'Move the tower to the right peg, one disk at a time!',lights:'Tap a light. It flips itself and its neighbors. Turn them all off!',binary:'Tap the bulbs to turn them on. Add up the lit numbers to make the target!',sudoku:'Each row, column and box needs every number once. Tap a square, then a number.'}[m],4500,true)});
   hanoiNew(PL()>=2?4:players.youngest()<6&&PL()===0?2:3);ui.hint('Move the tower to the right peg, one disk at a time!',4500);
   g.hint=()=>{if(mode==='hanoi'&&!H.done){const m=hanoiNext();if(!m)return null;return pz.querySelector(`[data-peg="${H.held?m.to:m.from}"]`)}
@@ -160,8 +166,9 @@ init(stage,g){
     if(mode==='binary'&&/^[1-8]$/.test(k)){const b=pz.querySelector(`[data-bit="${8-+k}"]`);if(b){b.click();return true}}
     if(mode==='binary'&&k.toLowerCase()==='n'){ex.querySelector('#bnew').click();return true}
     if(mode==='sudoku'){if(gridNav('[data-sc]',SU.n,k)){const a=document.activeElement;if(a&&a.dataset.sc)a.click();setTimeout(()=>pz.querySelector('.sc.sel')?.focus(),0);return true}
-      if(/^[1-6]$/.test(k)&&+k<=SU.n&&SU.sel){pz.querySelector(`[data-sv="${k}"]`).click();pz.querySelector('.sc.sel')?.focus();return true}
-      if((k==='Backspace'||k==='Delete'||k==='0')&&SU.sel){pz.querySelector('[data-sv="0"]').click();pz.querySelector('.sc.sel')?.focus();return true}}
+      const padOf=v=>pz.querySelector(`.spad[data-side="${SU.sel?half(SU.sel[1]):0}"] [data-sv="${v}"]`);
+      if(/^[1-6]$/.test(k)&&+k<=SU.n&&SU.sel){padOf(k).click();pz.querySelector('.sc.sel')?.focus();return true}
+      if((k==='Backspace'||k==='Delete'||k==='0')&&SU.sel){padOf(0).click();pz.querySelector('.sc.sel')?.focus();return true}}
     return false});
   GAMES.puzzles._debug={H,LO,BI,SU,press,hanoiNext,suHint,tryMove,bestOf,drags,setMode(m){stage.querySelector(`[data-pz="${m}"]`).click()},countSol};
 }});

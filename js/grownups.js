@@ -18,7 +18,7 @@
      around never gets in (a 4-choice question let a random tap through one time in four). Three wrong answers lock it
      for a minute. Purchases (js/shop.js) ask it again every time. */
   /* the lock outlives a reload (saved on this device), and every wrong answer brings a new question */
-  let fails=0,lockUntil=0;try{lockUntil=+localStorage.getItem('wb-gate-lock')||0}catch(e){}
+  let fails=0,lockUntil=0;try{lockUntil=Math.min(+localStorage.getItem('wb-gate-lock')||0,Date.now()+60000)}catch(e){}
   function gate(pass,title){document.querySelector('.gw-gate')?.remove();
     const el=document.createElement('div');el.className='grown gw-gate';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
     if(Date.now()<lockUntil){el.innerHTML=`<div class="grown-in"><h2>Grown-ups</h2><p>Too many tries. Try again in a minute.</p><div class="grown-row"><button class="grown-close">OK</button></div></div>`;

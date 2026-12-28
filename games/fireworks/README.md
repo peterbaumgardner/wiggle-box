@@ -39,14 +39,16 @@
 - Two hundred frantic taps and scribbles never grow sparks or rockets without limit.
 
 ## Several children at once
-Yes: every finger launches its own rockets.
+Yes: every finger launches its own rockets. With two or more children picked (Dec 28), the lake shows two pick strips, one on each half, and a rocket takes the colour or shape picked on the half it is launched from, so each child chooses their own next firework. One child or guests: one strip for the whole sky. Checked in jsdom with two players picked (scratch script, not in the suite).
 
 ## Not done / known gaps
-- Two children share one pick (the strip is for the whole sky, not per finger).
+- Guests count as one child, so two guests share one strip.
+- The two half-strips wrap to two or three rows on a narrow phone; not seen in a real browser yet.
 - The star pictures have no names said out loud yet.
 - Once five pictures are made (30 stars), the sky stops growing.
 
 ## History
+- Dec 28 2026: two children shared one pick strip; now one strip per half when two children are picked.
 - Dec 28 2026: after a Together sky a child's star list could have gaps, so a new star could aim at a slot they already had and not be saved; the next star now takes the first slot empty in the sky shown (free for every child playing). Pick swatches are at least 48 px and the strip wraps to two rows on narrow phones.
 - Dec 28 2026: "No way to choose which colour or shape comes next" closed (pick strip); My sky added.
 

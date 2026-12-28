@@ -27,5 +27,8 @@
 .fw-shp svg>*{fill:#FFD93D;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .fw-shp svg .fw-ink{fill:var(--ink);stroke:none}.fw-shp svg .fw-line{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
 .fw-shp.on svg>*:not(.fw-ink):not(.fw-line){fill:#FF7FC8}
-@media(max-width:420px){.fw-pick{gap:6px;padding:6px 8px;border-radius:30px;width:max-content;max-width:calc(100% - 12px)}.fw-sw{width:48px;border-width:3px}}
+/* two children: one strip per half of the lake, each the size of its half (wraps to rows) */
+.fw-pick.fw-half{max-width:calc(50% - 12px);width:max-content;border-radius:30px;padding:6px}
+.fw-pick.fw-l{left:25%}.fw-pick.fw-r{left:75%}
+@media(max-width:420px){.fw-pick{gap:6px;padding:6px 8px;border-radius:30px;width:max-content;max-width:calc(100% - 12px)}.fw-pick.fw-half{max-width:calc(50% - 8px);gap:5px;padding:5px}.fw-sw{width:48px;border-width:3px}}
 @media(prefers-reduced-motion:reduce){.fw-sw.fw-boing{animation:none}}

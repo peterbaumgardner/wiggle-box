@@ -44,7 +44,7 @@ init(stage,g){
     return pts}
   function launch(tx,ty,power=1,col){learn.played('fireworks',mode==='count'?'math.count':mode==='shapes'?'math.shapes':mode==='pattern'?'math.patterns':'talk.vocab');
     ty=Math.min(ty,(H-lake)*.62);if(rockets.length>12)return false;
-    if(!col&&mode==='colors'&&pickC)col=pickC;const shape=mode==='shapes'&&pickS?pickS:null;
+    const sd=tx<W/2?0:1;if(!col&&mode==='colors'&&pickCs[sd])col=pickCs[sd];const shape=mode==='shapes'&&pickSs[sd]?pickSs[sd]:null;
     rockets.push({x:tx+(Math.random()-.5)*40,y:H+10,tx,ty,t:0,power,col,shape});
     tone(300,.6,'sine',.06,0,1400+power*300);noise(.5,2000,1,.04,0,6000);return true}
   function explode(r){
@@ -100,19 +100,24 @@ init(stage,g){
   const cap=s=>s[0].toUpperCase()+s.slice(1);
 
   /* ---------- the child chooses what comes next: big swatches along the top (🎲 = surprise me) ---------- */
-  const pickEl=stage.querySelector('.fw-pick');let pickC=null,pickS=null;
+  /* two or more children playing: one strip on each half of the lake, and a rocket takes the pick of the half it is
+     launched on, so each child chooses their own next firework. One child: one strip for the whole sky. */
+  const pickEl=stage.querySelector('.fw-pick'),split=players.active.length>=2,pickEls=[pickEl],pickCs=[null,null],pickSs=[null,null];
+  if(split){const r=pickEl.cloneNode(false);pickEl.after(r);pickEls.push(r);pickEl.classList.add('fw-half','fw-l');r.classList.add('fw-half','fw-r')}
   const SVG={circle:'<circle cx="20" cy="20" r="13"/>',heart:'<path d="M20 33C8 24 5 17 9 11c4-5 10-3 11 2 1-5 7-7 11-2 4 6 1 13-11 22z"/>',
     star:'<polygon points="20,5 24,15 35,15 26,22 29,33 20,26 11,33 14,22 5,15 16,15"/>',square:'<rect x="8" y="8" width="24" height="24" rx="2"/>',
     triangle:'<polygon points="20,6 34,32 6,32"/>',smiley:'<circle cx="20" cy="20" r="14"/><circle class="fw-ink" cx="15" cy="16" r="2.2"/><circle class="fw-ink" cx="25" cy="16" r="2.2"/><path class="fw-line" d="M13 23q7 7 14 0"/>'};
-  function drawPick(){pickEl.hidden=mode!=='colors'&&mode!=='shapes';if(pickEl.hidden)return;
-    const dice=`<button class="fw-sw fw-dice${(mode==='colors'?!pickC:!pickS)?' on':''}" data-v="" aria-label="Surprise">🎲</button>`;
-    pickEl.innerHTML=dice+(mode==='colors'?COLS.map(c=>`<button class="fw-sw${pickC===c?' on':''}" data-v="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}"></button>`).join('')
-      :SHAPES.map(sh=>`<button class="fw-sw fw-shp${pickS===sh?' on':''}" data-v="${sh}" aria-label="${sh}"><svg viewBox="0 0 40 40" aria-hidden="true">${SVG[sh]}</svg></button>`).join(''))}
-  function choose(v){if(mode==='colors'){const c=COLS.find(x=>x[0]===v)||null;pickC=pickC===c?null:c;if(pickC){say(cap(pickC[0])+'!');learn.saw('fireworks','talk.vocab',pickC[0])}}
-    else if(mode==='shapes'){const sh=SHAPES.includes(v)?v:null;pickS=pickS===sh?null:sh;if(pickS){say('A '+pickS+'!');learn.saw('fireworks','math.shapes',pickS)}}
-    drawPick();const on=pickEl.querySelector('.fw-sw.on');if(on){on.classList.remove('fw-boing');void on.offsetWidth;on.classList.add('fw-boing')}
-    tone(pickC||pickS?760:520,.1,'triangle',.1);if(pickC||pickS)tone(1140,.12,'sine',.05,.06)}
-  pickEl.addEventListener('click',e=>{const b=e.target.closest('.fw-sw');if(b)choose(b.dataset.v)});
+  function drawPick(){pickEls.forEach((el,sd)=>{el.hidden=mode!=='colors'&&mode!=='shapes';if(el.hidden)return;const pc=pickCs[sd],ps=pickSs[sd];
+    const dice=`<button class="fw-sw fw-dice${(mode==='colors'?!pc:!ps)?' on':''}" data-v="" aria-label="Surprise">🎲</button>`;
+    el.innerHTML=dice+(mode==='colors'?COLS.map(c=>`<button class="fw-sw${pc===c?' on':''}" data-v="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}"></button>`).join('')
+      :SHAPES.map(sh=>`<button class="fw-sw fw-shp${ps===sh?' on':''}" data-v="${sh}" aria-label="${sh}"><svg viewBox="0 0 40 40" aria-hidden="true">${SVG[sh]}</svg></button>`).join(''))})}
+  /* sd: which half's strip was pressed; with one strip the pick is for the whole sky */
+  function choose(v,sd=0){const sides=split?[sd]:[0,1];let on_=false;
+    if(mode==='colors'){const c=COLS.find(x=>x[0]===v)||null,nc=pickCs[sd]===c?null:c;for(const s_ of sides)pickCs[s_]=nc;on_=!!nc;if(nc){say(cap(nc[0])+'!');learn.saw('fireworks','talk.vocab',nc[0])}}
+    else if(mode==='shapes'){const sh=SHAPES.includes(v)?v:null,ns=pickSs[sd]===sh?null:sh;for(const s_ of sides)pickSs[s_]=ns;on_=!!ns;if(ns){say('A '+ns+'!');learn.saw('fireworks','math.shapes',ns)}}
+    drawPick();const on=pickEls[split?sd:0].querySelector('.fw-sw.on');if(on){on.classList.remove('fw-boing');void on.offsetWidth;on.classList.add('fw-boing')}
+    tone(on_?760:520,.1,'triangle',.1);if(on_)tone(1140,.12,'sine',.05,.06)}
+  pickEls.forEach((el,sd)=>el.addEventListener('click',e=>{const b=e.target.closest('.fw-sw');if(b)choose(b.dataset.v,sd)}));
   drawPick();
 
   /* ---------- My sky: a constellation that grows with every big show, kept per child between visits ---------- */
@@ -205,7 +210,7 @@ init(stage,g){
   g.key(e=>{if(e.key===' '||e.key==='Enter'){if(mode==='pattern')patLaunch(W*(.15+Math.random()*.7),H*(.15+Math.random()*.4),1);else launch(W*(.15+Math.random()*.7),H*(.15+Math.random()*.4));return true}
     const m={c:'colors',s:'shapes',n:'count',p:'pattern'}[e.key.toLowerCase()];if(m){stage.querySelector(`[data-m="${m}"]`).click();return true}return false});
   GAMES.fireworks._debug={get rockets(){return rockets},get sparks(){return sparks},get count(){return count},get mode(){return mode},get pat(){return pat},quiz,
-    get sky(){return skyStars.slice()},get show(){return showN},showAdd,get pick(){return{colour:pickC&&pickC[0],shape:pickS}},choose:(v)=>choose(v)};
+    get sky(){return skyStars.slice()},get show(){return showN},showAdd,get pick(){return{colour:pickCs[0]&&pickCs[0][0],shape:pickSs[0]}},get picks(){return[0,1].map(i=>({colour:pickCs[i]&&pickCs[i][0],shape:pickSs[i]}))},split,choose:(v,sd)=>choose(v,sd)};
   g.loop(()=>{frame++;
     for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.t+=.028;const e=1-(1-r.t)**2;const sx=r.x,sy=r.y;r.y=lerp(H+10,r.ty,e);r.x=lerp(r.x,r.tx,.06);
       sparks.push({x:sx,y:sy,vx:(Math.random()-.5),vy:1+Math.random(),l:.5,c:'#FFB45C',r:1.6});if(r.t>=1){rockets.splice(i,1);explode(r);

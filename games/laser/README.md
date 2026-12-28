@@ -55,10 +55,14 @@ crystals; split white light into a rainbow.
 - First-time puzzle stars are remembered per child between visits (learn.firsts), so they really come once. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
-Fingers are tracked, but there is one selected piece: a second finger twists the selection rather than acting as a
-second player. On the map each finger taps on its own.
+Each half of the screen keeps its own selected piece (Dec 28), the way Circuit and Bridge keep a dot per half: two
+children each see a gold frame and the angles on their own mirror, and a second finger only twists the piece selected on
+its own half, and only when it is within about two cells of it. Taps, drags and tap-to-turn act on the piece under that
+finger. Keys, the wheel and the measure panel follow the piece touched last. On the map each finger taps on its own. Checked in jsdom with two players picked (scratch script, not in the suite).
 
 ## History (audit)
+- Dec 28, 2026: the screen only splits into halves when two or more children play.
+- Dec 28 2026: two children shared one selection, so one child's second finger twisted the other child's mirror; now one selection per half of the screen and the twist remembers its own piece.
 - Glass blocks ignored their angle, so tapping one did nothing: fixed.
 - Dec 26 2026 (critic panel fixes): Auto-advance can no longer skip a level. A second finger only twists a mirror it is near.
 - Dec 26 2026 (re-score #2): Skipping a puzzle after moving pieces logs a miss.

@@ -94,7 +94,8 @@ test.describe('Dec 25 game modes', () => {
   test('Space Orbits: the planets go in order from the Sun', async ({ page }) => {
     await home(page); await openGame(page, 'space');
     await page.locator('#sporder').click({ force: true });
-    for (const k of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']) await page.locator(`.sp-pick[data-k="${k}"]`).click();
+    // a new guest gets the four rocky planets first (learn.level think.sort), more after a run of right picks
+    for (const k of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']) { const b = page.locator(`.sp-pick[data-k="${k}"]`); if (await b.count()) await b.click(); }
     await expect(page.locator('.sp-line')).toBeVisible();
   });
 });

@@ -31,15 +31,20 @@
 - 1,000 coin flips land near 50% heads; streaks and Clear work.
 
 ## Several children at once
-Any finger drops balls or tilts the board; all share one machine.
+Any finger drops balls or tilts the board; all share one machine. The Dice race stays one shared race with one roll
+(the dice are the point), but with two children picked each child picks their own horse (Dec 28): the left half of the
+lanes is the first child's, the right half the second's, each pick shows that child's face beside the horse number,
+and the panel says who picked what. Picks close at the first roll. Each pick counts as its own try; a race counts as
+smart only when every pick was a horse with the most ways. A third child shares the second child's half. Checked in jsdom with two players picked (scratch script, not in the suite).
 
 ## History (audit)
+- Dec 28 2026: two children shared one horse pick in the race; now each picked child has their own.
 - With one die the panel claimed 1 was the most likely roll: ties are now reported as ties.
 - Dec 28 2026: race level 0 paid nothing and could never be passed (no pick there is smart, so the level stayed at 0); now it ends in the all-the-same question above.
 - Dec 26 2026 (critic panel fixes): Peak guess is right for the expected or the observed tallest bin. No secret-coin verdict before 20 flips; a star only after 50. Tilting only from the top of the board.
 
 ## Not done / known gaps
-- Two children still share one pick and one roll in the race.
+- Guests count as one child, so two guests share one pick.
 - No custom dice (e.g. 4- or 20-sided) and no spinner.
 
 ## Keep it this way

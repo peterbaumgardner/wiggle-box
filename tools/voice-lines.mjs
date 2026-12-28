@@ -16,7 +16,7 @@ export const keyOf = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a
 const files = [
   ...readdirSync(join(root, 'games')).filter(d => !d.includes('.') && d !== '_template')
     .flatMap(d => readdirSync(join(root, 'games', d)).filter(f => f.endsWith('.js')).map(f => join('games', d, f))),
-  'js/rewards.js', 'js/kids.js', 'js/sound.js', 'js/grownups.js', 'js/island.js', 'js/makes.js', 'js/challenges.js',
+  'js/rewards.js', 'js/kids.js', 'js/app.js', 'js/sound.js', 'js/grownups.js', 'js/island.js', 'js/makes.js', 'js/challenges.js',
 ].filter(f => { try { readFileSync(join(root, f)); return true } catch { return false } });
 
 const out = new Map();   // key -> text as it should be spoken

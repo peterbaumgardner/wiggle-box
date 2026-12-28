@@ -50,7 +50,10 @@ test.describe('14 Number Forge', () => {
   });
 
   test('uneven division, negative answers and huge powers are refused with a hint; Undo, Start over and Hint work', async ({ page }) => {
-    await home(page); await openGame(page, 'forge');
+    await home(page);
+    // powers come only for players 8 and up (guests in tests are 7), so play as an 8-year-old
+    await page.evaluate(() => { const k = players.add({ name: 'Tester', age: 8 }); players.pick([k.id]); });
+    await openGame(page, 'forge');
     for (let i = 0; i < 12; i++) { await playForge(page); await page.waitForTimeout(2900); } // reach the ÷ and ^ levels
     await expect(page.locator('#ops .fop[data-o="^"]')).toHaveCount(1);
     const cards = await dbg(page, 'forge', d => d.cards.map(c => c.v));

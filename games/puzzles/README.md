@@ -55,9 +55,15 @@
 
 ## Several children at once
 One shared board. Lights out and Binary are tap-only, so taps never clash. Tower and Number grid also take drags, one
-piece per finger; the tap-tap way (lift, then put down; pick a square, then a number) is still shared by everyone.
+piece per finger. Number grid with two or more children picked (Dec 28): the grid is split down the middle, each half
+has its own number pad (yellow left, blue right) and its own picked square, so one child's number never lands in the
+other child's square; keys follow the square picked last. Checked in jsdom with two players picked (scratch script, not in the suite).
+The Tower's tap-tap disk stays one per board on purpose: there is one tower and only one disk may move at a time, and the
+goal peg is on the right, so a per-half disk would stop a child on the left from tapping their disk home. Two children
+take turns there, or each drag a disk with their own finger.
 
 ## History (audit)
+- Dec 28, 2026: two children shared one picked square in the Number grid; now one square and one pad per half.
 - Dec 28, 2026: the Tower end line was a sayN with a ternary first argument, so tools/voice-lines.mjs never recorded it and
   it always went to the device voice or silence: now four literal sayN templates. Two children picking at once took each
   other's held disk or picked square: drags now carry one piece per finger.
@@ -68,7 +74,8 @@ piece per finger; the tap-tap way (lift, then put down; pick a square, then a nu
 ## Not done / known gaps
 - No 9×9 Sudoku; no difficulty choice for Lights Out beyond board size.
 - Binary gives no medal yet (only the pop and the ✅ line).
-- The tap-tap selection (`H.held`, `SU.sel`) is still one per board; only drags are per finger.
+- Tower tap-tap (`H.held`) is one per board (see above). Guests count as one child, so two guests share one Number grid pad.
+- The two pads under a 6×6 grid on a narrow phone have not been seen in a real browser.
 - Lights gold compares with the board's own answer (`LO.gen`), which on 4×4 and 5×5 may not be the fewest taps.
 - Medals, drags and the new look have no Playwright test yet; drag hit-testing was checked in jsdom with stubbed sizes.
 - The info panel is still mostly text (formulas, rules).

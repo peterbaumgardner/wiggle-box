@@ -61,7 +61,7 @@ init(stage,g){
       walls.forEach(w=>{const [a,b]=w.split(',').map(Number);p.push({k:'wall',i:a,j:b})});const [ti,tj]=end.split(',').map(Number);p.push({k:'target',i:ti,j:tj});
       return{t:bends>1?`A new puzzle! The light needs ${bends} bounces to reach the crystal.`:'A new puzzle! One bounce reaches the crystal.',n:bends,p,inv:{mirror:bends+(n%3===0?1:0)},par:bends,sol:mir,made:true}}
     return LEVELS[n%LEVELS.length]}
-  let mode='puz',view='board',li=0,L=LEVELS[0],pieces=[],inv={},pick_='mirror',rays=[],lit=new Set(),frame=0,sel=null,events=[],white=true,done=false;
+  let mode='puz',view='board',li=0,L=LEVELS[0],pieces=[],inv={},pick_='mirror',rays=[],lit=new Set(),frame=0,sel=null,sels=new Map(),events=[],white=true,done=false;
   let traceAt=0,ghost=null,banner=null,party_=null,nodes=[],bonusBox=null;const sparks=[];
   const laserWon=learn.firsts('laser.win');   /* a star the first time each puzzle is solved, kept between visits */
   const laserGold=learn.firsts('laser.gold'),laserSilver=learn.firsts('laser.silver');
@@ -84,7 +84,7 @@ init(stage,g){
   /* the medal goal in pictures: 🥇 and one picture per piece the fewest-pieces answer uses (and the best medal won so far) */
   function goalUI(){const el=$q('#lgoal');if(mode!=='puz'){el.hidden=true;return}el.hidden=false;const m=medalOf(li);
     const pics=(L.sol||[]).map(s=>PIC[s[0]]).join('')||'🔺↻';el.textContent=`🥇 ${pics}${m?'  ✔'+MEDAL[m]:''}`}
-  function load(i){li=i;L=i<LEVELS.length?LEVELS[i]:makePuzzle(i);pieces=L.p.map(p=>({...p,fixed:p.fixed??true}));inv={...L.inv};done=false;sel=null;ghost=null;party_=null;view='board';
+  function load(i){li=i;L=i<LEVELS.length?LEVELS[i]:makePuzzle(i);pieces=L.p.map(p=>({...p,fixed:p.fixed??true}));inv={...L.inv};done=false;sel=null;sels.clear();ghost=null;party_=null;view='board';
     reach=Math.max(reach,i);pick_=Object.keys(inv)[0]||'none';$q('#lv').textContent=`Puzzle ${i+1}`;invUI();goalUI();trace();
     ui.hint(L.t,6000);if(L.made&&L.n>1)learn.sayN('A new puzzle! The light needs {n} bounces to reach the crystal.',L.n);
     if(i<LEVELS.length&&i%6===0)banner={w:worldOf(i),t0:frame}}
@@ -182,23 +182,29 @@ init(stage,g){
   const canTurn=p=>p&&(p.k==='laser'||p.k==='prism'||p.k==='mirror'||p.k==='split'||p.k==='glass')&&(!p.fixed||mode==='free');
   function turn(p,dir){learn.played('laser','think.cause');if(!canTurn(p))return;p.a=((p.a+dir*STEP(p.k))%360+360)%360;p.spin=frame;tone(700+dir*80,.05,'triangle');trace();humKick()}
   const cellAt=(x,y)=>{const i=Math.floor((x-ox)/cs),j=Math.floor((y-oy)/cs);return(i<0||j<0||i>=COLS||j>=ROWS)?null:[i,j]};
-  function takeBack(p){if(mode==='puz'&&inv[p.k]!=null&&!p.fixed){pieces=pieces.filter(q=>q!==p);inv[p.k]++;invUI();if(sel===p)sel=null;trace();tone(300,.08,'triangle');tone(600,.12,'sine',.08,.04,300);return true}
-    if(mode==='free'&&p.k!=='laser'){pieces=pieces.filter(q=>q!==p);if(sel===p)sel=null;trace();return true}return false}
+  /* two children, one board: each half of the screen keeps its own selected piece, so a second child's finger never
+     twists or measures the first child's mirror; `sel` is the piece touched last (keys, wheel and the measure panel) */
+  const sideOf=f=>players.active.length<2?0:f.x<(cv.clientWidth||innerWidth)/2?0:1;   /* halves only when two or more children play */
+  const select=(f,p)=>{sels.set(sideOf(f),p);sel=p};
+  const unSel=p=>{for(const[k,q]of sels)if(q===p)sels.delete(k)};
+  function takeBack(p){if(mode==='puz'&&inv[p.k]!=null&&!p.fixed){pieces=pieces.filter(q=>q!==p);inv[p.k]++;invUI();if(sel===p)sel=null;unSel(p);trace();tone(300,.08,'triangle');tone(600,.12,'sine',.08,.04,300);return true}
+    if(mode==='free'&&p.k!=='laser'){pieces=pieces.filter(q=>q!==p);if(sel===p)sel=null;unSel(p);trace();return true}return false}
   /* on the map: tap a puzzle to play it; puzzles past the next unsolved one stay locked */
   function mapTap(x,y){if(bonusBox&&x>bonusBox.x&&x<bonusBox.x+bonusBox.w&&y>bonusBox.y&&y<bonusBox.y+bonusBox.h){if(reach>=LEVELS.length){pop();load(Math.max(LEVELS.length,reach))}else{buzz();ui.hint('Solve all the puzzles to open the bonus puzzles!',3000,true)}return}
     const n=nodes.find(n=>Math.hypot(x-n.x,y-n.y)<n.r*1.25);if(!n)return;
     if(n.i>reach){buzz();ui.hint('Solve the puzzle before it to open this one!',3000,true);return}
     pop();load(n.i)}
   const fm=fingers(cv,{down(f){if(view==='map'){mapTap(f.x,f.y);f.data.map=true;return}const c=cellAt(f.x,f.y);
-      /* second finger twists the selected piece */
-      /* only a finger close to that piece twists it, so a second child tapping elsewhere doesn't turn the first child's mirror */
-      if(fm.size>1&&sel&&canTurn(sel)&&Math.hypot(f.x-(ox+(sel.i+.5)*cs),f.y-(oy+(sel.j+.5)*cs))<cs*2.2){f.data.twist={a:Math.atan2(f.y-(oy+(sel.j+.5)*cs),f.x-(ox+(sel.i+.5)*cs)),acc:0};return}
+      /* a second finger twists the piece selected on its own half, and only when close to it, so a second child tapping
+         elsewhere (or on the other half) never turns the first child's mirror */
+      const mine=sels.get(sideOf(f));
+      if(fm.size>1&&mine&&pieces.includes(mine)&&canTurn(mine)&&Math.hypot(f.x-(ox+(mine.i+.5)*cs),f.y-(oy+(mine.j+.5)*cs))<cs*2.2){f.data.twist={p:mine,a:Math.atan2(f.y-(oy+(mine.j+.5)*cs),f.x-(ox+(mine.i+.5)*cs)),acc:0};return}
       if(!c)return;const[i,j]=c,p=pieces.find(q=>q.i===i&&q.j===j);
-      if(p){if(pick_==='del'&&mode==='free'){takeBack(p);return}sel=p;f.data.p=p;f.data.moved=false;trace();return}
+      if(p){if(pick_==='del'&&mode==='free'){takeBack(p);return}select(f,p);f.data.p=p;f.data.moved=false;trace();return}
       if(pick_==='del'||pick_==='none')return;if(mode==='puz'&&!(inv[pick_]>0)){ui.hint('No more of those. Drag one of yours off the board to get it back.');buzz();return}
-      const np={k:pick_,i,j,a:pick_==='mirror'||pick_==='split'?45:0,fixed:false,born:frame};pieces.push(np);if(mode==='puz'){inv[pick_]--;invUI()}sel=np;tone(500,.08,'triangle');tone(1250,.12,'sine',.06,.03);trace();humKick()},
-    move(f){if(f.data.map)return;if(f.data.twist){const t=f.data.twist,a=Math.atan2(f.y-(oy+(sel.j+.5)*cs),f.x-(ox+(sel.i+.5)*cs));let d=a-t.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;t.a=a;t.acc+=d*180/Math.PI;
-        const st=STEP(sel.k);while(t.acc>st*.6){t.acc-=st;turn(sel,1)}while(t.acc<-st*.6){t.acc+=st;turn(sel,-1)}return}
+      const np={k:pick_,i,j,a:pick_==='mirror'||pick_==='split'?45:0,fixed:false,born:frame};pieces.push(np);if(mode==='puz'){inv[pick_]--;invUI()}select(f,np);tone(500,.08,'triangle');tone(1250,.12,'sine',.06,.03);trace();humKick()},
+    move(f){if(f.data.map)return;if(f.data.twist){const t=f.data.twist,tp=t.p,a=Math.atan2(f.y-(oy+(tp.j+.5)*cs),f.x-(ox+(tp.i+.5)*cs));let d=a-t.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;t.a=a;t.acc+=d*180/Math.PI;
+        const st=STEP(tp.k);while(t.acc>st*.6){t.acc-=st;turn(tp,1)}while(t.acc<-st*.6){t.acc+=st;turn(tp,-1)}return}
       const p=f.data.p;if(!p||(p.fixed&&mode==='puz'))return;if(Math.hypot(f.x-f.sx,f.y-f.sy)>cs*.35)f.data.moved=true;if(!f.data.moved)return;
       const c=cellAt(f.x,f.y);if(!c){if(takeBack(p))f.data.p=null;return}const[i,j]=c;if((i!==p.i||j!==p.j)&&!pieces.some(q=>q.i===i&&q.j===j)){p.i=i;p.j=j;tone(400,.03,'sine',.04);trace();humKick()}},
     up(f){if(f.data.map)return;const p=f.data.p;if(p&&!f.data.moved)turn(p,1)},
@@ -278,7 +284,7 @@ init(stage,g){
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineCap='butt';
     for(const p of pieces){const cx=ox+(p.i+.5)*cs,cy=oy+(p.j+.5)*cs;ctx.save();ctx.translate(cx,cy);drawPiece(p);ctx.restore();ctx.save();ctx.translate(cx,cy);
       if(!p.fixed&&mode==='puz'){ctx.strokeStyle='rgba(255,200,61,.6)';ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.strokeRect(-cs/2+3,-cs/2+3,cs-6,cs-6);ctx.setLineDash([])}
-      if(sel===p){ctx.strokeStyle='#FFC83D';ctx.lineWidth=3;rr(-cs/2+1,-cs/2+1,cs-2,cs-2,cs*.12);ctx.stroke()}
+      if(sel===p||[...sels.values()].includes(p)){ctx.strokeStyle='#FFC83D';ctx.lineWidth=3;rr(-cs/2+1,-cs/2+1,cs-2,cs-2,cs*.12);ctx.stroke()}
       ctx.restore()}
     // the world's name when a new world starts
     if(banner&&frame-banner.t0<150){const w=WORLDS[banner.w],t=frame-banner.t0,al=Math.min(1,t/15,(150-t)/20);ctx.save();ctx.globalAlpha=al;const txt=`${w.icon} ${w.name}`;
@@ -319,7 +325,9 @@ init(stage,g){
   function draw(){ctx.setTransform(dims.d,0,0,dims.d,0,0);if(view==='map'){drawMap();return}drawBoard()}
   function resize(){dims=fitCanvas(cv);layout()}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   /* angle in = angle out: on the mirror you last touched, a dashed line straight out of the mirror and the two equal angles */
-  function drawAngles(){const p=sel;if(view==='map'||!p||(p.k!=='mirror'&&p.k!=='split'))return;const seen=new Set();
+  /* the angles show on every child's selected mirror, not only the last one touched */
+  function drawAngles(){if(view==='map')return;for(const p of new Set([sel,...sels.values()]))anglesOf(p)}
+  function anglesOf(p){if(!p||(p.k!=='mirror'&&p.k!=='split'))return;const seen=new Set();
     for(const e of events){if(e.type!=='reflect'||e.p!==p||e.x==null)continue;const key=Math.round(e.x*20)+','+Math.round(e.y*20);if(seen.has(key))continue;seen.add(key);
       const hx=ox+e.x*cs,hy=oy+e.y*cs,dd=e.dx*e.Nx+e.dy*e.Ny,rx=e.dx-2*dd*e.Nx,ry=e.dy-2*dd*e.Ny,L=cs*.62;
       ctx.save();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+e.Nx*L,hy+e.Ny*L);ctx.stroke();ctx.setLineDash([]);

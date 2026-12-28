@@ -152,6 +152,8 @@ test.describe('02 Balance Scale', () => {
   test('all ten mystery-box levels can be solved by tapping, and x is right', async ({ page }) => {
     test.setTimeout(180_000);
     await home(page); await openGame(page, 'balance');
+    // the levels as written: a new guest's easier boxes (learn.level) would change x
+    await dbg(page, 'balance', d => { d.fixed = true; d.setMode('alg'); return 1; });
     for (let i = 0; i < LEVELS.length; i++) {
       const [a, b, c, d] = LEVELS[i], x = (d - b) / (a - c);
       await expect(page.locator('#lv')).toHaveText(`Level ${i + 1}`);
@@ -243,7 +245,7 @@ test.describe('03 Bridge Builder', () => {
     await home(page); await openGame(page, 'bridge');
     const plans = [{ h: 1 }, { h: 2 }, { h: 2 }, { h: 3 }, { h: 2, web: 'steel', chord: 'steel' }];
     for (let lv = 0; lv < 5; lv++) {
-      await dbg(page, 'bridge', (d, G, W, lv) => { d.load(lv); return 1; }, lv);
+      await dbg(page, 'bridge', (d, G, W, lv) => { d.fixed = true; d.load(lv); return 1; }, lv);
       // deck only, as long beams as allowed
       await dbg(page, 'bridge', d => { const L = d.L(), g = d.grid(), n = Math.round((L.x1 - L.x0) / g), y0 = d.nodes[0].oy; for (let i = 0; i < n; i += 3) d.addBeam(L.x0 + i * g, y0, L.x0 + Math.min(n, i + 3) * g, y0, 'road'); return n; });
       expect(await runTruck(page), `deck only, level ${lv + 1}`).toBe('fail');
@@ -262,7 +264,7 @@ test.describe('03 Bridge Builder', () => {
   test('stronger materials matter: a wood truss that fails the heaviest truck holds in steel', async ({ page }) => {
     test.setTimeout(90_000);
     await home(page); await openGame(page, 'bridge');
-    await dbg(page, 'bridge', d => { d.load(4); return 1; });
+    await dbg(page, 'bridge', d => { d.fixed = true; d.load(4); return 1; });
     await buildTruss(page, { h: 2 });
     expect(await runTruck(page)).toBe('fail');
     const broken = await dbg(page, 'bridge', d => d.beams.filter(b => b.broken).map(b => b.m));
@@ -276,13 +278,13 @@ test.describe('03 Bridge Builder', () => {
   test('the same bridge gives the same result and the same stretch on a different screen size', async ({ page }) => {
     test.setTimeout(90_000);
     await home(page); await openGame(page, 'bridge');
-    await dbg(page, 'bridge', d => { d.load(2); return 1; });
+    await dbg(page, 'bridge', d => { d.fixed = true; d.load(2); return 1; });
     await buildTruss(page, { h: 2 });
     const a = await runTruck(page), pa = await dbg(page, 'bridge', d => d.peak());
     await page.waitForTimeout(3000);
     await page.setViewportSize({ width: 820, height: 1000 });
     await page.waitForTimeout(500);
-    await dbg(page, 'bridge', d => { d.load(2); return 1; });
+    await dbg(page, 'bridge', d => { d.fixed = true; d.load(2); return 1; });
     await buildTruss(page, { h: 2 });
     const b = await runTruck(page), pb = await dbg(page, 'bridge', d => d.peak());
     expect(b).toBe(a);
@@ -338,11 +340,11 @@ test.describe('03 Bridge Builder', () => {
     await expect(page.locator('.simhint')).toContainText('road has to start at the ground');
     // a road at ground level then a 45° ramp up: too steep
     await page.locator('#clr').click().catch(() => {});
-    await dbg(page, 'bridge', d => { d.load(0); const L = d.L(), g = d.grid(), y0 = d.nodes[0].oy, X = i => L.x0 + i * g; d.addBeam(X(0), y0, X(1), y0 - g, 'road'); d.addBeam(X(1), y0 - g, X(2), y0 - g, 'road'); return 1; });
+    await dbg(page, 'bridge', d => { d.fixed = true; d.load(0); const L = d.L(), g = d.grid(), y0 = d.nodes[0].oy, X = i => L.x0 + i * g; d.addBeam(X(0), y0, X(1), y0 - g, 'road'); d.addBeam(X(1), y0 - g, X(2), y0 - g, 'road'); return 1; });
     expect(await runTruck(page)).toBe('fail');
     await expect(page.locator('.simhint')).toContainText(/Too steep|road has to start/);
     // and a proper deck truss still holds
-    await dbg(page, 'bridge', d => { d.load(0); return 1; });
+    await dbg(page, 'bridge', d => { d.fixed = true; d.load(0); return 1; });
     await buildTruss(page, { h: 1 });
     expect(await runTruck(page)).toBe('win');
   });

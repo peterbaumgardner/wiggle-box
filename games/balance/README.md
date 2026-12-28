@@ -18,6 +18,7 @@ and a seesaw mode that teaches torque (weight × distance).
   move during the plop animation (`plop`), so taps and tests always hit; only the drawing is offset.
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 02 Balance Scale)
+- **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** `learn.level('math.algebra')` (up after three levels solved with no tip, down after two with tips) sets how many coins hide in a box. On the ten fixed levels a child the game has seen struggle gets the same puzzle with smaller boxes (x at most 2 at level 0, 3 at 1, 4 at 2), and a child at level 4 or more gets one more coin per box (pans stay at 20 coins or fewer). Made-up levels after ten grow only as fast as the staircase allows. The level number still only goes up. Test hook `_debug.fixed = true` keeps the levels as written (the Playwright level test uses it).
 - **Dec 28 2026 look, feel and voice (checked in jsdom: smoke, logic and a scripted play of all ten levels, a two-finger
   drag and all six seesaw levels; not yet in the Playwright suite):**
   - Chunky outlined scale: sky-to-cream background, floor with soft shadows under the stand and each pan, a thick wooden
@@ -54,6 +55,7 @@ holds); when one child takes a thing, the others keep holding theirs. Undo, Spli
 holds.
 
 ## History (audit)
+- Dec 28, 2026: every child got the same numbers; they now follow the staircase (above).
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Tapping an empty pan added a dead Undo step; Undo on the seesaw left the equation wrong; the seesaw block picker sat
   in a panel that was always hidden: all fixed.
@@ -85,7 +87,7 @@ What it teaches now:
 - Solving ax + b = cx + d by taking the same from both pans; torque on a seesaw. Ten fixed algebra levels.
 
 Upgrades, most learning first:
-1. **Generated levels** (`learn.level('math.algebra')`): new equations at the child's level after the ten fixed ones.
+1. ~~Generated levels~~ (done Dec 28: made-up levels and the size of x follow `learn.level('math.algebra')`).
 2. **Younger layer** (ages 4-6, `math.compare`): plain blocks, "which side is heavier?", make it level by adding.
 3. **Explain a step** (`talk.explain`): after each move, the equation and a sentence ("took 2 from both sides, still level").
 4. **Number line for x** (`math.numberline`): show x's value on a line when found.

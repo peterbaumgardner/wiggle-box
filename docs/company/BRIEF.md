@@ -16,6 +16,10 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
 - 2026-12-25 No new games (polish the 28).
 
 ## Decisions
+- 2026-12-28 Gate round 5 (adaptive levels in 6 games, per-child picks in 5; uncommitted) and fb63a71, ae9a838, cc253a8:
+  FAIL on 5 items in Open items. Passed: levels only go up, easier after misses, Forge skips silent to the child (gold
+  kept, no line), 1/2/3 children in Chance, Fireworks, Puzzles, sales, data, ads, voice (check 0 unrecorded), READMEs,
+  smoke 28/28, logic, extras. Round 4 FAILs (Robo, Graph faces, Forge medals, circuit-now regex) confirmed fixed.
 - 2026-12-28 Gate round 4 (7 games, uncommitted): FAIL on 4 items in Open items. Passed: paint pack hook (owned only, no
   price or lock), sales, data, ads, per-finger, cleanup, youngest(), READMEs, smoke 7/7, logic. Round 3 FAILs fixed in d06e098.
 - 2026-12-28 No sad or crying faces on a child's mistake (our no-guilt rule, framework rule 6): a miss shows a puzzled
@@ -33,25 +37,31 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
   No ads $0.99 (Peter's price; $2.99 modelled at about twice the revenue), Supporter $9.99.
 
 ## Open items
-- 2026-12-28 FAIL (gate, round 4) game-designer: games/robo/robo.js:125,198,203 sad face with a falling tear when the
-  program leaves gems. Fix: a puzzled "hmm" face (one brow up, small o mouth), no tear.
-- 2026-12-28 FAIL (gate, round 4) game-designer: games/graph/graph.js:107,117-118 rider frowns at the end of a missed ride.
-  Fix: same puzzled face as Robo.
-- 2026-12-28 FAIL (gate, round 4) game-designer: games/forge/forge.js:81,87,94 moves never go down, and with no Undo moves
-  always equals par, so silver/bronze happen only after Undo or Start over: the medal measures take-backs only. Fix: moves
-  = hist.length (Undo gives the hit back, Start over zeroes it); gold for every card or the shortcut; drop "wasted" and
-  "Next time, try fewer hits!".
-- 2026-12-28 FAIL (gate, round 4) platform: js/players.js:88 remove() regex lacks circuit-now, so wb-circuit-now-<id>
-  (games/circuit/circuit.js:187) stays after a child is removed. Fix: add circuit-now to the regex.
-- 2026-12-28 voice-audio: record round 4 lines (107 unrecorded per npm run check: circuit "from last time", forge medals,
-  paint dot lines, physics chick and slow motion, robo medals, graph "Here we go!").
+- 2026-12-28 FAIL (gate, round 5) game-designer: games/bridge/bridge.js:325 rebuild() of a bridge saved without `c`
+  (every save before round 5, makes library) uses the adapted gap, so anchors move and bank beams drop. Fix:
+  load(d.li|0,(d.c|0)||lvAt(d.li|0).cells).
+- 2026-12-28 FAIL (gate, round 5) game-designer: games/paint/paint.js:558 learn.tried('paint','create.design') has no ok,
+  so each idea card is a miss and now eases Bridge. Fix: learn.played('paint','create.design'); paint README History.
+- 2026-12-28 FAIL (gate, round 5) platform: js/app.js:50 after 30 failing frames the loop is dropped silently: frozen
+  game, child sees nothing. Fix: on stop show a big "Play again" button (recorded line) that reopens the game.
+- 2026-12-28 FAIL (gate, round 5) game-designer: games/laser/laser.js:187 and games/circuit/circuit.js:7 split by half
+  even for one child: a second finger across the middle places a new mirror instead of twisting; a Circuit tap-tap on
+  neighbour dots either side of the middle no longer places the part. Fix: sideOf returns 0 when players.active.length<2.
+- 2026-12-28 FAIL (gate, round 5) qa: tests/13-math-lab.spec.mjs:54 Forge powers test expects xʸ after 12 guest solves;
+  guests now reach tier 4 (no ^). Fix: pick an age-8 player or add a _debug tier setter and use it.
+- 2026-12-28 note: Cannon README says only Puzzle Box shares think.plan; Robo, Laser, Circuit, Physics, Forge 24 do too.
+  js/grownups.js:24 a clock set back keeps the lock past a minute: cap lockUntil at now+60 s on load.
 - 2026-12-28 voice-audio: record island goals, onboarding, game names, numbers 21-100 for Forge/Primes/Puzzles/Art.
 - 2026-12-28 product-lead: next gaps from the plan Doc: little-kid modes per game, emoji to SVG for old tablets,
-  Visual-5 games (Bridge, Puzzle Box, Balance, Primes, Cannon), adaptive levels in 15 games, replay for little-kid games.
+  Visual-5 games (Bridge, Puzzle Box, Balance, Primes, Cannon), adaptive levels (6 of 15 built in round 5), replay for
+  little-kid games.
 - 2026-12-28 Store assets: feature graphic 1024x500, phone and tablet screenshots, manifest screenshots.
 
 ## Pushed
-- 2026-12-28 Re-score fixes: Element Box ice freeze, Paint shape lines, gate new question per try + lock kept over reload, Potion age rule; feature graphic.
+- 2026-12-28 cc253a8 Extras test reads the new question after a wrong answer.
+- 2026-12-28 ae9a838 Platform: g.loop survives a bad frame (stops after 30 in a row); reading panels closed under 9;
+  guest shelf up to guest age + 1.
+- 2026-12-28 fb63a71 Re-score fixes: Element Box ice freeze, Paint shape lines, gate new question per try + lock kept over reload, Potion age rule; feature graphic.
 - 2026-12-28 b7c6125 Round 4: Robo, Graph, Forge, Geo, Physics, Paint, Circuit. Independent re-score at b7c6125: 6.6 (was 6.3).
 - 2026-12-28 d06e098 Round 3: 5 bug fixes, Bubble/Fireworks/Feed come-back reasons, Splash toy box, Space aim, 9 songs; 5,829 clips.
 - 2026-12-28 d880011 Round 1 and 2: eight games rebuilt, island goals, spoken onboarding, lines recorded.

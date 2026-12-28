@@ -4,7 +4,7 @@
 defineGame('balance',{
 init(stage,g){
   const LEVELS=[[1,2,0,5],[1,4,0,9],[2,0,0,8],[2,1,0,7],[3,2,0,14],[1,6,2,2],[2,5,3,1],[4,3,2,11],[3,1,1,9],[5,2,3,10]];
-  let tips=0,mode='alg',li=learn.spot('balance'),x=0,L,R,tilt=0,tiltV=0,steps=[],hist=[],solved=false,frame=0,fly=[];
+  let fixedLv=false,tips=0,mode='alg',li=learn.spot('balance'),x=0,L,R,tilt=0,tiltV=0,steps=[],hist=[],solved=false,frame=0,fly=[];
   /* look and feel state: when each thing on a pan dropped in (for the plop), fingers holding a thing, the glow after a
      good move, the = badge pop, which pan is being read out */
   let born={},bornQ=0,gen=0,readL=0,readR=0,glowT=-1e4,badgeT=-1e4,lastBal=true,speakT=-1e4,solvedT=0;const holds=new Map();
@@ -43,9 +43,15 @@ init(stage,g){
   function loadAlg(i){li=i;/* past the ten fixed levels the puzzles keep growing: bigger x, more boxes, boxes on both sides more often */
     /* capped so a pan never holds more than 20 coins: big piles made tiny coins too small to tap, and every number the
        scale reads out stays at 20 or under, so it is a recorded clip */
-    const lv=LEVELS[i]||(()=>{const k=i-LEVELS.length;for(let t=0;;t++){const xx=rint(2,Math.min(9,6+(k>>1))),a=rint(2,Math.min(6,4+(k>>1))),c=k>2&&Math.random()<.6?rint(1,a-1):rint(0,a-1),b=rint(0,Math.min(12,6+k)),d=(a-c)*xx+b;
+    /* just hard enough (learn.level('math.algebra'), a staircase: up after three levels solved with no tip, down after two
+       with tips). The level number only goes up; what changes is how many coins hide in a box. On the ten fixed levels
+       a child who is finding it hard gets the same puzzle with smaller boxes (x at most 2, then 3, then 4), and one who
+       solves cleanly gets one more coin per box. Made-up levels grow only as fast as the staircase lets them. */
+    const ez=fixedLv?3:learn.level('math.algebra',10);
+    const lv=LEVELS[i]||(()=>{const k=Math.min(i-LEVELS.length,2*ez);for(let t=0;;t++){const xx=rint(2,Math.min(9,6+(k>>1))),a=rint(2,Math.min(6,4+(k>>1))),c=k>2&&Math.random()<.6?rint(1,a-1):rint(0,a-1),b=rint(0,Math.min(12,6+k)),d=(a-c)*xx+b;
       if((d<=20&&a+b<=18&&c+d<=24)||t>400)return[a,b,c,d]}})();
     let [a,b,c,d]=lv;x=(d-b)/(a-c);if(!Number.isInteger(x)||x<=0){x=rint(2,8);d=(a-c)*x+b}
+    if(i<LEVELS.length){const nx=ez<3?Math.min(x,2+ez):ez>=4?x+1:x;if(nx!==x&&(a-c)*nx+b<=20&&(a-c)*nx+b>=0){x=nx;d=(a-c)*x+b}}
     L={b:a,u:b};R={b:c,u:d};hist=[];steps=[];solved=false;tilt=0;tiltV=0;tips=0;gen++;holds.clear();born={};lastBal=true;
     g.later(()=>{if(mode==='alg'&&!solved&&li===i)readScale(li===0?'Each purple box hides the same number of coins. Take the same thing from both sides, so it stays balanced!':'',
       'How many coins hide in each box?')},700);
@@ -234,5 +240,5 @@ init(stage,g){
     if(mode==='torque'&&/^[1-5]$/.test(k)){if(tq.solved)return true;hang(+k);return true}
     if(k==='1'||k==='2'){if(mode==='alg'&&/^[12]$/.test(k)){ui.top.querySelectorAll('[data-mode]')[+k-1].click();return true}}return false});
   g.loop(()=>{frame++;draw()});
-  GAMES.balance._debug={get L(){return L},get R(){return R},get x(){return x},take,split,get solved(){return solved},setMode,get tq(){return tq},get items(){return items},geomTq,get li(){return li},get holds(){return holds.size}};
+  GAMES.balance._debug={get L(){return L},get R(){return R},get x(){return x},take,split,get solved(){return solved},setMode,get tq(){return tq},get items(){return items},geomTq,get li(){return li},get holds(){return holds.size},set fixed(v){fixedLv=!!v}};
 }});

@@ -13,6 +13,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
   `css/app.css`. Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
 
 ## Done (covered by tests, `13-math-lab` › 15 Potion Lab)
+- **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** how hard a potion is follows `learn.level('math.fractions')` (up after three clean potions, no Undo and four pours or fewer; down after two messy ones). The level number still only goes up, but the potion is built at `e = min(level, 2 + 2 × staircase)`: a child who keeps overfilling stays on halves and quarters with two pours, one who pours cleanly climbs as fast as before. The hidden line and decimals/percents also follow `e`. Test hook `_debug.ease`.
 - **Dec 28 (checked in a jsdom run, not in the test suite):** the hidden line. From level 5 for a youngest player of 8+, and from level 9 for 6-7, the gold line and its ★ are hidden (a gold ? sits by the beaker instead) until the potion is made, so the child pours from the number in the panel, not by eye with Undo. The ticks and the number line stay. Under-6s and guests set to little kids always see the line. The first hidden level says "The line is hidden! Read the number, then pour." The helping hand now points at a bottle that still leads to the target (Undo when it is too full, Empty when no bottle fits), not just the first bottle.
 - A level done with an undo still finishes but pays no star, and the voice suggests working it out before pouring; a first-time potion says so, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** a number line beside the beaker: 0 at the bottom, each whole marked, the same fraction ticks labelled, and a pointer with the fraction riding up as you pour (yellow, green on target, red over) (`math.numberline`).
@@ -28,6 +29,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
 Tap-based: every tap pours one bottle into the shared beaker.
 
 ## History (audit)
+- Dec 28, 2026: bottle sets only ever grew with the level number; they now come back down after messy potions (above).
 - Dec 28, 2026: the hidden-line rule now uses players.youngest(), like every game (guests count as little kids).
 - Dec 28 2026: pour-and-undo could solve every level by watching the gold line; the line now hides at higher levels (above). The hint always pointed at the first bottle, often a wrong one.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
@@ -53,7 +55,7 @@ What it teaches now:
 Upgrades, most learning first:
 1. ~~Fraction number line~~ (done Dec 25: number line beside the beaker).
 2. **Younger layer** (`math.compare`, ages 4-6): halves and quarters only, "full", "half full" words.
-3. **Adaptive pools** (`learn.level('math.fractions')`): bottle sets move up and down with success instead of only up.
+3. ~~Adaptive pools~~ (done Dec 28: bottle sets, pours and the hidden line follow `learn.level('math.fractions')`).
 4. **Recipes** (`create.design`): make your own potion recipe card that adds to 1.
 
 "Talk about it" questions (`learn.talk`):

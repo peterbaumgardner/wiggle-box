@@ -555,7 +555,7 @@ init(stage,g){
   let ideaN=-1,ideaT=0;const ideaBtn=$s('.pp-idea'),ideaCard=$s('.pp-ideacard');
   ideaBtn.addEventListener('click',()=>{let i;do i=rint(0,IDEAS.length-1);while(i===ideaN&&IDEAS.length>1);ideaN=i;const[e,t]=IDEAS[i];
     ideaCard.innerHTML=`<span class="pp-ie">${e}</span><span>${t}</span>`;ideaCard.hidden=false;ideaCard.classList.remove('show');void ideaCard.offsetWidth;ideaCard.classList.add('show');
-    sparkle();learn.say(t);learn.tried('paint','create.design');clearTimeout(ideaT);ideaT=g.later(()=>{ideaCard.classList.remove('show');g.later(()=>{if(!ideaCard.classList.contains('show'))ideaCard.hidden=true},400)},9000)});
+    sparkle();learn.say(t);learn.played('paint','create.design');clearTimeout(ideaT);ideaT=g.later(()=>{ideaCard.classList.remove('show');g.later(()=>{if(!ideaCard.classList.contains('show'))ideaCard.hidden=true},400)},9000)});
   ideaCard.addEventListener('click',()=>{ideaCard.classList.remove('show');ideaCard.hidden=true});
   g.later(()=>{if(!sayEl.textContent)tell('🎨 Draw anything! Tap a colour, then paint — lots of fingers can paint at once.')},400);
 

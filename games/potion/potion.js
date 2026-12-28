@@ -16,15 +16,21 @@ init(stage,g){
       <div class="fx"><span class="tag">Same amount, other ways</span><div class="row" id="alt"></div></div>
       <div class="fx"><span class="tag">Twins (equivalent)</span><div class="row" id="eqv"></div></div>`});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv),hits=[];
-  function gen(){const pools=[[12,6],[12,6,3],[8,4,12],[6,4,3,12],[8,6,4,3,2],[12,8,6,4,3,2,16,18,9]],pool=pools[Math.min(lvl>>1,pools.length-1)];
-    const maxT=lvl>=12?3*U:lvl>=6?2*U:U;let need,tries=0;do{const k=lvl<2?2:lvl<6?pick([2,3]):lvl<12?pick([2,3,4]):pick([3,4,5]);need=[...Array(k)].map(()=>pick(pool));target=need.reduce((a,b)=>a+b,0)}while((target>maxT||target===0)&&++tries<200);
+  /* just hard enough: the level number only goes up, but how hard a potion is (e) follows learn.level('math.fractions'),
+     a staircase that goes up after three clean potions (no undo, four pours or fewer) and down after two messy ones.
+     e is never above the level number, and two staircase steps open two more levels of bottles, so a child who is
+     struggling keeps getting halves and quarters, and one who pours cleanly climbs at full speed. */
+  let e=0;
+  function gen(){e=Math.min(lvl,2+2*learn.level('math.fractions',20));
+    const pools=[[12,6],[12,6,3],[8,4,12],[6,4,3,12],[8,6,4,3,2],[12,8,6,4,3,2,16,18,9]],pool=pools[Math.min(e>>1,pools.length-1)];
+    const maxT=e>=12?3*U:e>=6?2*U:U;let need,tries=0;do{const k=e<2?2:e<6?pick([2,3]):e<12?pick([2,3,4]):pick([3,4,5]);need=[...Array(k)].map(()=>pick(pool));target=need.reduce((a,b)=>a+b,0)}while((target>maxT||target===0)&&++tries<200);
     if(target>maxT||target===0){need=[pool[0]];target=pool[0]}
     cap=Math.max(U,Math.ceil(target/U)*U);magic=0;bottles=shuffle([...new Set([...need,...shuffle(pool).slice(0,3)])]).slice(0,6);if(!need.every(n=>bottles.includes(n)))bottles=[...new Set([...need,...bottles])].slice(0,Math.max(6,new Set(need).size));   /* never more than 6 bottles on the shelf */
     /* decimals and percents only for players 8 and up (and guests past level 8); fractions for everyone else */
-    {const old=players.youngest()>=8;show=lvl<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;
+    {const old=players.youngest()>=8;show=e<4||!old?0:pick([0,0,1,2])}pours=[];undos=0;level=0;done=false;rid++;stage.querySelector('#lv').textContent=`Level ${lvl+1}`;
     /* the hidden line: with the gold line showing, pour-and-undo finds any target by eye. From a level that suits the age, the
        line hides and the child pours from the number alone (the ticks stay). Under-6s always see it. */
-    const was=hide,yg=players.youngest(),from=yg>=8?4:yg>=6?8:Infinity;hide=lvl>=from;
+    const was=hide,yg=players.youngest(),from=yg>=8?4:yg>=6?8:Infinity;hide=e>=from;
     panel.querySelector('#tn').textContent=hide?'The line is hidden! Read the number, then pour exactly that much.':'Tap a bottle to pour it in. Hit the line exactly!';
     if(hide&&!was)g.later(()=>say('The line is hidden! Read the number, then pour.'),900);sync()}
   function tgHTML(){const[a,b]=simp(target);if(show===1)return `<span class="num">${fmt(target/U,3)}</span>`;if(show===2)return `<span class="num">${fmt(target/U*100,1)}%</span>`;return mixed(target)}
@@ -87,5 +93,5 @@ init(stage,g){
   g.key(e=>{const k=e.key.toLowerCase();if(/^[1-9]$/.test(k)&&bottles[+k-1]!=null){pourB(bottles[+k-1],+k-1);return true}
     if(k==='z'||k==='backspace'){stage.querySelector('#undo').click();return true}if(k==='e'||k==='0'){stage.querySelector('#empty').click();return true}if(k==='n'){stage.querySelector('#next').click();return true}return false});
   g.loop(()=>{frame++;draw()});
-  GAMES.potion._debug={get hide(){return hide},get target(){return target},get bottles(){return bottles},pourB,get lvl(){return lvl},gen,setLvl(v){lvl=v;gen()},get hits(){return hits},get pours(){return pours},U,get cap(){return cap}};
+  GAMES.potion._debug={get hide(){return hide},get target(){return target},get bottles(){return bottles},pourB,get lvl(){return lvl},get ease(){return e},gen,setLvl(v){lvl=v;gen()},get hits(){return hits},get pours(){return pours},U,get cap(){return cap}};
 }});

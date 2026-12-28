@@ -15,6 +15,7 @@
   Test hook: `GAMES.forge._debug` (cards, target, par, fast, moves, medals, minSteps, solve, pick, opsFor).
 
 ## Done (covered by tests, `13-math-lab` › 14 Number Forge)
+- **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** Forge rounds follow `learn.level('math.add')` in six tiers: 2 cards + −, 3 cards + −, 3 cards + − ×, 4 cards + − ×, 4 cards with ÷ and numbers to 12, then powers (8 and up only). Up after three tidy forges (one Undo, Start over, Hint or refused move at most), down after two messy ones; pressing Next after trying a round counts as a miss, so the next one is gentler. A returning child starts at their own tier. The Level number is the round count. Make 24 is unchanged. Test hook `_debug.tier`.
 - **Dec 28 (not yet in the test suite; checked in jsdom):** a blacksmith's smithy: a brick wall, a flickering hearth glow
   and embers rising, the cards are hot metal (made cards glow and pulse) sitting on a drawn iron anvil, and a 🔨 swings
   down on each clang with a small shake (all motion off with reduced motion).
@@ -39,6 +40,7 @@
 Tap-based with one selection: it's a take-turns game.
 
 ## History (audit)
+- Dec 28, 2026: every solve counted as a success (the check `hist.length <= cards` was always true), so the record never saw a struggle; a round now counts as tidy only with at most one Undo, Start over, Hint or refused move.
 - 2026-12-28: medals counted Undo and Start over as wasted hits (silver or bronze, "Next time, try fewer hits!"),
   which punished trying things. Hits now follow the board (`moves = hist.length`), every solve is gold, and the
   "wasted" and "fewer hits" lines are gone.
@@ -50,10 +52,10 @@ Tap-based with one selection: it's a take-turns game.
 - Dec 26 2026 (re-score #2): One star per round at most: a star for using every number (or a 24 round), none for a partial make; the second star is gone.
 
 ## Not done / known gaps
+- The Playwright test "uneven division ... huge powers" expects the xʸ sign after 12 solves; with tiers that needs a child of 8+ at tier 5, so that test will need a player of 8 (it already needed one before, guests saw powers only from level 17).
 - Two children share one puzzle on purpose (one pick and one operation at a time, taking turns); a race mode with a puzzle per side is not built (Dec 28).
 - No fractions or decimals (by design: only whole-number results are allowed).
 - Medals are counted for this visit only (not kept between visits); no medal record per level.
-- No `learn.level` yet: the climb is linear (`lvl++`).
 
 ## Keep it this way
 - Every deal must be solvable (`solve()`); keep refusing non-whole and negative results.
@@ -69,7 +71,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. **Many ways** (`create.remix`, rule 3): showing another way after a win is done (Dec 25); still to do: a star for finding a second way yourself.
-2. **Adaptive targets** (`learn.level('math.add')`): sizes and operations follow the child.
+2. ~~Adaptive targets~~ (done Dec 28: card count, signs and number size follow `learn.level('math.add')`).
 3. **Younger layer** (ages 5-6): two cards, plus only (levels 1-3); dots on each card up to ten done Dec 28 (rule 6).
 4. **Say the sum** (`talk.explain`): the one-line formula read aloud with voice on.
 

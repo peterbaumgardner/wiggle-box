@@ -3,8 +3,8 @@
    ============================================================ */
 defineGame('circuit',{
 init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the screen, so two children tapping dots at the
-     same time each finish their own part (a tap next to either waiting dot finishes that one) */
-  const pends=new Map(),sideOf=f=>f.x<(cv.clientWidth||innerWidth)/2?0:1;
+     same time each finish their own part (a tap only finishes the waiting dot on its own half) */
+  const pends=new Map(),sideOf=f=>players.active.length<2?0:f.x<(cv.clientWidth||innerWidth)/2?0:1;   /* halves only when two or more children play */
   const KIND={wire:{n:'Wire',i:'〰️',R:.001},bat:{n:'Battery',i:'🔋'},bulb:{n:'Bulb',i:'💡',R:6},res:{n:'Resistor',i:'🟫',R:10},sw:{n:'Switch',i:'🔘',R:.001},motor:{n:'Fan',i:'🌀',R:4}};
   const TASKS=[['one','Light up one bulb!',s=>s.bulbs.some(b=>b.lit)],['series','Light two bulbs in one single loop!',s=>s.series],['par','Light two bulbs side by side, each in its own loop!',s=>s.par],
     ['fan','Make the fan spin!',s=>s.motors.some(m=>Math.abs(m.I)>.2)],['switch','Turn a bulb on and off with a switch!',s=>s.switchUsed],['three','Light three bulbs at once!',s=>s.bulbs.filter(b=>b.lit).length>=3],
@@ -115,8 +115,9 @@ init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the scr
     move(f){if(tool==='erase'){const e=edgeAt(f.x,f.y);if(e){edges.delete(e);if(sel===e)sel=null;solve()}return}if(!f.data.n)return;const n=nodeAt(f.x,f.y);if(n&&(n[0]!==f.data.n[0]||n[1]!==f.data.n[1])){place(f.data.n,n);f.data.moved=true;pends.delete(sideOf(f));f.data.n=tool==='wire'?n:null}},
     /* tap one dot, then a dot next to it: places the part without dragging */
     up(f){if(tool==='erase'||tool==='meter'||f.data.moved||!f.data.n)return;const n=f.data.n;
-      for(const[sd,p]of pends)if(Math.abs(p[0]-n[0])+Math.abs(p[1]-n[1])===1){place(p,n);pends.delete(sd);return}
-      const sd=sideOf(f),was=pends.get(sd);if(was&&was[0]===n[0]&&was[1]===n[1])pends.delete(sd);else{pends.set(sd,n);tone(880,.05,'sine',.08)}}});
+      /* only the waiting dot on this finger's own half: a tap never finishes the other child's part */
+      const sd=sideOf(f),was=pends.get(sd);if(was&&Math.abs(was[0]-n[0])+Math.abs(was[1]-n[1])===1){place(was,n);pends.delete(sd);return}
+      if(was&&was[0]===n[0]&&was[1]===n[1])pends.delete(sd);else{pends.set(sd,n);tone(880,.05,'sine',.08)}}});
   /* ---------- drawing ---------- */
   function drawPart(k,c){const[[ax,ay],[bx,by]]=ends(k),x1=ox+ax*sp,y1=oy+ay*sp,x2=ox+bx*sp,y2=oy+by*sp,mx=(x1+x2)/2,my=(y1+y2)/2,ang=Math.atan2(y2-y1,x2-x1),L=sp;
     ctx.save();ctx.translate(mx,my);ctx.rotate(ang);const hot=sel===k;ctx.lineCap='round';

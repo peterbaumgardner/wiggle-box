@@ -47,7 +47,10 @@ function session(){
         if(document.hidden)L.acc=0;else{L.acc+=dt;let n=0;while(L.acc>=STEP-1&&n<2){L.acc-=STEP;n++;
           /* one bad frame no longer kills the game: the error is logged once and play goes on; only a frame that keeps
              failing (half a second in a row) stops the loop */
-          try{fn(STEP,t);L.err=0}catch(e){if(!L.err)console.error(e);if(++L.err>30){loops.delete(L);return}}}if(L.acc>STEP)L.acc=0}
+          try{fn(STEP,t);L.err=0}catch(e){if(!L.err)console.error(e);if(++L.err>30){loops.delete(L);
+            /* say so instead of freezing: the child taps Back and the game starts fresh */
+            const st=$('#stage');if(st&&!st.querySelector('.loading'))st.insertAdjacentHTML('beforeend','<div class="loading">Oops! Tap ← and try again.</div>');
+            try{learn.say('Oops! Tap the back arrow and try again.')}catch(e){}return}}}if(L.acc>STEP)L.acc=0}
         if(this.alive)L.id=requestAnimationFrame(tick)};
       L.id=requestAnimationFrame(tick)},
     /* listen on something that outlives the game (window, document, the stage); removed automatically on exit */

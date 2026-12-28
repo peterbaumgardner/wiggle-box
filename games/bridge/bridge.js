@@ -19,14 +19,21 @@ init(stage,g){
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
   /* The gap is measured in grid squares when a level starts. Rotating the tablet or opening an info tab only rescales
      the picture: the bridge the child built keeps its shape (it used to be wiped). */
-  let cells=0;
-  function geo(keep){const W=dims.w,H=dims.h,lv=lvAt(li);const g0=Math.max(26,Math.round(Math.min(W,H)/13));
+  let cells=0,cur=null;
+  /* just hard enough (learn.level('create.design'), a staircase: up after three trucks across in a row, down after two
+     that fall): the level number only goes up, but a child the game has seen struggle gets a shorter gap and a lighter
+     truck (down to 0.7 of it), and one who keeps building bridges that hold gets one more square of gap and a heavier
+     truck on the five first levels. Worked out once when a level starts, so it never changes under a bridge. */
+  let fixedLv=false;  /* test hook: the levels as written, without adapting */
+  function adapt(i,c){const b=lvAt(i),ez=fixedLv?2:learn.level('create.design',6),up=ez>=4&&i<LEVELS.length?1:0;
+    return{cells:c>0?c:clamp(b.cells-(ez<2?2-ez:0)+up,4,11),load:+(b.load*[.7,.85,1,1,1.15,1.15,1.2][ez]).toFixed(2),budget:b.budget+150*up}}
+  function geo(keep){const W=dims.w,H=dims.h,lv=cur||lvAt(li);const g0=Math.max(26,Math.round(Math.min(W,H)/13));
     if(!keep||!cells)cells=lv.cells;
     grid=Math.max(12,Math.min(g0,Math.floor(W/(cells+4)),Math.floor(H*.62/7)));ground=Math.round(H*.62/grid)*grid;
     const gw=cells*grid;L={x0:Math.round((W/2-gw/2)/grid)*grid,x1:0,W,H,lv};L.x1=L.x0+gw}
   /* forces, speeds and limits are in grid squares, so the same bridge behaves the same on every screen size */
   const PS=()=>grid/40;
-  function load(i){li=i;pends.clear();cells=0;geo();running=false;truck=null;result=null;
+  function load(i,c){li=i;pends.clear();cells=0;cur=adapt(i,c);geo();running=false;truck=null;result=null;
     nodes=[{x:L.x0,y:ground,fixed:true},{x:L.x1,y:ground,fixed:true},{x:L.x0,y:ground+grid*2,fixed:true},{x:L.x1,y:ground+grid*2,fixed:true}];beams=[];reset();
     stage.querySelector('#lv').textContent=`Level ${li+1}`;info()}
   function reset(){for(const n of nodes){n.ox??=n.x;n.oy??=n.y;n.x=n.ox;n.y=n.oy;n.px=n.x;n.py=n.y;n.ux=n.uy=n.vx=n.vy=0}for(const b of beams){b.broken=false;b.s=0}truck=null;running=false;result=null;maxStress=0;falling=false}
@@ -314,13 +321,13 @@ init(stage,g){
     if(result==='fail')dropTruck();stepFx();draw()});
   /* Keep and bring back bridges (js/makes.js): nodes in grid squares from the left bank, beams by node index. */
   function snapshot(){if(!beams.length)return null;const gx=n=>+((n.ox-L.x0)/grid).toFixed(2),gy=n=>+((n.oy-ground)/grid).toFixed(2);
-    return{li,n:nodes.map(n=>[gx(n),gy(n),n.fixed?1:0]),b:beams.map(b=>[nodes.indexOf(b.a),nodes.indexOf(b.b),b.m])}}
-  function rebuild(d){load(d.li|0);const map=d.n.map(([x,y,f])=>{const X=L.x0+x*grid,Y=ground+y*grid;return nodeAt(X,Y)||(f?null:mk(X,Y))});
+    return{li,c:cells,n:nodes.map(n=>[gx(n),gy(n),n.fixed?1:0]),b:beams.map(b=>[nodes.indexOf(b.a),nodes.indexOf(b.b),b.m])}}
+  function rebuild(d){load(d.li|0,(d.c|0)||lvAt(d.li|0).cells);const map=d.n.map(([x,y,f])=>{const X=L.x0+x*grid,Y=ground+y*grid;return nodeAt(X,Y)||(f?null:mk(X,Y))});
     for(const [a,b,m] of d.b){const A=map[a],B=map[b];if(A&&B&&MATS[m])beams.push({a:A,b:B,m,rest:Math.hypot(B.ox-A.ox,B.oy-A.oy),s:0})}info()}
   makesBar(ui.top,{game:'bridge',canvas:ui.cv,get:snapshot,put(d){rebuild(d);saveNow()}});
   /* The bridge on screen is kept for each child, so leaving and coming back finds it again (on the same level). */
   function saveNow(){try{const d=snapshot();if(d)localStorage.setItem(nowKey(),JSON.stringify(d));else localStorage.removeItem(nowKey())}catch(e){}}
   g.onEnd(saveNow);g.listen(document,'visibilitychange',()=>{if(document.hidden)saveNow()});
   try{const d=JSON.parse(localStorage.getItem(nowKey())||'null');if(d&&d.li===li&&Array.isArray(d.n)&&Array.isArray(d.b)&&d.b.length){rebuild(d);g.later(()=>{const t='Here is your bridge from last time!';ui.hint(t,4000);if(!(typeof voice==='object'&&voice.has(t)))learn.say(t)},300)}}catch(e){}
-  GAMES.bridge._debug={peak:()=>peak,get nodes(){return nodes},get beams(){return beams},L:()=>L,grid:()=>grid,addBeam(ax,ay,bx,by,m){const a=nodeAt(ax,ay)||mk(ax,ay),b=nodeAt(bx,by)||mk(bx,by);beams.push({a,b,m,rest:Math.hypot(bx-ax,by-ay),s:0});info()},go(){stage.querySelector('#go').click()},get result(){return result},load};
+  GAMES.bridge._debug={peak:()=>peak,get nodes(){return nodes},get beams(){return beams},L:()=>L,grid:()=>grid,addBeam(ax,ay,bx,by,m){const a=nodeAt(ax,ay)||mk(ax,ay),b=nodeAt(bx,by)||mk(bx,by);beams.push({a,b,m,rest:Math.hypot(bx-ax,by-ay),s:0});info()},go(){stage.querySelector('#go').click()},get result(){return result},load,set fixed(v){fixedLv=!!v}};
 }});

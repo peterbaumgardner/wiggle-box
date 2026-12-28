@@ -18,6 +18,7 @@ height and flight time.
   `css/app.css`. Test hook: `GAMES.cannon._debug` (target, wall, set, fire, range, hmax, tof).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 04 Cannon Launch)
+- **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** the target's size follows `learn.level('think.plan')` (up after three hits in three shots or fewer, down after two slow ones): 1.6× bigger at level 0, 1.35× at 1, 1.15× at 2, as written at 3, then a little smaller (0.92, 0.85, 0.8). Cliff castles keep their size. A child at level 0 or 1 gets the closer target after four misses instead of six. The kind of target (castle, balloon, wall, cliff, drifting) still follows the level number, so nothing is lost. Test hook `_debug.ease`.
 - **Dec 28 2026 look and feel (jsdom-played and rendered to PNG with a real 2D canvas; not seen on a device):** each planet has its own backdrop: Earth blue sky, sun, drifting clouds, two rows of green hills with trees; Moon starry sky with Earth hanging in it, twinkling stars, grey hills with craters; Mars dusty sky, pale sun, two little moons, flat-topped mesas, blowing dust; Jupiter banded sky with the red storm and puffy cloud-top hills. The hills slide a little as the ball flies (far row less), so the world has depth. A chunky outlined cannon (gold bands, wooden carriage, spoked wheel) kicks back when it fires, with a star-shaped flash and a puff of smoke. The ball has a shadow on the ground and stretches a little with speed. A landing throws dust and chips, leaves a dent, and the ball hops once or twice (with the planet's own gravity: floaty on the Moon) and rolls to a stop; the shot, its numbers and the dent stay where the formula says. A hit castle comes apart into bricks, towers and flag that tumble and bounce (on the cliff top if they land there); a balloon bursts into scraps and its string falls. Gentle screen shake (off with the device's reduce-motion setting). Labels on the canvas have a white edge so they read on every sky.
 - **Dec 28 2026 the cliff is solid:** a ball that hits the rock under a raised castle stops, bounces back and says "Bonk! The cliff is in the way. Aim higher." The cliff is drawn castle-wide at the top so a shot aimed at the castle never clips its corner (checked against the level test's own aiming on 20,000 made-up cliff levels on all four planets).
 - **Dec 28 2026 three stars a level:** three stars in the top corner show what a hit is worth now: first shot 3, within three shots 2, after that 1 (a closer target after six misses doesn't refill them). A hit pops the stars up big with a rising chime. A hit within 1.1 m of the middle is a Bullseye (🎯); three bullseyes earn a sticker. The win line says "Bullseye!", "First shot!" or "You hit it!" (with "No path!" when the path was hidden). These stars are a score for the eyes, not extra ⭐ (the ⭐ rules are unchanged).
@@ -37,6 +38,7 @@ height and flight time.
 One cannon: any finger aims it, the last one to let go fires. It's a take-turns game by nature.
 
 ## History
+- Dec 28, 2026: targets were the same size for everyone; they now grow after misses and shrink after a run of quick hits (above).
 - A fast ball could pass through the wall on a slow frame: fixed (4 ms collision checks).
 - Dec 26 2026 (critic panel fixes): Every target can be reached with the strongest shot on any planet (walls lowered to match). Distance labels rounded.
 - Dec 26 2026 (found by the jsdom smoke test): Dragging before the first frame drew crashed (no view yet). Fixed.
@@ -45,6 +47,7 @@ One cannon: any finger aims it, the last one to let go fires. It's a take-turns 
 - Dec 26 2026 (Node logic test): switching planet kept the old planet's target, so Mars's far balloon couldn't be reached on Jupiter; a new planet now re-makes the level's target.
 
 ## Not done / known gaps
+- The size staircase uses `think.plan`, which Puzzle Box also moves, so play there shifts Cannon's target size too.
 - No air resistance (by design: the formulas shown are the no-drag ones).
 - The new look, the cliff stop and the three stars have no Playwright test yet (the jsdom smoke and logic tests pass).
 - Castles and balloons are drawn at their true size in metres, so on long-range views (Moon) they are small.
@@ -64,7 +67,7 @@ What it teaches now:
 
 Upgrades, most learning first:
 1. ~~Estimate first~~ (done Dec 25: 🚩 Guess flag).
-2. **Adaptive levels** (`learn.level`): wall height and target distance grow with success instead of the fixed three kinds.
+2. **Adaptive levels** (`learn.level`): target size adapts (done Dec 28); still to do: wall height and target distance from the staircase too.
 3. **Angle words and a protractor** (`math.geometry`): the angle shown on a protractor arc while aiming.
 4. **Younger layer** (ages 5-6): no formulas, just "more power" / "higher" words and a picture target.
 5. **Compare planets** (`think.evidence`): same angle and power on two planets, side by side.

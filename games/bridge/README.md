@@ -16,6 +16,7 @@ working hardest, and the lesson is real: triangles win.
   river, `cliff()`), `beam()`, `drawTruck()`, `buddies()`; effects in `stepFx()` (rings, splash drops, falling halves, puffs). Test hook: `GAMES.bridge._debug` (nodes, beams, addBeam, go, result, peak).
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 03 Bridge Builder)
+- **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** `learn.level('create.design')` (up after three trucks across in a row, down after two that fall) shapes each level when it starts: at level 0 the gap is two squares shorter (never under 4) and the truck 0.7 as heavy, at 1 one square shorter and 0.85, from 4 the first five levels get one more square of gap, more budget and a heavier truck (1.15 to 1.2). Worked out once per level, so it never changes under a bridge being built; a kept bridge remembers its gap (`c` in the snapshot). Test hook `_debug.fixed = true` keeps the levels as written (the Playwright bridge tests use it).
 - **Dec 28 2026 (not yet in the test suite), new look and feel:** a valley scene (sky, sun, drifting clouds, two layers of
   hills, a river with a moving wave line and foam) between layered rock cliffs with pebbles, a scalloped grass lip, tufts
   and flowers. Beams are chunky with a dark outline and a shine line: wood shows grain, steel shows rivets, road shows a
@@ -50,6 +51,8 @@ Each finger keeps its own beam-in-progress (a set of drags), so two children can
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- Dec 28, 2026: bridges saved before the gap could change load at their own gap again, so no beams are lost.
+- Dec 28, 2026: the gap and truck were the same for every child; they now follow the staircase (above).
 - Dec 28, 2026: Visual scored 5 (flat rectangles for cliffs and river, thin beams, a box truck); redrawn as above.
 - Dec 28, 2026: one shared "waiting dot" for tap-to-place let a second child finish the first child\'s part; now each half of the screen has its own.
 - **The physics used to be backwards** (a bare road held and adding triangles made bridges fail); results changed with
@@ -80,7 +83,7 @@ Upgrades, most learning first:
 1. **Predict then test** (`think.predict`): before Go, children tap the beam they think will break first.
 2. ~~Budget maths made visible~~ (done Dec 25: 💰 money bar).
 3. ~~Shape detective~~ (done Dec 25: triangles glow and are counted as they form).
-4. ~~Generated levels~~ (done Dec 2026: after level 5 the gap grows to 11 squares and the truck to 4 tonnes).
+4. ~~Generated levels~~ (done Dec 2026: after level 5 the gap grows to 11 squares and the truck to 4 tonnes; Dec 28: gap and truck follow `learn.level('create.design')`).
 5. **Real bridges** (`talk.explain`): after a win, a picture of a real bridge with the same idea.
 
 "Talk about it" questions (`learn.talk`):
