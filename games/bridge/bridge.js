@@ -10,7 +10,9 @@ init(stage,g){
   /* EA: how hard a beam resists stretching or squashing (in truck-tonnes per unit of strain); lim: the strain where it
      snaps; rho: its own weight per grid square. Steel is twice as stiff and much stronger than wood, and costs more. */
   const MATS={wood:{n:'Wood',c:'#C98B4F',cost:1,EA:500,lim:.0042,rho:.004},steel:{n:'Steel',c:'#8A9BC2',cost:2.2,EA:1000,lim:.01,rho:.01},road:{n:'Road',c:'#3B3770',cost:1.5,EA:500,lim:.0055,rho:.008}};
-  let peak=0,li=0,mat='road',nodes=[],beams=[],running=false,truck=null,frame=0,result=null,maxStress=0,spent=0,grid=40,ground=0,L;const drags=new Set();let pend=null;
+  let peak=0,li=0,mat='road',nodes=[],beams=[],running=false,truck=null,frame=0,result=null,maxStress=0,spent=0,grid=40,ground=0,L;const drags=new Set();
+  /* a tapped dot waiting for the beam's other end: one per half of the screen, so two children tapping at once each build their own beam */
+  const pends=new Map(),sideOf=f=>f.x<(cv.clientWidth||innerWidth)/2?0:1;
   const ui=labShell(stage,{label:'Bridge site',top:`${chips('bm',Object.entries(MATS).map(([k,m])=>[k,`${k==='road'?'🛣️':k==='wood'?'🪵':'🔩'} ${m.n}`]),'road')}<button class="opt" data-bm="erase">🧽 Erase</button><span class="sep"></span><span class="lvl" id="lv"></span>
     <button class="pbtn go small" id="go">🚚 Test it!</button><button class="pbtn small" id="stop">✋ Stop</button><button class="pbtn small" id="undo">↩ Undo</button><button class="pbtn small" id="clr">🧹 Clear</button><button class="pbtn small" id="nx">➜ Next</button>`,panel:'<div id="pn"></div>'});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
@@ -23,7 +25,7 @@ init(stage,g){
     const gw=cells*grid;L={x0:Math.round((W/2-gw/2)/grid)*grid,x1:0,W,H,lv};L.x1=L.x0+gw}
   /* forces, speeds and limits are in grid squares, so the same bridge behaves the same on every screen size */
   const PS=()=>grid/40;
-  function load(i){li=i;pend=null;cells=0;geo();running=false;truck=null;result=null;
+  function load(i){li=i;pends.clear();cells=0;geo();running=false;truck=null;result=null;
     nodes=[{x:L.x0,y:ground,fixed:true},{x:L.x1,y:ground,fixed:true},{x:L.x0,y:ground+grid*2,fixed:true},{x:L.x1,y:ground+grid*2,fixed:true}];beams=[];reset();
     stage.querySelector('#lv').textContent=`Level ${li+1}`;info()}
   function reset(){for(const n of nodes){n.ox??=n.x;n.oy??=n.y;n.x=n.ox;n.y=n.oy;n.px=n.x;n.py=n.y;n.ux=n.uy=n.vx=n.vy=0}for(const b of beams){b.broken=false;b.s=0}truck=null;running=false;result=null;maxStress=0;falling=false}
@@ -62,12 +64,12 @@ init(stage,g){
   fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
     keep:{get:()=>mat,set:v=>{mat=v}},down(f){if(running){reset();info()}if(mat==='erase'){erase(f.x,f.y);return}/* a dot catches any finger within 24 px (a 48 px target), whatever the grid size on a small phone */
     let n0=null,bd=Math.max(24,grid*.55);for(const q of nodes){const d=Math.hypot(q.ox-f.x,q.oy-f.y);if(d<bd){bd=d;n0=q}}
-    const[x,y]=n0?[n0.ox,n0.oy]:snap(f.x,f.y);let n=n0||nodeAt(x,y);if(!n&&!nearBuilt(x,y)&&!pend){ui.hint('Start from a dot on the cliff or on your bridge.');return}f.data.d={from:n||null,x:f.x,y:f.y,sx:x,sy:y};drags.add(f.data.d)},
+    const[x,y]=n0?[n0.ox,n0.oy]:snap(f.x,f.y);let n=n0||nodeAt(x,y);if(!n&&!nearBuilt(x,y)&&!pends.has(sideOf(f))){ui.hint('Start from a dot on the cliff or on your bridge.');return}f.data.d={from:n||null,x:f.x,y:f.y,sx:x,sy:y};drags.add(f.data.d)},
     move(f){if(mat==='erase'){erase(f.x,f.y);return}const d=f.data.d;if(d){d.x=f.x;d.y=f.y}},
     up(f){const dragN=f.data.d;if(!dragN)return;drags.delete(dragN);const[x,y]=snap(f.x,f.y);
       /* tap a dot, then tap where the beam should end: builds it without dragging */
-      if(x===dragN.sx&&y===dragN.sy){if(pend&&!(pend.ox===x&&pend.oy===y)){const a=pend;pend=null;addBeam(a,x,y)}else{pend=dragN.from&&pend!==dragN.from?dragN.from:null;if(pend)tone(880,.05,'sine',.08)}return}
-      pend=null;if(!dragN.from)return;addBeam(dragN.from,x,y)}});
+      if(x===dragN.sx&&y===dragN.sy){const sd=sideOf(f),p=pends.get(sd);if(p&&!(p.ox===x&&p.oy===y)){pends.delete(sd);addBeam(p,x,y)}else{const np=dragN.from&&p!==dragN.from?dragN.from:null;if(np){pends.set(sd,np);tone(880,.05,'sine',.08)}else pends.delete(sd)}return}
+      pends.delete(sideOf(f));if(!dragN.from)return;addBeam(dragN.from,x,y)}});
   function addBeam(a,x,y){learn.played('bridge','create.design');if(x===a.ox&&y===a.oy)return;const len=Math.hypot(x-a.ox,y-a.oy)/grid;
       if(len>4.3){buzz();ui.hint('That beam is too long. Beams can be at most 4 squares.');return}if(y>ground+grid*2.1&&!(nodeAt(x,y)?.fixed)){ui.hint('That is underground!');return}
       const b2=nodeAt(x,y)||mk(x,y);if(beams.some(b=>(b.a===a&&b.b===b2)||(b.a===b2&&b.b===a)))return;const t0=countTris();beams.push({a,b:b2,m:mat,rest:Math.hypot(b2.ox-a.ox,b2.oy-a.oy),s:0});
@@ -161,7 +163,7 @@ init(stage,g){
       ctx.strokeStyle='#1D1842';ctx.lineCap='round';ctx.lineWidth=w+4;ctx.beginPath();ctx.moveTo(b.a.x,b.a.y);ctx.lineTo(b.b.x,b.b.y);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();
       if(b.m==='road'&&!running){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.stroke();ctx.setLineDash([])}}
     for(const n of nodes){ctx.fillStyle=n.fixed?'#E8384F':'#fff';ctx.strokeStyle='#1D1842';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(n.x,n.y,n.fixed?8:6,0,7);ctx.fill();ctx.stroke()}
-    if(pend&&!running){const r=10+Math.sin(performance.now()/160)*3;ctx.strokeStyle='#FFB020';ctx.lineWidth=4;ctx.beginPath();ctx.arc(pend.ox,pend.oy,r,0,7);ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,176,32,.6)';ctx.beginPath();ctx.arc(pend.ox,pend.oy,grid*4.3,0,7);ctx.stroke();ctx.setLineDash([])}
+    if(!running)for(const pend of pends.values()){const r=10+Math.sin(performance.now()/160)*3;ctx.strokeStyle='#FFB020';ctx.lineWidth=4;ctx.beginPath();ctx.arc(pend.ox,pend.oy,r,0,7);ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,176,32,.6)';ctx.beginPath();ctx.arc(pend.ox,pend.oy,grid*4.3,0,7);ctx.stroke();ctx.setLineDash([])}
     for(const dragN of drags){const a=dragN.from||{x:dragN.sx,y:dragN.sy},[x,y]=snap(dragN.x,dragN.y),ok=Math.hypot(x-a.x,y-a.y)/grid<=4.3;ctx.strokeStyle=ok?MATS[mat==='erase'?'wood':mat].c:'#E8384F';ctx.lineWidth=grid*.2;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(x,y);ctx.stroke();ctx.globalAlpha=1;
       ctx.fillStyle='#1D1842';ctx.font='900 13px Nunito';ctx.fillText(`${fmt(Math.hypot(x-a.x,y-a.y)/grid,1)} m · $${Math.round(Math.hypot(x-a.x,y-a.y)/grid*10*(MATS[mat]?.cost||1))}`,x+12,y-12)}
     if(truck){const s=grid/40;ctx.save();ctx.translate(truck.x,(truck.y??ground)-grid*.55);ctx.rotate(truck.a||0);ctx.fillStyle='#FF8A2B';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-grid*1.3,-grid*.9,grid*1.8,grid*.95,6*s);ctx.fill();ctx.stroke();
@@ -182,7 +184,7 @@ init(stage,g){
     /* remember every dot in grid squares, rescale, put them back */
     const ox0=L.x0,og=ground,ogr=grid;const cellsOf=n=>[Math.round((n.ox-ox0)/ogr),Math.round((n.oy-og)/ogr)];const keep=nodes.map(cellsOf);
     geo(true);nodes.forEach((n,i)=>{const[cx,cy]=keep[i];n.ox=L.x0+cx*grid;n.oy=ground+cy*grid});
-    for(const b of beams)b.rest=Math.hypot(b.b.ox-b.a.ox,b.b.oy-b.a.oy);if(pend&&!nodes.includes(pend))pend=null;reset();info()}
+    for(const b of beams)b.rest=Math.hypot(b.b.ox-b.a.ox,b.b.oy-b.a.oy);for(const[sd,p]of pends)if(!nodes.includes(p))pends.delete(sd);reset();info()}
   const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   kbPointer(g,cv);
   g.key(e=>{const k=e.key.toLowerCase();const m={1:'road',2:'wood',3:'steel',x:'erase'}[k];if(m){ui.top.querySelector(`[data-bm="${m}"]`).click();return true}

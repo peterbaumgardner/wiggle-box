@@ -32,10 +32,11 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 - A finger draws the wire that lights the bulb on touch screens.
 
 ## Several children at once
-Each finger is tracked and keeps its own wire-in-progress, so two children can wire different parts at once.
+Each finger is tracked and keeps its own wire-in-progress, so two children can wire different parts at once. Tap-to-place works for two at once too (Dec 28): a tapped dot waits for its other end separately on each half of the screen, so one child's tap no longer finishes the other child's part.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- Dec 28, 2026: one shared "waiting dot" for tap-to-place let a second child finish the first child\'s part; now each half of the screen has its own.
 - Parts at the edge broke when the screen narrowed: fixed (the board never shrinks under parts).
 - Two bulbs in series on two batteries counted as "parallel"; two separate loops counted as "series": fixed by reading
   the topology from the solver.
@@ -69,4 +70,4 @@ Upgrades, most learning first:
 - What things at home use circuits?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

@@ -2,7 +2,9 @@
    CIRCUIT LAB — real nodal-analysis circuits: V = I·R
    ============================================================ */
 defineGame('circuit',{
-init(stage,g){let pend=null;
+init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the screen, so two children tapping dots at the
+     same time each finish their own part (a tap next to either waiting dot finishes that one) */
+  const pends=new Map(),sideOf=f=>f.x<(cv.clientWidth||innerWidth)/2?0:1;
   const KIND={wire:{n:'Wire',i:'〰️',R:.001},bat:{n:'Battery',i:'🔋'},bulb:{n:'Bulb',i:'💡',R:6},res:{n:'Resistor',i:'🟫',R:10},sw:{n:'Switch',i:'🔘',R:.001},motor:{n:'Fan',i:'🌀',R:4}};
   const TASKS=[['one','Light up one bulb!',s=>s.bulbs.some(b=>b.lit)],['series','Light two bulbs in one single loop!',s=>s.series],['par','Light two bulbs side by side, each in its own loop!',s=>s.par],
     ['fan','Make the fan spin!',s=>s.motors.some(m=>Math.abs(m.I)>.2)],['switch','Turn a bulb on and off with a switch!',s=>s.switchUsed],['three','Light three bulbs at once!',s=>s.bulbs.filter(b=>b.lit).length>=3],
@@ -92,11 +94,11 @@ init(stage,g){let pend=null;
       if(tool==='erase'){if(e){edges.delete(e);if(sel===e)sel=null;noise(.15,1500,1,.1);solve()}return}
       if(tool==='meter'||(!n&&e)){if(e){const c=edges.get(e);if(e===sel&&(c.kind==='bat'||c.kind==='res')){bump(c);return}if(c.kind==='sw'&&tool!=='meter'){c.on=!c.on;tone(c.on?900:500,.06,'square',.06);const before=sol&&sol.bulbs.some(b=>b.lit);solve();const after=sol.bulbs.some(b=>b.lit);if(before!==after)switchUsed=true;solve()}
         sel=e;showSel();tone(700,.05,'sine')}return}},
-    move(f){if(tool==='erase'){const e=edgeAt(f.x,f.y);if(e){edges.delete(e);if(sel===e)sel=null;solve()}return}if(!f.data.n)return;const n=nodeAt(f.x,f.y);if(n&&(n[0]!==f.data.n[0]||n[1]!==f.data.n[1])){place(f.data.n,n);f.data.moved=true;pend=null;f.data.n=tool==='wire'?n:null}},
+    move(f){if(tool==='erase'){const e=edgeAt(f.x,f.y);if(e){edges.delete(e);if(sel===e)sel=null;solve()}return}if(!f.data.n)return;const n=nodeAt(f.x,f.y);if(n&&(n[0]!==f.data.n[0]||n[1]!==f.data.n[1])){place(f.data.n,n);f.data.moved=true;pends.delete(sideOf(f));f.data.n=tool==='wire'?n:null}},
     /* tap one dot, then a dot next to it: places the part without dragging */
     up(f){if(tool==='erase'||tool==='meter'||f.data.moved||!f.data.n)return;const n=f.data.n;
-      if(pend&&Math.abs(pend[0]-n[0])+Math.abs(pend[1]-n[1])===1){place(pend,n);pend=null;return}
-      pend=pend&&pend[0]===n[0]&&pend[1]===n[1]?null:n;if(pend)tone(880,.05,'sine',.08)}});
+      for(const[sd,p]of pends)if(Math.abs(p[0]-n[0])+Math.abs(p[1]-n[1])===1){place(p,n);pends.delete(sd);return}
+      const sd=sideOf(f),was=pends.get(sd);if(was&&was[0]===n[0]&&was[1]===n[1])pends.delete(sd);else{pends.set(sd,n);tone(880,.05,'sine',.08)}}});
   /* ---------- drawing ---------- */
   function drawPart(k,c){const[[ax,ay],[bx,by]]=ends(k),x1=ox+ax*sp,y1=oy+ay*sp,x2=ox+bx*sp,y2=oy+by*sp,mx=(x1+x2)/2,my=(y1+y2)/2,ang=Math.atan2(y2-y1,x2-x1),L=sp;
     ctx.save();ctx.translate(mx,my);ctx.rotate(ang);const hot=sel===k;ctx.lineCap='round';
@@ -121,7 +123,7 @@ init(stage,g){let pend=null;
     ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;for(let x=0;x<W;x+=12){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(ox+i*sp,oy+j*sp,8,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox+i*sp,oy+j*sp,13,0,7);ctx.stroke()}
     for(const [k,c] of edges)drawPart(k,c);
-    if(pend){const px=ox+pend[0]*sp,py=oy+pend[1]*sp,r=10+Math.sin(performance.now()/160)*3;ctx.strokeStyle='#FFE23D';ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.stroke();ctx.fillStyle='rgba(255,226,61,.35)';for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const qi=pend[0]+dx,qj=pend[1]+dy;if(qi>=0&&qj>=0&&qi<NX&&qj<NY){ctx.beginPath();ctx.arc(ox+qi*sp,oy+qj*sp,9,0,7);ctx.fill()}}}
+    for(const pend of pends.values()){const px=ox+pend[0]*sp,py=oy+pend[1]*sp,r=10+Math.sin(performance.now()/160)*3;ctx.strokeStyle='#FFE23D';ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.stroke();ctx.fillStyle='rgba(255,226,61,.35)';for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const qi=pend[0]+dx,qj=pend[1]+dy;if(qi>=0&&qj>=0&&qi<NX&&qj<NY){ctx.beginPath();ctx.arc(ox+qi*sp,oy+qj*sp,9,0,7);ctx.fill()}}}
     // moving charge: yellow dots along each part, speed ~ current
     for(const [k,c] of edges){if(!c.flowAB||Math.abs(c.flowAB)<.01)continue;const[[ax,ay],[bx,by]]=ends(k),x1=ox+ax*sp,y1=oy+ay*sp,x2=ox+bx*sp,y2=oy+by*sp;
       c.ph=((c.ph||0)+clamp(c.flowAB,-3,3)*.012)%1;for(let q=0;q<3;q++){let t=(c.ph+q/3+1)%1;ctx.fillStyle='#FFE36E';ctx.beginPath();ctx.arc(lerp(x1,x2,t),lerp(y1,y2,t),3.5,0,7);ctx.fill()}}

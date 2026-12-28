@@ -30,10 +30,11 @@ working hardest, and the lesson is real: triangles win.
 - Each child picks up at the next level they have not solved (learn.spot), so a returning player no longer starts at level 1. Children playing together start at the lowest of their levels. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
-Each finger keeps its own beam-in-progress (a set of drags), so two children can lay beams at the same time.
+Each finger keeps its own beam-in-progress (a set of drags), so two children can lay beams at the same time. Tap-to-place works for two at once too (Dec 28): a tapped dot waits for its other end separately on each half of the screen, so one child's tap no longer finishes the other child's part.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- Dec 28, 2026: one shared "waiting dot" for tap-to-place let a second child finish the first child\'s part; now each half of the screen has its own.
 - **The physics used to be backwards** (a bare road held and adding triangles made bridges fail); results changed with
   screen size; opening an info tab erased the bridge: all fixed with the new truss model.
 - The truck used to jump onto whichever road was highest: it now follows the surface it's on.
@@ -69,4 +70,4 @@ Upgrades, most learning first:
 - Which beam do you think works hardest? Why?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

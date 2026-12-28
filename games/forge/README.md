@@ -34,6 +34,7 @@ Tap-based with one selection: it's a take-turns game.
 - Dec 26 2026 (re-score #2): One star per round at most: a star for using every number (or a 24 round), none for a partial make; the second star is gone.
 
 ## Not done / known gaps
+- Two children share one puzzle on purpose (one pick and one operation at a time, taking turns); a race mode with a puzzle per side is not built (Dec 28).
 - No fractions or decimals (by design: only whole-number results are allowed).
 
 ## Keep it this way
