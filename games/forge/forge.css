@@ -1,11 +1,54 @@
-/* Number Forge: the anvil clang, the new card, the hot-and-cold meter */
-.forge{background:radial-gradient(circle at 50% 110%,#ffb36b 0,#ffe2bf 35%,transparent 70%)}
+/* Number Forge: a blacksmith's forge. Brick wall, a glowing hearth, embers, hot metal cards on an iron anvil */
+.forge{background:
+  radial-gradient(ellipse 75% 42% at 50% 104%,rgba(255,138,43,.75),rgba(255,79,94,.25) 55%,transparent 75%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M0 1.5H80M0 21.5H80M40 1.5V21.5M20 21.5V40M60 21.5V40' fill='none' stroke='%231D1842' stroke-opacity='.45' stroke-width='3'/%3E%3C/svg%3E"),
+  linear-gradient(#6B3530,#4A2633 55%,#311B33)}
+.forge::before{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;pointer-events:none;
+  background:radial-gradient(ellipse 60% 60% at 50% 100%,rgba(255,200,61,.45),transparent 70%);animation:fFlick 1.6s ease-in-out infinite alternate}
+@keyframes fFlick{0%{opacity:.6}40%{opacity:1}70%{opacity:.75}100%{opacity:.95}}
+.fembers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fembers i{position:absolute;bottom:-10px;width:7px;height:7px;border-radius:50%;background:#FFC83D;box-shadow:0 0 10px 3px rgba(255,138,43,.8);animation:fRise 5s linear infinite;opacity:0}
+.fembers i:nth-child(1){left:12%;animation-delay:0s}.fembers i:nth-child(2){left:24%;animation-delay:1.7s;animation-duration:6s}
+.fembers i:nth-child(3){left:37%;animation-delay:3.1s}.fembers i:nth-child(4){left:49%;animation-delay:.8s;animation-duration:4.4s}
+.fembers i:nth-child(5){left:58%;animation-delay:2.4s;animation-duration:5.6s}.fembers i:nth-child(6){left:69%;animation-delay:4s}
+.fembers i:nth-child(7){left:78%;animation-delay:1.2s;animation-duration:6.4s}.fembers i:nth-child(8){left:88%;animation-delay:3.6s}
+.fembers i:nth-child(9){left:31%;animation-delay:4.6s;animation-duration:4.8s}
+@keyframes fRise{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}100%{transform:translate(30px,-85vh) scale(.3);opacity:0}}
+.forge>*:not(.fembers){position:relative;z-index:1}
+.forge.fshake{animation:fShake .22s}
+@keyframes fShake{25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
+
+/* the hot-and-cold meter and the gold line */
 .fheat{display:flex;align-items:center;gap:8px;font-size:26px}
 .fheat i{display:block;width:min(46vw,260px);height:18px;border:3px solid var(--ink);border-radius:999px;background:#e8f4ff;overflow:hidden}
 .fheat b{display:block;height:100%;width:8%;background:linear-gradient(90deg,#7cc8ff,#ffc83d,#ff4f5e);transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
 .fheat.hot span:last-child{animation:pulse .6s infinite}
 .fheat.bump{animation:bump .4s}
+.fpar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;color:#FFF1D6;font-weight:900;font-size:clamp(15px,2.2vw,19px)}
+.fgold{background:rgba(29,24,66,.55);border:3px solid #FFC83D;border-radius:999px;padding:4px 12px}
+.fhits{display:flex;gap:2px;font-size:clamp(20px,3vw,26px)}
+.fhits i{font-style:normal;opacity:.35;filter:grayscale(1);transition:opacity .2s}
+.fhits i.on{opacity:1;filter:none;animation:bump .3s}
+.fhits i.over.on{filter:grayscale(.6) brightness(.8)}
+.fshelf{background:rgba(29,24,66,.45);border-radius:999px;padding:4px 12px}
+
+/* hot metal cards */
+.forge .fcard{background:linear-gradient(#FFF6DE,#FFD27A);box-shadow:0 7px 0 var(--ink),0 0 18px 2px rgba(255,170,60,.55);border-radius:22px}
+.forge .fcard.made{background:linear-gradient(#FFE6B8,#FF9F4A);animation:fGlow 1.4s ease-in-out infinite alternate}
+.forge .fcard.sel{background:linear-gradient(#FFFDF2,#FFC83D);box-shadow:0 12px 0 var(--ink),0 0 34px 10px rgba(255,214,90,.95);transform:translateY(-10px) rotate(-2deg)}
+.forge .fcard.goal{background:linear-gradient(#8DF5C2,#1FA463);color:#fff;text-shadow:0 3px 0 var(--ink);box-shadow:0 7px 0 var(--ink),0 0 0 5px var(--sun),0 0 36px 10px rgba(255,200,61,.85);animation:none}
+.forge .fcard small{opacity:.75}
+@keyframes fGlow{from{box-shadow:0 7px 0 var(--ink),0 0 16px 2px rgba(255,120,40,.55)}to{box-shadow:0 7px 0 var(--ink),0 0 32px 8px rgba(255,120,40,.9)}}
+.fpips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:76px}
+.fpips b{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.forge .fcard.goal .fpips b{background:#fff}
+.forge .fop{background:linear-gradient(#FFFFFF,#E3E6F3)}
+.forge .fop.sel{background:var(--berry);color:#fff;box-shadow:0 5px 0 var(--ink),0 0 22px 6px rgba(255,79,94,.6)}
+.fanvil{width:min(72vw,380px);height:auto;margin-top:calc(-1 * clamp(8px,2vh,22px));filter:drop-shadow(0 6px 0 rgba(29,24,66,.5))}
+
+/* the clang: flying cards, the hammer, the new card pops out */
 .ffly{position:fixed;z-index:60;margin:0;pointer-events:none}
+.fhammer{position:fixed;z-index:61;font-size:64px;line-height:1;pointer-events:none;transform-origin:85% 85%}
 .fcard.fnew{animation:fNew .45s cubic-bezier(.2,.9,.3,1.5)}
 @keyframes fNew{0%{transform:scale(.2) rotate(-20deg);filter:brightness(2)}60%{transform:scale(1.15)}}
-.fcard.goal{box-shadow:0 7px 0 var(--ink),0 0 0 5px var(--sun),0 0 30px 6px rgba(255,200,61,.7)}
+@media (prefers-reduced-motion:reduce){.forge::before,.fembers i,.forge .fcard.made,.forge.fshake{animation:none}.fembers{display:none}}

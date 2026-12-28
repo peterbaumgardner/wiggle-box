@@ -30,7 +30,10 @@ function physicsLab(stage,g){
     ['ball','⚽','Bouncy ball','Rubber is bouncy!'],['crate','📦','Crate','Wood!'],['brick','🧱','Brick','Stone is heavy!'],['ice','🧊','Ice block','Ice is slippery!'],
     ['tri','🔺','Triangle','A triangle!'],['plank','🪵','Plank','A long plank!'],['balloon','🎈','Balloon','Balloons float up!'],['buddy','🙂','Bloop','Hi, I am Bloop!'],
     ['car','🚗','Car','Vroom!'],['rocket','🚀','Rocket','Three, two, one, blast off!'],['bomb','💣','Bomb','Careful! It goes boom!'],['domino','🁢','Dominoes','Push the first one!'],
-    ['tower','🏰','Tower','A tall tower!'],['rope','🪢','Swing','Swing it!'],['seesaw','⚖️','Seesaw','Up and down!'],['fan','🌀','Fan','Fans push air!'],['tramp','🤸','Trampoline','Boing!']];
+    ['tower','🏰','Tower','A tall tower!'],['rope','🪢','Swing','Swing it!'],['seesaw','⚖️','Seesaw','Up and down!'],['fan','🌀','Fan','Fans push air!'],['tramp','🤸','Trampoline','Boing!'],
+    ['jelly','🍮','Jelly','Wibble wobble!'],['egg','🥚','Egg','Drop it and see what hatches!']];
+  /* little mode (a child under 5 playing): five big picture tools and a short toy box of things with faces */
+  const LITTLE=players.youngest()<5,LITTLE_ITEMS=['ball','balloon','buddy','jelly','egg','car','crate','rocket','tramp','tower'];
   const COLORS=['#FF4F7B','#FFC83D','#24C786','#2FE0E8','#B78CFF','#FF8A2B','#FF9AD5','#9BEA6E','#FFFFFF'];
   const MAT={
     wood:{density:.002,friction:.6,restitution:.12,snd:'wood'},rubber:{density:.0012,friction:.9,restitution:.82,snd:'boing'},
@@ -46,7 +49,7 @@ function physicsLab(stage,g){
   const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
   const puzEl=stage.querySelector('#puz');
   /* little mode: with a child under 5 playing, only the big simple tools show (grab, add, ramp, boom, erase, again, scenes) */
-  if(players.youngest()<5)stage.querySelectorAll('.tool[data-t="pin"],.tool[data-t="shape"],#grav,#slow,#see').forEach(b=>b.hidden=true);
+  if(LITTLE){stage.querySelectorAll('.tool[data-t="pin"],.tool[data-t="shape"],.tool[data-t="erase"],#grav,#slow,#see,#pause,#scenes,.dock .sep').forEach(b=>b.hidden=true);stage.querySelector('.dock').classList.add('phx-little')}
   /* Picture challenge cards: try a thing in a new world. Hits come from spawn() and boom(). */
   var chal=challengeCards(stage.querySelector('.simarea'),g,{game:'physics',cards:[
     {id:'moon',pic:'🌙 + 🎈 = ❓',say:'Go to the Moon and let go of a balloon. Does it float?'},{id:'space',pic:'🚀 + 🧱 = ❓',say:'Go to space and drop a brick. Where does it go?'},
@@ -94,9 +97,14 @@ function physicsLab(stage,g){
   const MK={
     ball(x,y){return roller(tag(Bodies.circle(x,y,u*.62,opts('rubber')),{kind:'ball',mat:'rubber',color:pick(COLORS),face:true}))},
     crate(x,y){return tag(Bodies.rectangle(x,y,u*1.3,u*1.3,opts('wood',{chamfer:{radius:4}})),{kind:'crate',mat:'wood',color:'#D9A066',face:Math.random()<.35})},
-    brick(x,y){return tag(Bodies.rectangle(x,y,u*1.8,u*.9,opts('stone',{chamfer:{radius:3}})),{kind:'brick',mat:'stone',color:'#E0664F'})},
-    ice(x,y){return tag(Bodies.rectangle(x,y,u*1.3,u*1.3,opts('ice',{chamfer:{radius:6}})),{kind:'ice',mat:'ice',color:'#BDEFFF'})},
-    tri(x,y){return tag(Bodies.polygon(x,y,3,u*.95,opts('wood')),{kind:'poly',mat:'wood',color:pick(COLORS)})},
+    brick(x,y){return tag(Bodies.rectangle(x,y,u*1.8,u*.9,opts('stone',{chamfer:{radius:3}})),{kind:'brick',mat:'stone',color:'#E0664F',face:true,fr:u*.4})},
+    ice(x,y){return tag(Bodies.rectangle(x,y,u*1.3,u*1.3,opts('ice',{chamfer:{radius:6}})),{kind:'ice',mat:'ice',color:'#BDEFFF',face:true,fr:u*.5})},
+    tri(x,y){return tag(Bodies.polygon(x,y,3,u*.95,opts('wood')),{kind:'poly',mat:'wood',color:pick(COLORS),face:Math.random()<.6})},
+    /* a wobbly jelly: soft and bouncy, it squashes twice as much as anything else */
+    jelly(x,y){return tag(Bodies.rectangle(x,y,u*1.4,u*1.15,opts('rubber',{chamfer:{radius:u*.42},restitution:.55,density:.0016})),{kind:'jelly',mat:'rubber',color:pick(['#FF7FC8','#9BEA6E','#FFC83D','#B78CFF','#2FE0E8']),face:true,fr:u*.5,squish:2})},
+    /* an egg: a hard bump hatches it into a chick */
+    egg(x,y){return roller(tag(Bodies.circle(x,y,u*.62,opts('soft',{restitution:.25})),{kind:'egg',mat:'soft',color:'#FFF6E0',face:true}))},
+    chick(x,y){return roller(tag(Bodies.circle(x,y,u*.55,opts('soft',{restitution:.45})),{kind:'chick',mat:'soft',color:'#FFD84D',face:true}))},
     plank(x,y){return tag(Bodies.rectangle(x,y,u*5,u*.38,opts('wood',{chamfer:{radius:4}})),{kind:'plank',mat:'wood',color:'#C98B4F'})},
     balloon(x,y){return tag(Bodies.circle(x,y,u*.7,opts('air')),{kind:'balloon',mat:'air',color:pick(COLORS),face:true})},
     bomb(x,y){return roller(tag(Bodies.circle(x,y,u*.55,opts('metal')),{kind:'bomb',mat:'metal',color:'#2A2550',fuse:200}))},
@@ -199,10 +207,16 @@ function physicsLab(stage,g){
       const n=pr.collision.normal,rv=(a.velocity.x-b.velocity.x)*n.x+(a.velocity.y-b.velocity.y)*n.y,sp=Math.abs(rv);
       if(sp<2.2)continue;const sup=pr.collision.supports[0]||a.position;
       if(sp>5)puff(sup.x,sup.y,Math.min(10,sp|0),'rgba(255,255,255,.7)',sp*.35,5);
-      for(const w of [wa,wb]){if(w.face&&sp>7)w.ouch=40}
+      for(const w of [wa,wb]){if(w.face&&sp>7)w.ouch=40;if(sp>3.2&&w.kind&&w.kind!=='bound'&&w.kind!=='ink'){w.sq=Math.min(.34,sp/38*(w.squish||1));w.sqa=Math.atan2(n.y,n.x)}}
+      if(wa.kind==='egg'&&sp>8.5)hatch(a);if(wb.kind==='egg'&&sp>8.5)hatch(b);
       if(wa.kind==='balloon'&&sp>14)popBalloon(a);if(wb.kind==='balloon'&&sp>14)popBalloon(b);
       if(sndBudget>0){sndBudget--;const v=Math.min(1,sp/18);const s=wa.mat==='tramp'||wb.mat==='tramp'?'tramp':(MAT[wa.mat]||{}).snd||(MAT[wb.mat]||{}).snd||'ink';(SND[s]||SND.ink)(v)}
     }});
+  /* 🥚 → 🐣: the shell breaks into bits and a chick with a face pops out */
+  function hatch(b){const w=b.plugin.wb;if(!w||w.hatched)return;w.hatched=true;const p={...b.position},v={...b.velocity};
+    puff(p.x,p.y,18,'#FFF6E0',5,6);puff(p.x,p.y,8,'#FFD84D',3,5);tone(1500,.05,'square',.05);[0,1].forEach(i=>tone(1700+i*300,.07,'sine',.14,.12+i*.12));
+    g.later(()=>{removeBody(b);if(!g.alive)return;const c=addOne('chick',p.x,p.y);Body.setVelocity(c,{x:v.x*.3,y:-6});wbOf(c).happy=90;
+      say('Peep peep! A chick hatched!');rewards.discover('physics.chick','🐣','Hatched a chick');learn.saw('physics','think.cause','hatch')},0)}
   function popBalloon(b){if(!b||b.plugin.wb.popped)return;b.plugin.wb.popped=true;const p=b.position;puff(p.x,p.y,24,b.plugin.wb.color,7,7);noise(.15,2500,.6,.35,0,600);tone(1400,.06,'square',.06);
     g.later(()=>removeBody(b),0)}
   function boom(x,y,power=1){learn.played('physics','think.cause');if(chal&&chalTower)chal.hit('towerboom');
@@ -261,6 +275,9 @@ function physicsLab(stage,g){
     if(w.buddy||w.group){const head=w.buddy?b:Composite.allBodies(world).find(o=>wbOf(o).group===w.group&&wbOf(o).buddy);if(head){Body.applyForce(head,head.position,{x:0,y:-.06*head.mass});wbOf(head).happy=60;
       [0,1,2].forEach(i=>tone(700+i*120,.08,'triangle',.12,i*.09))}return}
     if(w.kind==='ball'){Body.setVelocity(b,{x:b.velocity.x,y:-14});tone(300,.15,'sine',.2,0,700)}
+    if(w.kind==='chick'){Body.setVelocity(b,{x:(Math.random()-.5)*4,y:-10});w.happy=60;[0,1].forEach(i=>tone(1700+i*250,.06,'sine',.12,i*.1))}
+    if(w.kind==='jelly'){Body.setVelocity(b,{x:b.velocity.x,y:-9});w.sq=.3;w.sqa=Math.PI/2;w.happy=40;tone(180,.25,'sine',.25,0,90)}
+    if(w.kind==='egg'){Body.setVelocity(b,{x:b.velocity.x,y:-7});w.happy=30;tone(900,.05,'sine',.08)}
   }
   let eraseTick=0;
   function eraseAt(p){if(eraseTick>0)return;const hit=Query.point(Composite.allBodies(world).filter(b=>wbOf(b).kind!=='bound'&&!wbOf(b).fixed),p);
@@ -338,7 +355,7 @@ function physicsLab(stage,g){
   const TIP={grab:'Drag things around. Use two fingers to grab two things! Tap a balloon to pop it.',ramp:'Draw a ramp with your finger. Ramps stay put.',shape:'Draw any shape. It turns into a real thing that falls!',pin:'Tap a thing to pin it. It spins around the pin. Tap the pin to remove it.',boom:'Tap anywhere to make a BOOM!',erase:'Rub things to make them disappear.'};
   function syncTools(){stage.querySelectorAll('.tool[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===tool);b.classList.toggle('dim',!!puzzle&&b.dataset.t!=='ramp'&&b.dataset.t!=='erase')});
     const it=ITEMS.find(t=>t[0]===item),ab=stage.querySelector('.tool[data-t="add"] .ti');if(ab&&it)ab.textContent=it[1]}
-  function itemMenu(btn){popMenu(btn,`<div class="popgrid">${ITEMS.map(t=>`<button class="popitem ${t[0]===item?'on':''}" data-item="${t[0]}"><span class="pe">${t[1]}</span>${t[2]}</button>`).join('')}</div>`,b=>{
+  function itemMenu(btn){popMenu(btn,`<div class="popgrid${LITTLE?' phx-toys':''}">${ITEMS.filter(t=>!LITTLE||LITTLE_ITEMS.includes(t[0])).map(t=>`<button class="popitem ${t[0]===item?'on':''}" data-item="${t[0]}"><span class="pe">${t[1]}</span>${t[2]}</button>`).join('')}</div>`,b=>{
     item=b.dataset.item;tool='add';syncTools();const it=ITEMS.find(t=>t[0]===item);hint('Tap the lab to add a '+it[2].toLowerCase()+'.',2600,true)})}
   function sceneMenu(btn){popMenu(btn,`<div class="popgrid">${SCENES.map(t=>`<button class="popitem" data-s="${t[0]}"><span class="pe">${t[1]}</span>${t[2]}</button>`).join('')}</div>`,b=>{scene(b.dataset.s);tone(440,.1,'triangle');tone(660,.14,'triangle',.18,.08)})}
   stage.querySelector('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;
@@ -347,7 +364,7 @@ function physicsLab(stage,g){
     if(b.id==='again'){scene(mkLog&&mkLog[0]&&mkLog[0][1]||'play');tone(500,.1,'triangle');return}
     if(b.id==='grav'){wakeAll();gi=(gi+1)%GRAV.length;const G=GRAV[gi];b.innerHTML=`<span class="ti">${G[1]}</span>${G[2]}`;say(G[4]);hint(G[4]);tone(330+gi*110,.2,'triangle');
       if(G[0]==='space')for(const o of Composite.allBodies(world))if(!o.isStatic)Body.setVelocity(o,{x:o.velocity.x+(Math.random()-.5)*2,y:o.velocity.y-Math.random()*2});return}
-    if(b.id==='slow'){slow=!slow;b.classList.toggle('on',slow);say(slow?'Slow motion':'Normal speed');tone(slow?300:600,.25,'sine',.15,0,slow?150:900);return}
+    if(b.id==='slow'){slow=!slow;b.classList.toggle('on',slow);say(slow?'Slow motion!':'Normal speed!');tone(slow?300:600,.25,'sine',.15,0,slow?150:900);return}
     if(b.id==='pause'){paused=!paused;b.classList.toggle('on',paused);b.innerHTML=paused?'<span class="ti">▶️</span>Play':'<span class="ti">⏸️</span>Freeze';say(paused?'Frozen!':'Go!');return}
     if(puzzle&&b.dataset.t!=='ramp'&&b.dataset.t!=='erase'){hint('In puzzles you can only draw ramps and erase them. Pick a scene to play freely.',3500,true);buzz();return}
     if(b.dataset.t==='add'){if(tool!=='add'){tool='add';syncTools()}itemMenu(b);return}
@@ -405,7 +422,11 @@ function physicsLab(stage,g){
     else{ctx.arc(0,r*.18,r*(happy?.3:.22),.15*Math.PI,.85*Math.PI);ctx.stroke()}
     ctx.restore();
   }
-  function drawBody(b){
+  /* squash and stretch: a hard bump flattens a toy along the hit for a moment, then it springs back */
+  function drawBody(b){const w=wbOf(b);if(!(w.sq>.01)||b.isStatic)return drawBody0(b);
+    const x=b.position.x,y=b.position.y,a=w.sqa||0,s=w.sq,t=Math.sin(frame*.9)*s*.25;
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(1-s+t,1+s*.55-t);ctx.rotate(-a);ctx.translate(-x,-y);drawBody0(b);ctx.restore()}
+  function drawBody0(b){
     const w=wbOf(b),k=w.kind,col=w.color||'#ccc';if(!k||k==='bound')return;
     ctx.lineJoin='round';ctx.lineCap='round';
     if(k==='ink'||k==='drawn'){ctx.save();ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle-w.a0);ctx.beginPath();w.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
@@ -414,6 +435,12 @@ function physicsLab(stage,g){
       else{ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=w.th*.22;ctx.stroke()}ctx.restore();return}
     if(b.circleRadius&&b.parts.length===1){const r=b.circleRadius,x=b.position.x,y=b.position.y;
       if(k==='link'){ctx.fillStyle='#C98B4F';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();return}
+      if(k==='egg'){ctx.save();ctx.translate(x,y);ctx.rotate(b.angle);ctx.fillStyle=col;ctx.strokeStyle=INK;ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(0,-r*.06,r*.9,r*1.06,0,0,7);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#FFB3C7';for(const[dx,dy]of[[-.4,.35],[.35,.5],[.1,-.6]]){ctx.beginPath();ctx.arc(dx*r,dy*r,r*.11,0,7);ctx.fill()}ctx.restore();gloss(x,y,r);face(x,y+r*.08,r*.8,0,b,w);return}
+      if(k==='chick'){ctx.fillStyle=col;ctx.strokeStyle=INK;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#FFB020';ctx.beginPath();ctx.ellipse(x-r*.92,y+r*.05,r*.32,r*.18,-.4,0,7);ctx.ellipse(x+r*.92,y+r*.05,r*.32,r*.18,.4,0,7);ctx.fill();
+        ctx.fillStyle='#FF8A2B';ctx.beginPath();ctx.moveTo(x-r*.16,y+r*.12);ctx.lineTo(x+r*.16,y+r*.12);ctx.lineTo(x,y+r*.36);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x+r*.25,y-r*1.35,x+r*.05,y-r*1.4);ctx.stroke();gloss(x,y,r);face(x,y-r*.12,r*.85,0,b,w);return}
       if(k==='balloon'){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+r);for(let i=1;i<=6;i++)ctx.lineTo(x+Math.sin(frame*.1+i)*4,y+r+i*r*.22);ctx.stroke();
         ctx.fillStyle=col;ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,r,r*1.12,0,0,7);ctx.fill();ctx.stroke();
         ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(x-5,y+r*1.18);ctx.lineTo(x+5,y+r*1.18);ctx.lineTo(x,y+r*1.05);ctx.fill();
@@ -442,7 +469,9 @@ function physicsLab(stage,g){
       for(let i=0;i<3;i++){ctx.rotate(2.094);ctx.beginPath();ctx.ellipse(0,-u*.26,u*.12,u*.24,0,0,7);ctx.fill()}ctx.restore()}
     if(k==='tramp'){ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-u*1.3,u*.2);ctx.lineTo(-u*1.5,u*.75);ctx.moveTo(u*1.3,u*.2);ctx.lineTo(u*1.5,u*.75);ctx.stroke()}
     if(k==='poly'&&w.face)face(0,0,u*.5,0,b,w);
+    if(k==='jelly'){ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(-u*.38,-u*.28,u*.12,u*.2,.5,0,7);ctx.fill()}
     ctx.restore();
+    if((k==='jelly'||k==='brick'||k==='ice')&&w.face)face(b.position.x,b.position.y+(k==='brick'?u*.05:0),w.fr||u*.45,0,b,w);
     if(k==='crate'&&w.face)face(b.position.x,b.position.y,u*.55,b.angle,b,w);
     if(k==='head')face(b.position.x,b.position.y,b.circleRadius,b.angle,b,w);
   }
@@ -496,7 +525,7 @@ function physicsLab(stage,g){
   g.loop(dt=>{
     if(frame%6===0)ovUpdate();
     frame++;sndBudget=3;if(eraseTick>0)eraseTick--;
-    for(const b of Composite.allBodies(world)){const w=wbOf(b);if(w.ouch>0)w.ouch--;if(w.happy>0)w.happy--}
+    for(const b of Composite.allBodies(world)){const w=wbOf(b);if(w.ouch>0)w.ouch--;if(w.happy>0)w.happy--;if(w.sq>0)w.sq=w.sq<.01?0:w.sq*.84}
     if(!paused){engine.timing.timeScale=slow?.28:1;acc+=dt;let n=0;while(acc>=1000/60&&n<3){forces();Engine.update(engine,1000/60);spinRollers();acc-=1000/60;n++}if(n===3)acc=0;puzzleTick();expTick();if(frame%15===0)towerTick()}
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*(slow?.3:1);p.y+=p.vy*(slow?.3:1);p.vx*=.95;p.vy=p.vy*.95+(p.streak?0:.05);p.l-=p.d;if(p.l<=0)parts.splice(i,1)}
     if(parts.length>500)parts.splice(0,parts.length-500);
@@ -506,9 +535,10 @@ function physicsLab(stage,g){
   });
   /* Keep and bring back a world (js/makes.js): the scene, the world (gravity) and every ramp and thing the child added,
      as a list replayed in order. Puzzles are not kept. */
-  makesBar(stage.querySelector('#tools'),{game:'physics',canvas:cv,get(){return puzzle||!mkLog||mkLog.length<2?null:{gi,log:mkLog.slice()}},
+  const mk=makesBar(stage.querySelector('#tools'),{game:'physics',canvas:cv,get(){return puzzle||!mkLog||mkLog.length<2?null:{gi,log:mkLog.slice()}},
     put(d){const log=d.log||[];scene(log[0]&&log[0][0]==='c'?log[0][1]:'empty');const gb=stage.querySelector('#grav');for(let n=0;gb&&gi!==d.gi&&n<GRAV.length;n++)gb.click();
       for(const e of log.slice(1)){if(e[0]==='s')spawn(e[1],e[2]*W,e[3]*H);if(e[0]==='i'){makeInk(e[1].map(([x,y])=>({x:x*W,y:y*H})),e[2],e[3]);mkLog.push(e)}}}});
+  if(LITTLE&&mk){mk.keep.hidden=true;mk.open.hidden=true}
   /* ---------- a learning lab, not a chaos box ----------
      👁️ Forces: arrows for gravity (red, longer = heavier) and motion (blue, longer = faster), with each thing's mass.
      Motion trails show the path of anything thrown (a curve: gravity bends it). Shadows on the floor. ↺ Again rebuilds

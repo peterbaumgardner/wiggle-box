@@ -10,10 +10,21 @@
 - Refused moves (uneven division, negative answers, huge powers) give a hint and clear the selection.
 
 ## Code map
-- `forge.js`: `solve()` finds a solution (used to guarantee solvable deals and for Hint). Styles in the shared
-  `css/app.css`. Test hook: `GAMES.forge._debug` (cards, target, solve, pick, opsFor).
+- `forge.js`: `solve()` finds a solution (used to guarantee solvable deals and for Hint); `minSteps()` finds the
+  shortcut (fewest hits). Base card and sign styles in the shared `css/app.css`; the smithy look in `forge.css`.
+  Test hook: `GAMES.forge._debug` (cards, target, par, fast, moves, medals, minSteps, solve, pick, opsFor).
 
 ## Done (covered by tests, `13-math-lab` › 14 Number Forge)
+- **Dec 28 (not yet in the test suite; checked in jsdom):** a blacksmith's smithy: a brick wall, a flickering hearth glow
+  and embers rising, the cards are hot metal (made cards glow and pulse) sitting on a drawn iron anvil, and a 🔨 swings
+  down on each clang with a small shake (all motion off with reduced motion).
+- **Dec 28:** medals. A line shows one 🔨 per hit it takes to use every card and lights them as hits are used; Undo
+  gives a hit back and Start over clears them (`moves` is `hist.length`). Every solve earns gold, floated up and said
+  ("Gold medal!"); a ⚡ Shortcut! shows when the target was made in the fewest possible hits. This visit's 🥇 count sits
+  beside the line. Stars are unchanged.
+- **Dec 28:** Forge targets now stay at 100 or less, so every "Can you make …?" is a recorded line (forge numbers are
+  recorded to one hundred); "You made …!" is only said for numbers up to 100.
+- **Dec 28:** children under 7 (and guests) see dots on every card up to ten, so they can count instead of read.
 - Each round says its target ("Can you make twelve?" / "Use all four cards to make twenty four!") and each make says the number ("You made seven!"), numbers up to twenty recorded, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** many ways: after a win, the hint shows a different way to make the same number from the starting cards (`create.remix`).
 - **Dec 25 (not yet in the test suite):** the two cards fly together on the anvil with sparks and a clang, the new card pops
@@ -28,6 +39,11 @@
 Tap-based with one selection: it's a take-turns game.
 
 ## History (audit)
+- 2026-12-28: medals counted Undo and Start over as wasted hits (silver or bronze, "Next time, try fewer hits!"),
+  which punished trying things. Hits now follow the board (`moves = hist.length`), every solve is gold, and the
+  "wasted" and "fewer hits" lines are gone.
+- Dec 28, 2026: from level 4 some targets went past 100 and a big make ("You made 154!") went to the device voice: targets
+  are capped at 100 and only recorded numbers are said.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - After a refused move every tap repeated it, and the hint suggested something impossible: fixed.
 - Dec 26 2026: Guests have no age, so powers wait until level 16 for them.
@@ -36,6 +52,8 @@ Tap-based with one selection: it's a take-turns game.
 ## Not done / known gaps
 - Two children share one puzzle on purpose (one pick and one operation at a time, taking turns); a race mode with a puzzle per side is not built (Dec 28).
 - No fractions or decimals (by design: only whole-number results are allowed).
+- Medals are counted for this visit only (not kept between visits); no medal record per level.
+- No `learn.level` yet: the climb is linear (`lvl++`).
 
 ## Keep it this way
 - Every deal must be solvable (`solve()`); keep refusing non-whole and negative results.
@@ -52,7 +70,7 @@ What it teaches now:
 Upgrades, most learning first:
 1. **Many ways** (`create.remix`, rule 3): showing another way after a win is done (Dec 25); still to do: a star for finding a second way yourself.
 2. **Adaptive targets** (`learn.level('math.add')`): sizes and operations follow the child.
-3. **Younger layer** (ages 5-6): two cards, plus only, dots shown on each card (rule 6).
+3. **Younger layer** (ages 5-6): two cards, plus only (levels 1-3); dots on each card up to ten done Dec 28 (rule 6).
 4. **Say the sum** (`talk.explain`): the one-line formula read aloud with voice on.
 
 "Talk about it" questions (`learn.talk`):

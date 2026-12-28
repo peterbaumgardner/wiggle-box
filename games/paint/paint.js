@@ -26,7 +26,21 @@ init(stage,g){
   const MIX={'Red+Yellow':['#FF8A2B','Orange'],'Blue+Yellow':['#24C786','Green'],'Blue+Red':['#9A5BFF','Purple'],'Red+White':['#FF9EC4','Pink'],
     'Blue+White':['#8EC9FF','Light blue'],'White+Yellow':['#FFE98A','Light yellow'],'Black+White':['#9A9AA8','Gray'],'Black+Red':['#A3202C','Dark red'],
     'Black+Blue':['#1E3A8A','Dark blue'],'Black+Yellow':['#8F8A1E','Olive green']};
-  const BRUSHES=[['brush','🖌️','Paint brush'],['neon','💡','Glow pen'],['spray','💨','Spray paint'],['sparkle','✨','Sparkles'],['bubble','🔵','Bubbles'],['fill','🪣','Fill bucket']];
+  const BRUSHES=[['brush','🖌️','Paint brush'],['neon','💡','Glow pen'],['spray','💨','Spray paint'],['sparkle','✨','Sparkles'],['bubble','🔵','Bubbles'],['glitter','🌟','Glitter'],['fill','🪣','Fill bucket']];
+  /* Brush hook for paint packs later. A brush in BRUSH_FX paints one dab at a time: dab(ctx, x, y, colour, size) on the
+     paper, called along the stroke every `step` × size pixels (mirror copies are done for it). The free glitter brush
+     is the first one. A pack adds brushes through window.PAINT_PACKS = [{pack:'<shop pack id>', brushes:[[id, icon,
+     name, {dab, step}], ...]}]; they show in the 🖌️ menu only once shop.owns(pack) is true, and are simply not there
+     otherwise (no locks, no ads, free painting never changes). Nothing is sold through this yet. */
+  const BRUSH_FX={glitter:{step:.32,dab(k,x,y,c,sz){k.fillStyle=c;k.beginPath();k.arc(x,y,sz*.42,0,Math.PI*2);k.fill();
+    for(let i=0;i<3;i++){const a=Math.random()*Math.PI*2,r=Math.random()*sz*.55,rr=1+Math.random()*Math.max(1.5,sz*.09);k.fillStyle=Math.random()<.5?'rgba(255,255,255,.9)':'rgba(255,236,150,.95)';
+      k.beginPath();k.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,rr,0,Math.PI*2);k.fill()}}}};
+  try{for(const P of (Array.isArray(window.PAINT_PACKS)?window.PAINT_PACKS:[]))if(P&&typeof shop==='object'&&shop.owns(P.pack))for(const B of P.brushes||[])
+    if(B&&B[0]&&!BRUSH_FX[B[0]]&&B[3]&&typeof B[3].dab==='function'){BRUSH_FX[B[0]]=B[3];BRUSHES.splice(BRUSHES.length-1,0,[B[0],B[1],B[2]])}}catch(e){}
+  /* what a single dot is called out loud: one whole recorded sentence per colour */
+  const DOT={Rainbow:'Rainbow dot!',Red:'Red dot!',Orange:'Orange dot!',Yellow:'Yellow dot!',Green:'Green dot!',Blue:'Blue dot!',Purple:'Purple dot!',Pink:'Pink dot!',
+    Brown:'Brown dot!',Black:'Black dot!',White:'White dot!',Gray:'Gray dot!',Teal:'Teal dot!','Light blue':'Light blue dot!','Light yellow':'Light yellow dot!',
+    'Dark red':'Dark red dot!','Dark blue':'Dark blue dot!','Olive green':'Olive green dot!'};
   const SIZES=[[8,'Small'],[18,'Medium'],[34,'Big'],[60,'Huge']];
   const SHAPES=[['circle','Circle','round, no corners'],['square','Square','4 sides the same'],['triangle','Triangle','3 sides'],['rectangle','Rectangle','4 sides'],
     ['star','Star','5 points'],['heart','Heart',''],['diamond','Diamond','4 sides'],['oval','Oval','like an egg'],['pentagon','Pentagon','5 sides'],['hexagon','Hexagon','6 sides']];
@@ -44,7 +58,7 @@ init(stage,g){
   const QUICK=['rainbow','#FF4F5E','#FF8A2B','#FFC83D','#24C786','#3D7BFF','#9A5BFF','#FF7FC8','#9B6235','#1D1842','#FFFFFF','#18BFD6','#9A9AA8'];
   stage.innerHTML=`<div class="paint">
     <div class="pp-board">
-      <canvas class="pp-ink" aria-label="Drawing paper"></canvas><canvas class="pp-lines" aria-hidden="true"></canvas><canvas class="pp-guide" aria-hidden="true"></canvas>
+      <canvas class="pp-ink" aria-label="Drawing paper"></canvas><canvas class="pp-lines" aria-hidden="true"></canvas><canvas class="pp-guide" aria-hidden="true"></canvas><canvas class="pp-fx" aria-hidden="true"></canvas>
       <div class="pp-say" aria-live="polite"></div>
       <button class="pp-idea" aria-label="Give me an idea" title="Give me an idea">💡</button><div class="pp-ideacard" hidden></div>
       <div class="pp-shade" hidden></div>
@@ -63,8 +77,8 @@ init(stage,g){
       <button class="pp-b" id="undo" aria-label="Undo" title="Undo">↩️</button>
       <button class="pp-b" id="redo" aria-label="Redo" title="Redo">↪️</button>
     </div></div></div>`;
-  const $s=q=>stage.querySelector(q),board=$s('.pp-board'),cv=$s('.pp-ink'),lv=$s('.pp-lines'),gv=$s('.pp-guide'),menu=$s('.pp-menu'),shade=$s('.pp-shade'),sayEl=$s('.pp-say');
-  const cx=cv.getContext('2d',{willReadFrequently:true}),lx=lv.getContext('2d',{willReadFrequently:true}),gx=gv.getContext('2d');
+  const $s=q=>stage.querySelector(q),board=$s('.pp-board'),cv=$s('.pp-ink'),lv=$s('.pp-lines'),gv=$s('.pp-guide'),fv=$s('.pp-fx'),menu=$s('.pp-menu'),shade=$s('.pp-shade'),sayEl=$s('.pp-say');
+  const cx=cv.getContext('2d',{willReadFrequently:true}),lx=lv.getContext('2d',{willReadFrequently:true}),gx=gv.getContext('2d'),fx=fv.getContext('2d');
   let W=0,H=0,D=1;
   /* state */
   let color='rainbow',colorName='Rainbow',tool='brush',lastBrush='brush',size=18,stamp=null,mirror='off',hue=0,paper='#FFFFFF',page={id:'blank',arg:0};
@@ -79,9 +93,10 @@ init(stage,g){
   function tell(html,spoken,col){
     if(words){sayEl.innerHTML=html;sayEl.style.setProperty('--sc',col&&col!=='#FFFFFF'?col:INK);sayEl.classList.remove('show');void sayEl.offsetWidth;sayEl.classList.add('show');
       clearTimeout(sayT);sayT=g.later(()=>sayEl.classList.remove('show'),2600)}
-    if((talk||learn.settings.voice)&&soundOn&&spoken){const now=performance.now();if(now-lastSpoke<1200)return;lastSpoke=now;
-      voice.speak(spoken)}
+    if(spoken&&canSpeak())voice.speak(spoken)
   }
+  /* talk is on (here or for the whole app), sound is on, and nothing was said in the last 1.2 s */
+  function canSpeak(){if(!((talk||learn.settings.voice)&&soundOn))return false;const now=performance.now();if(now-lastSpoke<1200)return false;lastSpoke=now;return true}
   const cw=(name,col)=>`<b class="pp-cw" style="--c:${col==='rainbow'?INK:col}">${name}</b>`;
   const colorWord=()=>color==='rainbow'?'<b class="pp-rb">Rainbow</b>':cw(colorName,color);
 
@@ -90,8 +105,8 @@ init(stage,g){
     const d=Math.min(devicePixelRatio||1,2);if(r.width===W&&r.height===H&&d===D)return;
     const old=document.createElement('canvas');old.width=cv.width;old.height=cv.height;if(cv.width)old.getContext('2d').drawImage(cv,0,0);
     W=r.width;H=r.height;D=d;
-    for(const c of [cv,lv,gv]){c.width=Math.round(W*D);c.height=Math.round(H*D)}
-    for(const c of [cx,lx,gx]){c.setTransform(D,0,0,D,0,0);c.lineCap=c.lineJoin='round'}
+    for(const c of [cv,lv,gv,fv]){c.width=Math.round(W*D);c.height=Math.round(H*D)}
+    for(const c of [cx,lx,gx,fx]){c.setTransform(D,0,0,D,0,0);c.lineCap=c.lineJoin='round'}
     if(old.width){cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(old,0,0,old.width,old.height,0,0,cv.width,cv.height);cx.restore()}
     drawPage();drawGuide()}
   const ro=new ResizeObserver(resize);ro.observe(board);g.onEnd(()=>ro.disconnect());
@@ -157,12 +172,29 @@ init(stage,g){
     if(mirror==='snow'){const R=Math.hypot(W,H);for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;gx.moveTo(W/2,H/2);gx.lineTo(W/2+R*Math.cos(a),H/2+R*Math.sin(a))}}
     gx.stroke();gx.restore()}
 
+  /* ---------- juice: glitter that trails each painting finger, a pop ring for stamps, a splash ring for the bucket ----------
+     Drawn on its own top canvas (.pp-fx) and gone in a second: never part of the picture, the book, Save or undo. Free. */
+  const sparks=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;let fxOn=false;
+  const fxCol=B=>B.tool==='eraser'?null:B.color==='rainbow'?`hsl(${hue},95%,60%)`:B.color==='#FFFFFF'||B.color==='#1D1842'?'#FFE36E':B.color;
+  function trail(x,y,B){const c=fxCol(B);if(still||!c||sparks.length>260)return;for(let i=0;i<2;i++){const a=Math.random()*Math.PI*2,v=.3+Math.random()*1.4;
+    sparks.push({x:x+(Math.random()-.5)*B.size*.8,y:y+(Math.random()-.5)*B.size*.8,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.4,l:1,d:.025+Math.random()*.02,r:2+Math.random()*3+Math.min(5,B.size*.08),c:Math.random()<.35?'#FFFFFF':c,star:Math.random()<.6})}}
+  function ring(x,y,c,R){if(still)return;sparks.push({x,y,vx:0,vy:0,l:1,d:.045,r:R,c:c||'#FFC83D',ring:true})}
+  g.loop(()=>{if(!sparks.length){if(fxOn){fx.clearRect(0,0,W,H);fxOn=false}return}fxOn=true;fx.clearRect(0,0,W,H);
+    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l-=p.d;if(p.l<=0){sparks.splice(i,1);continue}
+      fx.globalAlpha=Math.min(1,p.l*1.4);fx.fillStyle=p.c;fx.strokeStyle=p.c;
+      if(p.ring){fx.lineWidth=4*p.l+1;fx.beginPath();fx.arc(p.x,p.y,p.r*(1.25-p.l*.65),0,Math.PI*2);fx.stroke();continue}
+      const r=p.r*(.4+p.l*.6),tw=.6+.4*Math.sin(p.l*18);
+      if(p.star){fx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*.3:r*tw;k?fx.lineTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr):fx.moveTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr)}fx.closePath();fx.fill()}
+      else{fx.beginPath();fx.arc(p.x,p.y,r*.55,0,Math.PI*2);fx.fill()}}
+    fx.globalAlpha=1});
+
   /* ---------- painting ---------- */
   /* A brush is what one finger paints with: {tool,color,size}. Each finger keeps its own (see pointerdown). */
   const brushNow=()=>({tool,color,size,stamp,name:colorName});
   const ink=(b=brushNow())=>b.color==='rainbow'?`hsl(${hue},95%,52%)`:b.color;
   function dab(x,y,B=brushNow()){const c=ink(B),tool=B.tool,size=B.size;for(const [a,b] of copies(x,y)){cx.save();
     if(tool==='eraser'){cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc(a,b,size*.75,0,Math.PI*2);cx.fill()}
+    else if(BRUSH_FX[tool]){try{BRUSH_FX[tool].dab(cx,a,b,c,size)}catch(e){}}
     else if(tool==='spray'){cx.fillStyle=c;for(let i=0;i<Math.max(8,size);i++){const an=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*size*1.8;cx.beginPath();cx.arc(a+Math.cos(an)*r,b+Math.sin(an)*r,Math.max(.6,size/20),0,Math.PI*2);cx.fill()}}
     else if(tool==='sparkle'){cx.fillStyle=c;for(let i=0;i<5;i++){const xx=a+(Math.random()-.5)*size*2,yy=b+(Math.random()-.5)*size*2,rr=2+Math.random()*size*.28;cx.beginPath();
       for(let p=0;p<8;p++){const an=p*Math.PI/4,rad=p%2?rr*.28:rr;p?cx.lineTo(xx+Math.cos(an)*rad,yy+Math.sin(an)*rad):cx.moveTo(xx+Math.cos(an)*rad,yy+Math.sin(an)*rad)}cx.closePath();cx.fill()}}
@@ -171,7 +203,7 @@ init(stage,g){
     else{cx.fillStyle=c;cx.beginPath();cx.arc(a,b,size/2,0,Math.PI*2);cx.fill()}
     cx.restore()}}
   function segment(x0,y0,x1,y1,B=brushNow()){hue=(hue+2)%360;const tool=B.tool,size=B.size;
-    if(tool==='spray'||tool==='sparkle'||tool==='bubble'){const dist=Math.hypot(x1-x0,y1-y0),step=Math.max(3,size*.45),n=Math.min(200,Math.ceil(dist/step));
+    if(tool==='spray'||tool==='sparkle'||tool==='bubble'||BRUSH_FX[tool]){const dist=Math.hypot(x1-x0,y1-y0),step=Math.max(2,size*(BRUSH_FX[tool]?+BRUSH_FX[tool].step||.4:.45)),n=Math.min(200,Math.ceil(dist/step));
       for(let i=1;i<=n;i++)dab(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,B);return}
     /* every copy is mapped the same way at both ends, so mirrored lines never jump across the paper */
     const a=copies(x0,y0),b=copies(x1,y1);
@@ -197,7 +229,7 @@ init(stage,g){
         if(kind==='num'){const n=+v,r=Math.max(3,s*.06),gap=r*2.7;for(let i=0;i<n;i++){const col=i%5,row=Math.floor(i/5);cx.beginPath();cx.arc((col-2)*gap,s*.42+row*gap,r,0,Math.PI*2);cx.fill()}}}
       else{cx.rotate((Math.random()-.5)*.4);cx.font=`${s}px ${EMOJI}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(v,0,0)}
       cx.restore()}
-    hue=(hue+25)%360;tone(500+Math.random()*500,.08,'triangle',.12);learn.saw('paint',kind==='abc'?'reading.letters':kind==='num'||kind==='shape'?'math.count':'talk.vocab',v);
+    ring(x,y,c,s*.7);hue=(hue+25)%360;tone(500+Math.random()*500,.08,'triangle',.12);learn.saw('paint',kind==='abc'?'reading.letters':kind==='num'||kind==='shape'?'math.count':'talk.vocab',v);
     const inf=stampInfo(),now=performance.now();
     if(streak.key===inf.key&&now-streak.t<15000)streak.n++;else streak={key:inf.key,n:1,t:now};streak.t=now;
     const n=streak.n;
@@ -228,7 +260,7 @@ init(stage,g){
     for(const [a,b] of unique(copies(x,y))){const n=flood(a,b,rgb);if(n){any+=n;if(hit<0)hit=partAt(a,b)}}
     hue=(hue+40)%360;
     if(!any){buzz();return}
-    tone(300,.25,'sine',.15,0,700);
+    ring(x,y,c,40);ring(x,y,'#FFFFFF',24);tone(300,.25,'sine',.15,0,700);
     const name=B.color==='rainbow'?'Rainbow':B.name;
     if(hit>=0){filled.add(hit);const part=parts[hit];
       if(page.id==='num'){const k=filled.size;tell(`<span class="pp-big">${k}</span> ${word(k)}`,word(k),c);
@@ -241,7 +273,9 @@ init(stage,g){
   /* ---------- art talk: describe the stroke the child just made ---------- */
   function describe(path,B=brushNow()){const now=performance.now(),name=B.color==='rainbow'?'Rainbow':B.name,C=B.color==='rainbow'?null:B.color,col=B.color==='rainbow'?'<b class="pp-rb">Rainbow</b>':cw(B.name,B.color);
     let L=0;for(let i=1;i<path.length;i++)L+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
-    if(L<10){dots.n=now-dots.t<5000?dots.n+1:1;dots.t=now;const n=dots.n;tell(sym(n===1?`${col} dot!`:`<span class="pp-big">${n}</span> ${word(n)} dots!`),n===1?`${name} dot`:`${word(n)} dots`,C);return}
+    if(L<10){dots.n=now-dots.t<5000?dots.n+1:1;dots.t=now;const n=dots.n;tell(sym(n===1?`${col} dot!`:`<span class="pp-big">${n}</span> ${word(n)} dots!`),n===1?DOT[name]||'A dot!':null,C);
+      /* two dots and more: a whole recorded sentence with the number in it (learn.sayN records 0 to 20) */
+      if(n>1&&n<=20&&canSpeak()){if(learn.settings.voice)learn.sayN('{n} dots!',n);else voice.speak(learn.numWord(n).replace(/^./,m=>m.toUpperCase())+' dots!')}return}
     dots.n=0;
     /* resample to even steps, then look at how the direction turns */
     const step=Math.max(6,L/60),R=[path[0]];let acc=0;
@@ -471,7 +505,8 @@ init(stage,g){
     const evs=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[];
     for(const s of evs.length?evs:[e]){const [x,y]=pos(s);
       if(p.kind==='stamp'){const dist=Math.hypot(x-p.x,y-p.y),stepD=p.brush.size*2.4+24;if(dist>=stepD){const n=Math.min(100,Math.floor(dist/stepD));for(let j=1;j<=n;j++)stampAt(p.x+(x-p.x)*j/n,p.y+(y-p.y)*j/n,p.brush);p.x=x;p.y=y}}
-      else{segment(p.x,p.y,x,y,p.brush);p.x=x;p.y=y;if(p.path.length<4000)p.path.push([x,y])}}}
+      else{segment(p.x,p.y,x,y,p.brush);p.x=x;p.y=y;if(p.path.length<4000)p.path.push([x,y])}}
+    if(p.kind==='draw'){const [x,y]=pos(e);trail(x,y,p.brush)}}
   /* the brush this finger keeps until it lifts; in party mode each new finger takes the next colour */
   function fingerBrush(){const b=brushNow();if(partyPaint&&b.tool!=='eraser'){const c=COLS[1+partyI++%(COLS.length-4)];b.color=c[0];b.name=c[1]}return b}
   cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();

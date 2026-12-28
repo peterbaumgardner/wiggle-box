@@ -9,7 +9,7 @@
 - Quick colour strip (one tap per colour; whatever doesn't fit is in the 🎨 menu) and a slim bar: 🎨 colours (with a
   mixing pot), 🖌️ brushes + sizes, ⭐ stamps, 🪄 magic, 📄 paper and pictures, 🧽 eraser, undo, redo.
 - Portrait: tools under the paper. Landscape: tools down the right side; menus open beside them.
-- Brushes: paint brush, glow pen, spray, sparkles, bubbles, fill bucket. Sizes: small, medium, big, huge.
+- Brushes: paint brush, glow pen, spray, sparkles, bubbles, glitter, fill bucket. Sizes: small, medium, big, huge.
 - Stamps: 10 shapes, 20 animals, 26 things, A-Z (with a word), 0-10 (with a ten-frame of dots). Stamps count
   themselves ("3 stars!").
 - Magic: mirror (two sides, four corners, snowflake), words on screen on/off, talk (speech) on/off, Party (every new
@@ -28,6 +28,8 @@
   erased, `.pp-guide` the mirror guide); the paper colour is the board background.
 - Each finger keeps a brush `{tool, color, size, stamp}` from the moment it touches down (`fingerBrush()`); drawing
   functions take the brush, never the global state.
+- Brushes that paint dab by dab live in `BRUSH_FX` (`{step, dab(ctx, x, y, colour, size)}`; `dab()` and `segment()` call them, mirror copies included). Paint packs later: set `window.PAINT_PACKS = [{pack:'<shop pack id>', brushes:[[id, icon, name, {dab, step}]]}]` before the game opens; a pack's brushes are added to the 🖌️ menu only when `shop.owns(pack)` (the Supporter bundle owns every pack). Not owned means not shown: no locks in the child's menu.
+- `.pp-fx` (top canvas, no pointer events): the trail and ring particles, run from `g.loop`, cleared when empty.
 - `paint-book.js`: the picture book's storage (`PAINT_BOOK`), loaded first through the registry's `files`. IndexedDB
   database `wiggle-box-paint`: store `pictures` (one record per finished picture: paint layer PNG, small JPEG thumbnail,
   paper, page, letter/number, coloured parts) and store `now` (the picture on the paper). Writes run in order; without
@@ -41,6 +43,9 @@
   pictures in the book once saves finish, flush()).
 
 ## Done (covered by tests, `12-play-and-learn` › 08 Magic Paint and `20-layout-touch`)
+- **Dec 28 (checked in jsdom, not yet in the Playwright suite):** a single dot says one whole recorded sentence for its colour ("Red dot!", one literal per colour in `DOT`, "A dot!" for anything else); two to twenty dots say `learn.sayN('{n} dots!')`; above twenty only the caption shows.
+- **Dec 28 (not yet in the test suite):** 🌟 Glitter brush (free): a line of colour with white and gold flecks. Juice on a top canvas `.pp-fx` (never part of the picture, the book, Save or undo, off with reduced motion): twinkling glitter trails behind every painting finger in its colour, a pop ring on every stamp, a splash ring on every fill.
+- **Dec 28:** brush hook for paint packs later (`BRUSH_FX` and `window.PAINT_PACKS`, see Code map). Nothing is sold through it yet.
 - What the art talk says is now a fixed recorded sentence ('A wavy line, like the sea!'); the colour and size stay in the words on screen, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 💡 idea button on the paper (top right): a card with a picture and a drawing idea ("Draw a house for a fish!", 24 ideas, spoken), no right answer, tap again for another (`create.design`).
 - Speech uses the recorded voice (`js/voice.js`); each new colour mix becomes a sticker. (Dec 2026, not yet in the test suite.)
@@ -68,6 +73,7 @@ Yes, by design: every finger paints with its own brush for its whole stroke, and
 different colour.
 
 ## History
+- Dec 28, 2026: "{colour} dot" was built from the colour name, so it never matched a recording and went to the device voice for every colour; now each colour has its own sentence and the count uses `learn.sayN`. Added the glitter brush, the trail and ring juice and the brush hook.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Upgrades: 33 stamps, five brushes, multi-touch, redo, paper colours, export; then category menus, full-size paper,
   fill bucket, colouring pages and captions; then (this restructure) bigger paper, side tools in landscape, quick
@@ -78,6 +84,8 @@ different colour.
 - Dec 26 2026: Undo copies are kept at full resolution again (5 steps), because shrinking them blurred the picture on every undo.
 
 ## Not done / known gaps
+- The new dot lines ("Red dot!" … "Olive green dot!", "A dot!", "Two dots!" … "Twenty dots!") still need recording; until then the device voice says them. Fill lines ("Red roof. It's a triangle.") are still built from names and are not recorded.
+- No paint pack exists yet: `shop.js` has no brush pack and nothing sets `window.PAINT_PACKS`.
 - Nothing in the game deletes pictures from the book, and it has no size limit: it grows until the device's storage is
   full (then a caption says the book is full). Clearing the site's data in the browser empties it.
 - A picture drawn on a different screen shape (the tablet turned) is fitted, not stretched, when it comes back, so a

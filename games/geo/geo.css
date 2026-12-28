@@ -11,3 +11,7 @@
 .geo-bk{font-size:13px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(29,24,66,.06);color:rgba(29,24,66,.55)}
 .geo-bk.on{background:#E3F8EE;color:#1D1842}
 .geo-more{min-width:48px}
+/* Quest name challenges: clues instead of the live name (counted, never named) */
+.geo-clues{display:flex;flex-wrap:wrap;gap:6px}
+.geo-clues span{font-weight:800;font-size:clamp(14px,2vw,17px);padding:4px 10px;border:3px solid var(--ink);border-radius:999px;background:#FFF6D6;box-shadow:0 3px 0 var(--ink)}
+.geo-clues b{font-family:var(--font-display);font-size:1.15em;color:#9A5BFF}

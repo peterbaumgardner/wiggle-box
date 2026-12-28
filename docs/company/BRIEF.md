@@ -16,6 +16,11 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
 - 2026-12-25 No new games (polish the 28).
 
 ## Decisions
+- 2026-12-28 Gate round 4 (7 games, uncommitted): FAIL on 4 items in Open items. Passed: paint pack hook (owned only, no
+  price or lock), sales, data, ads, per-finger, cleanup, youngest(), READMEs, smoke 7/7, logic. Round 3 FAILs fixed in d06e098.
+- 2026-12-28 No sad or crying faces on a child's mistake (our no-guilt rule, framework rule 6): a miss shows a puzzled
+  or surprised face. Dizzy after a bonk is fine (comedy, shows why). Not a Play Families purchase-context issue.
+- 2026-12-28 Medals must never count take-backs: Undo and Start over are free (framework rule 3, never punish experimenting).
 - 2026-12-28 Gate round 3 (11 games, uncommitted): pressure, sales, data, public-domain songs (notes only), youngest(),
   READMEs, smoke 11/11, logic pass. Failed on 4 items in Open items. Round 2 FAILs confirmed fixed.
 - 2026-12-28 Gate passed: island goals (stickerFor, owner only, loop stops; literal done lines). Round 2 passed on
@@ -28,14 +33,18 @@ Read before every step. Dated lines, newest first. Rules change only on Peter's 
   No ads $0.99 (Peter's price; $2.99 modelled at about twice the revenue), Supporter $9.99.
 
 ## Open items
-- 2026-12-28 FAIL (gate, round 3) platform: js/players.js:88 remove() skips wb-make-<id>-<game> (js/makes.js:6), so
-  saved tanks, tunes, pictures and bridges stay after a child is removed. Fix: add make to the regex.
-- 2026-12-28 FAIL (gate, round 3) game-designer: games/feed/feed.js:475 Together writes a seed to every child at the
-  first child's free plot, overwriting another child's growing or ripe plant there. Fix: pick a plot free for all.
-- 2026-12-28 FAIL (gate, round 3) game-designer: games/fireworks/fireworks.js:134 next star = skyStars.length; after a
-  Together sky the slot can already exist, so one earned star is lost each visit. Fix: first free k.j slot.
-- 2026-12-28 FAIL (gate, round 3) game-designer: touch targets under 48 px: games/fireworks/fireworks.css:19,30
-  (40/36 px), games/feed/feed.css:136,162 (44/34 px). Fix: 48 px minimum, wrap the strip.
+- 2026-12-28 FAIL (gate, round 4) game-designer: games/robo/robo.js:125,198,203 sad face with a falling tear when the
+  program leaves gems. Fix: a puzzled "hmm" face (one brow up, small o mouth), no tear.
+- 2026-12-28 FAIL (gate, round 4) game-designer: games/graph/graph.js:107,117-118 rider frowns at the end of a missed ride.
+  Fix: same puzzled face as Robo.
+- 2026-12-28 FAIL (gate, round 4) game-designer: games/forge/forge.js:81,87,94 moves never go down, and with no Undo moves
+  always equals par, so silver/bronze happen only after Undo or Start over: the medal measures take-backs only. Fix: moves
+  = hist.length (Undo gives the hit back, Start over zeroes it); gold for every card or the shortcut; drop "wasted" and
+  "Next time, try fewer hits!".
+- 2026-12-28 FAIL (gate, round 4) platform: js/players.js:88 remove() regex lacks circuit-now, so wb-circuit-now-<id>
+  (games/circuit/circuit.js:187) stays after a child is removed. Fix: add circuit-now to the regex.
+- 2026-12-28 voice-audio: record round 4 lines (107 unrecorded per npm run check: circuit "from last time", forge medals,
+  paint dot lines, physics chick and slow motion, robo medals, graph "Here we go!").
 - 2026-12-28 voice-audio: record island goals, onboarding, game names, numbers 21-100 for Forge/Primes/Puzzles/Art.
 - 2026-12-28 product-lead: next gaps from the plan Doc: little-kid modes per game, emoji to SVG for old tablets,
   Visual-5 games (Bridge, Puzzle Box, Balance, Primes, Cannon), adaptive levels in 15 games, replay for little-kid games.

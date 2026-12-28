@@ -81,7 +81,7 @@ init(stage,g){
     'Right isosceles triangle':'A right isosceles triangle!','Flat corner':'One corner is flat. Bend it!',Pentagon:'A pentagon!',Hexagon:'A hexagon!',Heptagon:'A heptagon!',Octagon:'An octagon!'};
   const BOOK=['Square','Rectangle','Rhombus','Parallelogram','Trapezoid','Kite','Right triangle','Isosceles triangle','Right isosceles triangle','Scalene triangle','Pentagon','Hexagon','Heptagon','Octagon'];
   const made=learn.firsts('geo.made'),roundsWon=learn.firsts('geo.round');
-  const Q={lv:0,list:[],i:0,c:null,t0:0,helped:false,wins:0,done:false};
+  const Q={lv:0,list:[],i:0,c:null,t0:0,helped:false,wins:0,done:false,pop:0};
   const perimOf=pts=>pts.reduce((s,p,i)=>s+dist(p,pts[(i+1)%pts.length]),0);
   function questOK(c,pts){if(!simple(pts)||nameOf(pts)==='Flat corner')return false;const[k,t]=c,A=Math.abs(area(pts)),nm=namesOf(pts);
     if(k==='corners')return pts.length===t;if(k==='name')return nm.includes(t);
@@ -98,8 +98,9 @@ init(stage,g){
     if(mode==='quest'){extraUI();panelHTML();ui.hint(Q.c[2],5000,true);g.later(()=>{if(mode==='quest'&&Q.c&&!Q.done)say(Q.c[2])},first?600:200)}}
   function questCheck(){if(mode!=='quest'||!Q.c||Q.done||fm.size||!questOK(Q.c,poly)){if(mode==='quest'&&Q.c&&!Q.done&&!fm.size)nudge();return}Q.done=true;const ok=!Q.helped;learn.tried('geo','math.geometry',ok,Q.c[1]);if(ok)Q.wins++;
     noteMade(nameOf(poly));
-    const r=cv.getBoundingClientRect();burst(r.left+P.X(0),r.top+P.Y(0),40,['#FFC83D','#24C786','#3E67F0','#fff'],7,'star');chime(Q.i+3);Q.glow=1;
-    g.later(()=>say(pick(['You did it!','Yes! That is it!','Great shape!'])),250);
+    const r=cv.getBoundingClientRect();burst(r.left+P.X(0),r.top+P.Y(0),40,['#FFC83D','#24C786','#3E67F0','#fff'],7,'star');chime(Q.i+3);Q.glow=1;Q.pop=1;
+    poly.forEach((p,k)=>g.later(()=>{if(P)burst(r.left+P.X(p[0]),r.top+P.Y(p[1]),8,['#FFC83D','#fff','#FF8A2B'],5,'star');tone(660+k*110,.09,'triangle',.07)},80*k));
+    {const said=Q.c[0]==='name'&&SAYNAME[Q.c[1]];g.later(()=>say(said||pick(['You did it!','Yes! That is it!','Great shape!'])),250)}
     g.later(()=>{if(mode!=='quest')return;Q.i++;if(Q.i<Q.list.length){questNext();return}
       /* end of a round: a star the first time each level's round is finished, a party every time */
       const key='lv'+Q.lv,good=Q.wins>=3,first=good&&!roundsWon.has(key);if(good)roundsWon.add(key);
@@ -107,16 +108,31 @@ init(stage,g){
       rewards.discover('geo.quest','🎯','Finished a shape quest.');g.later(()=>{if(mode==='quest')questRound()},2600)},1500)}
   /* after a few tries that don't fit, the hint is read for free and says what the shape is now */
   function nudge(){if(!Q.c||Q.c[0]==='corners'||!lastRelease)return;lastRelease=false;Q.tries=(Q.tries||0)+1;if(Q.tries%3!==0)return;
-    const h=QHINT[Q.c[0]==='name'?Q.c[1]:Q.c[0]];if(h){ui.hint(h,6000,true);say(h)}}
+    const h=smartHint();if(h){ui.hint(h,6000,true);say(h)}}
   let lastRelease=false;
-  function questHelp(){if(!Q.c)return;Q.helped=true;panelHTML();const h=QHINT[Q.c[0]==='name'?Q.c[1]:Q.c[0]];if(h){ui.hint(h,6000,true);say(h)}}
+  /* name challenges hide the live name, so a child reasons from corners and sides instead of wiggling until the name
+     matches; these clues (counted, never named) and the hint below point at what is still missing */
+  const hideName=()=>(mode==='quest'&&Q.c&&Q.c[0]==='name'&&!Q.done)||(mode==='poly'&&!!hunt);
+  function sideInfo(pts){const n=pts.length,s=pts.map((p,i)=>dist(p,pts[(i+1)%n])),tol=1e-3*Math.max(...s,1);
+    const same=s.filter((v,i)=>s.some((w,j)=>j!==i&&Math.abs(v-w)<tol)).length,right=angles(pts).filter(v=>Math.abs(v-90)<.5).length;
+    const dir=i=>[pts[(i+1)%n][0]-pts[i][0],pts[(i+1)%n][1]-pts[i][1]],par=(i,j)=>{const u=dir(i),v=dir(j);return Math.abs(u[0]*v[1]-u[1]*v[0])<1e-3*Math.hypot(...u)*Math.hypot(...v)};
+    return{n,same,right,par:n===4?(par(0,2)?1:0)+(par(1,3)?1:0):0}}
+  function cluesHTML(pts){if(!simple(pts))return`<div class="row"><b>Tangled shape!</b></div>`;const k=sideInfo(pts);
+    return`<div class="geo-clues"><span><b>${k.n}</b> corners</span><span>∟ <b>${k.right}</b> square ${k.right===1?'corner':'corners'}</span><span>= <b>${k.same}</b> matching sides</span>${k.n===4?`<span>∥ <b>${k.par}</b> ${k.par===1?'pair':'pairs'} pointing the same way</span>`:''}</div>
+      <div class="row note">Which shape is it? Look at the corners and the sides!</div>`}
+  const NEED_RIGHT={Square:4,Rectangle:4,'Right triangle':1,'Right isosceles triangle':1},NEED_SAME={Square:4,Rhombus:4,Kite:4,'Isosceles triangle':2,'Right isosceles triangle':2};
+  function smartHint(){const c=Q.c;if(!c)return null;const t=c[0]==='name'?c[1]:null,k=simple(poly)?sideInfo(poly):null;
+    if(t&&k&&NEED_RIGHT[t]&&k.right<NEED_RIGHT[t])return'Some corners are not square yet. Make them like the corner of a book!';
+    if(t&&k&&NEED_SAME[t]&&k.same<2)return'Make two sides the same length. Tick marks show which sides match!';
+    return QHINT[t||c[0]]}
+  function questHelp(){if(!Q.c)return;Q.helped=true;panelHTML();const h=smartHint();if(h){ui.hint(h,6000,true);say(h)}}
   function questSkip(){if(!Q.c||Q.done)return;learn.tried('geo','math.geometry',false,'skip '+Q.c[1]);Q.i++;if(Q.i<Q.list.length)questNext();else questRound()}
   /* a new shape for the 📗 shape book (in the quest or the free board) */
   function noteMade(nm){if(!BOOK.includes(nm)||made.has(nm))return;made.add(nm);g.later(()=>floaty(stage,innerWidth/2,innerHeight*.35,`📗 ${nm}`),500);if(BOOK.every(b=>made.has(b)))rewards.discover('geo.book','📗','Made every shape in the shape book.')}
   /* the shape's name is said when it changes and holds still a moment */
   let lastName=null,nameT=0;
-  function sayName(){if(mode!=='quest'&&mode!=='poly')return;if(mode==='quest'&&performance.now()-Q.t0<3500)return;const nm=simple(poly)?nameOf(poly):null;if(!nm||nm===lastName)return;const my=++nameT;
-    g.later(()=>{if(my!==nameT||mode==='quest'&&Q.done)return;const now=simple(poly)?nameOf(poly):null;if(now!==nm)return;lastName=nm;if(SAYNAME[nm])say(SAYNAME[nm]);noteMade(nm)},650)}
+  function sayName(){if(mode!=='quest'&&mode!=='poly'||hideName())return;if(mode==='quest'&&performance.now()-Q.t0<3500)return;const nm=simple(poly)?nameOf(poly):null;if(!nm||nm===lastName)return;const my=++nameT;
+    g.later(()=>{if(my!==nameT||mode==='quest'&&Q.done)return;const now=simple(poly)?nameOf(poly):null;if(now!==nm||hideName())return;lastName=nm;if(SAYNAME[nm])say(SAYNAME[nm]);noteMade(nm)},650)}
   /* 🔢 Guess the area: count the squares inside (two half squares make one), pick a number, then see */
   function askArea(){stage.querySelector('.geo-guess')?.remove();if(!simple(poly)){ui.hint('Untangle the shape first!');return}
     const A=Math.abs(area(poly)),opts=shuffle([A,...shuffle([-3,-2,-1.5,-1,1,1.5,2,3]).map(d=>A+d).filter(v=>v>0&&v!==A).slice(0,2)]);
@@ -129,12 +145,12 @@ init(stage,g){
     if(mode==='quest'){questCheck();sayName();const ok=simple(poly),nm=ok?nameOf(poly):'Tangled shape!',c=Q.c||['corners',3,''];
       const bookHTML=BOOK.map(b=>`<span class="geo-bk ${made.has(b)?'on':''}" title="${b}">${made.has(b)?'✅':'⬜'} ${b}</span>`).join('');
       pn.innerHTML=`<div class="fx big hot"><span class="tag">🎯 ${Q.i+1} of ${Q.list.length||5}</span><div class="row"><b>${c[2]}</b></div></div>
-       <div class="fx"><span class="tag">This shape is a</span><div class="row"><b>${nm}</b></div>${ok&&ALSO[nm]?`<div class="row note">It is also a ${ALSO[nm].map(x=>x.toLowerCase()).join(', ')}.</div>`:''}
+       <div class="fx">${hideName()?`<span class="tag">🔍 Clues</span>${cluesHTML(poly)}`:`<span class="tag">This shape is a</span><div class="row"><b>${nm}</b></div>${ok&&ALSO[nm]?`<div class="row note">It is also a ${ALSO[nm].map(x=>x.toLowerCase()).join(', ')}.</div>`:''}`}
          ${Q.helped&&(c[0]==='area'||c[0]==='tri')?`<div class="row">Squares inside: <span class="num" style="color:${GRN}">${fmt(Math.abs(area(poly)),1)}</span></div>`:''}${Q.helped&&c[0]==='perim'?`<div class="row">All the way around: <span class="num" style="color:${ORG}">${fmt(perimOf(poly),1)}</span></div>`:''}${c[0]==='corners'?`<div class="row">Corners: <span class="num" style="color:${PUR}">${poly.length}</span></div>`:''}</div>
        <div class="fx"><span class="tag">📗 Shape book</span><div class="row geo-book">${bookHTML}</div></div>`;return}if(areaQ&&(mode!=='poly'||JSON.stringify(poly)!==areaQ.key)){areaQ=null;stage.querySelector('.geo-guess')?.remove()}
     if(mode==='poly'&&hunt&&simple(poly)&&namesOf(poly).includes(hunt)){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
     if(mode==='poly'){if(!fm.size)sayName();const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
-      pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b>${ok&&ALSO[nameOf(poly)]?`<div class="row note">It is also a ${ALSO[nameOf(poly)].map(x=>x.toLowerCase()).join(', a ')}.</div>`:''}</div></div>
+      pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+(hunt?`<div class="fx big hot"><span class="tag">🔍 Clues</span>${cluesHTML(poly)}</div>`:`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b>${ok&&ALSO[nameOf(poly)]?`<div class="row note">It is also a ${ALSO[nameOf(poly)].map(x=>x.toLowerCase()).join(', a ')}.</div>`:''}</div></div>`)+`
        ${young<8?'':`<div class="fx"><span class="tag">Corners add up to</span><div class="row">(${V('n',PUR)} − 2) × 180° = (<span class="num" style="color:${PUR}">${n}</span> − 2) × 180° = <span class="num">${(n-2)*180}°</span></div>
          <div class="row note">${an.map(a=>Math.round(a)+'°').join(' + ')} = ${Math.round(an.reduce((s,a)=>s+a,0))}°</div></div>`}
        <div class="fx"><span class="tag">Area (squares inside)</span><div class="row"><span class="num" style="color:${GRN}">${areaQ?'?':fmt(A,2)}</span> square units</div>
@@ -170,12 +186,12 @@ init(stage,g){
         const cx=poly.reduce((s,p)=>s+p[0],0)/poly.length,cy=poly.reduce((s,p)=>s+p[1],0)/poly.length,c=Math.cos(-tf.rot),sn=Math.sin(-tf.rot);
         poly=poly.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*sn,cy+(x-cx)*sn+(y-cy)*c]);if(frame%3===0)panelHTML();return}}
       if(dragI==null)return;if((mode==='poly'||mode==='quest')&&!poly[dragI]){f.data.i=null;return}const wx=P.IX(f.x),wy=P.IY(f.y);
-      if(mode==='poly'||mode==='quest'){const nx=Math.round(wx*2)/2,ny=Math.round(wy*2)/2;const p=poly[dragI];if(p[0]!==nx||p[1]!==ny){p[0]=nx;p[1]=ny;tone(400+ny*20,.03,'sine',.04);panelHTML()}}
+      if(mode==='poly'||mode==='quest'){const nx=Math.round(wx*2)/2,ny=Math.round(wy*2)/2;const p=poly[dragI];if(p[0]!==nx||p[1]!==ny){p[0]=nx;p[1]=ny;popT[dragI]=frame;tone(400+ny*20,.03,'sine',.04);panelHTML()}}
       if(mode==='pyth'){const o=tri.o||[-tri.a/2,-tri.b/2];if(dragI==='a'){const v=clamp(Math.round(wx-o[0]),1,10);if(v!==tri.a){tri.a=v;checkTrip()}}else{const v=clamp(Math.round(wy-o[1]),1,8);if(v!==tri.b){tri.b=v;checkTrip()}}}
       if(mode==='circ'){const r=clamp(Math.round(Math.hypot(wx-2*Math.PI*circ.r*circ.unroll,wy)*2)/2,.5,5);if(r!==circ.r){circ.r=r;circ.roll=false;circ.unroll=0;panelHTML();tone(300+r*60,.04,'sine',.05)}}
       if(mode==='unit'){let t=Math.atan2(wy,wx);const prev=unit.t%(2*Math.PI);let d=t-prev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;unit.t+=d;
         const deg=((unit.t*180/Math.PI)%360+360)%360;for(const sp of [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360])if(Math.abs(deg-sp)<2.2){unit.t+=(sp-deg)*Math.PI/180;break}panelHTML()}},
-    up(){if(mode==='quest'&&!fm.size)lastRelease=true;if((mode==='poly'||mode==='quest')&&!fm.size&&poly.some(p=>p.some(v=>Math.abs(v*2-Math.round(v*2))>1e-9))){const snap=poly.map(p=>p.map(v=>Math.round(v*2)/2));if(simple(snap))poly=snap}
+    up(f){if(typeof f?.data?.i==='number'&&(mode==='poly'||mode==='quest'))tone(260,.06,'triangle',.06);if(mode==='quest'&&!fm.size)lastRelease=true;if((mode==='poly'||mode==='quest')&&!fm.size&&poly.some(p=>p.some(v=>Math.abs(v*2-Math.round(v*2))>1e-9))){const snap=poly.map(p=>p.map(v=>Math.round(v*2)/2));if(simple(snap))poly=snap}
       if(mode==='poly'||mode==='quest')panelHTML();if(!fm.size)tri.o=null},
     wheel(w){if(mode==='unit'){unit.t-=w.dy*Math.PI/36;panelHTML()}if(mode==='circ'){circ.r=clamp(circ.r-w.dy*.5,.5,5);circ.roll=false;circ.unroll=0;panelHTML()}}});
   function checkTrip(){panelHTML();const{a,b}=tri,c=Math.sqrt(a*a+b*b);tone(300+(a+b)*30,.05,'sine',.05);
@@ -183,16 +199,25 @@ init(stage,g){
       stage.querySelector('#trip').textContent=`Whole-number triangles found: ${found.size}`}}}
   /* ---------- drawing ---------- */
   function poly2(pts,fill,stroke,w=4){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(P.X(p[0]),P.Y(p[1])):ctx.moveTo(P.X(p[0]),P.Y(p[1])));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.lineJoin='round';ctx.stroke()}}
-  function handle(x,y,col,r=11){ctx.fillStyle=col;ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+Math.sin(frame*.12)*1.5,0,7);ctx.fill();ctx.stroke()}
+  const popT={};
+  function handle(x,y,col,r=11,held=false){const R=r+Math.sin(frame*.12)*1.5;
+    if(held){ctx.fillStyle='rgba(255,200,61,.35)';ctx.beginPath();ctx.arc(x,y,R+10,0,7);ctx.fill()}
+    ctx.fillStyle='rgba(29,24,66,.22)';ctx.beginPath();ctx.arc(x+2,y+4,R,0,7);ctx.fill();
+    ctx.fillStyle=col;ctx.strokeStyle='#1D1842';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(x-R*.35,y-R*.35,R*.28,0,7);ctx.fill()}
   function label(t,x,y,col='#1D1842',sz=15){ctx.font=`900 ${sz}px Nunito,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+10;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-w/2,y-sz*.7,w,sz*1.4);ctx.fillStyle=col;ctx.fillText(t,x,y)}
   function draw(){
     const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.fillStyle='#FDFDFF';ctx.fillRect(0,0,W,H);
     if(mode==='poly'||mode==='quest'){P=plane(ctx,W,H,[-7,7],[-6,6],{pad:10});const ok=simple(poly),qk=mode==='quest'&&Q.c?Q.c[0]:null,showAng=mode==='poly'||Q.lv>=3,showLen=mode==='poly'||qk==='perim';
-      if(Q.glow>0)Q.glow=Math.max(0,Q.glow-.015);
+      if(Q.glow>0)Q.glow=Math.max(0,Q.glow-.015);if(Q.pop>0)Q.pop=Math.max(0,Q.pop-.04);
+      /* the shape bounces when a challenge is answered; a soft shadow under it makes it a chunky piece to grab */
+      const cxp=P.X(poly.reduce((a,p)=>a+p[0],0)/poly.length),cyp=P.Y(poly.reduce((a,p)=>a+p[1],0)/poly.length),bs=mode==='quest'&&Q.pop>0?1+Math.sin(Q.pop*Math.PI*3)*.08*Q.pop:1;
+      ctx.save();if(bs!==1){ctx.translate(cxp,cyp);ctx.scale(bs,bs);ctx.translate(-cxp,-cyp)}
+      ctx.save();ctx.translate(5,7);poly2(poly,'rgba(29,24,66,.13)',null);ctx.restore();
       // count squares: shade unit cells whose centre is inside
       poly2(poly,Q.glow>0&&mode==='quest'?`rgba(255,200,61,${.25+Q.glow*.5})`:ok?'rgba(36,199,134,.22)':'rgba(232,56,79,.18)',null);
       ctx.save();poly2(poly,null,null);ctx.clip();ctx.strokeStyle='rgba(31,164,99,.35)';ctx.lineWidth=1.5;for(let x=-8;x<=8;x++){ctx.beginPath();ctx.moveTo(P.X(x),0);ctx.lineTo(P.X(x),H);ctx.stroke()}for(let y=-7;y<=7;y++){ctx.beginPath();ctx.moveTo(0,P.Y(y));ctx.lineTo(W,P.Y(y));ctx.stroke()}ctx.restore();
-      poly2(poly,null,ok?GRN:RED,5);const an=angles(poly);
+      poly2(poly,null,'#1D1842',10);poly2(poly,null,ok?GRN:RED,5);const an=angles(poly),held=new Set([...fm.values()].map(f=>f.data.i));
       poly.forEach((p,i)=>{const n=poly.length,a=poly[(i+n-1)%n],b=poly[(i+1)%n],x=P.X(p[0]),y=P.Y(p[1]);
         const m=dist(p,b),mx=(x+P.X(b[0]))/2,my=(y+P.Y(b[1]))/2;if(showLen)label(fmt(m,2),mx,my,ORG,13);
         /* tick marks on sides of the same length (one tick, two ticks...), as in a geometry book */
@@ -202,9 +227,9 @@ init(stage,g){
         const ua=[a[0]-p[0],a[1]-p[1]],ub=[b[0]-p[0],b[1]-p[1]],la=Math.hypot(...ua)||1,lb=Math.hypot(...ub)||1,bis=[ua[0]/la+ub[0]/lb,ua[1]/la+ub[1]/lb],bl=Math.hypot(...bis)||1;
         const inside=an[i]<180?1:-1;
         if(Math.abs(an[i]-90)<.5){ctx.strokeStyle=PUR;ctx.lineWidth=2.5;const s=14;ctx.beginPath();ctx.moveTo(x+ua[0]/la*s,y-ua[1]/la*s);ctx.lineTo(x+ua[0]/la*s+ub[0]/lb*s,y-ua[1]/la*s-ub[1]/lb*s);ctx.lineTo(x+ub[0]/lb*s,y-ub[1]/lb*s);ctx.stroke()}
-        if(showAng)label(Math.round(an[i])+'°',x+bis[0]/bl*34*inside,y-bis[1]/bl*34*inside,PUR,14);handle(x,y,'#FFC83D',mode==='quest'?15:11)});
+        if(showAng)label(Math.round(an[i])+'°',x+bis[0]/bl*34*inside,y-bis[1]/bl*34*inside,PUR,14);const pop=Math.max(0,1-(frame-(popT[i]??-99))/10),hd=held.has(i);handle(x,y,hd?'#FFE27A':'#FFC83D',(mode==='quest'?17:14)+(hd?4:0)+pop*5,hd)});ctx.restore();
       /* quest: the shape's name in big letters, and five dots for the round */
-      if(mode==='quest'&&Q.c){label(Q.c[2],W/2,24,'#1D1842',clamp(W/34,14,20));label(ok?nameOf(poly):'Tangled!',W/2,54,ok?GRN:RED,18);
+      if(mode==='quest'&&Q.c){label(Q.c[2],W/2,24,'#1D1842',clamp(W/34,14,20));if(!ok)label('Tangled!',W/2,54,RED,18);else if(!hideName())label(Q.done&&Q.c[0]==='name'?`⭐ ${nameOf(poly)}! ⭐`:nameOf(poly),W/2,54,Q.done?ORG:GRN,Q.done?22:18);
         for(let k=0;k<Q.list.length;k++){ctx.fillStyle=k<Q.i||(k===Q.i&&Q.done)?'#FFC83D':'rgba(29,24,66,.15)';ctx.strokeStyle='#1D1842';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W-20-(Q.list.length-1-k)*22,H-18,8,0,7);ctx.fill();ctx.stroke()}}}
     if(mode==='pyth'){const{a,b}=tri;if(!fm.size||view.pyth==null)view.pyth=Math.max(a+b,8);const R=view.pyth;P=plane(ctx,W,H,[-R*.95,R*.95],[-R*.75,R*.75],{pad:8});const o=tri.o||[-a/2,-b/2],A=[o[0]+a,o[1]],Bp=[o[0],o[1]+b];
       const sq=(p,q,col,lab)=>{const dx=q[0]-p[0],dy=q[1]-p[1];const pts=[p,q,[q[0]+dy,q[1]-dx],[p[0]+dy,p[1]-dx]];poly2(pts,col+'33',col,3);
@@ -216,7 +241,7 @@ init(stage,g){
       label(`a = ${a}`,P.X(o[0]+a/2),P.Y(o[1])+18,RED);label(`b = ${b}`,P.X(o[0])-26,P.Y(o[1]+b/2),BLUE);
       handle(P.X(A[0]),P.Y(A[1]),RED);handle(P.X(Bp[0]),P.Y(Bp[1]),BLUE)}
     if(mode==='circ'){const r=circ.r,C=2*Math.PI*r;if(!fm.size||view.circ==null)view.circ=r;const vr=view.circ,VC=2*Math.PI*vr;P=plane(ctx,W,H,[-vr-1.2,VC+vr+1.2],[-vr-1.6,vr+1.6],{pad:10});
-      if(circ.roll===true){circ.unroll=Math.min(1,circ.unroll+.005);if(circ.unroll>=1){circ.roll='done';const key='r'+r;if(!unrolled.has(key)){unrolled.add(key);win(stage,null,null,`C ≈ ${fmt(C,2)}`)}else{cheer();floaty(stage,innerWidth/2,innerHeight/2,`C ≈ ${fmt(C,2)}`)}}}
+      if(circ.roll===true){circ.unroll=Math.min(1,circ.unroll+.005);if(circ.unroll>=1){circ.roll='done';const key='r'+r;if(!unrolled.has(key)){const first=!unrolled.size;unrolled.add(key);win(stage,null,null,`C ≈ ${fmt(C,2)}`,false,{star:first})}else{cheer();floaty(stage,innerWidth/2,innerHeight/2,`C ≈ ${fmt(C,2)}`)}}}
       const u=circ.unroll,L=C*u,cx=L,rot=u*2*Math.PI;
       // the ground and the part already unrolled
       ctx.strokeStyle='#1D1842';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P.X(-r-1),P.Y(-r));ctx.lineTo(P.X(C+r+1),P.Y(-r));ctx.stroke();
@@ -258,5 +283,5 @@ init(stage,g){
     if(mode==='pyth'&&/^Arrow/.test(k)){if(k==='ArrowLeft'||k==='ArrowRight')tri.a=clamp(tri.a+(k==='ArrowRight'?1:-1),1,10);else tri.b=clamp(tri.b+(k==='ArrowUp'?1:-1),1,8);checkTrip();return true}
     if(mode==='poly'&&(k==='r'||k==='R')){const id='reg';stage.querySelector('#'+id).click();return true}return false});
   g.loop(()=>{frame++;draw();if(mode==='circ'&&circ.roll===true&&frame%10===0)panelHTML()});
-  GAMES.geo._debug={Q,QL,questOK,questRound,questNext,jumble,made,setPoly(p){poly=p.map(q=>q.slice());panelHTML()},setMode,get poly(){return poly},tri,unit,circ,found,panelHTML,toPx:(x,y)=>[P.X(x),P.Y(y)],get mode(){return mode},nameOf,area};
+  GAMES.geo._debug={hideName,smartHint,sideInfo,Q,QL,questOK,questRound,questNext,jumble,made,setPoly(p){poly=p.map(q=>q.slice());panelHTML()},setMode,get poly(){return poly},tri,unit,circ,found,panelHTML,toPx:(x,y)=>[P.X(x),P.Y(y)],get mode(){return mode},nameOf,area};
 }});

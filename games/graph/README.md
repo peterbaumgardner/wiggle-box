@@ -6,6 +6,8 @@
 ## How it plays
 - Five families: Line (y = mx + b), Parabola (y = a(x − h)² + k), Wave (y = A·sin(Bx) + D), V shape (y = a|x − h| + k)
   and Growth (a·rˣ).
+- Lines start flat (all stars at one height), then gentle slopes, then any slope; V shapes and parabolas start with
+  simple steepness too (counted per family, this visit).
 - One finger slides the whole track; the pink dots change its shape (Growth has two: a at x = 0, and r). Two fingers
   twist (slope) or pinch (steepness). Ride sends the rider; slope and area show during the ride.
 - Keyboard: arrows slide, +/− bend, Space rides, 1-5 pick a family.
@@ -15,6 +17,14 @@
   generator). Styles in the shared `css/app.css`. Test hook: `GAMES.graph._debug` (q, target, stars, setQ, ride, FAM...).
 
 ## Done (covered by tests, `13-math-lab` › 17 Graph Rider)
+- Dec 28 2026 (not yet in the test suite): **ages**: under 7 (and a guest, who is 4 by default) gets no steepness or area
+  card and no star coordinates; young players (named under 9, or a guest not set to big kids) see no Wave, Growth or
+  area card; a guest set to big kids gets the whole game. **Info cards speak**: each card has one recorded-style sentence
+  (`<p class="note">`) that is read aloud when the card opens.
+- Dec 28 2026 (not yet in the test suite): **a fun rider**: a round yellow rider with ears in the cart, with faces (smile,
+  an O when fast, ^ ^ on a star, a puzzled look, one brow up and a small o, after a miss), arms up when fast, squash on launch, stretch with speed, a hop on each
+  star, a rainbow ribbon trail and sparkles; a star counter in the corner where each star jumps when caught; a full win
+  ends with a flip, bounces and three star fireworks. "Here we go!" on the first ride.
 - Dec 26 2026 (not yet in the test suite): a ride says how many stars were missed or that it got them all; Wave and Growth are hidden for named players under 9.
 - **Dec 25 (not yet in the test suite):** sky with drifting clouds and hills; the rider is a cart with spinning wheels and a rainbow trail, and a little gravity (slower uphill, faster downhill, a grin and speed lines when fast); stars collected climb a chime ladder with star bursts; ▶ Ride glows and chimes once every star is on the track; missed stars show a red line and "too high / too low by n"; sticker at level 4; the helping hand points at the pink dot or at Ride.
 - Every drag feeds the pet. (Dec 2026, not yet in the test suite.)
@@ -27,13 +37,21 @@
 One track: fingers act as one- and two-finger gestures on it, not as separate players.
 
 ## History (audit)
+- 2026-12-28: the rider frowned after a ride that missed a star; it now looks puzzled (one brow up, a small o mouth).
+- Dec 28 2026: "{n} stars were missed" went through a ternary, so it was never recorded and only the second sentence
+  played: now `learn.say` for one star and `learn.sayN` for more. A finger moving before the first frame threw (`P`
+  unset): guarded. Waves and Growth were hidden from guests set to big kids too (the tests play as one): now shown.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - The growth curve had no handle for its starting value, so some levels could only be solved by luck: fixed with the
   second dot. A stale timer could fire after a level change: fixed (timers tied to the ride).
 - Dec 26 2026 (critic panel fixes): Practice is logged on touch, not every frame; rides log a win or a miss.
 
 ## Not done / known gaps
-- Levels are random from each family's generator; there is no fixed lesson order.
+- Levels are random within each step of the lesson order; the step resets each visit (not saved per child) and the
+  families themselves have no order (lines, then V, then parabolas is still upgrade 3).
+- No `learn.level` adaptive difficulty.
+- The new card sentences and lines need recording (tools/voice-lines.mjs, make-voice.py) before they are heard.
+- The rider and cards have not been seen in a real browser yet.
 
 ## Keep it this way
 - Every generated target must stay reachable on the control grid (the test checks every family).

@@ -12,3 +12,12 @@
 @media (max-height:520px){.phx-c,.phx-go,.phx-re{min-width:52px;min-height:52px;font-size:26px}.phx-q{font-size:24px}}
 @keyframes phxIn{from{opacity:0;transform:translate(-50%,-16px)}}
 .phx-exping .chal-card{display:none}
+/* Physics Lab little mode (a child under 5): five big picture tools, centred, and a toy box of big pictures */
+.phx-little .drow{justify-content:center;gap:12px}
+.phx-little .tool{min-width:88px;min-height:84px;border-radius:24px;font-size:14px;padding:6px 10px 8px}
+.phx-little .tool .ti{font-size:44px;line-height:1.05}
+@media (max-width:600px){.phx-little .tool{min-width:70px;min-height:74px;font-size:12px}.phx-little .tool .ti{font-size:36px}}
+@media (max-height:520px){.phx-little .tool{min-height:64px}.phx-little .tool .ti{font-size:32px}}
+.phx-toys{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.phx-toys .popitem{min-height:96px}
+.phx-toys .popitem .pe{font-size:48px}

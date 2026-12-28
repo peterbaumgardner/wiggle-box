@@ -9,6 +9,9 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
   again); finishing one says the next. Finished missions are kept between visits (`learn.firsts('circuit.task')`), so each
   mission's star comes once, and each is logged as a try. The first lit bulb says "The bulb lights up! The loop is
   complete." Dots are bigger (8 px with a 13 px ring) and part ends 7 px.
+- **Medals (Dec 28):** the Challenges panel is a shelf of round medals, each with a little circuit picture (drawn in SVG by `medalSVG`): grey and dashed until won, then gold with a 🎀; the next one has an orange ring and 👉. The words stay under each medal for readers.
+- **Faces and glow (Dec 28):** bulbs have an upright face: asleep when dark, a smile with pink cheeks when lit, a big open grin when bright (power over 2.5 W), crossed eyes when burned out (a screw cap replaces the old filament zigzag; the glass is a little bigger, 0.24 of a dot gap). Wires carrying current glow yellow, wider and brighter with more current, with a slow shimmer.
+- **Your circuit comes back (Dec 28):** what is on the board when the child leaves is kept per player (`wb-circuit-now-<player>`) and comes back next visit with "Here is your circuit from last time!", once the first mission is won (before that the starter circuit is the better start). A cleared board or a 🔧 Fix it board is not kept.
 - Parts: wire, battery, bulb, resistor, switch, fan (`motor` in code); plus meter and erase tools. Drag from dot to dot to place the chosen part, or tap one dot then a neighbour (no dragging needed).
 - Tap a selected battery or resistor again to step its value (no sliders).
 - Challenges: the starter circuit, series, parallel, three bulbs, fan and switch; plus four design challenges (fan and bulb together, a soft glow through a resistor, an extra-bright bulb that doesn't pop, two bulbs on two batteries).
@@ -21,6 +24,7 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 - Styles in the shared `css/app.css`. Test hook: `GAMES.circuit._debug` (edges, solve, sol, setTool, place, geom).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 06 Circuit Lab)
+- **Dec 28 (checked in jsdom, not yet in the Playwright suite):** medals render (10, one 🎀 after the first mission); the board saved on leaving comes back whole and still lights its bulb.
 - **Dec 25 (not yet in the test suite):** 🔧 Fix it: builds a ready-made loop (one or two bulbs) with one fault: a missing wire, an open switch or a burned-out bulb; when every bulb lights it says "Fixed it!", gives a sticker and names what was wrong (`think.debug`).
 - **Dec 25 (not yet in the test suite):** four design challenges (`create.design`): fan + bulb together, dim bulb with a resistor (bulb power under 1.2 W), bright bulb (over 4 W, pops at 14 W), two bulbs on two batteries. Each finished challenge plays a fanfare.
 - Placing a part feeds the pet. (Dec 2026, not yet in the test suite.)
@@ -36,6 +40,7 @@ Each finger is tracked and keeps its own wire-in-progress, so two children can w
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- Dec 28, 2026: medals as pictures, happy bulb faces, glowing wires, and the board kept between visits.
 - Dec 28, 2026: one shared "waiting dot" for tap-to-place let a second child finish the first child\'s part; now each half of the screen has its own.
 - Parts at the edge broke when the screen narrowed: fixed (the board never shrinks under parts).
 - Two bulbs in series on two batteries counted as "parallel"; two separate loops counted as "series": fixed by reading
@@ -43,7 +48,8 @@ Each finger is tracked and keeps its own wire-in-progress, so two children can w
 
 ## Not done / known gaps
 - No capacitors, LEDs (with direction) or AC.
-- The circuit is lost when the child leaves (no saving).
+- Medal styles are inline (the registry entry has no `css:true`, so there is no circuit.css); move them to a file if the entry gets one.
+- "Here is your circuit from last time!" still needs recording. Info cards are still silent (0 of 6); no adaptive level; the 7+ formula panel is unchanged.
 
 ## Keep it this way
 - Series/parallel labels must come from the solver, never from counting parts (that was the old bug).

@@ -26,6 +26,16 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
 - Styles in the shared `css/app.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
 
 ## Done (covered by tests, `13-math-lab` › 16 Shape Lab)
+- **Dec 28 (not yet in the test suite; checked in jsdom):** name challenges (quest levels 1-3 and 🎯 Shape hunt) no longer
+  show or say the live name. The panel shows 🔍 Clues instead: corners, square corners, matching sides and (for four
+  corners) pairs of sides pointing the same way, counted but never named. The name appears in gold once the shape is
+  right, and the voice says it ("A kite!"). Corners, area and perimeter challenges still show the name.
+- **Dec 28:** hints point at what is missing: a square-corner shape with corners that aren't square yet hears "Some corners
+  are not square yet. Make them like the corner of a book!", a same-sides shape with no matching sides hears "Make two
+  sides the same length. Tick marks show which sides match!"; otherwise the shape's own hint.
+- **Dec 28:** a chunkier board: the shape has a dark outline and a soft shadow, corners are bigger (17 px quest, 14 px
+  free) with a shine, a held corner grows and glows, a corner pops each time it snaps to a new spot, and letting go
+  clicks. A right answer bounces the shape and sends sparks and a rising note from every corner.
 - **Dec 26 (Node test `tests/node/logic.mjs`):** every quest challenge has an answer on the half-unit grid, a fresh jumble
   never already answers it, names follow school geometry, and three right answers move the quest up a level. The
   Playwright tests open Free and the 🎓 button before the older modes.
@@ -44,6 +54,9 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
 Each finger drags its own corner in polygon mode (per-finger handle), so two children can pull different corners.
 
 ## History (audit)
+- Dec 28, 2026: name challenges were "wiggle until it says Rhombus" (the live name was drawn and spoken): now clues.
+  Unrolling the circle paid a star for each of ten radii; now only the first unroll ever pays a star (each new radius still
+  gets the party). Free corners were 11 px: now 14.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Dec 26 (pass 3): a wrong area guess showed the answer and the next guess paid a sure star (now that shape's star is
@@ -62,6 +75,8 @@ Each finger drags its own corner in polygon mode (per-finger handle), so two chi
 - No 3-D shapes, no transformations (reflect/translate) mode.
 - Circle, Pythagoras and the unit circle are still explore-only boards (no challenges of their own).
 - Two children share one quest shape (each can drag a corner; the prompt is shared).
+- New hint lines (above) wait for the voice recording pass (device voice until then).
+- The shape book is still text pills; no picture of each shape.
 
 ## Keep it this way
 - Keep re-zooming only after the finger lifts.

@@ -6,7 +6,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 
 ## How it plays
 - Tools: grab (throw and twist), add (bouncy ball, crate, brick, ice block, triangle, plank, balloon, Bloop buddy, car, rocket, bomb, dominoes, tower,
-  swing, seesaw, fan, trampoline), pin, boom, erase,
+  swing, seesaw, fan, trampoline, jelly, egg), pin, boom, erase,
   draw (solid shapes) and ramp (static lines).
 - Gravity menu: Earth, Moon (1.62 m/s², no air), space (floats), upside down. Freeze and slow-mo.
 - Scenes: Playground, Dominoes, Tower, Race, Empty. Plus twelve puzzles: draw ramps so the ball reaches the star, then Go.
@@ -42,7 +42,9 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - Grab, pin, boom, erase, draw and ramp work with the mouse; a finger draws a ramp on touch screens.
 - All five puzzles can be solved; a miss resets the ball; Try again works; a resize keeps the child's ramps.
 - If the engine can't load (offline before caching), the child sees a message and Try again really retries.
-- Little mode: with a child under 5 playing, Pin, Draw, Earth, Slow-mo and Forces are hidden, leaving the big simple tools. (Dec 26 2026, not yet in the test suite.)
+- Little mode (Dec 28 2026, checked in jsdom, not yet in the Playwright suite): when `players.youngest()` is under 5 (guests count as 4 unless the grown-ups chose big kids), the bar is five big picture tools, centred: ✋ Grab, ➕ Add, 📏 Ramp, 💥 Boom, ↺ Again (icons 44 px, buttons 88 × 84 px; `.phx-little` in physics.css). Pin, Draw, Erase, Earth, Slow-mo, Freeze, Forces, Scenes and 💾/📂 are hidden. The Add menu shows ten toys with big pictures (ball, balloon, Bloop, jelly, egg, car, crate, rocket, trampoline, tower).
+- Toys with faces and squash (Dec 28 2026, checked in jsdom): brick and ice now have faces, triangles often do; every moving thing squashes along the hit for a moment after a bump and springs back (`w.sq`, drawn in `drawBody`, physics untouched). New 🍮 Jelly (bouncy, squashes twice as much, hops when tapped) and 🥚 Egg: a hard bump (dropped from about half a metre) hatches it into a 🐣 chick with a face that says "Peep peep! A chick hatched!", gives a sticker once and hops when tapped.
+- "Slow motion!" and "Normal speed!" are whole sentences now, so they can be recorded (Dec 28 2026).
 - First-time experiment stars are remembered per child between visits (learn.firsts), so they really come once. (Dec 26 2026, not yet in the test suite.)
 
 ## Several children at once
@@ -51,6 +53,7 @@ held becomes a twist handle for that body.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (from `WIGGLE_BOX_AUDIT.md`)
+- Dec 28, 2026: little mode cut to five big picture tools and a ten-toy box; jelly, egg and chick added; squash and stretch on every bump; faces on bricks, ice and triangles; the slow-motion lines end in "!" so the voice tool records them.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - The tap that added a balloon popped it, a new bomb went off at once, a new car flipped: fixed (the spawning tap is not
@@ -59,6 +62,8 @@ held becomes a twist handle for that body.
 - A puzzle broke when the screen turned; an offline first load hung forever: both fixed.
 
 ## Not done / known gaps
+- Little mode, the jelly, the egg and the squash are not in the Playwright suite (the suite sets guests to big kids). The new lines "Slow motion!", "Peep peep! A chick hatched!" (and the unused item lines "Wibble wobble!", "Drop it and see what hatches!") still need recording; until then the device voice says them.
+- Little mode has no puzzles or experiments (Scenes is hidden); a 4-year-old who wants them needs a grown-up to switch guests to big kids.
 - The experiments aren't in the Playwright suite yet. Sizes follow the screen, so on very short screens the Swings
   experiment has short strings.
 - The seven puzzles added Dec 25 (cave, gap, hill, stairs, two walls, middle start, long trip) were checked by layout only, not

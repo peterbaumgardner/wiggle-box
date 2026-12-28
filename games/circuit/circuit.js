@@ -13,6 +13,20 @@ init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the scr
     ['dim','Make a bulb glow softly with a resistor in its loop!',s=>{const r=[...edges.values()].some(c=>c.kind==='res'&&Math.abs(c.I||0)>.01);return r&&s.bulbs.some(b=>b.lit&&b.P<1.2)}],
     ['bright','Make a bulb shine extra bright, without popping it!',s=>s.bulbs.some(b=>b.lit&&b.P>4)],
     ['two','Light two bulbs with two batteries!',s=>s.bats.length>=2&&s.bulbs.filter(b=>b.lit).length>=2]];
+  /* 🏅 each mission is a medal with a little circuit picture on it: grey and dashed until it is won, then gold */
+  const MEDAL={one:['bulb'],series:['bulb','bulb'],par:'par',fan:['fan'],switch:['sw','bulb'],three:['bulb','bulb','bulb'],fanlight:['fan','bulb'],dim:['res','dim'],bright:['big'],two:'two'};
+  function medalSVG(id,on){const spec=MEDAL[id]||['bulb'],ink=on?'#1D1842':'#8C88A8',wire=on?'#E8A43A':'#B9B6CC';
+    const bulb=(x,y,r=6,glow=on)=>`${glow?`<circle cx="${x}" cy="${y}" r="${r+5}" fill="rgba(255,226,61,.55)"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${on?'#FFE36E':'#EDEDF5'}" stroke="${ink}" stroke-width="2"/>`;
+    const bat=(x,y)=>`<rect x="${x-4}" y="${y-8}" width="8" height="16" rx="2" fill="${on?'#24C786':'#D6D4E2'}" stroke="${ink}" stroke-width="2"/><rect x="${x-2}" y="${y-11}" width="4" height="3" fill="${ink}"/>`;
+    const part=(k,x,y)=>k==='bulb'?bulb(x,y):k==='dim'?bulb(x,y,5,false)+(on?`<circle cx="${x}" cy="${y}" r="4" fill="#FFE9A8"/>`:''):k==='big'?bulb(x,y,8)+(on?[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return`<line x1="${x+Math.cos(a)*11}" y1="${y+Math.sin(a)*11}" x2="${x+Math.cos(a)*15}" y2="${y+Math.sin(a)*15}" stroke="#FFB020" stroke-width="2.5" stroke-linecap="round"/>`}).join(''):''):
+      k==='fan'?`<circle cx="${x}" cy="${y}" r="7" fill="${on?'#9AA6D6':'#E4E3EE'}" stroke="${ink}" stroke-width="2"/>${[0,1,2].map(i=>`<ellipse cx="${x}" cy="${y-3.5}" rx="2" ry="3.5" fill="${on?'#FFC83D':'#C9C6D8'}" transform="rotate(${i*120} ${x} ${y})"/>`).join('')}`:
+      k==='sw'?`<rect x="${x-7}" y="${y-3}" width="14" height="6" fill="#fff"/><line x1="${x-6}" y1="${y}" x2="${x+5}" y2="${y-6}" stroke="${on?'#1FA463':ink}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x-6}" cy="${y}" r="2" fill="${ink}"/><circle cx="${x+6}" cy="${y}" r="2" fill="${ink}"/>`:
+      k==='res'?`<rect x="${x-8}" y="${y-3}" width="16" height="6" fill="#fff"/><polyline points="${x-8},${y} ${x-6},${y-4} ${x-3},${y+4} ${x},${y-4} ${x+3},${y+4} ${x+6},${y-4} ${x+8},${y}" fill="none" stroke="${ink}" stroke-width="2"/>`:'';
+    let body;const loop=`<rect x="9" y="10" width="30" height="28" rx="4" fill="none" stroke="${wire}" stroke-width="3"/>`;
+    if(spec==='par')body=`<path d="M9 10H39V38H9Z M24 10V38" fill="none" stroke="${wire}" stroke-width="3"/>${bat(9,24)}${bulb(24,24,5)}${bulb(39,24,5)}`;
+    else if(spec==='two')body=`${loop}${bat(9,24)}${bat(39,24)}${bulb(18,10,5)}${bulb(30,10,5)}`;
+    else{const n=spec.length;body=loop+bat(9,24)+spec.map((k,i)=>part(k,9+30*(i+1)/(n+1),10)).join('')}
+    return`<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">${body}</svg>`}
   let tool='wire',edges=new Map(),sel=null,NX=8,NY=6,sp=80,ox=0,oy=0,sol=null,frame=0,switchUsed=false,dots=[];
   /* missions: the next one not yet done is shown on the board and said aloud; finished missions are kept between visits
      (learn.firsts), so a star comes once per mission */
@@ -68,7 +82,11 @@ init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the scr
     const was=mission();TASKS.forEach(([id,,test])=>{if(!done.has(id)&&test(st)){done.add(id);const first=!doneP.has(id);doneP.add(id);learn.tried('circuit','think.plan',true,id);
       win(stage,null,null,'Mission done!',true,{star:first});glow=1;if(was&&id===was[0])g.later(()=>sayMission(true),1600);if(!mission())rewards.discover('circuit.all','⚡','Finished every circuit mission.')}});
     if(!litOnce&&st.bulbs.some(b=>b.lit)){litOnce=true;g.later(()=>say('The bulb lights up! The loop is complete.'),300)}drawTasks();showSel()}
-  function drawTasks(){const m=mission();panel.querySelector('#tasks').innerHTML=TASKS.map(([id,t])=>`<div class="txt ${m&&m[0]===id?'cur':''}">${done.has(id)?'✅':m&&m[0]===id?'👉':'⬜'} ${t}</div>`).join('')}
+  /* the challenge list is a shelf of medals: a gold medal with a ribbon for each mission won, the next one ringed */
+  function drawTasks(){const m=mission();panel.querySelector('#tasks').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px">${TASKS.map(([id,t])=>{const won=done.has(id),cur=m&&m[0]===id;
+      return`<div class="${cur?'cur':''}" title="${t}" aria-label="${(won?'Won: ':cur?'Next: ':'')+t}" style="display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:10px;line-height:1.15;font-weight:800;opacity:${won||cur?1:.75}">
+        <span style="position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:${won?'radial-gradient(circle at 35% 30%,#FFF3B0,#FFC83D 55%,#E8A43A)':'#F4F3FA'};border:3px ${won||cur?'solid':'dashed'} ${cur?'#FF8A2B':won?'#1D1842':'#B9B6CC'};box-shadow:${cur?'0 0 0 4px rgba(255,138,43,.35)':won?'0 3px 0 #1D1842':'none'}">${medalSVG(id,won)}${won?'<span style="position:absolute;bottom:-9px;font-size:15px">🎀</span>':''}</span>
+        <span style="margin-top:${won?6:2}px">${cur?'👉 ':''}${t}</span></div>`}).join('')}</div>`}
   function showSel(){const el=panel.querySelector('#sel');const c=sel&&edges.get(sel);
     if(!c){el.innerHTML=`<div class="fx hot"><span class="tag">Meter</span><div class="row">Tap a part with 🔍 Meter to measure it.</div></div>`;return}
     const R=c.kind==='bat'?null:(c.R??KIND[c.kind].R),Iv=Math.abs(c.I||0),Vv=Math.abs(c.dV||0);
@@ -103,14 +121,16 @@ init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the scr
   function drawPart(k,c){const[[ax,ay],[bx,by]]=ends(k),x1=ox+ax*sp,y1=oy+ay*sp,x2=ox+bx*sp,y2=oy+by*sp,mx=(x1+x2)/2,my=(y1+y2)/2,ang=Math.atan2(y2-y1,x2-x1),L=sp;
     ctx.save();ctx.translate(mx,my);ctx.rotate(ang);const hot=sel===k;ctx.lineCap='round';
     const lead=(g0)=>{ctx.strokeStyle='#1D1842';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-L/2,0);ctx.lineTo(-g0,0);ctx.moveTo(g0,0);ctx.lineTo(L/2,0);ctx.stroke()};
-    if(c.kind==='wire'){ctx.strokeStyle='#1D1842';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-L/2,0);ctx.lineTo(L/2,0);ctx.stroke();ctx.strokeStyle='#E8A43A';ctx.lineWidth=2.5;ctx.stroke()}
+    if(c.kind==='wire'){const I=Math.abs(c.I||0);if(I>.01){const a=clamp(.18+I*.25,.18,.6),w=10+clamp(I*6,0,10)+Math.sin(frame*.15+mx*.05)*2;ctx.strokeStyle=`rgba(255,226,61,${a})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-L/2,0);ctx.lineTo(L/2,0);ctx.stroke()}
+      ctx.strokeStyle='#1D1842';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-L/2,0);ctx.lineTo(L/2,0);ctx.stroke();ctx.strokeStyle='#E8A43A';ctx.lineWidth=2.5;ctx.stroke()}
     if(c.kind==='bat'){lead(14);const s=c.flip?-1:1;ctx.fillStyle='#24C786';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-L*.28,-L*.17,L*.56,L*.34,6);ctx.fill();ctx.stroke();
       ctx.fillStyle='#1D1842';ctx.fillRect(s>0?L*.28:-L*.28-6,-L*.08,6,L*.16);ctx.save();ctx.rotate(-ang);ctx.font=`900 ${L*.16}px Nunito`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(`${fmt(c.V,1)}V`,0,0);ctx.restore();
       ctx.fillStyle='#E8384F';ctx.font=`900 ${L*.2}px Nunito`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',s*L*.4,-L*.18);ctx.fillStyle='#2F6FE0';ctx.fillText('−',-s*L*.4,-L*.18);
       if(sol&&sol.short&&Math.abs(c.I)>4&&frame%6===0){dots.push({x:mx,y:my,smoke:1})}}
-    if(c.kind==='bulb'){lead(L*.2);const p=c.broken?0:clamp((c.P||0)/2.5,0,1.4);if(p>.03){const gr=ctx.createRadialGradient(0,0,2,0,0,L*.6*Math.sqrt(p)+6);gr.addColorStop(0,`rgba(255,240,150,${Math.min(1,p)})`);gr.addColorStop(1,'rgba(255,200,61,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,L*.6*Math.sqrt(p)+6,0,7);ctx.fill()}
-      ctx.fillStyle=c.broken?'#7E8BB8':p>.03?`hsl(50,100%,${60+p*20}%)`:'#EDEDF5';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,L*.2,0,7);ctx.fill();ctx.stroke();
-      ctx.strokeStyle=c.broken?'#E8384F':'#8A6A2A';ctx.lineWidth=2;ctx.beginPath();if(c.broken){ctx.moveTo(-6,-6);ctx.lineTo(6,6);ctx.moveTo(6,-6);ctx.lineTo(-6,6)}else{ctx.moveTo(-L*.12,0);for(let i=0;i<4;i++)ctx.lineTo(-L*.12+L*.06*(i+.5),i%2?5:-5);ctx.lineTo(L*.12,0)}ctx.stroke()}
+    if(c.kind==='bulb'){lead(L*.24);const p=c.broken?0:clamp((c.P||0)/2.5,0,1.4);if(p>.03){const gr=ctx.createRadialGradient(0,0,2,0,0,L*.6*Math.sqrt(p)+6);gr.addColorStop(0,`rgba(255,240,150,${Math.min(1,p)})`);gr.addColorStop(1,'rgba(255,200,61,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,L*.6*Math.sqrt(p)+6,0,7);ctx.fill()}
+      ctx.fillStyle=c.broken?'#7E8BB8':p>.03?`hsl(50,100%,${60+p*20}%)`:'#EDEDF5';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,L*.24,0,7);ctx.fill();ctx.stroke();
+      /* a little screw cap at the top tells it is a bulb */ctx.save();ctx.rotate(-ang);ctx.fillStyle='#9AA6D6';ctx.strokeStyle='#1D1842';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-L*.09,-L*.24-L*.1,L*.18,L*.11,3);ctx.fill();ctx.stroke();ctx.restore();
+      bulbFace(ang,L*.24,p,c.broken)}
     if(c.kind==='res'){lead(L*.24);ctx.strokeStyle='#1D1842';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-L*.24,0);for(let i=0;i<6;i++)ctx.lineTo(-L*.24+L*.08*(i+.5),i%2?L*.1:-L*.1);ctx.lineTo(L*.24,0);ctx.stroke();ctx.save();ctx.rotate(-ang);ctx.fillStyle='#2F6FE0';ctx.font=`900 ${L*.15}px Nunito`;ctx.textAlign='center';ctx.fillText(`${c.R}Ω`,0,-L*.17);ctx.restore()}
     if(c.kind==='sw'){ctx.strokeStyle='#1D1842';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-L/2,0);ctx.lineTo(-L*.2,0);ctx.moveTo(L*.2,0);ctx.lineTo(L/2,0);ctx.stroke();
       ctx.lineWidth=5;ctx.strokeStyle=c.on?'#1FA463':'#E8384F';ctx.beginPath();ctx.moveTo(-L*.2,0);ctx.lineTo(c.on?L*.2:L*.12,c.on?0:-L*.25);ctx.stroke();ctx.fillStyle='#fff';ctx.strokeStyle='#1D1842';ctx.lineWidth=2.5;
@@ -118,6 +138,16 @@ init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the scr
     if(c.kind==='motor'){lead(L*.22);ctx.fillStyle='#9AA6D6';ctx.strokeStyle='#1D1842';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,L*.22,0,7);ctx.fill();ctx.stroke();c.rot=(c.rot||0)+(c.I||0)*.12;
       ctx.save();ctx.rotate(c.rot);ctx.fillStyle='#FFC83D';for(let i=0;i<3;i++){ctx.rotate(2.094);ctx.beginPath();ctx.ellipse(0,-L*.11,L*.05,L*.1,0,0,7);ctx.fill();ctx.stroke()}ctx.restore()}
     if(hot){ctx.strokeStyle='rgba(154,91,255,.8)';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.strokeRect(-L/2+6,-L*.32,L-12,L*.64);ctx.setLineDash([])}
+    ctx.restore()}
+  /* the bulb's face, always upright: asleep when it is dark, a smile when it lights, a big grin when it is bright,
+     dizzy crosses when it burned out */
+  function bulbFace(ang,r,p,broken){ctx.save();ctx.rotate(-ang);const I='#1D1842',ex=r*.42,ey=-r*.18,er=Math.max(1.6,r*.13);ctx.strokeStyle=I;ctx.fillStyle=I;ctx.lineWidth=Math.max(1.6,r*.1);ctx.lineCap='round';
+    if(broken){for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(s*ex-er,ey-er);ctx.lineTo(s*ex+er,ey+er);ctx.moveTo(s*ex+er,ey-er);ctx.lineTo(s*ex-er,ey+er);ctx.stroke()}
+      ctx.beginPath();ctx.moveTo(-r*.3,r*.42);ctx.quadraticCurveTo(-r*.15,r*.3,0,r*.42);ctx.quadraticCurveTo(r*.15,r*.54,r*.3,r*.42);ctx.stroke()}
+    else if(p>.03){const blink=frame%200<6;for(const s of [-1,1]){ctx.beginPath();if(blink)ctx.ellipse(s*ex,ey,er,er*.2,0,0,7);else ctx.arc(s*ex,ey,er,0,7);ctx.fill()}
+      ctx.beginPath();ctx.arc(0,r*.12,r*(p>1?.38:.28),.12*Math.PI,.88*Math.PI);if(p>1){ctx.closePath();ctx.fillStyle='#E8384F';ctx.fill()}ctx.stroke();
+      ctx.fillStyle='rgba(255,120,150,.55)';for(const s of [-1,1]){ctx.beginPath();ctx.arc(s*r*.62,r*.18,r*.14,0,7);ctx.fill()}}
+    else{for(const s of [-1,1]){ctx.beginPath();ctx.arc(s*ex,ey,er,.15*Math.PI,.85*Math.PI);ctx.stroke()}ctx.beginPath();ctx.arc(0,r*.38,r*.09,0,7);ctx.stroke()}
     ctx.restore()}
   function draw(){const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.fillStyle='#1F6B54';ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;for(let x=0;x<W;x+=12){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
@@ -152,7 +182,13 @@ init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the scr
     g.later(()=>ui.hint(f==='gap'?'A gap stops the current. The loop has to be complete.':f==='switch'?'An open switch is a gap you can close.':'A burned-out bulb breaks the loop, so nothing in it lights.',4500),900)}
   // starter circuit with a gap to close
   edges.set(key(1,1,'v'),{kind:'bat',V:3,flip:true});edges.set(key(1,1,'h'),{kind:'wire'});edges.set(key(2,1,'h'),{kind:'bulb'});edges.set(key(3,1,'v'),{kind:'wire'});edges.set(key(1,2,'h'),{kind:'wire'});
-  solve();drawTasks();ui.hint('Draw a wire to close the gap and light the bulb!',5000);g.later(()=>sayMission(false),5200);
+  /* the board is kept between visits, per player: what was on it when the child left comes back next time (once the
+     first mission is won; before that the starter circuit with its gap is the better start). Same data as 💾 Keep. */
+  const nowKey=()=>{const a=players.active;return'wb-circuit-now-'+(a.length?a[0].id:'guest')};
+  let back=null;try{back=JSON.parse(localStorage.getItem(nowKey())||'null')}catch(e){}
+  if(back&&Array.isArray(back.e)&&back.e.length&&done.has('one')){edges.clear();for(const [k,c] of back.e)if(c&&KIND[c.kind]&&/^\d,\d,[hv]$/.test(k))edges.set(k,c);layout()}else back=null;
+  g.onEnd(()=>{try{if(edges.size&&!fixMode)localStorage.setItem(nowKey(),JSON.stringify({e:[...edges].map(([k,c])=>[k,{kind:c.kind,V:c.V,R:c.R,on:c.on,flip:c.flip,broken:c.broken}])}));else localStorage.removeItem(nowKey())}catch(e){}});
+  solve();drawTasks();if(back){ui.hint('Here is your circuit from last time!',4000);say('Here is your circuit from last time!')}else ui.hint('Draw a wire to close the gap and light the bulb!',5000);g.later(()=>sayMission(false),5200);
   stage.querySelector('#csay').addEventListener('click',()=>sayMission(false));
   /* the mission, on the board itself, glowing gold for a moment when one is done */
   function drawMission(){const m=mission(),W=dims.w,H=dims.h;if(glow>0)glow=Math.max(0,glow-.012);const t=m?'👉 '+m[1]:'⭐ Every mission done! Build anything.';
