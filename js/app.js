@@ -44,7 +44,10 @@ function session(){
        (hidden tab, sleeping tablet) resumes without a jump. */
     loop(fn){const L={id:0,last:performance.now(),acc:STEP};loops.add(L);
       const tick=t=>{if(!this.alive)return;let dt=t-L.last;L.last=t;if(dt<0||dt>250)dt=STEP;
-        if(document.hidden)L.acc=0;else{L.acc+=dt;let n=0;while(L.acc>=STEP-1&&n<2){L.acc-=STEP;n++;fn(STEP,t)}if(L.acc>STEP)L.acc=0}
+        if(document.hidden)L.acc=0;else{L.acc+=dt;let n=0;while(L.acc>=STEP-1&&n<2){L.acc-=STEP;n++;
+          /* one bad frame no longer kills the game: the error is logged once and play goes on; only a frame that keeps
+             failing (half a second in a row) stops the loop */
+          try{fn(STEP,t);L.err=0}catch(e){if(!L.err)console.error(e);if(++L.err>30){loops.delete(L);return}}}if(L.acc>STEP)L.acc=0}
         if(this.alive)L.id=requestAnimationFrame(tick)};
       L.id=requestAnimationFrame(tick)},
     /* listen on something that outlives the game (window, document, the stage); removed automatically on exit */
