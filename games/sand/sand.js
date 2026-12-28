@@ -43,6 +43,11 @@ init(stage,g){
   /* little players (under 6) get a first tab of eight friendly elements, opened by default */
   const little=players.youngest()<6;   /* guests start on Favourites too unless the grown-ups set guests to big kids */
   if(little)TABS.unshift(['easy','⭐','Favourites',[SAND,WATER,FIRE,PLANT,SEED,ICE,LAVA,STONE]]);
+  /* the little box (under 6): eight big picture buttons, each says its name, and a big Rain button.
+     [element, picture, what it says when picked, what Rain drops, what Rain says] */
+  const LITTLE=[[SAND,'🏖️','Sand!',SAND,'It is raining sand!'],[WATER,'💧','Water!',WATER,'It is raining!'],[FIRE,'🔥','Fire!',EMBER,'Fire rain! Hot, hot, hot!'],
+    [ICE,'🧊','Ice!',SNOW,'It is snowing!'],[PLANT,'🌱','Plant!',SEED,'Seeds and rain! Watch them grow!'],[LAVA,'🌋','Lava!',LAVA,'Lava rain! Look out!'],
+    [STONE,'🪨','Stone!',GRAVEL,'Rocks are falling!'],[ERASE,'🧽','Eraser!',WATER,'It is raining!']];
   const KEYS=[SAND,WATER,STONE,WOOD,FIRE,LAVA,ICE,OIL,SEED,SALT];
   const TOOLS=[['draw','✏️','Draw'],['line','📏','Line'],['box','⬛','Box'],['erase','🧽','Eraser'],['heat','🔥','Heat'],['cool','❄️','Cool'],['wind','💨','Wind'],['pick','👆','Copy what I tap']];
   const SIZES=[['Tiny',3],['Small',8],['Medium',16],['Big',30],['Huge',55]];
@@ -120,7 +125,9 @@ init(stage,g){
 
   stage.innerHTML=`<div class="simwrap"><div class="simarea"><canvas class="simcv" aria-label="Element sandbox"></canvas><div class="simhint" id="hint"></div>
       <button class="discbtn" id="discbtn">🔬 <span id="dcount">0</span>/${DISC.length}</button><div class="discpanel" id="disc" hidden></div></div>
-    <div class="dock eb-dock"><div class="eb-bar" id="bar">
+    <div class="dock eb-dock">${little?`<div class="eb-bar eb-lbar" id="lbar">${LITTLE.map(([t,p])=>`<button class="eb-lb" data-le="${t}" aria-label="${t===ERASE?'Eraser':EL[t][0]}"><span class="eb-lsw" style="background:${t===ERASE?'#FFFFFF':EL[t][1]}">${p}</span></button>`).join('')}
+      <button class="eb-lb eb-rain" id="rain" aria-label="Rain"><span class="eb-lsw">🌧️</span></button><button class="eb-lb eb-more" id="more" aria-label="Hold for all the elements"><span class="eb-lsw">🧰</span></button></div>`:''}
+      <div class="eb-bar" id="bar"${little?' hidden':''}>${little?'<button class="eb-b" id="lmode" title="Little box"><span class="ti">⭐</span><span class="eb-l">Little</span></button>':''}
       <button class="eb-b eb-el" id="elbtn" aria-haspopup="menu" title="Elements"><span class="eb-sw"></span><span class="eb-l" id="elname">Sand</span></button>
       <button class="eb-b" id="toolbtn" aria-haspopup="menu" title="Tools"><span class="ti" id="tooli">✏️</span><span class="eb-l" id="tooll">Draw</span></button>
       <button class="eb-b" id="sizebtn" aria-haspopup="menu" title="Brush size"><span class="ti"><span class="dot" id="sized"></span></span><span class="eb-l" id="sizel">Medium</span></button>
@@ -129,21 +136,24 @@ init(stage,g){
       <button class="eb-b" id="stepbtn" title="One step" disabled><span class="ti">⏭️</span><span class="eb-l">Step</span></button>
       <button class="eb-b" id="speed" title="Speed"><span class="ti">▶️</span><span class="eb-l">1×</span></button>
       <button class="eb-b" id="undo" title="Undo"><span class="ti">↩️</span><span class="eb-l">Undo</span></button>
-      <button class="eb-b" id="zoom" title="Grain size"><span class="ti">🔍</span><span class="eb-l">Tiny</span></button>
+      <button class="eb-b" id="zoom" title="Grain size"><span class="ti">🔍</span><span class="eb-l">${little?'Small':'Tiny'}</span></button>
       <button class="eb-b" id="scenes" aria-haspopup="menu" title="Worlds"><span class="ti">🎬</span><span class="eb-l">Worlds</span></button>
     </div></div></div>`;
   const $=q=>stage.querySelector(q),cv=$('canvas'),ctx=cv.getContext('2d'),hintEl=$('#hint'),discEl=$('#disc');
   const eqLog=[];
+  /* the two standing info cards: every line is a whole sentence, so it can be recorded and read aloud when the card opens */
+  const CARD_HI=['Mix things and watch for a reaction.','Its equation shows up here.'],
+    CARD_READ=['First what you start with, then an arrow, then what you get.','In real chemistry, atoms never disappear. They just swap partners.','In this game, fire, acid and the eraser do make things vanish, to keep the screen tidy.'];
   const ov=fxOverlay($('.simarea'));
   function ovUpdate(){ov.set((eqLog.length?eqLog.slice(-3).reverse().map(k=>{const e=EQ[k];return `<div class="fx ${k===eqLog[eqLog.length-1]?'hot':''}"><span class="tag">${e[0]}</span><div class="row">${e[1]}</div><div class="row note">${e[2]}</div></div>`}).join('')
-      :'<div class="fx hot"><span class="tag">Chemistry</span><div class="row">Mix things and watch for a reaction. Its equation shows up here.</div></div>')+
-      '<div class="fx"><span class="tag">Reading an equation</span><div class="row">what you start with → what you get</div><div class="row note">In real chemistry atoms never disappear: they just swap partners. (In this game, fire, acid and the eraser do make things vanish, to keep the screen tidy.)</div></div>')}
+      :`<div class="fx hot"><span class="tag">Chemistry</span><div class="row">${CARD_HI.join(' ')}</div></div>`)+
+      `<div class="fx"><span class="tag">Reading an equation</span><div class="row">${CARD_READ[0]}</div><div class="row note">${CARD_READ[1]} ${CARD_READ[2]}</div></div>`)}
   ovUpdate();
   const hint=makeHint(hintEl);
 
   /* ---------- the grid ---------- */
-  let dims=fitCanvas(cv),cs=2,grainI=0,cols,rows,N,T,Sh,L,C,Q,Qp,V,img,buf,gcv,gctx,glowImg,glowBuf,glowCv,glowCtx,CC,CR,awake,awakeN,G=3;
-  let cur=SAND,tool='draw',sizeI=2,paused=false,speedI=1,tick=1,frame=0,stepN=0,elecOn=false,flash=0;
+  let dims=fitCanvas(cv),cs=little?3:2,grainI=little?1:0,cols,rows,N,T,Sh,L,C,Q,Qp,V,img,buf,gcv,gctx,glowImg,glowBuf,glowCv,glowCtx,CC,CR,awake,awakeN,G=3;
+  let cur=SAND,tool='draw',sizeI=little?3:2,paused=false,speedI=1,tick=1,frame=0,stepN=0,elecOn=false,flash=0;
   const found=new Set();
   function alloc(){N=cols*rows;T=new Uint8Array(N);Sh=new Uint8Array(N);L=new Uint8Array(N);C=new Uint8Array(N);Q=new Uint8Array(N);Qp=new Uint8Array(N);V=new Uint8Array(N);
     CC=Math.ceil(cols/16);CR=Math.ceil(rows/16);awake=new Uint8Array(CC*CR).fill(1);awakeN=new Uint8Array(CC*CR).fill(1);G=Math.max(1,Math.round(5/cs));
@@ -192,8 +202,8 @@ init(stage,g){
   const has=(i,x,y,t)=>{const n=nbrs(i,x,y);for(const j of n)if(j>=0&&T[j]===t)return j;return -1};
 
   /* ---------- discoveries ---------- */
-  const DISC_IC={icefloat:'🧊',stone:'🪨',steam:'♨️',glass:'🔮',flower:'🌼',grow:'🌱',melt:'💧',freeze:'🧊',rain:'🌧️',burn:'🔥',oil:'🛢️',float:'🫧',dissolve:'🧂',saltice:'🧂',evap:'☀️',acid:'🧪',safe:'🧪',
-    rust:'🔩',boom:'💥',circuit:'💡',conduct:'⚡',fulgurite:'⚡',mud:'🟫',meltrock:'🌋',condense:'💧',chain:'💥',fuse:'🧨',firework:'🎆',thermite:'🔥',ln2:'❄️',mercury:'🪩',nitro:'💣',gasboom:'💨',magnet:'🧲'};
+  const DISC_IC={icefloat:'🧊',stone:'🪨',steam:'♨️',glass:'🔮',flower:'🌼',grow:'🌱',melt:'💧',freeze:'🧊',rain:'🌧️',burn:'🔥',oil:'🛢️',float:'🔵',dissolve:'🧂',saltice:'🧂',evap:'☀️',acid:'🧪',safe:'🧪',
+    rust:'🔩',boom:'💥',circuit:'💡',conduct:'⚡',fulgurite:'⚡',mud:'🟫',meltrock:'🌋',condense:'💧',chain:'💥',fuse:'🧨',firework:'🎆',thermite:'🔥',ln2:'❄️',mercury:'🎉',nitro:'💣',gasboom:'💨',magnet:'🧲'};
   function discover(k,i){if(found.has(k))return;found.add(k);chal.hit(k);eqLog.push(k);ovUpdate();const d=DISC.find(q=>q[0]===k);if(!d)return;rewards.discover('sand.'+k,DISC_IC[k]||'🔬',d[2]);
     const r=cv.getBoundingClientRect(),x=(i%cols)*cs,y=((i/cols)|0)*cs;floaty(stage,r.left+x,r.top+y-30,d[1]);say(d[2]);addStar();
     tone(660,.15,'triangle');tone(990,.25,'triangle',.18,.12);$('#dcount').textContent=found.size;drawDisc();
@@ -550,13 +560,19 @@ init(stage,g){
   let tab=little?'easy':'powder';
   function elMenu(){const tb=TABS.find(x=>x[0]===tab);return `<div class="eb-tabs">${TABS.map(([k,i,n])=>`<button class="eb-tab${k===tab?' on':''}" data-tab="${k}">${i} ${n}</button>`).join('')}</div>
     <div class="popgrid">${tb[3].map(t=>{const e=EL[t];return `<button class="popitem${t===cur&&tool!=='erase'?' on':''}" data-e="${t}" title="${e[2]}"><span class="pe">${e[1][0]==='#'?`<span class="eb-dot" style="background:${e[1]}"></span>`:e[1]}</span>${e[0]}</button>`}).join('')}</div>`}
-  const bar=$('#bar');
-  /* bar buttons act when the finger lifts on the same button (a slow toddler press is a long press, and browsers send no click after one) */
-  let downB=null;bar.addEventListener('pointerdown',e=>{downB=e.target.closest('button')});bar.addEventListener('pointercancel',()=>{downB=null});
-  bar.addEventListener('pointerup',e=>{const b=e.target.closest('button');if(b&&b===downB&&!b.disabled)barPress(b);downB=null});
-  bar.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');if(b&&!b.disabled)barPress(b)}});
-  bar.addEventListener('contextmenu',e=>e.preventDefault());
-  function barPress(b){
+  const bar=$('#bar'),lbar=$('#lbar');
+  /* bar buttons act when the finger lifts on the same button (a slow toddler press is a long press, and browsers send no click after one).
+     Each finger keeps its own button, so two children can press two buttons at once. */
+  for(const el of [bar,lbar]){if(!el)continue;const downB=new Map();
+    el.addEventListener('pointerdown',e=>{downB.set(e.pointerId,e.target.closest('button'))});el.addEventListener('pointercancel',e=>{downB.delete(e.pointerId)});
+    el.addEventListener('pointerup',e=>{const b=e.target.closest('button');if(b&&b===downB.get(e.pointerId)&&!b.disabled)barPress(b);downB.delete(e.pointerId)});
+    el.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');if(b&&!b.disabled)barPress(b,true)}});
+    el.addEventListener('contextmenu',e=>e.preventDefault())}
+  function barPress(b,key){
+    if(b.dataset.le){pickLittle(+b.dataset.le);return}
+    if(b.id==='rain'){rainNow();return}
+    if(b.id==='more'){if(key)setLittle(false);return}   /* a finger has to hold it (below); a keyboard press opens it */
+    if(b.id==='lmode'){setLittle(true);tone(700,.08,'triangle');return}
     if(b.id==='elbtn'){const tb=TABS.find(x=>x[3].includes(cur)&&(little||x[0]!=='easy'));if(tb)tab=tb[0];popMenu(b,elMenu(),x=>{if(x.dataset.tab){tab=x.dataset.tab;x.closest('.pop').innerHTML=elMenu();tone(700,.05,'triangle');return false}if(x.dataset.e){setEl(+x.dataset.e)}})}
     else if(b.id==='toolbtn')popMenu(b,`<div class="popgrid">${TOOLS.map(([k,i,n])=>`<button class="popitem${k===tool?' on':''}" data-t="${k}"><span class="pe">${i}</span>${n}</button>`).join('')}</div>`,x=>{if(x.dataset.t)setTool(x.dataset.t)});
     else if(b.id==='sizebtn')popMenu(b,`<div class="popgrid">${SIZES.map(([n,p],k)=>`<button class="popitem${k===sizeI?' on':''}" data-b="${k}"><span class="pe"><span class="eb-dot ink" style="width:${Math.min(40,Math.max(6,p*.7))}px;height:${Math.min(40,Math.max(6,p*.7))}px"></span></span>${n}</button>`).join('')}</div>`,
@@ -573,6 +589,28 @@ init(stage,g){
         ${[1,2,3].map(k=>`<button class="popitem" data-load="${k}" ${slot(k)?'':'disabled'}><span class="pe">📂</span>Open ${k}</button>`).join('')}</div>`,
         x=>{if(x.dataset.s){if(x.dataset.s==='last')loadFrom('wb-sand-auto');else{remember();scene(x.dataset.s)}}else if(x.dataset.save)saveTo('wb-sand-slot'+x.dataset.save,true);else if(x.dataset.load)loadFrom('wb-sand-slot'+x.dataset.load)})}}
   syncUI();$('#undo').disabled=true;
+
+  /* ---------- the little box (players under 6) ---------- */
+  let littleOn=false,rainLeft=0,rainSaid=0;
+  function syncLittle(){if(!lbar)return;const now=tool==='erase'?ERASE:cur;lbar.querySelectorAll('[data-le]').forEach(b=>b.classList.toggle('on',+b.dataset.le===now&&(tool==='draw'||tool==='erase')))}
+  function pickLittle(t){const row=LITTLE.find(r=>r[0]===t);if(!row)return;learn.played('sand','talk.vocab');
+    if(t===ERASE)tool='erase';else{cur=t;tool='draw'}syncUI();syncLittle();say(row[2]);hint(`${row[1]} ${row[2]}`,1800);tone(t===ERASE?420:520+LITTLE.indexOf(row)*60,.1,'triangle')}
+  /* Rain: whatever is picked falls from the sky for about a second (fire drops embers, ice snows, a plant rains seeds and water) */
+  function rainNow(){const row=LITTLE.find(r=>r[0]===(tool==='erase'?ERASE:cur))||LITTLE[1];rainLeft=Math.min(150,rainLeft+50);rainT=row[3];
+    learn.played('sand','think.cause');if(frame-rainSaid>90){rainSaid=frame;say(row[4])}noise(.6,1400,.6,.09);tone(880,.12,'sine',.08);tone(660,.16,'sine',.08,.1);
+    const r=$('#rain');if(r){r.classList.remove('go');void r.offsetWidth;r.classList.add('go')}}
+  let rainT=WATER;
+  function rainStep(){if(rainLeft<=0)return;rainLeft--;const n=Math.max(6,(cols/14)|0);
+    for(let k=0;k<n;k++){const x=(rnd()*cols)|0,y=(rnd()*3)|0,i=y*cols+x;if(T[i]!==EMPTY)continue;const t=rainT===SEED&&rnd()>.12?WATER:rainT;set(i,t,lifeOf(t))}}
+  function setLittle(on,quiet){if(!lbar)return;littleOn=on;lbar.hidden=!on;bar.hidden=on;ov.el.style.display=on?'none':'';$('#discbtn').style.display=on?'none':'';if(on)discEl.hidden=true;
+    closePop();if(on){if(tool!=='erase')tool='draw';if(sizeI<3)sizeI=3;syncUI();syncLittle()}else if(!quiet){say('All the elements!');tone(880,.1,'triangle')}}
+  /* the 🧰 button opens the full box of 50 only when a finger holds it (so a toddler's tap does nothing), for an older child playing too */
+  if(lbar){const more=$('#more'),holds=new Map();
+    const stop=e=>{const t=holds.get(e.pointerId);if(t!=null){clearTimeout(t);holds.delete(e.pointerId)}if(!holds.size)more.classList.remove('hold')};
+    more.addEventListener('pointerdown',e=>{more.classList.add('hold');holds.set(e.pointerId,g.later(()=>{holds.clear();more.classList.remove('hold');setLittle(false)},900))});
+    for(const t of ['pointerup','pointercancel','pointerleave'])more.addEventListener(t,stop);
+    g.onEnd(()=>{holds.forEach(clearTimeout);holds.clear()});
+    setLittle(true,true)}
 
   /* ---------- zoom (grain size) ---------- */
   function setGrain(k){grainI=k;cs=GRAINS[k][1];regrid('scale');hist.length=0;$('#undo').disabled=true;const z=$('#zoom');z.querySelector('.eb-l').textContent=GRAINS[k][0].split(' ')[0];hint(GRAINS[k][0]+'. '+(k===0?'Lots of room!':'Bigger grains, easier to see.'));tone(500+k*120,.1,'triangle')}
@@ -698,12 +736,13 @@ init(stage,g){
     for(const f of fmap.values()){if(f.data.done||f.data.shape)continue;fmap.with(f,()=>{
       if(tool==='draw'||tool==='erase')paintAt(f.x,f.y);else if(tool==='heat'||tool==='cool')heatCool(f.x,f.y,tool==='heat');else if(tool==='wind')windAt(f);
       if(frame%6===0)elSound()})}
+    rainStep();
     if(!paused){const s=SPEEDS[speedI][2];if(s<1){if(half^=1)step()}else for(let k=0;k<s;k++)step()}else frame++;
     render();expTick();drawExp()});
   /* helping hand: drag a finger across the middle of the play area */
   g.hint=()=>{const c=stage.querySelector('canvas');if(!c)return null;const r=c.getBoundingClientRect();return{from:{x:r.left+r.width*.3,y:r.top+r.height*.45},to:{x:r.left+r.width*.7,y:r.top+r.height*.5}}};
   GAMES.sand._debug={get T(){return T},get L(){return L},get Q(){return Q},get found(){return found},scene,get cols(){return cols},get rows(){return rows},get cs(){return cs},get paused(){return paused},get exp(){return ex},expGo(gs){if(!ex||ex.on)return;ex.guess=gs||null;ex.on=true;ex.s0=stepN;setPause(false)},
-    get size(){return sizeI},get frame(){return frame},get tool(){return tool},get cur(){return cur},get speed(){return SPEEDS[speedI][1]},DISC,E:{EMPTY,SAND,WATER,STONE,WOOD,FIRE,LAVA,STEAM,PLANT,SEED,FLOWER,ICE,SNOW,OIL,SMOKE,CLOUD,GLASS,FISH,BUG,STEM,EMBER,SALT,SALTW,ACID,METAL,RUST,BOOM,SPARK,BATTERY,CLONE,DRAIN,WALL,DIRT,MUD,LAMP,FUSE,TNT,NITRO,FIREWORK,FWSPARK,THERMITE,GAS,COAL,ASH,LN2,HONEY,MERCURY,CONCRETE,GRAVEL,BHOLE,FAN,MAGNET,ANT,IRON},
+    get size(){return sizeI},get frame(){return frame},get tool(){return tool},get cur(){return cur},get speed(){return SPEEDS[speedI][1]},get little(){return littleOn},pickLittle,rain:rainNow,setLittle,get rainLeft(){return rainLeft},DISC,E:{EMPTY,SAND,WATER,STONE,WOOD,FIRE,LAVA,STEAM,PLANT,SEED,FLOWER,ICE,SNOW,OIL,SMOKE,CLOUD,GLASS,FISH,BUG,STEM,EMBER,SALT,SALTW,ACID,METAL,RUST,BOOM,SPARK,BATTERY,CLONE,DRAIN,WALL,DIRT,MUD,LAMP,FUSE,TNT,NITRO,FIREWORK,FWSPARK,THERMITE,GAS,COAL,ASH,LN2,HONEY,MERCURY,CONCRETE,GRAVEL,BHOLE,FAN,MAGNET,ANT,IRON},
     /* fill a box given as fractions of the world (test hook) */
     place(t,x0,y0,x1,y1,dense=1){for(let y=Math.floor(y0*rows);y<Math.ceil(y1*rows);y++)for(let x=Math.floor(x0*cols);x<Math.ceil(x1*cols);x++)if(x>=0&&y>=0&&x<cols&&y<rows&&rnd()<dense)set(y*cols+x,t,lifeOf(t))},
     applyTool(kind,fx,fy,n=20){const px=fx*dims.w,py=fy*dims.h;for(let k=0;k<n;k++)heatCool(px,py,kind==='heat')},

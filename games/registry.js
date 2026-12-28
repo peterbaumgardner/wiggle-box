@@ -78,7 +78,7 @@ registerGames([
    blurb:'Towers, lights, binary and number grids.'},
 
   /* ---- Play & Learn ---- */
-  {key:'bubbles', skill:'reading.letters', pick:'little', css:true, title:'Bubble Pop', icon:'🫧', color:'var(--aqua)', age:'2+', section:'play', order:1,
+  {key:'bubbles', skill:'reading.letters', pick:'little', css:true, title:'Bubble Pop', icon:'🔵', color:'var(--aqua)', age:'2+', section:'play', order:1,
    blurb:'Pop letters, numbers and animals'},
   {key:'fireworks', skill:'math.count', pick:'little', css:true, title:'Firework Sky', icon:'🎆', color:'var(--berry)', age:'2+', section:'play', order:2,
    blurb:'Tap for colors, shapes and counting fireworks'},

@@ -15,7 +15,7 @@ init(stage,g){
   let songKey='twinkle',SONG=SONGS.twinkle[2];
   stage.innerHTML=`<div class="music mus-stage"><div class="mus-sky" aria-hidden="true"><div class="mus-pip">${pipSVG()}</div></div>
     <div class="chips"><button class="chip on" data-m="free">Free play</button><button class="chip" data-m="song">Learn a song</button><button class="chip" data-m="copy">Copy me</button><button class="chip" data-m="duet" aria-label="Two players">👫 Duet</button></div>
-    <div class="chips mus-tools"><span class="mus-inst">${[['piano','🎹'],['bell','🔔'],['flute','🪈'],['guitar','🎸'],['kitty','🐱']].map(([k,ic],i)=>`<button class="chip${i?'':' on'}" data-inst="${k}" aria-label="${k}">${ic}</button>`).join('')}</span>
+    <div class="chips mus-tools"><span class="mus-inst">${[['piano','🎹'],['bell','🔔'],['flute','🎶'],['guitar','🎸'],['kitty','🐱']].map(([k,ic],i)=>`<button class="chip${i?'':' on'}" data-inst="${k}" aria-label="${k}">${ic}</button>`).join('')}</span>
       <button class="chip" data-beat aria-label="Beat">🥁</button><button class="chip" data-rec aria-label="Record">⏺</button><button class="chip" data-play aria-label="Play my tune" disabled>▶</button></div>
     <div class="chips mus-songs" hidden>${Object.entries(SONGS).map(([k,s])=>`<button class="chip${k==='twinkle'?' on':''}" data-song="${k}" aria-label="${s[1]}">${s[0]}</button>`).join('')}<button class="chip" data-listen aria-label="Listen">👂</button></div>
     <p class="msg" id="msg">Tap the colors to make music!</p>

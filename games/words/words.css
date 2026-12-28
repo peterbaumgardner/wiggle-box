@@ -20,10 +20,24 @@
 .wd-pic.wd-no{opacity:.45}
 .pic.wd-dance{animation:wdDance .8s ease-in-out 2}
 @keyframes wdDance{25%{transform:rotate(-12deg) scale(1.15)}50%{transform:translateY(-14px)}75%{transform:rotate(10deg) scale(1.1)}}
-.wd-shelf{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,255,255,.75);border:3px solid var(--ink);border-radius:18px;padding:4px 10px;min-height:44px;overflow:hidden}
-.wd-book{font-family:var(--font-display);font-weight:800;font-size:22px;flex:none}
-.wd-row{display:flex;gap:4px;font-size:26px;overflow:hidden;flex-wrap:nowrap}
-.wd-row i{font-style:normal}
-.wd-row i.wd-new{animation:medalIn .7s both}
+.wd-shelf{display:flex;align-items:stretch;gap:8px;width:100%;background:rgba(255,255,255,.75);border:3px solid var(--ink);border-radius:18px;padding:5px 8px;overflow:hidden;flex:none}
+.wd-book{font-family:var(--font-display);font-weight:800;font-size:22px;flex:none;align-self:center}
+/* picture rooms: four tabs, and the room's scene with a shadow for every word still to make */
+.wd-tabs{display:grid;grid-template-columns:repeat(2,52px);gap:4px;flex:none;align-content:center}
+.wd-tab{width:52px;height:52px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:24px;line-height:1;display:grid;place-items:center;padding:0;position:relative;touch-action:manipulation}
+.wd-tab.on{background:var(--sun);box-shadow:0 0 0 3px #fff inset}
+.wd-tab.full::after{content:'⭐';position:absolute;right:-6px;top:-8px;font-size:15px}
+.wd-scene{position:relative;flex:1;min-width:0;height:clamp(96px,15vh,140px);border-radius:14px;border:3px solid var(--ink);overflow:hidden;background:linear-gradient(#bfe9ff 0 52%,#9be07f 52%)}
+.wd-scene[data-room=food]{background:linear-gradient(#ffe9c9 0 55%,#c98b52 55% 60%,#e2a96d 60%)}
+.wd-scene[data-room=home]{background:linear-gradient(#e7dcff 0 62%,#c9a77c 62%)}
+.wd-scene[data-room=park]{background:linear-gradient(#8fd3ff,#d8f3ff 55%,#7fd36b 55%)}
+.wd-scene.wd-peek{animation:bump .4s}
+.wd-thing{position:absolute;min-width:48px;min-height:48px;display:grid;place-items:center;box-sizing:border-box;transform:translate(-50%,-50%);font-size:clamp(24px,4.6vh,40px);line-height:1;filter:brightness(0) opacity(.2);transition:filter .5s;padding:4px;touch-action:manipulation;cursor:pointer}
+.wd-thing.got{filter:none}
+.wd-thing.wd-arrive{filter:brightness(0) opacity(.2)}
+.wd-thing.wd-new{animation:wdPop .6s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes wdPop{0%{transform:translate(-50%,-50%) scale(.4)}60%{transform:translate(-50%,-70%) scale(1.35)}100%{transform:translate(-50%,-50%) scale(1)}}
+.wd-flypic{position:fixed;z-index:60;pointer-events:none;font-size:clamp(54px,9vw,90px);line-height:1;transform:translate(-50%,-50%)}
 .wd-stage[data-mode=read] .slots .slot{background:#fff;border-style:solid}
 @media (max-height:520px){.wd-shelf{display:none}.wd-stage{gap:6px}}
+@media (prefers-reduced-motion:reduce){.wd-thing.wd-new,.wd-scene.wd-peek{animation:none}}

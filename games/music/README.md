@@ -32,6 +32,7 @@
 Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 
 ## History (audit)
+- Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Lit keys stayed lit after switching mode: fixed.
 - Dec 26 2026 (critic panel fixes): Switching modes clears only that mode's timers, so the helping hand and recorder keep going.

@@ -54,6 +54,7 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
 Yes, by design (the whole point of version 2): separate fingers move separate food at the same time.
 
 ## History
+- Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - **Touch and drag fix (2026-11-28):** food was positioned from the stage's corner but drawn inside the play world,
   so it appeared about 70 px below and right of the finger, was invisible (clipped) while leaving the shelf, and drops
   were judged at the finger rather than at the food. Food now lives in a full-stage layer, rides just above the
@@ -106,4 +107,4 @@ Upgrades, most learning first:
 - How many things did Munch eat? Let's count.
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

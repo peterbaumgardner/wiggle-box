@@ -38,3 +38,21 @@
 /* the element's name under the painting finger */
 .eb-name{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:rgba(255,255,255,.94);border:3px solid var(--ink);border-radius:999px;padding:3px 12px;font-family:var(--font-display);font-weight:800;font-size:clamp(15px,2.2vw,19px);white-space:nowrap;opacity:0;transition:opacity .2s;box-shadow:0 3px 0 var(--ink)}
 .eb-name.show{opacity:1}
+/* the little box (players under 6): eight big picture buttons, a big Rain button, and 🧰 (hold) for all 50 */
+.eb-bar[hidden]{display:none}
+.eb-lbar{flex-wrap:wrap;justify-content:center;gap:8px;overflow:visible}
+.eb-lb{flex:0 0 auto;width:72px;height:72px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:22px;background:var(--cloud);padding:0;
+  touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.eb-lsw{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-size:30px;line-height:1;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.eb-lb.on{background:var(--sun);transform:scale(1.1);box-shadow:0 0 0 4px rgba(255,176,32,.45)}
+.eb-lb:active{transform:scale(.92)}
+.eb-rain{width:96px;background:#BFE3FF}
+.eb-rain .eb-lsw{background:#3D7BFF;font-size:36px;width:60px;height:60px}
+.eb-rain.go .eb-lsw{animation:ebRain .5s ease-out}
+@keyframes ebRain{30%{transform:translateY(-8px) scale(1.15)}60%{transform:translateY(3px) scale(.95)}}
+.eb-more{width:54px;opacity:.75;position:relative;overflow:hidden}
+.eb-more .eb-lsw{width:38px;height:38px;font-size:22px;background:#fff}
+.eb-more::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--sun)}
+.eb-more.hold::after{width:100%;transition:width .9s linear}
+@media (max-width:600px){.eb-lbar{gap:6px}.eb-lb{width:calc(20% - 6px);min-width:52px;height:60px}.eb-lsw{width:44px;height:44px;font-size:26px}.eb-rain .eb-lsw{width:48px;height:48px;font-size:30px}.eb-more .eb-lsw{width:34px;height:34px}}
+@media (orientation:landscape) and (max-height:540px){.eb-lb{width:58px;height:58px}.eb-rain{width:76px}.eb-lsw{width:42px;height:42px;font-size:24px}.eb-rain .eb-lsw{width:46px;height:46px}}

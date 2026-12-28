@@ -12,9 +12,25 @@ working hardest, and the lesson is real: triangles win.
 ## Code map
 - `bridge.js`: pin-jointed truss model (stiffness, strain limits, self-weight, real collapse). Everything is measured in
   grid squares, so the same bridge behaves the same on every screen. After a failure the pieces fall for real.
-- Styles in the shared `css/app.css`. Test hook: `GAMES.bridge._debug` (nodes, beams, addBeam, go, result, peak).
+- Styles: the guess bubble in `bridge.css`, the rest in the shared `css/app.css`. Drawing: `scene()` (sky, hills,
+  river, `cliff()`), `beam()`, `drawTruck()`, `buddies()`; effects in `stepFx()` (rings, splash drops, falling halves, puffs). Test hook: `GAMES.bridge._debug` (nodes, beams, addBeam, go, result, peak).
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 03 Bridge Builder)
+- **Dec 28 2026 (not yet in the test suite), new look and feel:** a valley scene (sky, sun, drifting clouds, two layers of
+  hills, a river with a moving wave line and foam) between layered rock cliffs with pebbles, a scalloped grass lip, tufts
+  and flowers. Beams are chunky with a dark outline and a shine line: wood shows grain, steel shows rivets, road shows a
+  yellow centre line. While the truck drives each beam blends towards red (stretched) or blue (squeezed) by how hard it
+  works, a squeezed beam bows a little, and a beam past 75% of its limit glows red. A new beam grows out from its dot with
+  a small overshoot, a ring pops at both ends and each material has its own sound (wood knock, steel clang, road thunk);
+  touching a dot clicks. The red cliff dots pulse while nothing is built. The truck has a face (eye, blush, smile; a frown
+  when the worst beam passes 70%, a wide eye and an "O" when it falls), spinning wheels, a bounce over the joints and
+  exhaust puffs. A strained bridge creaks (more often the closer it is to snapping). A snapped beam breaks in two and the
+  halves tumble and splash into the river; a truck that falls over the gap drops, splashes and sinks. Two little friends
+  on the left cliff look worried when the bridge strains and jump and cheer with their arms up when the truck makes it,
+  and the truck honks. Physics, results and the test hook are unchanged (drawing only).
+- **Dec 28 2026 (not yet in the test suite):** the bridge on screen is kept for each child (`wb-bridge-now-<player>`)
+  when they leave the game or the tablet sleeps, and comes back on the same level next visit ("Here is your bridge from
+  last time!"). Keep / My makes now share the same save and rebuild code.
 - **Dec 25 (not yet in the test suite):** 💰 money bar at the top of the picture: the cost of every beam fills it (green under 70%, the "cheap and strong" mark, then yellow, orange, and red when over budget), with the amount spent of the budget (`math.add`).
 - **Dec 25 (not yet in the test suite):** shape detective: every triangle in the bridge glows softly; a new triangle flashes, chimes up a scale, bursts stars and shows the count (▲ 3), recording `math.shapes`. A bridge that holds plays a fanfare.
 - Predict, then see: while the truck drives up, a 👍/👎 "will it hold?" bubble; a guess is checked against the result (`think.predict`). It never blocks the test. (Dec 2026, not yet in the test suite.)
@@ -34,6 +50,7 @@ Each finger keeps its own beam-in-progress (a set of drags), so two children can
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- Dec 28, 2026: Visual scored 5 (flat rectangles for cliffs and river, thin beams, a box truck); redrawn as above.
 - Dec 28, 2026: one shared "waiting dot" for tap-to-place let a second child finish the first child\'s part; now each half of the screen has its own.
 - **The physics used to be backwards** (a bare road held and adding triangles made bridges fail); results changed with
   screen size; opening an info tab erased the bridge: all fixed with the new truss model.
@@ -41,7 +58,9 @@ Each finger keeps its own beam-in-progress (a set of drags), so two children can
 - Dec 26 2026 (critic panel fixes): Wins are logged as tries. Dots catch a finger within 24 px.
 
 ## Not done / known gaps
-- Bridges aren't saved between visits.
+- The saved bridge lives in its own key (wb-bridge-now-<player id>, cleared when the player is removed), is not in the player file, and in Together it belongs to the first child picked (Dec 28).
+- The new scene, sounds and saved bridge have no Playwright test yet; checked by eye in rendered frames from a Node
+  canvas (build, drive, win, fall), not on a real tablet.
 - Only three materials; no cables (tension-only parts), so suspension bridges can't be built.
 
 ## Keep it this way

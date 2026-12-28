@@ -10,7 +10,10 @@
 - **Number grids:** 4×4 and 6×6 Sudoku with exactly one solution; clashes turn red; Erase.
 
 ## Code map
-- `puzzles.js`: state objects `H`, `LO`, `BI`, `SU`; `countSol` checks uniqueness. Sizing uses container queries
+- `puzzles.js`: state objects `H`, `LO`, `BI`, `SU`; `countSol` checks uniqueness. `tryMove(from,to)` is the one Tower
+  move used by taps and drags; `hanoiWin`, `place(r,c,v)` (Number grid). Medals: `MD = learn.firsts('puzzles.medal')`
+  holds ids like `h3g`, `l4s`, `s6b` (game, size, medal); `bestOf(key)`, `award(key,medal,html)` shows the medal card.
+  Drags: `drags` (Map by pointerId), ghosts live in `#pz` and are put back after each render (`reghost`). Sizing uses container queries
   (`.pzl` in the shared `css/app.css`; new hint and animation styles in `puzzles.css`). Test hook: `GAMES.puzzles._debug` (H, LO, BI, SU, press, setMode, countSol).
 
 ## Done (covered by tests, `14-think-lab` › 22 Puzzle Box)
@@ -29,16 +32,46 @@
   - Lights Out: each light switched off climbs a chime ladder; sticker for 4×4 and up. The helping hand points at the next useful tap.
 - First-time tower stars are remembered per child between visits (learn.firsts), so they really come once. (Dec 26 2026, not yet in the test suite.)
 
+- **Dec 28 2026, look and feel pass (checked in jsdom, not yet in the Playwright suite):**
+  - A cosy scene per puzzle, all CSS: Tower on a sunny meadow with clouds, wooden pegs with a round knob and a plank base;
+    Lights out in a starry night sky; Binary bulbs with screw bases on a workshop shelf; Number grid as a wooden tray on a
+    picnic blanket.
+  - Chunky outlined pieces with a shine on top and a shade below (disks, lanterns, bulbs, number tiles).
+  - Squash and stretch: a lifted disk bobs, a dropped disk lands with a squash and a little bounce, a refused move wobbles
+    the disk and shakes the peg, the finished tower hops on the home peg. Lanterns squash when tapped and their neighbours
+    flip a beat later; lit lanterns are awake (eyes and a smile), dark ones are asleep. Bulbs and number squares pop when set.
+  - Medals (the replay hook): every Tower size, Lights board and Number grid gives 🥇 🥈 or 🥉, kept per child between
+    visits and shown as a picture on its size button. A medal card pops in with spinning rays, all three medals in a row
+    (the won one lit), the moves or taps, and ⭐ NEW when it beats the child's best. Tower: gold = fewest moves with no
+    hints, silver = fewest with hints or within half again, bronze = the rest. Lights: gold = no more taps than the
+    board's own answer and no hints, silver = up to 4 more, bronze = the rest. Number grid: gold = no hints and no
+    clashes, silver = up to 2 of those, bronze = the rest. Stars are unchanged (Tower star still only for fewest moves).
+  - Two kids at once: drag a disk peg to peg, or drag a number from the pad onto a square. Each finger carries its own
+    piece (tracked by pointerId), so two children no longer steal each other's held disk or picked square. Tap-tap still
+    works for one child.
+  - Children under 6 who are new to it start the Tower with 2 disks.
+  - Every win line is spoken from recorded clips: the Tower end lines are four separate `learn.sayN` templates (0 to 100
+    moves recorded), the Lights and Number grid lines are plain sentences with the medal in them.
+
 ## Several children at once
-Tap-based on one shared board.
+One shared board. Lights out and Binary are tap-only, so taps never clash. Tower and Number grid also take drags, one
+piece per finger; the tap-tap way (lift, then put down; pick a square, then a number) is still shared by everyone.
 
 ## History (audit)
+- Dec 28, 2026: the Tower end line was a sayN with a ternary first argument, so tools/voice-lines.mjs never recorded it and
+  it always went to the device voice or silence: now four literal sayN templates. Two children picking at once took each
+  other's held disk or picked square: drags now carry one piece per finger.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Switching puzzles right after winning Lights Out swapped the new puzzle back: fixed (post-win timers check the mode).
 - Dec 26 2026 (critic panel fixes): Tower pays one star per tower size (or a new best). Lights, Binary and Sudoku log their tries.
 
 ## Not done / known gaps
 - No 9×9 Sudoku; no difficulty choice for Lights Out beyond board size.
+- Binary gives no medal yet (only the pop and the ✅ line).
+- The tap-tap selection (`H.held`, `SU.sel`) is still one per board; only drags are per finger.
+- Lights gold compares with the board's own answer (`LO.gen`), which on 4×4 and 5×5 may not be the fewest taps.
+- Medals, drags and the new look have no Playwright test yet; drag hit-testing was checked in jsdom with stubbed sizes.
+- The info panel is still mostly text (formulas, rules).
 
 ## Keep it this way
 - New Sudoku boards must keep exactly one solution (`countSol`).

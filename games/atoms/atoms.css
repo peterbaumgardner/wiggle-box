@@ -13,3 +13,8 @@
 .atoms-guess.picked{background:#F1ECFF}.atoms-guess.right{background:#DDF8EA}.atoms-guess.wrong{background:#FFF3C4}
 @keyframes atomsIn{from{transform:translate(-50%,-20px);opacity:0}}
 .atoms-guess{animation:atomsIn .3s ease-out}
+/* picture atoms (children under 8): the lab's mode chips step aside, and the full lab offers a way back in */
+.atoms-pictop>[data-am],.atoms-pictop>.sep{display:none!important}
+.atoms-picrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:800}
+.atoms-picrow[hidden]{display:none}
+.atoms-picrow .note{opacity:.6;font-size:13px}

@@ -10,7 +10,7 @@ init(stage,g){
   const fr=n=>{const[a,b]=simp(n);return b===1?`<span class="num">${a}</span>`:frac(a,b)};
   const mixed=n=>{if(n<=U)return fr(n);const w=Math.floor(n/U),r=n%U;return r?`<span class="num">${w}</span>${fr(r)}`:`<span class="num">${w}</span>`};
   let undos=0,magic=0,magicPic='',lvl=0,target=0,pours=[],cap=U,bottles=[],level=0,show=0,done=false,frame=0,anim=[],rid=0;
-  const ui=labShell(stage,{label:'Potion beaker',top:`<span class="lvl" id="lv">Level 1</span><button class="pbtn small" id="undo">↩ Undo</button><button class="pbtn small" id="empty">🫗 Empty</button><button class="pbtn small" id="next">➜ Next</button>`,
+  const ui=labShell(stage,{label:'Potion beaker',top:`<span class="lvl" id="lv">Level 1</span><button class="pbtn small" id="undo">↩ Undo</button><button class="pbtn small" id="empty">🥛 Empty</button><button class="pbtn small" id="next">➜ Next</button>`,
     panel:`<div class="fx big hot"><span class="tag">Fill to the line</span><div class="row" id="tg"></div><div class="row note">Tap a bottle to pour it in. Hit the line exactly!</div></div>
       <div class="fx"><span class="tag">In the beaker</span><div class="row" id="sum"></div></div>
       <div class="fx"><span class="tag">Same amount, other ways</span><div class="row" id="alt"></div></div>

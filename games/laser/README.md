@@ -5,7 +5,14 @@ crystals; split white light into a rainbow.
 **Home tile:** Science Lab · ages 7+ · "Bounce lasers off mirrors. Split light into a rainbow."
 
 ## How it plays
-- Puzzle mode (six puzzles) and free play.
+- Puzzle mode (24 hand-made puzzles in four worlds, then made-up bonus puzzles) and free play.
+- Worlds: 🌼 Mirror Meadow (1-6), 💎 Crystal Caves (7-12: walls, glass windows, two lasers), 🌊 Splitter Sea (13-18),
+  🌈 Rainbow Ridge (19-24: white light and prisms, color crystals). 🗺️ Map shows them as a painted map with a dotted
+  path, one stop per puzzle with its medal; puzzles past the next unsolved one are locked (🔒); ✨ Bonus puzzles opens
+  after puzzle 24.
+- Medals: each puzzle has `par`, the fewest pieces that solve it. Using par or fewer pieces wins 🥇, one more 🥈, more 🥉.
+  The top bar shows the gold goal in pictures (🥇 🔀🪞 = one splitter and one mirror) and the best medal won.
+- 💡 Help: a glowing ghost shows where the next piece of a fewest-pieces answer goes and which way it faces.
 - Pieces: laser, mirror, splitter, glass, prism, target crystal (may need a colour), wall. Tap a piece to turn it; a
   second finger twists the selected piece. Puzzles give a limited stock of pieces; dragging one off the board returns it.
   Fixed pieces can't be moved.
@@ -13,11 +20,31 @@ crystals; split white light into a rainbow.
 ## Code map
 - `laser.js`: ray tracer over a grid of pieces `{k, i, j, a (angle), fixed, col, white}`; reflection, Snell refraction
   with dispersion (violet bends most), total internal reflection past the critical angle.
-- Styles in the shared `css/app.css`. Test hook: `GAMES.laser._debug` (rays, pieces, trace, lit, load, add, setMode).
+- `LEVELS`: each puzzle has `t` (said aloud once recorded), `p` (pieces), `inv`, `par` and `sol` (one fewest-pieces
+  answer, `[kind, i, j, angle]`). Par was found by a search over every cell the beam crosses (mirrors and splitters at
+  45° and 135°, prisms every 15°), so a child using 22.5° turns may beat it; that still counts as gold.
+- `makePuzzle(n)` also returns `sol` (one 45°/135° mirror per bend) and `par` = bends.
+- Rays carry `d0`/`d1` (distance travelled), used only to draw the beam growing out of the laser.
+- The hum: one sawtooth + sine through a lowpass, raised a step per bounce, fades 16 frames after the beam stops moving
+  and stops after 5 s of quiet; registered in `soundHooks`, stopped in `g.onEnd`.
+- Styles in the shared `css/app.css` (the game draws everything new on its canvas, so it needs no CSS file of its own).
+  Test hook: `GAMES.laser._debug` (rays, pieces, trace, lit, load, add, setMode, LEVELS, level, li, view, medalOf, reach,
+  nodes, mapTap, party).
 
 ## Done (covered by tests, `15-laser-physics` › 19 Laser Lab)
+- **Dec 28 (checked in jsdom with a scratch script, not in the suite):** 24 hand-made puzzles. For every one of them and
+  made-up puzzles 25-60: it does not start solved, its `sol` fits its pieces and lights every crystal, and for 1-24 `par`
+  equals the length of `sol`. Medals checked: puzzle 2 with 4 mirrors gives silver, with 3 gold.
+- Dec 28: the look. A glowing beam in three layers that grows out of the laser, sparkles drifting along it, sparks off
+  each bounce; crystals asleep (closed eyes, a floating z) until the light reaches them, then wide awake and smiling with a
+  hop, a chime and a plink; chunky outlined pieces (laser with a pulsing lens, silver mirror with a sliding shine,
+  splitter, glass, prism with a rainbow edge, brick walls); world name banner at each new world.
+- Dec 28: the solve: a medal drops in and bounces with light rays behind it, the crystals cheer, red beams flash
+  rainbow, then a spoken medal line and the next puzzle.
+- Dec 28: the sound: the hum while a piece moves or turns, rising with each bounce and brighter with each lit crystal;
+  a clink when a piece goes down, a whoop when one comes back, a whoosh for the map.
 - **Dec 25 (not yet in the test suite):** angle in = angle out on the canvas: on the mirror or splitter you last touched, a dashed line straight out of the mirror and the two equal angles in degrees, one each side (`math.geometry`).
-- Puzzle 7 on: `makePuzzle(n)` builds a bent path from the left-edge laser to a crystal, one mirror per bend, a wall
+- Puzzle 25 on (was 7 on before Dec 28): `makePuzzle(n)` builds a bent path from the left-edge laser to a crystal, one mirror per bend, a wall
   past each bend so mirrors are needed, and up to 5 bends. Checked by running it in node; not in the suite.
 - All six puzzles can be solved by tapping; every bounce obeys angle in = angle out.
 - The prism fans white light: violet bends most, red least; red matches Snell through a 60° prism.
@@ -29,16 +56,25 @@ crystals; split white light into a rainbow.
 
 ## Several children at once
 Fingers are tracked, but there is one selected piece: a second finger twists the selection rather than acting as a
-second player.
+second player. On the map each finger taps on its own.
 
 ## History (audit)
 - Glass blocks ignored their angle, so tapping one did nothing: fixed.
 - Dec 26 2026 (critic panel fixes): Auto-advance can no longer skip a level. A second finger only twists a mirror it is near.
 - Dec 26 2026 (re-score #2): Skipping a puzzle after moving pieces logs a miss.
+- Dec 28 2026: Sound 4.5 in the Dec 26 review (no hum, puzzle lines silent, no voice for made-up puzzles): hum,
+  medal lines, help lines, and every puzzle line is now a recordable sentence; made-up puzzles say how many bounces with
+  `learn.sayN`. Only six puzzles and no level needing glass or a prism past puzzle 5: now 24, with glass in 7 and 11 and
+  prisms in 19-24.
 
 ## Not done / known gaps
-- Only six puzzles.
 - No lenses (only flat surfaces and prisms).
+- Glass in puzzles is only a window the beam passes straight through: a glass block shifts a beam by under half a
+  square, too little to aim at a crystal on this grid, so no puzzle needs a turned glass block.
+- New puzzle lines, medal lines and help lines need recording (tools/voice-lines.mjs lists them).
+- The 24 puzzles, medals, map and help have no Playwright tests yet; the solve check above lives in a scratch script.
+- One selected piece for everyone: two children can't each turn their own mirror at the same moment.
+- The miss record (`learn.tried` skips) is still not read by anything (no easier puzzle after misses).
 
 ## Keep it this way
 - Optics are tested against independent Snell/critical-angle maths: keep refractive indices and dispersion as they are
@@ -51,11 +87,12 @@ See `docs/LEARNING_FRAMEWORK.md` for the research, the skill ids and the rules e
 **Aims at ages:** 6-10 · **Four pillars (estimate, 0-3):** Active 3 · Engaged 2 · Meaningful 2 · Social 1
 
 What it teaches now:
-- Reflection (angle in = angle out), refraction (Snell), prisms and the colours of white light; six puzzles and free play.
+- Reflection (angle in = angle out), refraction (Snell), prisms and the colours of white light; 24 puzzles in four
+  worlds, medals for planning with few pieces (`think.plan`), and free play.
 
 Upgrades, most learning first:
 1. **Predict the beam** (`think.predict`): before turning a mirror, a ghost line shows where the child thinks the beam will go; then the real beam.
-2. ~~Generated puzzles~~ (done Dec 2026: from puzzle 7 on, by puzzle number, more bounces as they go).
+2. ~~Generated puzzles~~ (done Dec 2026: now from puzzle 25 on, by puzzle number, more bounces as they go).
 3. ~~Angle words and numbers~~ (done Dec 25: angles drawn on the touched mirror).
 4. **Rainbow order** (`talk.vocab`, `think.sort`): the prism's colours named in order (red to violet).
 5. **Younger layer**: one mirror, one target, a big "turn" button.
@@ -66,4 +103,4 @@ Upgrades, most learning first:
 - How could you get the light around a corner?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

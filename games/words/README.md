@@ -4,18 +4,29 @@
 **Home tile:** Play & Learn · ages 5+ · "Spell the picture, letter by letter"
 
 ## How it plays
-- Two lists: 20 three-letter words and 16 four-letter words, each with a picture. The length follows the child
+- Two lists: 28 three-letter words and 23 four-letter words, each with a picture, each living in one picture room. The length follows the child
   (`learn.level('reading.spelling')`: after three perfect words, 4-letter words and one more decoy letter per level)
   until a child picks a length with the chips.
 - The right letter fills the next slot; a wrong one shakes; after two misses a hint lights the next letter.
 - Tapping the picture lights the next letter too. Keyboard: type the letters.
-- A finished word earns a star and a new round.
+- A finished word earns a star and a new round, and its picture flies into its room.
+- Picture rooms (🐮 farm, 🍎 kitchen, 🧸 house, 🌳 park) along the bottom: shadows of the words still to make, made ones
+  in colour. Tap a room tab to fill that room; tap a shadow to spell that word next; tap a made thing to hear its word.
 
 ## Code map
-- `words.js` (small): `W3`, `W4` word lists. Styles in the shared `css/app.css` (`.pic`, `.slots`, `.slot`, `.tiles`, `.lt`).
-- Test hook: `GAMES.words._debug` (W3, W4, word, posn).
+- `words.js`: `W3`, `W4` word lists, `FAM` rhyme families, `ROOMS` (words per room and the lines said), `sayOut`/`after`
+  (sound-out paced by the voice). Styles in the shared `css/app.css` (`.pic`, `.slots`, `.slot`, `.tiles`, `.lt`) and `words.css`.
+- Test hook: `GAMES.words._debug` (W3, W4, FAM, word, posn, tiles, mode, fam, shelf, ROOMS, room).
 
 ## Done (covered by tests, `12-play-and-learn` › 12 Word Builder)
+- **Dec 28 (not yet in the Playwright suite; jsdom-checked):** picture rooms. Four themed rooms fill a scene as words
+  are made, from the same per-player shelf (`wb-words-<id>`, no new storage), so a non-reader sees what's left as
+  shadows. Spelling rounds pick a shadow of the current length from the open room first; a full room says its line
+  ("The farm is full of animals!"), gives a star, a party and a sticker (`words.room.<id>`), and the next round moves to
+  the next room with shadows. A new word's picture flies into its spot ("Welcome to the farm!"); from 👀 Read it lands on
+  its room's tab. 15 new words (nut, bun, ham, box, toy, pen, van, jet, pear, rice, soup, sock, book, door, drum).
+- **Dec 28:** sound-out paced by the voice: each slot lights, says its sound or letter name (`{now:true}`), and the next
+  waits until the clip ends (at least 420 ms, at most 800 ms); tile taps cut the previous letter instead of queueing.
 - **Dec 25 overhaul (not yet in the test suite):** letters fly into their slots, the word is sounded out slot by slot
   and the picture dances; 🎵 Rhyme (word families: 🐱 cat → pick the first letter to make hat, bat, rat; `reading.sounds`);
   👀 Read (read the word, tap the matching picture among look-alikes; `reading.words`); 📚 a shelf of every word made, kept
@@ -29,9 +40,16 @@
 ## Several children at once
 Tap-based on one shared word: it's a take-turns game.
 
+## History
+- Dec 28: clips queued behind the 420 ms slot lighting (Dec 26 re-score, words.js:64), so sounds ran seconds behind the
+  glow and the next word's prompt piled on: fixed (voice-paced `sayOut`, next round chained after it). The talk question
+  is now said after the word, not over the sounds. The round picker could loop forever with a one-word pool: fixed.
+
 ## Not done / known gaps
-- 36 words in total; no longer words, no choosing a list or theme.
-- Spelling the word aloud at the end uses `say()`: silent unless a grown-up turns Spoken words on.
+- No longer words; 🎵 Rhyme words (rat, log...) count on the shelf but live in no room.
+- Rooms are hidden on screens under 520 px tall (landscape phones), like the old shelf.
+- New Dec 28 lines (room lines, new words' "Can you spell nut?") have no clip until `tools/make-voice.py` is run.
+- Rooms show what's left as shadows, but there's no reward past four full rooms.
 
 ## Keep it this way
 - Every word needs a picture a young child recognises (the test checks every entry has one).
@@ -49,7 +67,7 @@ What it teaches now:
 Upgrades, most learning first:
 1. **Sound it out** (`reading.sounds`): with voice on, each tile says its sound when touched, and the finished word is blended slowly then said.
 2. **Word families** (`reading.spelling`): cat → hat → bat: change one letter to make the next word, with a picture for each.
-3. **More words and themes** (`talk.vocab`): grow the lists (animals, food, home) and let children pick a theme.
+3. ~~More words and themes~~ (done Dec 28: four picture rooms, 51 words). Next: a fifth room, longer words.
 4. **Use it in a sentence** (`reading.sentences`, ages 6+): the finished word drops into a short sentence with a picture.
 5. **Bring words back** (rule 7): words spelled yesterday return first today.
 
@@ -59,4 +77,4 @@ Upgrades, most learning first:
 - Where have you seen this thing?
 
 ---
-_Checked against the code on 2026-12-25 (Dec 25 overhaul)._
+_Checked against the code on 2026-12-28._

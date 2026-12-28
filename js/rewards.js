@@ -95,7 +95,7 @@ const rewards=(()=>{
     'g.chance':['🎲','One ball is a surprise, but a thousand make a bell shape.'],
     'g.robo':['🤖','Code is steps in order, and a loop repeats them.'],
     'g.puzzles':['🧠','Big puzzles get easier when you break them into small steps.'],
-    'g.bubbles':['🫧','Every letter and number has its own name and shape.'],
+    'g.bubbles':['🔵','Every letter and number has its own name and shape.'],
     'g.fireworks':['🎆','Count the bangs: each one is one more.'],
     'g.paint':['🎨','Two colours mixed together make a new colour.'],
     'g.feed':['🍎','Munch counts what you feed: one, two, three!'],
@@ -199,6 +199,8 @@ const rewards=(()=>{
   function star(){if(players.active.length){const k=cur();earn(k,k&&GAMES[k]&&GAMES[k].skill||null,3,true,true)}}
   function discover(id,icon,text){if(!players.active.length)return;id='d.'+String(id).replace(/[^a-z0-9._-]/gi,'').slice(0,36);
     for(const kid of players.active)sticker(kid,players.rec(kid),id,[String(icon).slice(0,8),String(text).slice(0,120)])}
+  /* a found-it sticker for one child (the island's owner), not everyone playing */
+  function stickerFor(kid,id,icon,text){id='d.'+String(id).replace(/[^a-z0-9._-]/gi,'').slice(0,36);return sticker(kid,players.rec(kid),id,[String(icon).slice(0,8),String(text).slice(0,120)])}
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   /* ---------- today's three picture goals: three games from the child's own shelf, a new set each day. A star in one
@@ -258,7 +260,7 @@ const rewards=(()=>{
     el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
     el.querySelector('.book-x').focus({preventScroll:true})}
 
-  return{levelOf,levelPart,learned,star,discover,petSVG,stageOf,openBook,toast,ITEMS,STICKERS,HATS,COLOURS,LEVEL_HATS,PACK_HATS,KINDS,goals,giftReady,openGift,
+  return{levelOf,levelPart,learned,star,discover,petSVG,stageOf,openBook,toast,ITEMS,STICKERS,HATS,COLOURS,LEVEL_HATS,PACK_HATS,KINDS,goals,giftReady,openGift,stickerFor,
     enter(k){game=k;drawBar()},leave(){game=null},
     sleepy(on){sleepy=!!on;drawBar()},redraw:drawBar};
 })();

@@ -10,7 +10,7 @@ init(stage,g){
   let mode='atom',p=1,n=0,e=1,view='shell',found=new Set([1]),frame=0,grab=null,flyers=[];
   let mol={atoms:[],bonds:[]},molVer=0,cons=null,consVer=-1,drags=new Set(),turn=null,mfound=new Set(),extra=new Set();
   let inv={},xp='free',ch=null,paused=false,seenEv=0,flashes=[],tmpl=null;
-  const ui=labShell(stage,{label:'Atom builder',top:`${chips('am',[['atom','⚛️ Build an atom'],['mol','🧬 Molecules'],['rx','⚗️ Reactions']],'atom')}<span class="sep"></span><span id="ex" class="pbar"></span>`,panel:'<div id="pn"></div>'});
+  const ui=labShell(stage,{label:'Atom builder',top:`${chips('am',[['atom','⚛️ Build an atom'],['mol','🧬 Molecules'],['rx','⚗️ Reactions']],'atom')}<span class="sep"></span><span id="ex" class="pbar"></span>`,panel:'<div class="atoms-picrow"><button class="pbtn small" data-pic="1">😊 Picture atoms</button><span class="note">for little ones</span></div><div id="pn"></div>'});
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
   const pn=panel.querySelector('#pn'),ex=stage.querySelector('#ex');
   const elOf=s=>S.zOf(s);
@@ -18,13 +18,16 @@ init(stage,g){
 
   /* ---------------- toolbar ---------------- */
   function exUI(){
-    if(mode==='atom')ex.innerHTML=`<button class="pbtn small" data-a="p+">➕ 🔴 Proton</button><button class="pbtn small" data-a="n+">➕ ⚪ Neutron</button><button class="pbtn small" data-a="e+">➕ 🔵 Electron</button><button class="pbtn small" data-a="p-">➖ 🔴</button><button class="pbtn small" data-a="n-">➖ ⚪</button><button class="pbtn small" data-a="e-">➖ 🔵</button><button class="pbtn small" data-a="view" aria-pressed="${view==='cloud'}">${view==='shell'?'☁️ Clouds':'◎ Shells'}</button>`;
+    if(mode==='pic')ex.innerHTML='<button class="pbtn small" data-a="pclr">🧹 Clear the table</button><button class="pbtn small" data-pic="0">🔬 Big lab</button>';
+    else if(mode==='atom')ex.innerHTML=`<button class="pbtn small" data-a="p+">➕ 🔴 Proton</button><button class="pbtn small" data-a="n+">➕ ⚪ Neutron</button><button class="pbtn small" data-a="e+">➕ 🔵 Electron</button><button class="pbtn small" data-a="p-">➖ 🔴</button><button class="pbtn small" data-a="n-">➖ ⚪</button><button class="pbtn small" data-a="e-">➖ 🔵</button><button class="pbtn small" data-a="view" aria-pressed="${view==='cloud'}">${view==='shell'?'☁️ Clouds':'◎ Shells'}</button>`;
     else if(mode==='mol')ex.innerHTML=`${S.BUILD.map(s=>`<button class="pbtn small" data-add="${s}">➕ ${s}</button>`).join('')}<button class="pbtn small" data-a="clr">🧹 Clear</button><button class="pbtn small" data-a="send">⚗️ Send to reactions</button>`;
     else ex.innerHTML=`${chips('xp',[['free','🧪 My molecules'],...S.EXPERIMENTS.map(x=>[x.id,x.name])],xp)}<span class="sep"></span><button class="pbtn small" data-a="pause">${paused?'▶️ Play':'⏸️ Pause'}</button><button class="pbtn small" data-a="reset">↺ Reset</button><button class="pbtn small" data-a="spark">⚡ Spark</button><button class="pbtn small" data-a="hot">🔥 Hotter</button><button class="pbtn small" data-a="cold">❄️ Cooler</button><button class="pbtn small" data-cat="1" aria-pressed="${!!(ch&&ch.state.catalyst)}">${ch&&ch.state.catalyst?'✅':'⬜'} Catalyst</button><button class="pbtn small" data-light="1" aria-pressed="${!!(ch&&ch.state.light)}">${ch&&ch.state.light?'💡':'🌑'} Light</button>`}
   function setToggles(){const c=ex.querySelector('[data-cat]'),l=ex.querySelector('[data-light]'),pa=ex.querySelector('[data-a="pause"]');if(!c||!ch)return;
     c.innerHTML=`${ch.state.catalyst?'✅':'⬜'} Catalyst`;c.setAttribute('aria-pressed',ch.state.catalyst);l.innerHTML=`${ch.state.light?'💡':'🌑'} Light`;l.setAttribute('aria-pressed',ch.state.light);pa.innerHTML=paused?'▶️ Play':'⏸️ Pause'}
 
   ex.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,ad=b.dataset.add;
+    if(b.dataset.pic){setPic(b.dataset.pic==='1');return}
+    if(mode==='pic'){if(a==='pclr'){pa=pa.filter(q=>q.done);pb=pb.filter(x=>x.a.done);pVer++;whoosh(false);info()}return}
     if(b.dataset.xp){xp=b.dataset.xp;ex.querySelectorAll('[data-xp]').forEach(x=>x.classList.toggle('on',x===b));tone(560,.07,'triangle');newChamber();info();return}
     if(b.dataset.cat){ch.set({catalyst:!ch.state.catalyst});tone(ch.state.catalyst?700:400,.1,'triangle');setToggles();info();return}
     if(b.dataset.light){ch.set({light:!ch.state.light});tone(ch.state.light?900:350,.1,'triangle');setToggles();info();return}
@@ -219,8 +222,8 @@ init(stage,g){
   /* Guess first: each experiment asks what will happen; the answer is revealed when the run shows it (its reaction fires). */
   const GUESS={pop:['What will hydrogen and oxygen make?',[['💧 Water',1],['🧂 Salt',0],['🌫️ Nothing, ever',0]],'Water! Two hydrogens join one oxygen: H₂O.'],
     flame:['What comes out of a gas flame?',[['💨💧 Carbon dioxide and water',1],['🔥 Only heat',0],['🪨 Tiny rocks',0]],'Carbon dioxide and water, plus lots of heat.'],
-    lean:['Too little oxygen. What will be left over?',[['🔥 Some fuel',1],['🫧 Some oxygen',0],['✨ Nothing',0]],'Some methane is left: each one needs two oxygens, and they ran out.'],
-    fizz:['With a catalyst, what gas fizzes out?',[['🫧 Oxygen',1],['🔥 Fire',0],['🧊 Ice',0]],'Oxygen bubbles out, and water is left.'],
+    lean:['Too little oxygen. What will be left over?',[['🔥 Some fuel',1],['💨 Some oxygen',0],['✨ Nothing',0]],'Some methane is left: each one needs two oxygens, and they ran out.'],
+    fizz:['With a catalyst, what gas fizzes out?',[['💨 Oxygen',1],['🔥 Fire',0],['🧊 Ice',0]],'Oxygen bubbles out, and water is left.'],
     smoke:['Will these two need a spark?',[['🙅 No, they react when they meet',1],['⚡ Yes, a spark',0]],'No spark needed: they react the moment they bump.'],
     light:['In the dark, will they react?',[['🌑 No, they need light',1],['💥 Yes, right away',0]],'Nothing in the dark. Light breaks chlorine apart, then it goes.'],
     haber:['What will nitrogen and hydrogen make?',[['🌱 Ammonia',1],['💧 Water',0],['🧂 Salt',0]],'Ammonia, NH₃: plant food for farms.']};
@@ -302,30 +305,209 @@ init(stage,g){
       <text x="128" y="${Math.max(10,y(Ea)-4)}" font-size="10" font-weight="800" fill="#9A5BFF" text-anchor="middle">barrier ${Math.round(Ea)} kJ/mol (model)</text>
       <text x="250" y="${Math.min(106,(y(0)+y(dh))/2)}" font-size="10" font-weight="800" fill="#E8384F" text-anchor="end">ΔH = ${fmt(dh,1)} kJ</text></svg>`}
 
+  /* ================= PICTURE ATOMS (children under 8) =================
+     Big friendly atoms with faces. Each atom has as many hands as the bonds it makes (H 1, O 2, N 3, C 4). Drop one atom
+     on another and they hold hands (a bond: as many hands as both still have free, up to 3). When every hand in a group
+     is held the group is a molecule; one a child knows pops into a picture of the real thing and goes on the shelf.
+     Which structures are real molecules, and their shapes, still come from atoms-sci.js (S.analyze, S.shapeConstraints). */
+  const PIC=[
+    {key:'H₂O',e:'💧',name:'Water',need:['H','H','O'],goal:'Can you make water? Two hydrogens and one oxygen.',first:'Water! Two hydrogens hold hands with one oxygen.',again:'Another drop of water!'},
+    {key:'H₂',e:'🎈',name:'Hydrogen',need:['H','H'],goal:'Can you make hydrogen? Join two hydrogens.',first:'Hydrogen! The lightest gas of all.',again:'More hydrogen! It floats up and away.'},
+    {key:'O₂',e:'🫁',name:'Oxygen',need:['O','O'],goal:'Can you make oxygen? Join two oxygens.',first:'Oxygen! We breathe it in with every breath.',again:'More oxygen to breathe!'},
+    {key:'CO₂',e:'💨',name:'Carbon dioxide',need:['C','O','O'],goal:'Can you make carbon dioxide? One carbon and two oxygens.',first:'Carbon dioxide! It makes the bubbles in fizzy drinks.',again:'More fizzy bubbles!'},
+    {key:'NH₃',e:'🌱',name:'Ammonia',need:['N','H','H','H'],goal:'Can you make ammonia? One nitrogen and three hydrogens.',first:'Ammonia! Farmers use it to help plants grow.',again:'More plant food!'},
+    {key:'CH₄',e:'🔥',name:'Methane',need:['C','H','H','H','H'],goal:'Can you make methane? One carbon and four hydrogens.',first:'Methane! It burns with a blue flame on a gas stove.',again:'More gas for the stove!'},
+    {key:'N₂',e:'🌍',name:'Nitrogen',need:['N','N'],goal:'Can you make nitrogen? Join two nitrogens.',first:'Nitrogen! Most of the air around us is nitrogen.',again:'More nitrogen for the air!'}];
+  const KID={H:{n:'Hydrogen',c:'#FFFFFF',say:'Hydrogen has one hand.'},O:{n:'Oxygen',c:'#FF5A5F',say:'Oxygen has two hands.'},
+    C:{n:'Carbon',c:'#596070',say:'Carbon has four hands.'},N:{n:'Nitrogen',c:'#4F7CFF',say:'Nitrogen has three hands.'}};
+  const KBINS=['H','O','C','N'],KMAX=16,PIC_CARD=['Every atom has hands.','When every hand is held, you made a molecule!','Each hand is one bond: two atoms share a pair of electrons.','The big lab builds atoms from protons, neutrons and electrons, for ages 8 and up.'];
+  let pa=[],pb=[],pVer=0,pCons=null,pConsVer=-1,pid=0,made={},bonus=0,goal=PIC[0],pops=[],pLastSay=0,allDone=false;
+  const pR=()=>clamp(Math.min(dims.w,dims.h)*.085,26,52),pRad=a=>(a.s==='H'?.78:1)*pR();
+  function picGeo(){const W=dims.w,H=dims.h,R=pR(),sh=clamp(H*.1,46,64),gh=clamp(H*.08,40,56),th=R*2+34;
+    const n=PIC.length+1,sw=Math.min(70,(W-24)/n),sx=W/2-sw*n/2;
+    const slots=[...PIC.map((m,i)=>({m,x:sx+sw*(i+.5),y:6+sh/2})),{m:null,x:sx+sw*(n-.5),y:6+sh/2}];
+    const bins=KBINS.map((s,i)=>({s,x:W/2+(i-1.5)*Math.min(R*3,W/4.4),y:H-th/2-2,r:(s==='H'?.78:1)*R}));
+    const gw=Math.min(W-20,gh*(1.9+(goal?goal.need.length:0)*.66)+16);
+    return{W,H,R,sh,gh,th,sw,slots,bins,top:6+sh+gh+10,bot:H-th,goal:{x:W/2,y:6+sh+6+gh/2,w:gw,h:gh}}}
+  const pClient=(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}};
+  const pSum=a=>pb.reduce((s,b)=>s+(b.a===a||b.b===a?b.o:0),0),pFree=a=>S.VALENCE[a.s]-pSum(a);
+  function pFrag(a){const out=new Set([a]),st=[a];while(st.length){const x=st.pop();for(const b of pb){const y=b.a===x?b.b:b.b===x?b.a:null;if(y&&!out.has(y)){out.add(y);st.push(y)}}}return out}
+  function pSay(t,force){const now=performance.now();if(!force&&now-pLastSay<1400)return;pLastSay=now;learn.say(t)}
+  function pSpot(G){let best={x:G.W/2,y:(G.top+G.bot)/2},bd=-1;for(let i=0;i<24;i++){const x=G.R+Math.random()*Math.max(1,G.W-2*G.R),y=G.top+G.R*.8+Math.random()*Math.max(1,G.bot-G.top-1.6*G.R);
+    const d=Math.min(1e9,...pa.map(a=>Math.hypot(a.x-x,a.y-y)));if(d>bd){bd=d;best={x,y}}}return best}
+  function pAdd(s,x,y,held){if(pa.filter(a=>!a.done).length>=KMAX){buzz();ui.hint('The table is full! Make a molecule, or put an atom back in its box.',3500);pSay('The table is full! Make a molecule, or put an atom back in its box.',true);return null}
+    if(x==null){const sp=pSpot(picGeo());x=sp.x;y=sp.y}
+    const a={id:++pid,s,x,y,z:(Math.random()-.5)*10,vx:0,vy:0,born:frame,held:held||null,hx:x,hy:y,cand:null,done:false,shake:0,jig:0};pa.push(a);pVer++;
+    tone(s==='H'?720:s==='O'?520:s==='N'?440:380,.09,'triangle');learn.played('atoms','think.cause');return a}
+  function pRemove(a){pa=pa.filter(q=>q!==a);pb=pb.filter(b=>b.a!==a&&b.b!==a);pVer++;info()}
+  function pSeed(){const G=picGeo(),cy=(G.top+G.bot)/2,dx=Math.min(G.W*.28,G.R*4);pAdd('O',G.W/2,cy);pAdd('H',G.W/2-dx,cy+G.R*.3);pAdd('H',G.W/2+dx,cy+G.R*.3)}
+  /* the atom this one would hold hands with if it were let go here */
+  function pCand(a){if(a.done||pFree(a)<=0)return null;const fr=pFrag(a),ra=pRad(a);let best=null,bd=1e9;
+    for(const t of pa){if(t===a||t.done||fr.has(t)||pFree(t)<=0)continue;const d=Math.hypot(t.x-a.x,t.y-a.y);if(d<(ra+pRad(t))*1.35&&d<bd){bd=d;best=t}}return best}
+  function pSnap(a,t){const o=Math.min(pFree(a),pFree(t),3);if(o<1)return;pb.push({a,b:t,o});pVer++;tone(620,.08,'triangle');tone(930,.12,'triangle',.15,.06);
+    const c=pClient((a.x+t.x)/2,(a.y+t.y)/2);burst(c.x,c.y,14,undefined,5,'glow');learn.played('atoms','think.cause');pCheck(a);info()}
+  /* every hand held? then it is a molecule (or a group the lab doesn't know, which comes apart again) */
+  function pCheck(a){const set=[...pFrag(a)];if(set.some(q=>pFree(q)>0))return;
+    const ix=new Map(set.map((q,i)=>[q,i])),bonds=pb.filter(b=>ix.has(b.a)).map(b=>[ix.get(b.a),ix.get(b.b),b.o]);
+    const m=S.analyze(set.map(q=>q.s),bonds).match,P=m&&PIC.find(x=>x.key===m.key);
+    for(const q of set){q.done=true;q.held=null;q.cand=null}
+    if(goal&&!allDone)learn.tried('atoms','math.count',P===goal,goal.key);
+    if(!m){for(const q of set)q.shake=frame;tone(330,.15,'triangle',.18,0,250);pSay('Every hand is held, but that is not a molecule we know. Try another way!',true);
+      g.later(()=>{pb=pb.filter(b=>!ix.has(b.a));for(const q of set){q.done=false;q.shake=0;q.vx=(Math.random()-.5)*9;q.vy=(Math.random()-.5)*9}pVer++;info()},1200);return}
+    for(const q of set)q.jig=frame;
+    g.later(()=>pPop(set,m,P),650)}
+  function pPop(set,m,P){const cx=set.reduce((s,q)=>s+q.x,0)/set.length,cy=set.reduce((s,q)=>s+q.y,0)/set.length,S1=new Set(set);
+    pa=pa.filter(q=>!S1.has(q));pb=pb.filter(b=>!S1.has(b.a));pVer++;
+    const first=P?!made[P.key]:false;if(P)made[P.key]=(made[P.key]||0)+1;else bonus++;
+    pops.push({e:P?P.e:'✨',label:P?P.name:m.name,f:m.key,x:cx,y:cy,t:0,slot:P?PIC.indexOf(P):PIC.length});
+    const c=pClient(cx,cy);rewards.discover('atoms.m.'+m.key,P?P.e:'🧬',`You built ${m.name}!`);
+    if(P){pSay(first?P.first:P.again,true);if(first)win(stage,c.x,c.y,P.e+' '+P.key);else{burst(c.x,c.y,30);chime(3)}}
+    else{pSay('You made a real molecule! Scientists know this one too.',true);burst(c.x,c.y,30);chime(3)}
+    const finished=P&&first&&!allDone&&PIC.every(x=>made[x.key]);
+    if(finished){allDone=true;g.later(()=>{pSay('You made all seven molecules! All that trying paid off!',true);win(stage,null,null,'🏆',true)},2800)}
+    if(P&&P===goal)g.later(()=>pGoal(!finished),2700);
+    const total=Object.values(made).reduce((s,v)=>s+v,0)+bonus;if(total===3)g.later(()=>learn.talk('atoms','Where can you find water in your home?'),5000);
+    info()}
+  function pGoal(speak){const left=PIC.filter(x=>!made[x.key]);goal=left.length?left[0]:pick(PIC.filter(x=>x!==goal));if(speak&&mode==='pic')pSay(goal.goal,true);info()}
+  /* touch: each finger holds its own atom */
+  function picDown(f){const G=picGeo();
+    if(f.y<6+G.sh+2){for(const sl of G.slots)if(Math.abs(f.x-sl.x)<G.sw/2&&sl.m){tone(560,.06,'triangle');pSay(made[sl.m.key]?sl.m.first:'Not made yet. Can you find it?',true)}return}
+    if(goal&&Math.abs(f.x-G.goal.x)<G.goal.w/2&&Math.abs(f.y-G.goal.y)<G.goal.h/2){tone(600,.06,'triangle');pSay(goal.goal,true);return}
+    let a=null,bd=1e9;for(const q of pa){if(q.held||q.done)continue;const d=Math.hypot(q.x-f.x,q.y-f.y);if(d<pRad(q)+14&&d-(q.z||0)*.02<bd){bd=d-(q.z||0)*.02;a=q}}
+    if(a){a.held=f.id;a.hx=f.x;a.hy=f.y;f.data.pa=a;return}
+    for(const b of G.bins)if(Math.hypot(f.x-b.x,f.y-b.y)<b.r+14){const n=pAdd(b.s,f.x,f.y,f.id);if(n){f.data.pa=n;f.data.bin=true;pSay(KID[b.s].say);info()}return}}
+  function picMove(f){const a=f.data.pa;if(!a||a.held!==f.id)return;a.hx=f.x;a.hy=f.y;if(Math.hypot(f.x-f.sx,f.y-f.sy)>12)f.data.moved=true}
+  function picUp(f){const a=f.data.pa;if(!a||a.held!==f.id)return;a.held=null;a.cand=null;if(f.cancelled)return;const G=picGeo();
+    if(f.data.bin&&!f.data.moved){const sp=pSpot(G);a.x=sp.x;a.y=sp.y;a.born=frame;return}
+    if(f.data.moved&&f.y>G.bot+6){pRemove(a);whoosh(false);return}   /* back in its box */
+    if(f.data.moved){const t=pCand(a);if(t)pSnap(a,t);return}
+    /* a tap: let go of every hand, or say hello */
+    if(pb.some(b=>b.a===a||b.b===a)){pb=pb.filter(b=>b.a!==a&&b.b!==a);pVer++;tone(420,.08,'triangle',.2,0,300);a.vy-=3;info()}
+    else{a.jig=frame;pSay(KID[a.s].say,true)}}
+  /* where the helping hand points: drag two free hands together, or bring an atom from its box */
+  function picHint(){const free=pa.filter(q=>!q.done&&pFree(q)>0);
+    for(const a of free){const t=free.find(q=>q!==a&&!pFrag(a).has(q));if(t)return{from:pClient(a.x,a.y),to:pClient(t.x,t.y)}}
+    const G=picGeo(),need=goal?goal.need[0]:'H',b=G.bins.find(x=>x.s===need)||G.bins[0];
+    return{from:pClient(b.x,b.y),to:pClient(free[0]?free[0].x:G.W/2,free[0]?free[0].y:(G.top+G.bot)/2)}}
+  /* one frame: held atoms follow their finger, bonded atoms take their real shape, the rest keep out of each other's way */
+  function picStep(G){
+    for(const a of pa){if(a.held){a.x=clamp(a.hx,0,G.W);a.y=clamp(a.hy,0,G.H);a.cand=pCand(a)}a.fixed=!!a.held||a.done}
+    if(pConsVer!==pVer){const ix=new Map(pa.map((q,i)=>[q,i]));pCons=S.shapeConstraints(pa.map(q=>q.s),pb.map(b=>[ix.get(b.a),ix.get(b.b),b.o]));pConsVer=pVer}
+    const near=new Set();for(const c of pCons.dist){near.add(c.i+','+c.j);near.add(c.j+','+c.i)}
+    const fr=new Map();for(const a of pa)if(!fr.has(a)){const set=pFrag(a);for(const q of set)fr.set(q,set)}
+    for(let i=0;i<pa.length;i++)for(let j=i+1;j<pa.length;j++){const a=pa[i],b=pa[j];if(near.has(i+','+j)||a.held||b.held)continue;
+      const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1,min=fr.get(a)===fr.get(b)?(pRad(a)+pRad(b))*.85:pRad(a)+pRad(b)+6;
+      if(d<min){const s=(min-d)/d*.3,wa=a.fixed?0:1,wb=b.fixed?0:1;a.x+=dx*s*wa;a.y+=dy*s*wa;b.x-=dx*s*wb;b.y-=dy*s*wb}}
+    for(const a of pa){if(a.fixed)continue;a.vx*=.86;a.vy*=.86;a.x+=a.vx;a.y+=a.vy;a.z*=.98}
+    S.relax(pa,pCons,pR()*.0165,3);
+    for(const a of pa){if(a.held)continue;const r=pRad(a);a.x=clamp(a.x,r,G.W-r);a.y=clamp(a.y,G.top+r*.6,Math.max(G.top+r*.6,G.bot-r*.6))}}
+  function rrect(x,y,w,h,r,fill,stroke,dash){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;if(dash)ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}}
+  /* directions for an atom's free hands: as far as possible from its bonds (and from each other) */
+  function handDirs(a,count){const taken=pb.filter(b=>b.a===a||b.b===a).map(b=>{const o=b.a===a?b.b:b.a;return Math.atan2(o.y-a.y,o.x-a.x)}),out=[];
+    for(let q=0;q<count;q++){let best=-Math.PI/2,bd=-1;for(let i=0;i<36;i++){const an=i/36*6.283-Math.PI/2,dmin=taken.length?Math.min(...taken.map(t=>Math.abs(Math.atan2(Math.sin(an-t),Math.cos(an-t))))):9;if(dmin>bd+1e-6){bd=dmin;best=an}}taken.push(best);out.push(best)}return out}
+  function face(x,y,r,s,dirs,mood,look,id){const col=KID[s].c,ink='#1D1842';ctx.lineCap='round';
+    dirs.forEach((an,i)=>{const w=an+Math.sin(frame*.12+i*1.7+id)*.2,x2=x+Math.cos(w)*r*1.42,y2=y+Math.sin(w)*r*1.42;
+      ctx.strokeStyle=ink;ctx.lineWidth=Math.max(6,r*.24);ctx.beginPath();ctx.moveTo(x+Math.cos(w)*r*.8,y+Math.sin(w)*r*.8);ctx.lineTo(x2,y2);ctx.stroke();
+      ctx.strokeStyle=col;ctx.lineWidth=Math.max(3,r*.13);ctx.stroke();ctx.fillStyle=col;ctx.strokeStyle=ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x2,y2,Math.max(5,r*.17),0,7);ctx.fill();ctx.stroke()});
+    ctx.fillStyle=col;ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(x-r*.38,y-r*.45,r*.26,r*.14,-.5,0,7);ctx.fill();
+    const lx=look?clamp(look.x,-1,1)*r*.07:0,ly=look?clamp(look.y,-1,1)*r*.07:0,blink=(frame+id*53)%230<6&&mood!=='happy';
+    for(const sx of[-1,1]){const ex=x+sx*r*.32,ey=y-r*.16;if(blink){ctx.strokeStyle=ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(ex-r*.14,ey);ctx.lineTo(ex+r*.14,ey);ctx.stroke();continue}
+      ctx.fillStyle='#fff';ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ex,ey,r*.17,0,7);ctx.fill();ctx.stroke();
+      if(mood==='happy'){ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(ex,ey+r*.05,r*.1,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}
+      else{ctx.fillStyle=ink;ctx.beginPath();ctx.arc(ex+lx,ey+ly,r*.085,0,7);ctx.fill()}}
+    ctx.fillStyle='rgba(255,120,150,.35)';for(const sx of[-1,1]){ctx.beginPath();ctx.arc(x+sx*r*.56,y+r*.08,r*.12,0,7);ctx.fill()}
+    ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=3;ctx.beginPath();
+    if(mood==='happy'){ctx.arc(x,y+r*.08,r*.24,0,Math.PI);ctx.closePath();ctx.fill()}
+    else if(mood==='reach'){ctx.arc(x,y+r*.17,r*.09,0,7);ctx.fill()}
+    else if(mood==='sad'){ctx.arc(x,y+r*.34,r*.18,Math.PI*1.2,Math.PI*1.8);ctx.stroke()}
+    else{ctx.arc(x,y+r*.06,r*.2,Math.PI*.15,Math.PI*.85);ctx.stroke()}
+    ctx.fillStyle=s==='H'?ink:'#fff';ctx.font=`900 ${Math.round(r*.4)}px 'Baloo 2',Nunito,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y+r*.62)}
+  function drawPic(){const G=picGeo(),{W,H,R}=G;picStep(G);
+    const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#E9F4FF');bg.addColorStop(1,'#FFF4E0');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // the shelf of molecules made
+    rrect(8,6,W-16,G.sh,16,'rgba(255,255,255,.88)','#1D1842');
+    for(const sl of G.slots){const m=sl.m,c=m?made[m.key]||0:bonus,got=c>0;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.globalAlpha=got?1:.3;ctx.font=`${Math.round(Math.min(G.sw*.62,G.sh*.5))}px system-ui`;ctx.fillText(got||!m?(m?m.e:'✨'):'❓',sl.x,sl.y-6);ctx.globalAlpha=1;
+      if(m){ctx.fillStyle='#1D1842';ctx.font='800 11px Nunito,system-ui';ctx.fillText(m.key,sl.x,sl.y+G.sh*.33)}
+      if(c>1){ctx.fillStyle='#FF8A2B';ctx.beginPath();ctx.arc(sl.x+G.sw*.3,sl.y-G.sh*.3,10,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 11px Nunito,system-ui';ctx.fillText(c,sl.x+G.sw*.3,sl.y-G.sh*.3+1)}}
+    // the goal: picture = the atoms it needs
+    if(goal){const q=G.goal,glow=.5+.5*Math.sin(frame*.08),x0=q.x-q.w/2;rrect(x0,q.y-q.h/2,q.w,q.h,q.h/2,'#FFFBEA',`rgba(255,170,40,${.55+.45*glow})`);
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.round(q.h*.62)}px system-ui`;ctx.fillText(goal.e,x0+q.h*.62,q.y+1);
+      ctx.fillStyle='#1D1842';ctx.font=`900 ${Math.round(q.h*.5)}px Nunito,system-ui`;ctx.fillText('=',x0+q.h*1.32,q.y);
+      goal.need.forEach((s,i)=>{const r=q.h*.3*(s==='H'?.85:1),x=x0+q.h*(1.9+i*.66);ctx.fillStyle=KID[s].c;ctx.strokeStyle='#1D1842';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,q.y,r,0,7);ctx.fill();ctx.stroke();
+        ctx.fillStyle=s==='H'?'#1D1842':'#fff';ctx.font=`900 ${Math.round(r*1.1)}px 'Baloo 2',Nunito,system-ui`;ctx.fillText(s,x,q.y+1)})}
+    // the atom boxes
+    rrect(8,G.bot,W-16,G.th-6,22,'rgba(29,24,66,.07)','rgba(29,24,66,.3)',[8,6]);
+    for(const b of G.bins){face(b.x,b.y-6,b.r*.82,b.s,Array.from({length:S.VALENCE[b.s]},(_,i)=>-Math.PI/2+(i-(S.VALENCE[b.s]-1)/2)*.75),'smile',null,b.s.charCodeAt(0));
+      ctx.fillStyle='#1D1842';ctx.font='900 12px Nunito,system-ui';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(KID[b.s].n,b.x,b.y+b.r*.82-4)}
+    // bonds are held hands
+    const lw=clamp(R*.2,6,10);
+    for(const b of pb){const dx=b.b.x-b.a.x,dy=b.b.y-b.a.y,d=Math.hypot(dx,dy)||1,nx=-dy/d*lw*1.3,ny=dx/d*lw*1.3;
+      for(let k=0;k<b.o;k++){const o=k-(b.o-1)/2,mx=(b.a.x+b.b.x)/2+nx*o,my=(b.a.y+b.b.y)/2+ny*o;ctx.strokeStyle='#1D1842';ctx.lineWidth=lw;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.a.x+nx*o,b.a.y+ny*o);ctx.lineTo(b.b.x+nx*o,b.b.y+ny*o);ctx.stroke();
+        ctx.fillStyle='#FFD6A5';ctx.strokeStyle='#1D1842';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mx,my,lw*.85,0,7);ctx.fill();ctx.stroke()}}
+    const targets=new Set();
+    for(const a of pa)if(a.held&&a.cand){targets.add(a.cand);ctx.strokeStyle='rgba(255,170,40,.9)';ctx.lineWidth=5;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.cand.x,a.cand.y);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle=`rgba(255,170,40,${.5+.4*Math.sin(frame*.3)})`;ctx.lineWidth=6;ctx.beginPath();ctx.arc(a.cand.x,a.cand.y,pRad(a.cand)+10,0,7);ctx.stroke()}
+    for(const a of pa.slice().sort((u,v)=>u.z-v.z)){const age=frame-a.born,pop=age<14?Math.sin(age/14*Math.PI/2)*1.12:age<22?1.12-(age-14)/8*.12:1,jg=frame-a.jig<30?1+Math.sin((frame-a.jig)*.6)*.08:1;
+      const r=pRad(a)*pop*jg*clamp(1+a.z/700,.85,1.15),sx=a.shake&&a.done?Math.sin(frame*1.3)*5:0;
+      const t=a.cand||(targets.has(a)?pa.find(q=>q.cand===a):null),look=t?{x:(t.x-a.x)/60,y:(t.y-a.y)/60}:{x:Math.sin(frame*.01+a.id),y:0};
+      const mood=a.done&&!a.shake?'happy':a.shake?'sad':a.held||targets.has(a)?'reach':'smile';
+      face(a.x+sx,a.y,r,a.s,handDirs(a,Math.max(0,pFree(a))),mood,look,a.id)}
+    // made molecules pop into a picture of the real thing, then fly to the shelf
+    for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=1/60;const T=p.t;if(T>1.9){pops.splice(i,1);continue}
+      const sl=G.slots[p.slot];let x=p.x,y=p.y,s;
+      if(T<.35)s=T/.35*1.25;else if(T<1.3)s=1.25+Math.sin((T-.35)*6)*.05;else{const k=(T-1.3)/.6,e2=k*k;x=lerp(p.x,sl.x,e2);y=lerp(p.y,sl.y,e2);s=lerp(1.25,.45,e2)}
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.max(8,Math.round(R*1.7*s))}px system-ui`;ctx.fillText(p.e,x,y);
+      if(T>.35&&T<1.3){const txt=`${p.label} ${p.f}`;ctx.font='900 18px Nunito,system-ui';const tw=ctx.measureText(txt).width+24;rrect(x-tw/2,y+R*1.15,tw,30,15,'#fff','#1D1842');ctx.fillStyle='#1D1842';ctx.fillText(txt,x,y+R*1.15+16)}}
+    if(!pa.length&&!pops.length){ctx.fillStyle='#7E8BB8';ctx.font='900 18px Nunito,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Pull an atom out of its box! 👇',W/2,(G.top+G.bot)/2)}}
+  function picInfo(){const n=PIC.filter(x=>made[x.key]).length;
+    pn.innerHTML=`<div class="fx big hot"><span class="tag">Picture atoms</span><div class="row txt">${PIC_CARD[0]} ${PIC_CARD[1]}</div></div>
+      <div class="fx"><span class="tag">Hands</span><div class="row">${KBINS.map(s=>`<b>${s}</b> ${'✋'.repeat(S.VALENCE[s])}`).join(' &nbsp; ')}</div><div class="row note">${PIC_CARD[2]}</div></div>
+      <div class="fx"><span class="tag">Made ${n} of ${PIC.length}</span><div class="row">${PIC.map(x=>`<span title="${x.name}">${made[x.key]?x.e:'❓'}</span>`).join(' ')}</div>${bonus?`<div class="row note">✨ ${bonus} more real molecule${bonus>1?'s':''}</div>`:''}${goal?`<div class="row txt">Next: ${goal.e} ${goal.name}</div>`:''}</div>
+      <div class="fx"><span class="tag">For big kids</span><div class="row"><button class="pbtn small" data-pic="0">🔬 Big lab</button></div><div class="row note">${PIC_CARD[3]}</div></div>`}
+  /* switch between picture atoms and the full lab; the lab's own modes are untouched */
+  function setPic(on){if(on===(mode==='pic'))return;
+    ui.top.classList.toggle('atoms-pictop',on);ui.top.querySelectorAll(':scope>[data-am],:scope>.sep').forEach(b=>b.hidden=on);
+    const row=stage.querySelector('.atoms-picrow');if(row)row.hidden=on;
+    if(on){mode='pic';grab=null;drags.clear();turn=null;stage.querySelector('.atoms-guess')?.remove();if(!pa.length)pSeed();
+      ui.hint('Drag the atoms together so they hold hands!',4000);pSay('Drag the atoms together so they hold hands!',true);g.later(()=>{if(mode==='pic'&&goal)pSay(goal.goal,true)},3400)}
+    else{mode='atom';for(const a of pa)a.held=null;ui.top.querySelectorAll('[data-am]').forEach(b=>b.classList.toggle('on',b.dataset.am==='atom'))}
+    exUI();info()}
+  panel.addEventListener('click',ev=>{const b=ev.target.closest('[data-pic]');if(b)setPic(b.dataset.pic==='1')});
+  g.hint=()=>mode==='pic'?picHint():null;
+
   /* ================= shared ================= */
   let infoAt=0;
-  function info(){infoAt=frame;if(mode==='atom')atomInfo();else if(mode==='mol')molInfo();else rxInfo()}
+  function info(){infoAt=frame;if(mode==='pic')picInfo();else if(mode==='atom')atomInfo();else if(mode==='mol')molInfo();else rxInfo()}
   fingers(cv,{
-    down(f){if(mode==='atom')atomDown(f);else if(mode==='mol')molDown(f);
+    down(f){if(mode==='pic')picDown(f);else if(mode==='atom')atomDown(f);else if(mode==='mol')molDown(f);
       else if(ch){const{x,y}=box().sim(f.x,f.y);if(x>=0&&y>=0&&x<=S.BOX.w&&y<=S.BOX.h)sparkAt(x,y)}},
-    move(f){if(mode==='atom'){if(grab){grab.x=f.x;grab.y=f.y}}else if(mode==='mol')molMove(f)},
-    up(f){if(mode==='atom')atomUp(f);else if(mode==='mol')molUp(f)}});
+    move(f){if(mode==='pic')picMove(f);else if(mode==='atom'){if(grab){grab.x=f.x;grab.y=f.y}}else if(mode==='mol')molMove(f)},
+    up(f){if(mode==='pic')picUp(f);else if(mode==='atom')atomUp(f);else if(mode==='mol')molUp(f)}});
   function resize(){dims=fitCanvas(cv)}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   exUI();info();
   kbPointer(g,cv);
   g.key(ev=>{const k=ev.key.toLowerCase();
+    if(mode==='pic'){const at={h:'H',o:'O',c:'C',n:'N'}[k];if(at){if(pAdd(at)){pSay(KID[at].say);info()}return true}return false}
     if(mode==='atom'){if(k==='v'){stage.querySelector('[data-a="view"]').click();return true}const m={p:'p',n:'n',e:'e'}[k];if(m){stage.querySelector(`[data-a="${m}${ev.shiftKey?'-':'+'}"]`).click();return true}return false}
     if(mode==='mol'){const at={h:'H',c:'C',n:'N',o:'O',l:'Cl'}[k];if(at){stage.querySelector(`[data-add="${at}"]`).click();return true}return false}
     const act={s:'spark',r:'reset',p:'pause','+':'hot','=':'hot','-':'cold'}[k];if(act){stage.querySelector(`[data-a="${act}"]`).click();return true}
     if(k==='c'){stage.querySelector('[data-cat]').click();return true}if(k==='l'){stage.querySelector('[data-light]').click();return true}return false});
-  ui.hint('Drag protons, neutrons and electrons onto the atom (or use the buttons). The number of protons picks the element!',5000);
+  /* children under 8 start with picture atoms. Guests follow the grown-ups' switch: "Guests play as big kids" (guest age 7,
+     which the test suite uses) opens the full lab, the little-kid default (guest age 4) opens picture atoms. */
+  if(players.youngest()<8&&!(players.active.length===0&&players.guestAge===7))setPic(true);
+  else ui.hint('Drag protons, neutrons and electrons onto the atom (or use the buttons). The number of protons picks the element!',5000);
   g.loop(dt=>{frame++;ctx.setTransform(dims.d,0,0,dims.d,0,0);
     if(mode==='rx'&&ch&&!paused)ch.step(dt/1000);
-    mode==='atom'?drawAtom():mode==='mol'?drawMol():drawRx();
+    mode==='pic'?drawPic():mode==='atom'?drawAtom():mode==='mol'?drawMol():drawRx();
     if(mode==='rx'&&frame-infoAt>=15)info();if(mode==='rx'&&frame%20===0)checkGuess()});
   GAMES.atoms._debug={set(P,N,E){p=P;n=N;e=E;info()},get mol(){return mol},info,setMode(m){stage.querySelector(`[data-am="${m}"]`).click()},
     bond(i,j,o=1){mol.bonds.push({a:mol.atoms[i],b:mol.atoms[j],o});molVer++;info()},add(s){stage.querySelector(`[data-add="${s}"]`).click()},
     get atom(){return{p,n,e,view}},get found(){return[...found]},atomGeo:()=>{const G=atomGeo();return{...G,shellR:undefined,shells:[0,1,2,3].map(G.shellR)}},nucleons:()=>nucleons(atomGeo()),
     get mfound(){return[...mfound]},get extra(){return[...extra]},get inv(){return{...inv}},send,
+    get mode(){return mode},pic:{set:setPic,add:s=>pAdd(s),snap:(i,j)=>pSnap(pa[i],pa[j]),geo:()=>picGeo(),get atoms(){return pa.map(a=>({s:a.s,x:a.x,y:a.y,done:a.done,free:pFree(a)}))},
+      get bonds(){return pb.map(b=>[pa.indexOf(b.a),pa.indexOf(b.b),b.o])},get made(){return{...made}},get bonus(){return bonus},get goal(){return goal&&goal.key},get pops(){return pops.length}},
     get chamber(){return ch},get xp(){return xp},get paused(){return paused},box,sci:S};
 }});

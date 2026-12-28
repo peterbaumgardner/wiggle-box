@@ -34,7 +34,7 @@ init(stage,g){
   function extraUI(){const ex=stage.querySelector('#extra');
     ex.innerHTML=mode==='quest'?`<button class="pbtn geo-big" id="qadd" aria-label="Add a corner">➕</button><button class="pbtn geo-big" id="qsub" aria-label="Take away a corner">➖</button><button class="pbtn geo-big" id="qsay" aria-label="Say it again">🔊</button><button class="pbtn small" id="qhelp">💡 Help</button><button class="pbtn small" id="qskip">↷ Next</button>`
       :mode==='poly'?`<button class="pbtn small" id="addc">➕ Corner</button><button class="pbtn small" id="subc">➖ Corner</button><button class="pbtn small" id="reg">✨ Make it perfect</button><button class="pbtn small go" id="hunt">🎯 Shape hunt</button><button class="pbtn small" id="garea">🔢 Guess the area</button>`
-      :mode==='circ'?`<button class="pbtn small go" id="unroll">🛞 Unroll it</button>`:mode==='unit'?`<button class="pbtn small" id="snap">🎯 Special angles</button>`:`<span class="note" id="trip">Find whole-number triangles: 0 found</span>`}
+      :mode==='circ'?`<button class="pbtn small go" id="unroll">⚙️ Unroll it</button>`:mode==='unit'?`<button class="pbtn small" id="snap">🎯 Special angles</button>`:`<span class="note" id="trip">Find whole-number triangles: 0 found</span>`}
   stage.querySelector('#extra').addEventListener('click',e=>{let id=e.target.closest('button')?.id;if(!id)return;tone(560,.07,'triangle');
     if(id==='garea'){askArea();return}
     if(id==='qsay'){if(Q.c)say(Q.c[2]);return}if(id==='qhelp'){questHelp();return}if(id==='qskip'){questSkip();return}

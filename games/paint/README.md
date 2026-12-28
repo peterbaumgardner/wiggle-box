@@ -68,6 +68,7 @@ Yes, by design: every finger paints with its own brush for its whole stroke, and
 different colour.
 
 ## History
+- Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Upgrades: 33 stamps, five brushes, multi-touch, redo, paper colours, export; then category menus, full-size paper,
   fill bucket, colouring pages and captions; then (this restructure) bigger paper, side tools in landscape, quick
   colours, per-finger brushes, Party mode; then the picture book (the drawing zooms away into a timeline instead of
@@ -122,4 +123,4 @@ Upgrades, most learning first:
 - What is the same on both sides of your mirror picture?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

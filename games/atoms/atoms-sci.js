@@ -415,7 +415,7 @@ const EXPERIMENTS=[
   {id:'pop',name:'💥 Hydrogen pop',seed:11,T:298,mix:[['H2',24],['O2',12]],goal:'Hydrogen and oxygen are mixed. Will they react? Wait, then tap the chamber to make a spark.',focus:'h2burn'},
   {id:'flame',name:'🔥 Methane flame',seed:12,T:298,mix:[['CH4',10],['O2',20]],goal:'Gas-stove fuel and oxygen. Spark it and watch the temperature.',focus:'ch4burn'},
   {id:'lean',name:'🫁 Not enough oxygen',seed:13,T:298,mix:[['CH4',12],['O2',12]],goal:'The same fuel with too little oxygen. Spark it: what is left over?',focus:'ch4burn'},
-  {id:'fizz',name:'🫧 Peroxide fizz',seed:14,T:330,mix:[['H2O2',20]],goal:'Hydrogen peroxide. Watch for a while, then switch the catalyst on and compare.',focus:'peroxide'},
+  {id:'fizz',name:'🔵 Peroxide fizz',seed:14,T:330,mix:[['H2O2',20]],goal:'Hydrogen peroxide. Watch for a while, then switch the catalyst on and compare.',focus:'peroxide'},
   {id:'smoke',name:'🌫️ White smoke',seed:15,T:298,mix:[['NH3',10,[0,0,330,500]],['HCl',10,[470,0,800,500]]],goal:'Ammonia on the left, hydrogen chloride on the right. No spark needed: watch where they meet.',focus:'smoke'},
   {id:'light',name:'💡 Light switch',seed:16,T:298,mix:[['H2',10],['Cl2',10]],goal:'Hydrogen and chlorine in the dark. Then turn the light on.',focus:'hcl'},
   {id:'haber',name:'🌱 Make ammonia',seed:17,T:700,catalyst:true,mix:[['N2',8],['H2',24]],goal:'Nitrogen and hydrogen with a hot iron catalyst. Then try it with the catalyst switched off.',focus:'haber'},

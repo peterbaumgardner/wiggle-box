@@ -101,7 +101,25 @@ init(stage,g){
   let mode='trace',spoken=true,roundId=0,goal='',choices=[],successes=0,tries=0,wordRound=null,solved=false;
   const PALETTE=['#ffcf66','#a9efc6','#b7e8ff','#e6c8ff','#ffb9d4'];
   const BASIC=['A','B','C','D','E','F','G','H','M','O','P','S','T','Y'];
-  const EASY_WORDS=[['CAT','🐱','cat'],['DOG','🐶','dog'],['SUN','☀️','sun'],['BUS','🚌','bus'],['PIG','🐷','pig'],['HAT','🎩','hat'],['COW','🐮','cow'],['BEE','🐝','bee'],['FOX','🦊','fox'],['EGG','🥚','egg']];
+  /* each word with its two spoken prompts as whole sentences (so tools/voice-lines.mjs records them): the first letter,
+     then any missing letter once the child has found three */
+  const EASY_WORDS=[['CAT','🐱','cat','What letter starts cat?','Which letter is missing in cat?'],['DOG','🐶','dog','What letter starts dog?','Which letter is missing in dog?'],
+    ['SUN','☀️','sun','What letter starts sun?','Which letter is missing in sun?'],['BUS','🚌','bus','What letter starts bus?','Which letter is missing in bus?'],
+    ['PIG','🐷','pig','What letter starts pig?','Which letter is missing in pig?'],['HAT','🎩','hat','What letter starts hat?','Which letter is missing in hat?'],
+    ['COW','🐮','cow','What letter starts cow?','Which letter is missing in cow?'],['BEE','🐝','bee','What letter starts bee?','Which letter is missing in bee?'],
+    ['FOX','🦊','fox','What letter starts fox?','Which letter is missing in fox?'],['EGG','🥚','egg','What letter starts egg?','Which letter is missing in egg?']];
+  /* letter sounds (reading.sounds), said with the letter's name and picture word: Ah. A is for Apple! I is the long sound
+     of Ice cream, Q and X the sounds that start Queen and X-ray */
+  const SND={A:'Ah.',B:'Buh.',C:'Kuh.',D:'Duh.',E:'Eh.',F:'Fff.',G:'Guh.',H:'Huh.',I:'Eye.',J:'Juh.',K:'Kuh.',L:'Lll.',M:'Mmm.',N:'Nnn.',O:'Aw.',P:'Puh.',
+    Q:'Kwuh.',R:'Rrr.',S:'Sss.',T:'Tuh.',U:'Uh.',V:'Vvv.',W:'Wuh.',X:'Eks.',Y:'Yuh.',Z:'Zzz.'};
+  /* the picture alphabet parade: each letter traced for the first time comes alive as its picture and joins a parade
+     that marches along the bottom of the board, kept for each child (learn.firsts) so it fills over days */
+  const JOIN={A:'Apple joins the parade!',B:'Bear joins the parade!',C:'Cat joins the parade!',D:'Dog joins the parade!',E:'Elephant joins the parade!',
+    F:'Fish joins the parade!',G:'Grapes join the parade!',H:'Horse joins the parade!',I:'Ice cream joins the parade!',J:'Juice joins the parade!',
+    K:'Key joins the parade!',L:'Lion joins the parade!',M:'Moon joins the parade!',N:'Nose joins the parade!',O:'Octopus joins the parade!',
+    P:'Pig joins the parade!',Q:'Queen joins the parade!',R:'Rainbow joins the parade!',S:'Sun joins the parade!',T:'Turtle joins the parade!',
+    U:'Umbrella joins the parade!',V:'Volcano joins the parade!',W:'Whale joins the parade!',X:'X-ray joins the parade!',Y:'Yarn joins the parade!',
+    Z:'Zebra joins the parade!'};
   function speak(t){
     if(!spoken||!soundOn||!learn.settings.voice)return;
     voice.speak(t,{rate:.9})
@@ -128,9 +146,9 @@ init(stage,g){
       options=shuffleChoices(goal,alphabet,3);prompt='What letter starts '+info[1]+'?';
     }else if(mode==='words'){
       const word=pick(EASY_WORDS);const index=successes<3?0:rint(0,word[0].length-1);
-      goal=word[0][index];wordRound={word:word[0],index,picture:word[1],meaning:word[2]};
+      goal=word[0][index];wordRound={word:word[0],index,picture:word[1],meaning:word[2],ask:index?word[4]:word[3]};
       heading='Finish the word!';hero=word[1];subtitle=[...word[0]].map((c,i)=>i===index?'＿':c).join('  ');
-      options=shuffleChoices(goal,alphabet,3);prompt='Find '+goal+' to finish '+word[2];
+      options=shuffleChoices(goal,alphabet,3);prompt=wordRound.ask+' Find '+goal+'.';
     }
     choices=options;
     play.innerHTML='<p class="abc-prompt">'+heading+'</p><div class="abc-hero" aria-hidden="true">'+hero+'</div><p class="abc-caption">'+subtitle+'</p>'+
@@ -172,7 +190,7 @@ init(stage,g){
     if(b.dataset.choice){selectLetter(b.dataset.choice,b);return}
     if(b.id==='abc-repeat'){if(mode==='explore'){const info=LETTERS.find(l=>l[0]===goal);speak('Find '+goal+'. '+goal+' is for '+info[1])}
       else if(mode==='match'){const info=LETTERS.find(l=>l[0]===goal);speak('What letter starts '+info[1])}
-      else if(mode==='words')speak('Find '+goal+' to finish '+wordRound.meaning);
+      else if(mode==='words')speak(wordRound.ask+' Find '+goal+'.');
       else speak('Find '+goal)}
   });
   function changeMode(next){
@@ -181,7 +199,7 @@ init(stage,g){
     stage.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
     traceControls.style.display=mode==='trace'?'':'none';play.classList.toggle('active',mode!=='trace');
     cv.style.visibility=mode==='trace'?'visible':'hidden';
-    if(mode==='trace'){speak('Let us trace a letter');load(lanes[0].idx)}else nextRound();
+    if(mode==='trace'){speak("Let's trace a letter!");load(lanes[0].idx)}else nextRound();
   }
   stage.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>changeMode(b.dataset.mode)));
   stage.querySelector('#abc-voice').addEventListener('click',e=>{spoken=!spoken;e.currentTarget.setAttribute('aria-pressed',String(spoken));e.currentTarget.textContent=spoken?'🔊 Voice':'🔇 Voice';if(!spoken)voice.stop();else if(mode!=='trace')speak('Find '+goal)});
@@ -190,8 +208,40 @@ init(stage,g){
   let dims=fitCanvas(cv),set='abc',frame=0,two=false;
   const trail=[],mkLane=i=>({i,idx:i?1:0,ch:'A',strokes:[],si:0,p:0,k:1,ox:0,oy:0,x0:0,w:0,done:false,celebrate:0,tracing:null,nudge:0,rid:0,bug:null,pop:0});
   const lanes=[mkLane(0),mkLane(1)],live=()=>two?lanes:[lanes[0]];
-  function layout(){for(const L of live()){L.w=two?dims.w/2:dims.w;L.x0=two?L.i*dims.w/2:0;
-    L.k=Math.min(dims.h*.7/140,L.w*(two?.62:.5)/100);L.ox=L.x0+L.w*(two?.5:.5)-50*L.k;L.oy=dims.h/2-70*L.k-dims.h*.02}}
+  const PH=()=>Math.max(46,Math.min(80,dims.h*.13));   /* height of the parade road along the bottom */
+  function layout(){const top=dims.h-PH();for(const L of live()){L.w=two?dims.w/2:dims.w;L.x0=two?L.i*dims.w/2:0;
+    L.k=Math.min(top*.74/140,L.w*(two?.62:.5)/100);L.ox=L.x0+L.w*(two?.5:.5)-50*L.k;L.oy=top/2-70*L.k}}
+  /* ---------- the parade: letters this child (or every child playing) has traced, marching as their pictures ---------- */
+  const parade=learn.firsts('trace.parade'),still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let members=Object.keys(JOIN).filter(c=>parade.has(c)),march=0,cheerT=0;const arrivals=[],jump={};
+  const gap=()=>PH()*1.15,roadY=()=>dims.h-PH()/2;
+  function memberX(i,n){const G=gap(),len=Math.max(dims.w+G,n*G);return((n-1-i)*G+march)%len-G/2}
+  function memberAt(x){let best=null,bd=gap()*.6;members.forEach((c,i)=>{const d=Math.abs(memberX(i,members.length)-x);if(d<bd){bd=d;best=c}});return best}
+  function paradeTap(x){const c=memberAt(x);if(!c){tone(300,.08,'sine',.06);return}
+    const X=LETTERS.find(l=>l[0]===c);jump[c]=36;tone(620,.1,'triangle',.12);speak(SND[c]+' '+c+' is for '+X[1]+'!');learn.saw('trace','reading.sounds',c)}
+  function joinParade(L,U){const X=LETTERS.find(l=>l[0]===U);if(!X)return;
+    if(members.includes(U)){jump[U]=50;return}
+    parade.add(U);const from={x:L.ox+50*L.k+(two?0:70*L.k),y:L.oy+40*L.k};arrivals.push({c:U,e:X[2],x:from.x,y:from.y,t:-55});
+    g.later(()=>{if(!g.alive)return;speak(JOIN[U]);if(members.length+arrivals.length===26){speak('The whole alphabet is in the parade!');addStar();party();
+      rewards.discover('trace.parade','🎪','Traced every letter from A to Z: the whole picture alphabet marches in the parade')}},1700)}
+  function landed(a){members.push(a.c);members.sort();jump[a.c]=40;cheerT=40;const r=cv.getBoundingClientRect(),i=members.indexOf(a.c);
+    burst(r.left+memberX(i,members.length),r.top+roadY(),22,['#FFC83D','#FF4F7B','#24C786','#fff'],5,'star');chime(5)}
+  function drawParade(){const W=dims.w,H=dims.h,ph=PH(),y0=H-ph;if(!still)march+=.7;
+    ctx.fillStyle='#f3e6c4';ctx.fillRect(0,y0,W,ph);ctx.fillStyle='rgba(29,24,66,.12)';ctx.fillRect(0,y0,W,3);
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.setLineDash([14,12]);ctx.beginPath();ctx.moveTo(0,y0+ph*.86);ctx.lineTo(W,y0+ph*.86);ctx.stroke();ctx.setLineDash([]);
+    ctx.textAlign='center';ctx.textBaseline='middle';const n=members.length;
+    if(!n){ctx.globalAlpha=.35;ctx.font=`${Math.round(ph*.55)}px serif`;ctx.fillText('🥁',W/2-ph*.6,y0+ph*.48);ctx.fillText('🎺',W/2+ph*.6,y0+ph*.48);ctx.globalAlpha=1}
+    members.forEach((c,i)=>{const X=LETTERS.find(l=>l[0]===c),x=memberX(i,n),j=jump[c]>0?Math.sin(jump[c]/40*Math.PI)*ph*.35:0;if(jump[c]>0)jump[c]--;
+      const step=still?0:Math.abs(Math.sin(frame*.18+i))*ph*.08,wob=still?0:Math.sin(frame*.18+i)*.12;
+      ctx.save();ctx.translate(x,y0+ph*.44-step-j);ctx.rotate(wob);ctx.font=`${Math.round(ph*.52)}px serif`;ctx.fillText(X[2],0,0);ctx.restore();
+      ctx.fillStyle='#1D1842';ctx.font=`900 ${Math.round(ph*.22)}px 'Baloo 2',system-ui,sans-serif`;ctx.fillText(c,x,y0+ph*.86)});
+    /* how full the parade is: a flag and a count, a star burst of colour when someone new arrives */
+    ctx.fillStyle=cheerT>0?'#FFC83D':'rgba(255,255,255,.9)';if(cheerT>0)cheerT--;ctx.strokeStyle='#1D1842';ctx.lineWidth=3;
+    const bw=ph*1.5,bx=W-bw-6,by=y0+ph*.16;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,ph*.68,ph*.2):ctx.rect(bx,by,bw,ph*.68);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#1D1842';ctx.font=`900 ${Math.round(ph*.3)}px Nunito,system-ui,sans-serif`;ctx.fillText('🎪 '+n,bx+bw/2,by+ph*.34);
+    for(let i=arrivals.length-1;i>=0;i--){const a=arrivals[i];a.t++;if(a.t<0){continue}const T=Math.min(1,a.t/50),k2=members.length+1,tx=memberX(Math.min(members.length,[...members,a.c].sort().indexOf(a.c)),k2),ty=y0+ph*.44;
+      const x=a.x+(tx-a.x)*T,y=a.y+(ty-a.y)*T-Math.sin(T*Math.PI)*H*.22;ctx.font=`${Math.round(ph*(1.1-.58*T))}px serif`;ctx.fillText(a.e,x,y);
+      if(T>=1){arrivals.splice(i,1);landed(a)}}}
   function dens(poly){const o=[];for(let i=1;i<poly.length;i++){const a=poly[i-1],b=poly[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/2));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}o.push(poly[poly.length-1]);return o}
   function load(i,L=lanes[0],quiet){const n=SETS[set].length;L.idx=(i+n)%n;L.ch=SETS[set][L.idx];L.strokes=GL[L.ch].map(dens);L.si=0;L.p=0;L.done=false;L.celebrate=0;L.rid++;L.tracing=null;L.pop=0;
     layout();if(!quiet)say(set==='abc'?`Let's trace ${L.ch}.`:set==='low'?`Let's trace little ${L.ch.toUpperCase()}.`:`Let's trace the number ${NUMW[+L.ch]}`);}
@@ -210,10 +260,10 @@ init(stage,g){
     L.tracing=null;L.si++;L.p=0;chime(L.si+1);burst(r.left+e[0],r.top+e[1],18,[PAINTS[(L.si-1)%PAINTS.length],'#fff','#FFC83D'],5,'star');
     if(L.si>=L.strokes.length){L.done=true;finish(L)}else{hint(`Great! Now line ${L.si+1}.`,1600)}}
   function finish(L){L.celebrate=1;addStar();cheer();const r=cv.getBoundingClientRect();burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,70);burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,16,['#fff','#FFE27A'],3,'glow');
-    if(set!=='num'){const U=L.ch.toUpperCase(),X=LETTERS.find(l=>l[0]===U);say(`${U}! ${U} is for ${X[1]}!`);if(set==='low'&&L.idx===25)rewards.discover('trace.low','🔡','Traced every little letter from a to z')}else say(`${NUMW[+L.ch]}! You traced ${NUMW[+L.ch]}!`);
+    if(set!=='num'){const U=L.ch.toUpperCase(),X=LETTERS.find(l=>l[0]===U);say(`${U}! ${SND[U]} ${U} is for ${X[1]}!`);joinParade(L,U);if(set==='low'&&L.idx===25)rewards.discover('trace.low','🔡','Traced every little letter from a to z')}else say(`${NUMW[+L.ch]}! You traced ${NUMW[+L.ch]}!`);
     learn.saw('trace',set!=='num'?'reading.letters':'math.count',L.ch);learn.tried('trace','motor.trace',(L.slips||0)<=1,L.ch);L.slips=0;
     const my=L.rid;g.later(()=>{if(g.alive&&L.done&&my===L.rid)load(L.idx+(two?2:1),L)},3800)}
-  fingers(cv,{down(f){startTrace(f)},move(f){follow(f)},up(f){const L=lanes.find(l=>l.tracing===f.id);if(L)L.tracing=null}});
+  fingers(cv,{down(f){if(f.y>dims.h-PH()){paradeTap(f.x);return}startTrace(f)},move(f){follow(f)},up(f){const L=lanes.find(l=>l.tracing===f.id);if(L)L.tracing=null}});
   traceControls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=lanes[0];
     if(b.dataset.set){set=b.dataset.set;stage.querySelectorAll('[data-set]').forEach(x=>x.classList.toggle('on',x===b));load(0);if(two)load(1,lanes[1],true)}
     if(b.id==='prev'){for(const l of live())load(l.idx-(two?2:1),l,l.i)}if(b.id==='next'){for(const l of live())load(l.idx+(two?2:1),l,l.i)}if(b.id==='again'){for(const l of live())load(l.idx,l,l.i)}
@@ -259,6 +309,7 @@ init(stage,g){
     ctx.strokeStyle='rgba(255,79,123,.25)';ctx.beginPath();ctx.moveTo(W*.08,0);ctx.lineTo(W*.08,H);ctx.stroke();
     if(two){ctx.strokeStyle='rgba(29,24,66,.18)';ctx.lineWidth=5;ctx.setLineDash([16,12]);ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([])}
     for(const L of live())drawLane(L);
+    drawParade();
     // sparkle trail
     for(let i=trail.length-1;i>=0;i--){const t=trail[i];t.l-=.05;if(t.l<=0){trail.splice(i,1);continue}ctx.globalAlpha=t.l;ctx.fillStyle=t.c||PAINTS[i%PAINTS.length];ctx.beginPath();ctx.arc(t.x+(Math.random()-.5)*6,t.y+(Math.random()-.5)*6,3+3*t.l,0,7);ctx.fill()}
     ctx.globalAlpha=1;if(trail.length>300)trail.splice(0,trail.length-300);
@@ -272,5 +323,5 @@ init(stage,g){
     if(/^[a-z0-9]$/i.test(e.key)){const c=set==='low'&&/[a-z]/i.test(e.key)?e.key.toLowerCase():e.key.toUpperCase(),inSet=SETS[set].indexOf(c);if(inSet<0){set=set!=='num'?'num':'abc';stage.querySelectorAll('[data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set===set))}load(SETS[set].indexOf(c));return true}return false});
   load(0);g.loop(()=>{frame++;draw()});
   g.hint=()=>{if(mode!=='trace')return play.querySelector('[data-choice]');const L=lanes[0];if(L.done)return null;const r=cv.getBoundingClientRect(),s=L.strokes[L.si],a=toPxL(L,s[L.p]),b=toPxL(L,s[Math.min(s.length-1,L.p+40)]);return{from:{x:r.left+a[0],y:r.top+a[1]},to:{x:r.left+b[0],y:r.top+b[1]}}};
-  GAMES.trace._debug={get state(){const L=lanes[0];return{ch:L.ch,si:L.si,p:L.p,done:L.done,n:L.strokes.map(s=>s.length)}},toPx:q=>toPxL(lanes[0],q),get strokes(){return lanes[0].strokes},get literacy(){return {mode,goal,successes,solved,tries,wordRound}},tol:()=>tolL(lanes[0]),SETS,lanes,get two(){return two}};
+  GAMES.trace._debug={get state(){const L=lanes[0];return{ch:L.ch,si:L.si,p:L.p,done:L.done,n:L.strokes.map(s=>s.length)}},toPx:q=>toPxL(lanes[0],q),get strokes(){return lanes[0].strokes},get literacy(){return {mode,goal,successes,solved,tries,wordRound}},tol:()=>tolL(lanes[0]),SETS,lanes,get two(){return two},get parade(){return members.slice()},get arrivals(){return arrivals.length}};
 }});

@@ -240,7 +240,7 @@ init(stage, g) {
     }
     function reaction(item) {
       const moods = { crunch:['crunch','CRUNCH!','✨',220], bounce:['bounce','BOING!','⭐',390], giggle:['giggle','HEE HEE!','💗',540],
-        sour:['sour','OOOH! SOUR!','⚡',510], bubble:['bubble','BUBBLES!','🫧',620], magic:['magic','RAINBOW BURP!','🌈',760] };
+        sour:['sour','OOOH! SOUR!','⚡',510], bubble:['bubble','BUBBLES!','🔵',620], magic:['magic','RAINBOW BURP!','🌈',760] };
       const [mood,label,symbol,freq] = moods[item.effect]||moods.magic;
       setMood(mood,850);
       mon.classList.remove('chomp'); void mon.offsetWidth; mon.classList.add('chomp');

@@ -65,6 +65,8 @@ function open(k){
   const g=cur=session();
   stage.innerHTML=typeof G.init==='function'?'':'<div class="loading">Getting the game ready…</div>';
   tone(520,.12,'triangle');tone(780,.15,'triangle',.2,.08);
+  /* say the game's name, so a child who can't read hears where they are (recorded: tools/voice-lines.mjs) */
+  if(typeof learn==='object')setTimeout(()=>{if(cur===g)learn.say(G.title+'!')},350);
   /* each game gets its own history entry, so the Android Back button (and a browser's back) comes home instead of leaving the app */
   try{if(history.state&&history.state.wb==='game')history.replaceState({wb:'game'},'','#'+k);else history.pushState({wb:'game'},'','#'+k)}catch(e){}
   if(typeof rewards!=='undefined')rewards.enter(k);   /* the players' pets ride along in the top bar */

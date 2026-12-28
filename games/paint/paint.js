@@ -26,7 +26,7 @@ init(stage,g){
   const MIX={'Red+Yellow':['#FF8A2B','Orange'],'Blue+Yellow':['#24C786','Green'],'Blue+Red':['#9A5BFF','Purple'],'Red+White':['#FF9EC4','Pink'],
     'Blue+White':['#8EC9FF','Light blue'],'White+Yellow':['#FFE98A','Light yellow'],'Black+White':['#9A9AA8','Gray'],'Black+Red':['#A3202C','Dark red'],
     'Black+Blue':['#1E3A8A','Dark blue'],'Black+Yellow':['#8F8A1E','Olive green']};
-  const BRUSHES=[['brush','🖌️','Paint brush'],['neon','💡','Glow pen'],['spray','💨','Spray paint'],['sparkle','✨','Sparkles'],['bubble','🫧','Bubbles'],['fill','🪣','Fill bucket']];
+  const BRUSHES=[['brush','🖌️','Paint brush'],['neon','💡','Glow pen'],['spray','💨','Spray paint'],['sparkle','✨','Sparkles'],['bubble','🔵','Bubbles'],['fill','🪣','Fill bucket']];
   const SIZES=[[8,'Small'],[18,'Medium'],[34,'Big'],[60,'Huge']];
   const SHAPES=[['circle','Circle','round, no corners'],['square','Square','4 sides the same'],['triangle','Triangle','3 sides'],['rectangle','Rectangle','4 sides'],
     ['star','Star','5 points'],['heart','Heart',''],['diamond','Diamond','4 sides'],['oval','Oval','like an egg'],['pentagon','Pentagon','5 sides'],['hexagon','Hexagon','6 sides']];

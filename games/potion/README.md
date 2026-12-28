@@ -27,6 +27,7 @@ line; the beaker shows the sum as a fraction, decimal and percent.
 Tap-based: every tap pours one bottle into the shared beaker.
 
 ## History (audit)
+- Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - A win's delayed timers kept running after Start over or a level change and could jump to the wrong level: fixed.
 - Dec 26 2026 (critic panel fixes): Decimals and percents appear only for players 8 and up. Wins are logged as tries.
 - Dec 26 2026 (re-score #2): Never more than 6 bottles on the shelf (one level could show 8).
@@ -58,4 +59,4 @@ Upgrades, most learning first:
 - How many quarters make a whole?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

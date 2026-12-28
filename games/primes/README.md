@@ -18,10 +18,25 @@ find the GCD and LCM of pairs.
 - **GCD / LCM:** twelve pairs (12 & 18, 8 & 12 ... 45 & 60); the next pair always differs from the last.
 
 ## Code map
-- `primes.js`: three modes; `PAIRS` list. Styles in the shared `css/app.css`. Test hook: `GAMES.primes._debug`
-  (setMode, dead, tree, pair, PAIRS, crowned).
+- `primes.js`: four modes (Rectangles, Factor tree, Sieve, Common); `PAIRS` list. All the art is hand-drawn SVG
+  symbols made in `init` (`pg-sprout`, `pg-bloom`, `pg-wilt`, `pg-pebble`, `pg-bee`, `pg-fly`; no outside art).
+  Taps go through one handler per mode (`H.sieve`, `H.tree`, `H.venn`, `H.array`), fired on the finger lifting on the
+  same button (per `pointerId`) or on click. Styles: `primes.css` (sky, pots, bugs, beds, tree) on top of the shared
+  `.pot/.fn/.pb` looks in `css/app.css`, scoped under `.garden.pg`. Test hook: `GAMES.primes._debug`
+  (setMode, dead, tree, pair, PAIRS, crowned, AR, POOLS, arrRound).
 
 ## Done (covered by tests, `14-think-lab` › 21 Prime Garden)
+- **Dec 28 look and feel (jsdom smoke and a jsdom play-through only; no real browser yet):** a sunny garden (sky, sun,
+  clouds, hills). Sieve: a wooden-framed soil bed of 100 pots, each at least 56 px (ten across when they fit, else five
+  across, scrolling on short screens); every pot starts as a sprout, a prime blooms (petal colour by number) with a
+  squash-and-stretch pop, a chime that climbs with each prime found and a few star sparks, a multiple wilts with a
+  droop and a soft falling tone; 1 is a pebble. A "🌸 k of 25 primes" flower meter fills above the bed; finishing
+  blooms the rest one after another. Bees fly to the blooms (a new bloom calls one over with a buzz). Rectangles: SVG
+  flowers in soil rows (one colour per row), leftovers wait in a little clay pot beside the bed, the bed turns to grass
+  when the rows fit and butterflies come; flowers size to the screen; row buttons 56 px. Factor tree: green buds on
+  brown branches, prime leaves are blooming flowers, new splits sprout in with a bounce, bees visit the prime flowers.
+  Common: factor buttons 56 px, tinted circles. Several sieve waves can run at once, so two children can each tap a
+  number. Helping hand also works in the sieve (smallest number still growing) and the tree.
 - **Dec 25 (not yet in the test suite):** 🟦 Rectangles: a bed of 6 to 36 flowers; tap a number of rows and the flowers line up (leftovers shown faded); find every rectangle (each new one chimes), then the game says whether the number is prime (only one row) or not; sticker for a prime (`math.multiply`).
 - **Dec 25:** 🔁 in GCD/LCM now makes a new pair half the time (a shared factor times two different numbers, both under 100).
 - Every sieve check feeds the pet. (Dec 2026, not yet in the test suite.)
@@ -31,9 +46,16 @@ find the GCD and LCM of pairs.
 - GCD and LCM are right for every pair, and GCD × LCM = a × b.
 
 ## Several children at once
-Tap-based on a shared board.
+Tap-based on a shared board. Each finger's press is tracked by `pointerId` and acts when that finger lifts on the
+same button; several wilting waves can run at the same time (the sieve no longer ignores a second child's tap).
 
 ## History (audit)
+- Dec 28, 2026 (visual pass): pots were 34 px on phones (Dec 26 re-score); now at least 56 px. The sieve ignored taps
+  while a wave of wilting ran (a second child's tap did nothing); waves now run side by side and the round check waits
+  for the last one. Rectangles drew leftovers in the bed's grid, which could bend a row of one into two columns; they
+  now sit in their own pot. Composite, already-wilted and prime-leaf taps were text only; they now speak through
+  `learn.sayN` (recorded to 100 for this game). Factor trees for under-9s (and guests) stay at 100 or below so every
+  number in them can be said; a new tree is never the same number twice in a row.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - A mode switch mid-sieve kept wilting; the common-factor pair could repeat: both fixed.
 - Dec 26 2026 (critic panel fixes): Rectangle mode starts with nothing found, so primes are no longer a free win.
@@ -41,6 +63,13 @@ Tap-based on a shared board.
 
 ## Not done / known gaps
 - The sieve stops at 100; the GCD/LCM pairs are twelve hand-picked ones plus made-up pairs under 100.
+- The Dec 28 look has not been seen in a real browser (none on the cloud computer): check the bee and butterfly
+  flight paths, the pot size on a 360 px phone (five across, scrolling) and the factor-tree flowers behind numbers.
+- New spoken lines need recording (`node tools/voice-lines.mjs` lists them; until then they use the device voice):
+  "{n} is not prime. It wilts!", "{n} already wilted.", "{n} is prime. It cannot split.", "What two numbers make {n}?",
+  "All the leaves are prime! {n} is made of primes."
+- Win labels with factors ("60 = 2 × 2 × 3 × 5", "GCD = 6") are shown, not spoken.
+- Common mode's circles are still the shared look; no bees there.
 
 ## Keep it this way
 - Animated wilting steps are tied to the mode; keep them stopping on a mode switch.

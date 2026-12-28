@@ -6,6 +6,12 @@ star).
 **Home tile:** Science Lab · ages 3+ · "50 elements: TNT, fuses, fireworks, circuits, black holes and more!"
 
 ## How it plays
+- **Little box (players under 6, and guests unless the grown-ups set guests to big kids):** the bar is eight big picture
+  buttons (sand, water, fire, ice, plant, lava, stone, eraser) and a big 🌧️ Rain button, with no text panels (the
+  chemistry cards and the 🔬 list are hidden). Each button says its name ("Sand!"). Rain drops the picked thing from the
+  sky for about a second (fire drops embers, ice snows, a plant rains seeds and water, stone drops gravel) and says so
+  ("It is raining sand!"). Bigger grains (3 px) and a big brush. Holding 🧰 for about a second opens the full box of 50
+  for an older child; ⭐ Little on the full bar goes back.
 - One slim bar; elements, tools, sizes and worlds open as pop-up menus.
 - Tools: draw, erase, line, box, eyedropper ("copy what I tap"), wind (push and stir), heat and cool brushes.
 - Freeze + single step, speed, undo (8 steps), zoom (grain size), save slots 1-3 and "last time".
@@ -23,6 +29,12 @@ star).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- **Dec 28 2026 (jsdom only, not in the Playwright suite):** little box for under-6s. Checked in a jsdom run: a guest
+  (age 4) opens on 10 big buttons with the full bar and info cards hidden, grains 3 px, brush Big; picking water then
+  🌧️ Rain fills about 1,200 cells of water; 🧰 (keyboard press) opens the full bar and ⭐ Little returns; a big-kid guest
+  (age 7) gets the old bar unchanged, no little box. Every line on the two standing info cards (Chemistry, Reading an
+  equation) is now a whole sentence that tools/voice-lines.mjs lists, so the card reads aloud when opened once clips are
+  made (js/ui.js reads only recorded sentences). The reaction cards' notes were already listed.
 - A touch the system takes away (pointercancel) leaves no half-made line or box; picking an element says its name and what it does, both recorded, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** the element's name (with its picture) rides above the painting finger while you paint, then fades (`reading.words`). When a player under 6 is playing, the element menu opens on a ⭐ Favourites tab of eight (sand, water, fire, plant, seed, ice, lava, stone).
 - The four tests, checked in a headless run of `sand.js` with a stubbed page (Dec 2026, not yet in the Playwright suite):
@@ -43,6 +55,10 @@ undoes the last change by anyone.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History
+- Dec 28, 2026: the two standing info cards spoke nothing (their lines sat inside HTML strings, and one started with a
+  bracket), so voice-lines never found them. They are now plain sentence strings.
+- Dec 28, 2026: bar buttons now track the press per finger (pointerId), so two children pressing two buttons at once both work.
+- Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Reworked twice: "fine 2px grains, 30 elements, electricity, tools people ask for", then "19 more elements".
 - The oil equation was wrong and winter snow kept falling into the next scene: both fixed (audit).
@@ -50,6 +66,10 @@ undoes the last change by anyone.
 - Dec 26 2026 (re-score #2): The held-finger tool now also holds in the frame loop, so another child tapping Erase no longer turns a held finger into an eraser.
 
 ## Not done / known gaps
+- The little box's new lines need clips (run tools/voice-lines.mjs and tools/make-voice.py); until then they use the
+  device voice, and the info cards stay silent.
+- The little box has no Playwright test yet (Playwright guests are age 7, so the suite only sees the full box).
+- Little box has no undo or clear button; the eraser and Rain are the only tools. Picture challenge cards still show.
 - One of the two heaviest games (with Splash Lab); frame rate never measured on a real tablet.
 - Too much salt in one place stops dissolving (the water round it is already salty); the salt test uses a light sprinkle.
 - The registry blurb says 50 elements; if you add or remove elements, update the blurb in `games/registry.js`.
@@ -75,7 +95,7 @@ Upgrades, most learning first:
 2. **Discovery cards** (`think.cause`): each discovery shows "A + B = C" with pictures and a sentence, kept in a book.
 3. **Predict mode** (`think.predict`): "what happens if lava touches water?" with three picture choices before trying.
 4. **Challenges** (`think.plan`, `create.design`): "put out the fire", "grow a garden", "make a circuit light up".
-5. ~~First layer for 3-5s~~ (done Dec 25: ⭐ Favourites tab for players under 6).
+5. ~~First layer for 3-5s~~ (done Dec 25: ⭐ Favourites tab; Dec 28: little box of 8 big buttons and Rain).
 
 "Talk about it" questions (`learn.talk`):
 - What happened when the water touched the lava?

@@ -103,7 +103,10 @@ const learn=(()=>{
   /* say a line with one number in it: learn.sayN('It has {n} points!', 7). Numbers 0 to 20 are said as words, and
      tools/voice-lines.mjs records the line for each of them, so the warm voice reads the whole sentence. */
   const W20=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
-  const numWord=n=>Number.isInteger(n)&&n>=0&&n<=20?W20[n]:String(n);
+  /* 21 to 100 as words too (twenty-one ... one hundred): tools/voice-lines.mjs records them for the games whose numbers
+     go that high (Number Forge, Prime Garden, Puzzle Box, Math Art) */
+  const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const numWord=n=>!Number.isInteger(n)||n<0||n>100?String(n):n<=20?W20[n]:n===100?'one hundred':TENS[Math.floor(n/10)]+(n%10?'-'+W20[n%10]:'');
   function sayN(t,n,opts){const s=String(t).replace('{n}',numWord(n)).replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());say(s,opts);return s}
   return{saw,played,tried,level,spot,firsts,numWord,sayN,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
     get settings(){return{...base.settings}},get data(){return act[0].d},get key(){return act[0].key}};

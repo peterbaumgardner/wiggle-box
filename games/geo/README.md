@@ -44,6 +44,7 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
 Each finger drags its own corner in polygon mode (per-finger handle), so two children can pull different corners.
 
 ## History (audit)
+- Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Dec 26 (pass 3): a wrong area guess showed the answer and the next guess paid a sure star (now that shape's star is
   spent); ➕ moved a held corner; the free board didn't fill the shape book; some starting shapes had a flat corner;

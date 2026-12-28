@@ -24,7 +24,7 @@ function physicsLab(stage,g){
   const wake=b=>{if(b&&b.isSleeping)Sleeping.set(b,false)};const wakeAll=()=>Composite.allBodies(world).forEach(wake);
   const CC=o=>{const w=o.plugin&&o.plugin.wb;delete o.plugin;const c=Constraint.create(o);c.plugin={wb:w||{}};return c};
   const TOOLS=[['grab','✋','Grab'],['add','➕','Add'],['ramp','📏','Ramp'],['shape','✏️','Draw'],['pin','📌','Pin'],['boom','💥','Boom'],['erase','🧽','Erase']];
-  const SCENES=[['play','🛝','Playground'],['domino','🁢','Dominoes'],['tower','🏰','Tower'],['cars','🏁','Race'],['puzzle','🧩','Puzzles'],['exdrop','⬇️','Drop race'],['exramp','⛷️','Ramp race'],['exswing','🕰️','Swings'],['exbounce','🏀','Bounce'],['empty','🧹','Empty']];
+  const SCENES=[['play','🎢','Playground'],['domino','🁢','Dominoes'],['tower','🏰','Tower'],['cars','🏁','Race'],['puzzle','🧩','Puzzles'],['exdrop','⬇️','Drop race'],['exramp','⛷️','Ramp race'],['exswing','🕰️','Swings'],['exbounce','🏀','Bounce'],['empty','🧹','Empty']];
   const GRAV=[['earth','🌍','Earth',1,'On Earth, things fall down.'],['moon','🌙','Moon',.165,'On the Moon, gravity is only 1/6 as strong and there is no air. Things fall slowly, and even balloons fall!'],['space','🚀','Space',0,'In space, there is no gravity. Everything floats!'],['flip','🙃','Upside down',-1,'Upside down! Now things fall up!']];
   const ITEMS=[
     ['ball','⚽','Bouncy ball','Rubber is bouncy!'],['crate','📦','Crate','Wood!'],['brick','🧱','Brick','Stone is heavy!'],['ice','🧊','Ice block','Ice is slippery!'],

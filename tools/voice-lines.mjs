@@ -76,6 +76,8 @@ for (const [L, word] of LETTERS) {
   add(`Look for the letter ${L}.`); add(`I want something that starts with ${L}!`); add(`What letter starts ${word}?`);
 }
 for (let n = 0; n <= 20; n++) { add(cap(NUM(n)) + '!'); add(String(n)); }
+/* every game's name, said when it opens (js/app.js) */
+for (const m of readFileSync(join(root, 'games/registry.js'), 'utf8').matchAll(/title:\s*'([^']+)'/g)) add(m[1] + '!');
 /* Feed Munch: two-thing wishes (colour and taste) */
 for (const [c, t] of [['red','crunchy'],['red','sweet'],['red','juicy'],['yellow','soft'],['yellow','sweet'],['yellow','sour'],['yellow','crunchy'],['orange','crunchy'],['orange','sour'],['orange','juicy'],['purple','juicy'],['green','juicy'],['brown','sweet'],['pink','sweet']]) {
   add(`I want something ${c} and ${t}!`); add(`${c[0].toUpperCase() + c.slice(1)} and ${t}! Thank you!`) }
@@ -123,10 +125,14 @@ for (const h of ['right triangle', 'isosceles triangle', 'square', 'rectangle', 
 for (const p of ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']) add(p + '.');
 /* Element Box element names ("Gravel.") from its table */
 for (const m of readFileSync(join(root, 'games/sand/sand.js'), 'utf8').matchAll(/\[[A-Z]+\]:\['([A-Z][a-z][^']*)','/g)) add(m[1] + '.');
-/* learn.sayN('It has {n} points!', n): the line for every number from zero to twenty */
+/* learn.sayN('It has {n} points!', n): the line for every number from zero to twenty, and to one hundred in the games
+   whose numbers go that high (the same words as js/learn.js numWord) */
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const WORD = n => n <= 20 ? NUM(n) : n === 100 ? 'one hundred' : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + NUM(n % 10) : '');
+const BIG = /games\/(forge|primes|puzzles|art)\//;
 for (const f of files) {
   const src = readFileSync(join(root, f), 'utf8');
   for (const m of src.matchAll(/sayN\(\s*(['`])([^'`$]*\{n\}[^'`$]*)\1/g))
-    for (let n = 0; n <= 20; n++) add(m[2].replace('{n}', NUM(n)).replace(/(^|[.!?]\s+)([a-z])/g, (x, a, b) => a + b.toUpperCase()));
+    for (let n = 0; n <= (BIG.test(f) ? 100 : 20); n++) add(m[2].replace('{n}', WORD(n)).replace(/(^|[.!?]\s+)([a-z])/g, (x, a, b) => a + b.toUpperCase()));
 }
 for (const [k, t] of out) process.stdout.write(`${k}\t${t}\n`);
