@@ -27,7 +27,7 @@ const coach=(()=>{
       {transform:off(spot.to)+' scale(.85)',offset:.7},{transform:off(spot.to),opacity:1,offset:.82},{transform:off(spot.to,20),opacity:0}],{duration:2800,easing:'ease-in-out'})}
     setTimeout(()=>el.remove(),3000);return el}
   function start(key,stage,g){const G=GAMES[key];if(!G||G.coach===false)return;
-    const ages=players.active.map(k=>k.age),little=G.pick==='little'||(ages.length?Math.min(...ages)<6:parseInt(G.age,10)<=3);
+    const little=G.pick==='little'||players.youngest()<6;
     let last=performance.now(),shown=0,el=null;
     g.listen(stage,'pointerdown',()=>{last=performance.now();if(el){el.remove();el=null}},{capture:true,passive:true});
     g.listen(document,'keydown',()=>{last=performance.now()});

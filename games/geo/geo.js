@@ -7,7 +7,7 @@ init(stage,g){
   const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv),P,mode='quest',frame=0;
   /* Pythagoras and the unit circle are for older children: hidden while a player under 9 is playing */
   /* guests too (age unknown): a 🎓 button shows them, for an older child or a grown-up */
-  const ages=players.active.map(k=>k.age),young=ages.length?Math.min(...ages):6;
+  const young=players.youngest();
   if(young<9){ui.top.querySelectorAll(young<7?'[data-m="pyth"],[data-m="unit"],[data-m="circ"]':'[data-m="pyth"],[data-m="unit"]').forEach(b=>b.hidden=true);const mb=stage.querySelector('#geomore');mb.hidden=false;
     mb.addEventListener('click',()=>{ui.top.querySelectorAll('[data-m="pyth"],[data-m="unit"],[data-m="circ"]').forEach(b=>b.hidden=false);mb.hidden=true;tone(620,.07,'triangle')})}
   const RED='#E8384F',BLUE='#2F6FE0',GRN='#1FA463',PUR='#9A5BFF',ORG='#FF8A2B';
@@ -135,7 +135,7 @@ init(stage,g){
     if(mode==='poly'&&hunt&&simple(poly)&&namesOf(poly).includes(hunt)){const h=hunt;hunt=null;learn.tried('geo','math.geometry',true,h);g.later(()=>{win(stage,null,null,`${h}! 🎯`,true);rewards.discover('geo.hunt','🎯','Shapes get their names from their sides and corners.')},200)}
     if(mode==='poly'){if(!fm.size)sayName();const n=poly.length,A=Math.abs(area(poly)),per=poly.reduce((s,p,i)=>s+dist(p,poly[(i+1)%n]),0),ok=simple(poly),an=angles(poly);
       pn.innerHTML=(hunt?`<div class="fx hot"><span class="tag">🎯 Make a</span><div class="row"><b>${hunt}</b></div></div>`:'')+`<div class="fx big hot"><span class="tag">This shape is a</span><div class="row"><b>${ok?nameOf(poly):'Tangled shape!'}</b>${ok&&ALSO[nameOf(poly)]?`<div class="row note">It is also a ${ALSO[nameOf(poly)].map(x=>x.toLowerCase()).join(', a ')}.</div>`:''}</div></div>
-       ${ages.length&&young<8?'':`<div class="fx"><span class="tag">Corners add up to</span><div class="row">(${V('n',PUR)} − 2) × 180° = (<span class="num" style="color:${PUR}">${n}</span> − 2) × 180° = <span class="num">${(n-2)*180}°</span></div>
+       ${young<8?'':`<div class="fx"><span class="tag">Corners add up to</span><div class="row">(${V('n',PUR)} − 2) × 180° = (<span class="num" style="color:${PUR}">${n}</span> − 2) × 180° = <span class="num">${(n-2)*180}°</span></div>
          <div class="row note">${an.map(a=>Math.round(a)+'°').join(' + ')} = ${Math.round(an.reduce((s,a)=>s+a,0))}°</div></div>`}
        <div class="fx"><span class="tag">Area (squares inside)</span><div class="row"><span class="num" style="color:${GRN}">${areaQ?'?':fmt(A,2)}</span> square units</div>
          ${n===3?`<div class="row note">triangle: ${frac('1','2')} × base × height</div>`:''}${nameOf(poly)==='Rectangle'||nameOf(poly)==='Square'?`<div class="row note">length × width = ${fmt(dist(poly[0],poly[1]),2)} × ${fmt(dist(poly[1],poly[2]),2)}</div>`:''}</div>

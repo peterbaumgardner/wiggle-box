@@ -96,7 +96,7 @@ init(stage,g){
   function setMode(m){mode=m;done=false;rid++;busy=false;if(m==='array'){arrRound();return}if(m==='sieve'){dead.clear();crowned.clear();sieveHTML();ui.hint('Tap 2 to wilt all the numbers you get counting by 2!',4500)}
     if(m==='tree'){newTree();ui.hint('Tap the top number to split it!',3500)}if(m==='venn'){vennAns=false;vennMiss=0;vennHTML();g.later(()=>{if(mode==='venn')say('Tap the biggest number in both lists!')},400)}}
   bindChips(ui.top,'pm',setMode);
-  {const ag=players.active.map(k=>k.age);if(ag.length&&Math.min(...ag)<8)ui.top.querySelector('[data-pm="venn"]').hidden=true}
+  {if(players.youngest()<8)ui.top.querySelector('[data-pm="venn"]').hidden=true}
   stage.querySelector('#again').addEventListener('click',()=>{if(mode==='array'){if(!AR.won)learn.tried('primes','math.multiply',false,'skip '+AR.n);AR.ri++;arrNew();tone(500,.08,'triangle');return}if(mode==='venn'){pair=Math.random()<.5?pick(PAIRS.filter(p=>p[0]!==pair[0]||p[1]!==pair[1])):newPair();vennAns=false;vennMiss=0;vennHTML()}else setMode(mode);tone(500,.08,'triangle')});
   setMode('array');
   g.hint=()=>mode==='array'&&!AR.won?gd.querySelector(`.pr-r:not(.on)`):null;

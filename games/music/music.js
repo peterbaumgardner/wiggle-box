@@ -29,7 +29,7 @@ init(stage,g){
     <g class="pip-beak"><path d="M52 66 L68 66 L60 76 Z" fill="#FF8A2B" stroke="#1D1842" stroke-width="3" stroke-linejoin="round"/></g>
     <path d="M56 30 q4 -14 14 -12 q-6 6 -4 14" fill="#FF4F7B" stroke="#1D1842" stroke-width="3"/></g></svg>`}
   /* little mode: with a child under 4 playing, three instruments and no recorder, so the screen is mostly big pads */
-  if(players.active.length&&Math.min(...players.active.map(k=>k.age))<4)stage.querySelectorAll('[data-inst="guitar"],[data-inst="kitty"],[data-rec],[data-play],[data-m="duet"]').forEach(b=>b.hidden=true);
+  if(players.youngest()<4)stage.querySelectorAll('[data-inst="guitar"],[data-inst="kitty"],[data-rec],[data-play],[data-m="duet"]').forEach(b=>b.hidden=true);
   const pads=[...stage.querySelectorAll('#pads .pad')],pads2=[...stage.querySelectorAll('#pads2 .pad')],msg=stage.querySelector('#msg'),duetEl=stage.querySelector('#pads2');
   const sky=stage.querySelector('.mus-sky'),pip=stage.querySelector('.mus-pip'),lane=stage.querySelector('.mus-lane'),songsEl=stage.querySelector('.mus-songs');
   /* Two-kid zone (👫 Duet): a second keyboard turned to face a child across the screen. A key played on one side

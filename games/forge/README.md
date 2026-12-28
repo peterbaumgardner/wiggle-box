@@ -28,6 +28,7 @@
 Tap-based with one selection: it's a take-turns game.
 
 ## History (audit)
+- Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - After a refused move every tap repeated it, and the hint suggested something impossible: fixed.
 - Dec 26 2026: Guests have no age, so powers wait until level 16 for them.
 - Dec 26 2026 (re-score #2): One star per round at most: a star for using every number (or a 24 round), none for a partial make; the second star is gone.
@@ -59,4 +60,4 @@ Upgrades, most learning first:
 - Make 10 with the fingers on your hands in two different ways.
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

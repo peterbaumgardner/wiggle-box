@@ -64,7 +64,7 @@
         <span class="grown-bar"><i style="width:${Math.round(a.total/max*100)}%"></i></span>
         <small>${a.skills.length?a.skills.slice(0,4).map(s=>`${esc(s.name)} ${s.seen+s.tries}${s.tries?` <span class="grown-ok">(${Math.round(s.ok/s.tries*100)}% right${s.level?`, level ${s.level+1}`:''})</span>`:''}`).join(' · '):'nothing yet'}</small></div>`).join('')}</div>
       <h3>Settings</h3>
-      <div class="grown-ts">${toggle('voice','🗣️','Spoken words','Games say letters, numbers and names out loud.')}${toggle('talk','💬','Talk about it','Now and then a game shows one open question to talk about together.')}</div>
+      <div class="grown-ts">${toggle2('guest','🧒','Guests play as big kids',players.guestAge===7,'Off: anyone playing without a player gets the simple tools for little ones; on: the full tools for 7 and up')}${toggle('voice','🗣️','Spoken words','Games say letters, numbers and names out loud.')}${toggle('talk','💬','Talk about it','Now and then a game shows one open question to talk about together.')}</div>
       <p class="grown-tip">The best way to use Wiggle Box: play alongside, and ask the "Talk about it" questions out loud.</p>
       <p class="grown-tip"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
       <div class="grown-row"><button data-g="export">⬇️ Save learning data</button><button data-g="reset">🗑️ Start fresh</button><button data-g="close" class="grown-close">Done</button></div>
@@ -78,6 +78,7 @@
       const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,id=b.dataset.id,kid=id&&players.find(id);
       if(b.dataset.set){const k=b.dataset.set,v=!learn.settings[k];learn.set(k,v);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.querySelector('em').textContent=v?'On':'Off';
         if(k==='voice'&&v)learn.say('Spoken words are on');tone(v?660:440,.1,'triangle')}
+      else if(k==='guest'){players.setGuestAge(players.guestAge===7?4:7);again()}
       else if(k==='bed'){players.setBedtime({on:!players.bedtime.on});again()}
       else if(k==='add')kids.edit(null,kid=>{if(kid)seeing=kid.id;again()});
       else if(k==='edit'&&kid)kids.edit(kid,again);

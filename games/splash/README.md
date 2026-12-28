@@ -39,6 +39,7 @@ A toy already held by one finger can't be grabbed by another.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History
+- Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Fish and octopus used to wander above the water surface and jump out; they now swim to targets kept inside the water
   every frame (commit "Fix flaky Atom Builder, Hungry Monster lifecycle, Splash Lab...").
 - Dec 26 2026 (critic panel fixes): The guess bubble closes if the toy drops without a guess.
@@ -77,4 +78,4 @@ Upgrades, most learning first:
 - Can you find something at home that floats?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

@@ -14,7 +14,7 @@ const rewards=(()=>{
   const stageOf=r=>!r.pet.born?0:1+STAGES.filter(x=>r.xp>=x).length;
   const HATS=[['bow','🎀',2],['cap','🧢',4],['flower','🌸',6],['party','🥳',8],['tophat','🎩',10],['crown','👑',14],['star','🌟',18],['grad','🎓',24]];
   /* hats that come with levels (free, for long-time players), and the Hat wardrobe pack (js/shop.js) */
-  const LEVEL_HATS=[['medal','🏅',5],['ribbon','🎗️',8],['gem','💎',12],['trophy','🏆',16],['comet','☄️',20],['sparkle','💫',25],['crown2','🫅',30]];
+  const LEVEL_HATS=[['medal','🏅',5],['ribbon','🎗️',8],['gem','💎',12],['trophy','🏆',16],['comet','☄️',20],['sparkle','💫',25],['badge','🎖️',30]];
   const PACK_HATS=[['sun','👒'],['helm','⛑️'],['rainbow','🌈'],['bfly','🦋'],['mush','🍄'],['planet','🪐'],['dino','🦕'],['donut','🍩'],['straw','🍓'],['balloon','🎈'],['snowman','☃️'],['wand','🪄']];
   const ALL_HATS=[...HATS,...LEVEL_HATS,...PACK_HATS];
   /* the pet kinds a child can pick in the sticker book: four free, four in the Pet friends pack; and the Pet patterns pack */

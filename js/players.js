@@ -16,7 +16,7 @@ const players=(()=>{
   const FACES=['🦊','🐼','🐸','🦁','🐯','🐨','🐵','🐰','🐶','🐱','🦄','🐲','🐙','🐧','🐢','🦖','🐝','🦉'];
   const COLORS=['#FF8A2B','#3E67F0','#24C786','#9A5BFF','#FF4F7B','#18BFD6','#FFC83D'];
   const AGES=[2,3,4,5,6,7,8,9,10];
-  const blank=()=>({v:1,kids:[],current:[],bedtime:{on:false,sleep:'19:30',wake:'07:00'},skipped:false});
+  const blank=()=>({v:1,kids:[],current:[],bedtime:{on:false,sleep:'19:30',wake:'07:00'},skipped:false,guestAge:4});
   function cleanKid(k){const age=Math.round(+k.age);
     return{id:String(k.id||newId()).replace(/[^a-z0-9]/gi,'').slice(0,24)||newId(),name:String(k.name||'').trim().slice(0,20)||'Player',
       age:AGES.includes(age)?age:age>10?10:4,face:FACES.includes(k.face)?k.face:FACES[0],color:COLORS.includes(k.color)?k.color:COLORS[0],
@@ -116,7 +116,11 @@ const players=(()=>{
   function setBedtime(fields){const b={...st.bedtime,...fields};if(!okTime(b.sleep)||!okTime(b.wake))return;st.bedtime={on:!!b.on,sleep:b.sleep,wake:b.wake};snoozed=0;save();changed()}
   function snooze(min){snoozed=Date.now()+min*60000;changed()}
 
-  return{FACES,COLORS,AGES,find,add,edit,remove,pick,rec,touch,flush,gamesFor,shelfFor,ageGames,startLevel,learnKey,learnList,
+  /* the age games plan for: the youngest child playing, or for guests the grown-ups' choice (little kids by default, so a
+     3-year-old who was never added still gets the simple tools). Every game asks this instead of working it out itself. */
+  const youngest=()=>active.length?Math.min(...active.map(k=>k.age)):(st.guestAge===7?7:4);
+  function setGuestAge(a){st.guestAge=a>=7?7:4;save();changed()}
+  return{youngest,setGuestAge,get guestAge(){return st.guestAge===7?7:4},FACES,COLORS,AGES,find,add,edit,remove,pick,rec,touch,flush,gamesFor,shelfFor,ageGames,startLevel,learnKey,learnList,
     exportKid,fileFor,importKid,isBedtime,setBedtime,snooze,
     skip(){st.skipped=true;save();changed()},
     get kids(){return st.kids.slice()},get active(){return active.slice()},get bedtime(){return{...st.bedtime}},get skipped(){return st.skipped}};

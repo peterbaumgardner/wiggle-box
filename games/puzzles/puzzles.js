@@ -21,7 +21,7 @@ init(stage,g){
       <div class="fx"><span class="tag">Rules</span><div class="row">Move the whole tower to the right peg. Never put a big disk on a small one.</div></div>
       <div class="fx"><span class="tag">The secret (recursion)</span><div class="row">To move ${V('n','#9A5BFF')} disks: move ${V('n','#9A5BFF')}−1 out of the way, move the big one, then move ${V('n','#9A5BFF')}−1 back on top.</div></div>`)}
   /* ---------- Lights Out ---------- */
-  const PL=()=>learn.level('think.plan',2),young=(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<7:true})();   /* guests count as young */
+  const PL=()=>learn.level('think.plan',2),young=players.youngest()<7;
   const LO={n:3,b:[],moves:0,pressed:[],gen:[],tip:-1,done:false};
   function lightsNew(n=LO.n){LO.n=n;LO.b=Array(n*n).fill(0);LO.pressed=Array(n*n).fill(0);LO.gen=Array(n*n).fill(0);LO.tip=-1;LO.moves=0;LO.done=false;const k=n===3?rint(2,4):rint(4,9);for(let i=0;i<k;i++){const j=rint(0,n*n-1);press(j,true);LO.gen[j]^=1}LO.pressed.fill(0);if(LO.b.every(v=>!v))lightsNew(n);else lights()}
   function press(i,silent){learn.played('puzzles','think.plan');const n=LO.n,x=i%n,y=(i/n)|0;for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n)LO.b[Y*n+X]^=1}if(!silent){LO.moves++;LO.pressed[i]^=1}}
@@ -45,7 +45,7 @@ init(stage,g){
     if(v===BI.target&&!BI.done){BI.done=true;BI.lvl++;learn.tried('puzzles','math.place',true,String(BI.target));win(stage,null,null,`${BI.target} = ${BI.bits.slice(8-used).join('')}`);learn.sayN('Yes! The bulbs add up to {n}.',BI.target);g.later(()=>{if(mode==='binary'&&BI.done)binNew()},2200)}}
   /* ---------- Sudoku 4×4 and 6×6 ---------- */
   const PIC=['🐶','🐱','🐰','🐸','🐵','🦊'];
-  const SU={n:4,sol:[],grid:[],fixed:[],sel:null,done:false,pic:(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<6:false})(),cheered:new Set(),tip:null};
+  const SU={n:4,sol:[],grid:[],fixed:[],sel:null,done:false,pic:players.youngest()<6,cheered:new Set(),tip:null};
   const face=v=>v?(SU.pic?PIC[v-1]:v):'';
   function suNew(n=SU.n){SU.n=n;const bw=n===4?2:3,bh=2;let base=[...Array(n)].map((_,r)=>[...Array(n)].map((_,c)=>((r%bh)*bw+Math.floor(r/bh)+c)%n+1));
     const perm=shuffle([...Array(n)].map((_,i)=>i+1));base=base.map(r=>r.map(v=>perm[v-1]));

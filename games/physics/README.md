@@ -51,6 +51,7 @@ held becomes a twist handle for that body.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (from `WIGGLE_BOX_AUDIT.md`)
+- Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - The tap that added a balloon popped it, a new bomb went off at once, a new car flipped: fixed (the spawning tap is not
   a tap on the new thing).
 - The Moon had air drag and floating balloons: fixed (no air on the Moon or in space).
@@ -89,4 +90,4 @@ Upgrades, most learning first:
 - Which is heavier, the brick or the balloon? How can you tell?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

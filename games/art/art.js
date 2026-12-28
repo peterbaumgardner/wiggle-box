@@ -100,7 +100,7 @@ init(stage,g){
   /* a star for two right guesses in a row: one could be luck (1 in 3) */
   let guessRun=0;
   bindChips(ui.top,'am',m=>{stage.querySelector('.art-guess')?.remove();S.spiro.hold=false;if(m==='quest'){Q.on=true;qRound();return}setMode(m)});
-  {const ag=players.active.map(k=>k.age),young=ag.length?Math.min(...ag):6;if(young<8){const mb=stage.querySelector('#artmore'),mc=ui.top.querySelector('[data-am="mand"]');mc.hidden=true;mb.hidden=false;
+  {const young=players.youngest();if(young<8){const mb=stage.querySelector('#artmore'),mc=ui.top.querySelector('[data-am="mand"]');mc.hidden=true;mb.hidden=false;
     mb.addEventListener('click',()=>{mc.hidden=false;mb.hidden=true;tone(620,.07,'triangle')})}}
   const toC=(px,py)=>{const q=S.mand,sc=q.span/Math.min(dims.w,dims.h);return[q.cx+(px-dims.w/2)*sc,q.cy-(py-dims.h/2)*sc]};
   function zoomAt(px,py,k){learn.played('art','math.patterns');const q=S.mand,[x,y]=toC(px,py);q.span=clamp(q.span/k,1e-9,4);q.it=clamp(Math.round(80+45*Math.log2(3.2/q.span)),80,700);const sc=q.span/Math.min(dims.w,dims.h);q.cx=x-(px-dims.w/2)*sc;q.cy=y+(py-dims.h/2)*sc;q.dirty=true}

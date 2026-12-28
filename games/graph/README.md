@@ -27,6 +27,7 @@
 One track: fingers act as one- and two-finger gestures on it, not as separate players.
 
 ## History (audit)
+- Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - The growth curve had no handle for its starting value, so some levels could only be solved by luck: fixed with the
   second dot. A stale timer could fire after a level change: fixed (timers tied to the ride).
 - Dec 26 2026 (critic panel fixes): Practice is logged on touch, not every frame; rides log a win or a miss.
@@ -58,4 +59,4 @@ Upgrades, most learning first:
 - What does the number in front of x do?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

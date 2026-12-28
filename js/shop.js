@@ -90,7 +90,7 @@ const shop=(()=>{
   adSlot();
 
   /* ---------- looks a child picks: home screen worlds (applied while that child plays) ---------- */
-  const HOMES={dino:['#2FA36B',['🦕','🌋','🌴','🦖','🥚']],sea:['#1B8FD6',['🐠','🐙','🫧','🐚','🐳']],space:['#2B2160',['🪐','⭐','🚀','🌙','☄️']],castle:['#9A5BFF',['🏰','🐉','👑','🛡️','✨']]};
+  const HOMES={dino:['#2FA36B',['🦕','🌋','🌴','🦖','🥚']],sea:['#1B8FD6',['🐠','🐙','🦀','🐚','🐳']],space:['#2B2160',['🪐','⭐','🚀','🌙','☄️']],castle:['#9A5BFF',['🏰','🐉','👑','🛡️','✨']]};
   const ISLANDS={snow:'isl-th-snow',beach:'isl-th-beach',moon:'isl-th-moon',jungle:'isl-th-jungle'};
   function applyHome(){const a=players.active,k=a.length===1?players.rec(a[0]).look.home:'',t=k&&owns('homes')&&HOMES[k];
     document.documentElement.style.setProperty('--sky',t?t[0]:'');if(!t)document.documentElement.style.removeProperty('--sky');

@@ -52,7 +52,8 @@ export const test = base.extend({
 /* Go to the home screen with a clean slate. */
 export async function home(page, { clearStorage = true } = {}) {
   await page.goto('./');
-  if (clearStorage) { await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await page.goto('./'); }
+  /* a clean slate, with guests set to big kids: most tests were written for the full tool bars (js/players.js youngest) */
+  if (clearStorage) { await page.evaluate(() => { try { localStorage.clear(); localStorage.setItem('wb-players-v1', JSON.stringify({ v: 1, kids: [], current: [], guestAge: 7 })); } catch (e) {} }); await page.goto('./'); }
   await expect(page.locator('#home')).toBeVisible();
   await page.waitForFunction(() => window.WiggleBox && document.querySelectorAll('.tile').length > 0);
 }

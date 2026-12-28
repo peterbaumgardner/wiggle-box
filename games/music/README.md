@@ -32,6 +32,7 @@
 Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 
 ## History (audit)
+- Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Lit keys stayed lit after switching mode: fixed.
 - Dec 26 2026 (critic panel fixes): Switching modes clears only that mode's timers, so the helping hand and recorder keep going.
 - Dec 26 2026 (found by the jsdom smoke test): The 👂 Listen button crashed the song picker (its data attribute was empty, so it fell through to the song code). Fixed.
@@ -67,4 +68,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

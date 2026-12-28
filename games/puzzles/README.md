@@ -33,6 +33,7 @@
 Tap-based on one shared board.
 
 ## History (audit)
+- Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Switching puzzles right after winning Lights Out swapped the new puzzle back: fixed (post-win timers check the mode).
 - Dec 26 2026 (critic panel fixes): Tower pays one star per tower size (or a new best). Lights, Binary and Sudoku log their tries.
 
@@ -63,4 +64,4 @@ Upgrades, most learning first:
 - How would you explain Sudoku to a friend?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._

@@ -41,7 +41,7 @@ init(stage,g){
     ['solid','🧱','Solids',[STONE,WOOD,METAL,ICE,GLASS,COAL,WALL]],['boom','💥','Boom',[BOOM,TNT,NITRO,FUSE,FIREWORK,THERMITE,GAS]],['air','🔥','Fire & air',[FIRE,STEAM,CLOUD,GAS]],
     ['life','🌱','Life',[PLANT,SEED,FISH,BUG,ANT]],['power','⚡','Power',[BATTERY,METAL,LAMP,SPARK,SALTW,MERCURY]],['force','🧲','Forces',[BHOLE,FAN,MAGNET,CLONE,DRAIN]]];
   /* little players (under 6) get a first tab of eight friendly elements, opened by default */
-  const little=(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<6:true})();   /* guests (age unknown) start on Favourites too */
+  const little=players.youngest()<6;   /* guests start on Favourites too unless the grown-ups set guests to big kids */
   if(little)TABS.unshift(['easy','⭐','Favourites',[SAND,WATER,FIRE,PLANT,SEED,ICE,LAVA,STONE]]);
   const KEYS=[SAND,WATER,STONE,WOOD,FIRE,LAVA,ICE,OIL,SEED,SALT];
   const TOOLS=[['draw','✏️','Draw'],['line','📏','Line'],['box','⬛','Box'],['erase','🧽','Eraser'],['heat','🔥','Heat'],['cool','❄️','Cool'],['wind','💨','Wind'],['pick','👆','Copy what I tap']];

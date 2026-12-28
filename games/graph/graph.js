@@ -19,7 +19,7 @@ init(stage,g){
   function coef(v,p){if(v===1)return '';if(v===-1)return '<span class="num" style="color:'+C[p]+'">−</span>';return num(v,p)}
   function term(v,p){if(v===0)return '';return ` ${v<0?'−':'+'} <span class="num" style="color:${C[p]}">${fmt(Math.abs(v),2)}</span>`}
   /* waves and growth curves wait for older children (named players under 9 see lines, parabolas and V shapes) */
-  const graphYoung=(()=>{const a=players.active.map(k=>k.age);return a.length?Math.min(...a)<9:false})();
+  const graphYoung=players.youngest()<9;
   let fam='line',q={},target={},stars=[],lvl=1,ride=null,area=0,celebr=0,rid=0;
   const ui=labShell(stage,{label:'Graph',top:`${chips('fam',Object.entries(FAM).map(([k,f])=>[k,f.n]),fam)}<span class="sep"></span><span class="lvl" id="lv">Level 1</span>
       <button class="pbtn go small" id="ride">▶ Ride</button><button class="pbtn small" id="new">🎲 New track</button>`,

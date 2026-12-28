@@ -34,6 +34,7 @@ find the GCD and LCM of pairs.
 Tap-based on a shared board.
 
 ## History (audit)
+- Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - A mode switch mid-sieve kept wilting; the common-factor pair could repeat: both fixed.
 - Dec 26 2026 (critic panel fixes): Rectangle mode starts with nothing found, so primes are no longer a free win.
 - Dec 26 2026 (re-score #2): Rectangles: a round is won only after every rectangle is found and each row count up to the square root has been tried, so tapping 1 row no longer proves a prime.
@@ -65,4 +66,4 @@ Upgrades, most learning first:
 - Is 1 a prime? Why or why not?
 
 ---
-_Checked against the code on 2026-12-26._
+_Checked against the code on 2026-12-28._
