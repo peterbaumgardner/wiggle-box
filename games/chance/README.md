@@ -3,7 +3,16 @@
 **What it is:** probability you can watch: a bean machine (Galton board) builds a bell curve, dice sums, coin flips.
 **Home tile:** Math Lab · ages 7+ · "Drop 1,000 balls. Watch a bell curve appear."
 
+## The world: an old carnival at evening (Dec 29 2026)
+Painted wood, brass, bunting and bulbs. Six named wooden horses with mouse jockeys, a walrus barker (somebody sits under his
+hat), a goldfish in a bag, a counter cat, a mole, a moon who winks.
+
 ## How it plays
+- **Toys in every mode:** dice are real cubes: grab one, roll it under your finger, throw it. Thrown dice bump what they
+  hit and then count as a roll (with no horse picked it is only play: the horse with that number rears). The teddy or chick can
+  be dropped on a horse (it rides instead of the mouse) or on the walrus (a present); a balloon lifts a horse or carries
+  the teddy up; a thrown toy or die pops balloons. None of it moves a horse along the track.
+- **Pokes:** walrus, his hat, popcorn cart, Ferris wheel, moon, goldfish, cat, drum, bunting, mole, high striker (rings if it goes to the top).
 - **🏇 Dice race (opens here):** tap the horse you think will win, then 🎲 Roll (or Roll 5). Each horse is a sum; a roll
   moves the horse with that number one step, and every roll is said ("Seven! That horse moves." / "No horse has that
   number."). Levels follow `learn.level('think.predict')`: one die (all equal), two dice with 2, 7, 12, then 3, 6, 8, 11,
@@ -17,9 +26,16 @@
 - Clear resets.
 
 ## Code map
-- `chance.js`. Styles in the shared `css/app.css`. Test hook: `GAMES.chance._debug` (bins, total, sums, rolls, coins, p).
+- Pictures: `art-src/chance/` (`make.py`, `make2.py`, `kit.py`), packed by `python3 tools/art/pack.py chance --quality 80` into `art/atlas.webp` and
+  `chance-art.js`; `bg-fair` is the evening sky, `bg-planks` the page.
+- `chance.js`: rules first, then the drawing half: `raceGeom()`/`beanGeom()`/`chartBox()` say where things go, `lay()` places props and
+  toys each frame, `bake()` paints the still scenery once per size and mode, `POKE` says what a tap on a prop does,
+  `scenery()`/`dragOn()`/`dragEnd()` are the finger, `tumble()` rolls the cubes to the faces the rules picked.
+- `chance.css` holds the whole theme. Test hook: `GAMES.chance._debug` (bins, total, sums, rolls, coins, p).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 05 Chance Machine)
+- **Dec 29 2026 (seen in `tools/shots`, not in a browser; the Playwright suite has not been run on it):** the carnival: 117 drawn pictures, the four
+  modes redrawn (derby, brass and glass bean cabinet with bells and mice in the buckets, dice on a drum, medal toss), charts as chalkboards, loose toys and pokes.
 - **Dec 28 (checked in a jsdom run, not in the test suite):** race level 0 (one die) is honest now: picks there are not marked right or wrong, a losing pick hears a calm "Not this time. Try again!", and after three races a question card asks "Did one horse have a better chance, or were they all the same?" (🟰 All the same / 🏇 One was better). Right moves the child on to two dice for good (`learn.firsts('chance.race')` key `lv0`) with a first-time star and a 🎲 sticker; wrong is a calm "Not quite... Try again!" and the card stays. On two-dice levels a smart pick that loses hears "Good pick! Luck went the other way this time.", and a round without 3 smart picks ends with "Good try! Look at the ways, then pick again." The helping hand points at the right answer on the question card.
 - Fixed: on race levels where every horse has the same number of ways, no pick counts as the smart one, so random picks no longer earn the round star, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 🕵️ Secret coin (Coins): the coin is secretly fair or tricky (70% or 30% heads); flip it, then press ⚖️ Fair or 🎭 Tricky; the answer says which it was and what you saw; a right call after 50+ flips is "Detective!" with a sticker, before that it is a lucky guess (`think.evidence`).
@@ -44,10 +60,13 @@ smart only when every pick was a horse with the most ways. A third child shares 
 - Dec 26 2026 (critic panel fixes): Peak guess is right for the expected or the observed tallest bin. No secret-coin verdict before 20 flips; a star only after 50. Tilting only from the top of the board.
 
 ## Not done / known gaps
+- The secret coin shows a magnifier until the first flip, but has no picture of its own.
 - Guests count as one child, so two guests share one pick.
 - No custom dice (e.g. 4- or 20-sided) and no spinner.
 
 ## Keep it this way
+- The faces and flips always come from the rules (`raceRoll`, the buttons); `tumble()` only shows them. A toy or poke never changes a result or a position.
+- Taps on the track pick a horse; the bean board above `.36` of the height tilts, a tap on it drops a ball. Keep props off those places.
 - Statistical tests use chi-square; seeded randomness comes from the test helper, not from the game.
 
 ## Learning plan
@@ -71,4 +90,4 @@ Upgrades, most learning first:
 - What games use chance?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

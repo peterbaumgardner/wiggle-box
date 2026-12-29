@@ -1,17 +1,71 @@
-/* Geometry board: guess the area */
-.geo-guess{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,.96);border:var(--edge);border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 var(--ink);max-width:calc(100% - 20px);text-align:center;animation:geoIn .3s ease-out}
-.geo-guess b{font-family:var(--font-display);font-size:clamp(16px,2.4vw,21px)}
-.geo-guess div{display:flex;gap:10px}
-.geo-guess button{min-width:64px;min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--sun);font-weight:900;font-size:clamp(18px,2.6vw,24px);box-shadow:0 3px 0 var(--ink)}
+/* Shape Lab: a felt picture on a quilt. Patchwork behind, linen bars, sewn-on buttons, embroidered letters. */
+@font-face{font-family:'Life Savers';src:url(../../fonts/LifeSavers.woff2) format('woff2');font-display:swap}
+#game[data-g="geo"]{
+  --world:#5a7fb2 url(art/bg-quilt.webp) 50% 0/720px;--bar:transparent;
+  --title-font:'Life Savers',var(--font-display);--title-ink:#a3214a;--title-stroke:1.4px #a3214a;--title-shadow:none;
+  --key:#fbf1da;--key-ink:#3a2036;--key-edge:3px solid #d9bf90;--key-lift:0 4px 0 #b08f5c,0 8px 12px rgba(20,10,36,.45);
+  --frame:5px solid #fbf1da;--frame-r:26px;--frame-lift:0 0 0 3px #c93a63,0 10px 18px 4px rgba(20,10,36,.5);--stage:#8fb3d6;
+  --panel:#f2e4c8 url(art/bg-linen.webp) 0 0/200px;--panel-2:#fdf6e6;--panel-ink:#3a2036;--panel-line:#c93a63;
+  --btn:#fffaf0;--btn-ink:#3a2036;--btn-edge:2px dashed #b98a63;--btn-lift:0 0 0 4px #fffaf0,0 6px 0 3px #cdb083,0 9px 9px 2px rgba(20,10,36,.25);--btn-r:14px;
+  --btn-on:#f6c95c;--btn-on-ink:#3a2036;--btn-go:#f7b9c6;--btn-go-ink:#3a2036;--tab:#f7ead0;--tab-ink:#3a2036;
+  --say:#fffaf0;--say-ink:#3a2036;--say-edge:3px dashed #c93a63}
+#game[data-g="geo"] .stage{margin:4px max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px))}
+#game[data-g="geo"] .gtitle{font-weight:800;font-size:clamp(26px,3.4vw,44px);line-height:1;padding:7px 22px 9px;border-radius:14px;background:#fbf1da;border:3px dashed #c93a63;box-shadow:0 0 0 5px #fbf1da,0 8px 12px 4px rgba(20,10,36,.4);margin:0 auto 0 8px;flex:none}
+#game[data-g="geo"] .gbar :is(.back,.pill){border-radius:50%}
+#game[data-g="geo"] .gbar .pill{border-radius:24px}
+#game[data-g="geo"] :is(#back,#snd2,.bgm-btn){font-size:0;background-size:62%;background-position:center;background-repeat:no-repeat}
+#game[data-g="geo"] #back{background-image:url(art/bg-back.webp)}
+#game[data-g="geo"] #snd2{background-image:url(art/bg-snd.webp)}
+#game[data-g="geo"] #snd2[aria-pressed="false"]{background-image:url(art/bg-mut.webp)}
+#game[data-g="geo"] .bgm-btn{background-image:url(art/bg-mus.webp)}
+#game[data-g="geo"] .bgm-btn[aria-pressed="false"]{opacity:.6}
+#game[data-g="geo"] .lab-top{border-bottom:4px solid #c93a63;gap:11px;padding:11px 14px 14px}
+#game[data-g="geo"] .lab-top>.pbar{gap:0;flex:1 1 0!important}#game[data-g="geo"] .lab-top .pbar>*{margin-right:11px}
+#game[data-g="geo"] .lab-top .sep{background:#c93a63;opacity:.5;margin:0 -2px;height:40px}
+#game[data-g="geo"] :is(.pbtn,.opt){box-shadow:var(--btn-lift);padding:2px 10px 2px 7px;font-weight:900;font-size:16px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-height:44px}
+#game[data-g="geo"] :is(.cgh,[hidden]){display:none!important}
+#game[data-g="geo"] .opt.on{box-shadow:0 0 0 4px #f6c95c,0 6px 0 3px #b9862a,0 9px 9px 2px rgba(20,10,36,.25)}
+#game[data-g="geo"] .pbtn.go{box-shadow:0 0 0 4px #f7b9c6,0 6px 0 3px #b8516e,0 9px 9px 2px rgba(20,10,36,.25)}
+#game[data-g="geo"] .geo-big{min-width:62px;min-height:52px;padding:2px 8px;justify-content:center}
+#game[data-g="geo"] .geo-more{min-width:50px;justify-content:center;padding:2px 6px}
+#game[data-g="geo"] .simhint{border-radius:16px;font-weight:900;box-shadow:0 0 0 5px #fffaf0,0 10px 14px 4px rgba(20,10,36,.35);padding:7px 20px;top:14px}
+#game[data-g="geo"] .geo-q .simhint{top:124px}
+#game[data-g="geo"] .idock{border-top:4px solid #c93a63}
+#game[data-g="geo"] .idock .itabs{border-bottom:0;gap:9px;padding:8px 14px 0}
+#game[data-g="geo"] .idock.closed .itabs{padding:9px 14px 11px}
+#game[data-g="geo"] .itab{border:2px dashed #b98a63;box-shadow:0 0 0 3px #f7ead0;border-radius:12px;bottom:0;margin-bottom:6px}
+#game[data-g="geo"] .idock.closed .itab{margin-bottom:0}
+#game[data-g="geo"] .itab.on{background:#f6c95c;box-shadow:0 0 0 3px #f6c95c}
+#game[data-g="geo"] .itab.hot::before{background:#c93a63}
+#game[data-g="geo"] .inav{border:2px dashed #b98a63;background:#fffaf0;box-shadow:0 0 0 3px #fffaf0}
+#game[data-g="geo"] .fx{color:#3a2036}
+#game[data-g="geo"] .pop{border:3px dashed #c93a63;border-radius:20px;background:#fdf6e6;box-shadow:0 0 0 6px #fdf6e6,0 16px 26px 6px rgba(20,10,36,.45)}
+#game[data-g="geo"] .popgrid{gap:14px;padding:6px}
+#game[data-g="geo"] .popitem{border:2px dashed #b98a63;border-radius:14px;background:#f2e4c8;box-shadow:0 0 0 3px #f2e4c8;display:inline-flex;align-items:center;gap:6px;font-weight:900}
+#game[data-g="geo"] .popitem.on{background:#f6c95c;box-shadow:0 0 0 3px #f6c95c}
+#game[data-g="geo"] .floaty{background:#fffaf0;color:#3a2036;border:3px dashed #c93a63;border-radius:18px;box-shadow:0 0 0 6px #fffaf0,0 14px 20px 6px rgba(20,10,36,.4)}
+#game[data-g="geo"] .spr{margin:-4px 0}
+#game[data-g="geo"] .note{color:#5b4456}
+@media (min-width:1000px){#game[data-g="geo"] .lab-top{height:78px;box-sizing:border-box;align-content:center}#game[data-g="geo"] .lab-top>.pbar{flex:1 1 640px!important}}
+/* the picture card: what do two scraps make? */
+#game[data-g="geo"] .chal-card{left:43%;top:auto;bottom:10px;margin-left:-98px;border:2.5px dashed #b98a63;border-radius:14px;background:#fffaf0;box-shadow:0 0 0 5px #fffaf0,0 10px 14px 4px rgba(20,10,36,.35);padding:4px 10px;min-height:46px;gap:0}
+#game[data-g="geo"] .chal-tag{display:none}
+#game[data-g="geo"] .chal-pic{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:900;color:#3a2036}
+#game[data-g="geo"] .chal-card.chal-win{background:#e4f1d2;border-color:#5d7f4c;box-shadow:0 0 0 5px #e4f1d2,0 10px 14px 4px rgba(20,10,36,.35)}
+.geo-nochal .chal-card{display:none!important}
+/* guess the area */
+.geo-guess{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fffaf0;color:#3a2036;border:3px dashed #c93a63;border-radius:20px;padding:10px 16px;box-shadow:0 0 0 6px #fffaf0,0 14px 20px 6px rgba(20,10,36,.4);max-width:calc(100% - 30px);text-align:center;animation:geoIn .3s ease-out}
+.geo-guess b{font-family:var(--font-display);font-size:clamp(17px,2.4vw,23px)}
+.geo-guess div{display:flex;gap:16px}
+.geo-guess button{min-width:68px;min-height:54px;border:2px dashed #8a5a1c;border-radius:16px;background:#f6c95c;color:#3a2036;font-weight:900;font-size:clamp(19px,2.6vw,26px);box-shadow:0 0 0 3px #f6c95c,0 7px 0 2px #b9862a}
 @keyframes geoIn{from{transform:translate(-50%,16px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.geo-guess{animation:none}}
-/* Quest: big corner buttons, the shape book */
-.geo-big{min-width:64px;min-height:56px;font-size:28px;border-radius:16px}
-.geo-book{display:flex;flex-wrap:wrap;gap:6px}
-.geo-bk{font-size:13px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(29,24,66,.06);color:rgba(29,24,66,.55)}
-.geo-bk.on{background:#E3F8EE;color:#1D1842}
-.geo-more{min-width:48px}
-/* Quest name challenges: clues instead of the live name (counted, never named) */
-.geo-clues{display:flex;flex-wrap:wrap;gap:6px}
-.geo-clues span{font-weight:800;font-size:clamp(14px,2vw,17px);padding:4px 10px;border:3px solid var(--ink);border-radius:999px;background:#FFF6D6;box-shadow:0 3px 0 var(--ink)}
-.geo-clues b{font-family:var(--font-display);font-size:1.15em;color:#9A5BFF}
+.geo-book{display:flex;flex-wrap:wrap;gap:8px}
+.geo-bk{font-size:14px;font-weight:800;padding:3px 10px;border-radius:9px;border:2px dashed #c9b48c;background:#f2e4c8;color:#6d5a55}
+.geo-bk.on{background:#cfe3b8;border-color:#5d7f4c;color:#2a1d2c}
+.geo-clues{display:flex;flex-wrap:wrap;gap:8px}
+.geo-clues span{font-weight:800;font-size:clamp(14px,2vw,17px);padding:4px 11px;border:2px dashed #b98a63;border-radius:12px;background:#f7ead0}
+.geo-clues b{font-family:var(--font-display);font-size:1.15em;color:#7b2f8a}
+@media (orientation:portrait){#game[data-g="geo"] .chal-card{left:50%;bottom:auto;top:max(52px,9%)}}
+@media (max-width:600px){#game[data-g="geo"] .chal-card{margin-left:-80px;padding:2px 7px;min-height:40px}#game[data-g="geo"] .gbar{gap:7px;padding-left:9px;padding-right:9px}#game[data-g="geo"] .gtitle{font-size:19px;padding:5px 10px 6px;border-width:2px;margin-left:5px;margin-right:5px}#game[data-g="geo"] .back{width:52px;height:52px}#game[data-g="geo"] .stage{margin:4px 9px 10px}
+  #game[data-g="geo"] .lab-top{gap:9px;padding:9px 9px 12px}#game[data-g="geo"] .lab-top .pbar>*{margin-right:9px}#game[data-g="geo"] :is(.pbtn,.opt){font-size:14px;padding:1px 6px 1px 4px}#game[data-g="geo"] .geo-big{min-width:52px;padding:2px 4px}}

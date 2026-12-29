@@ -5,7 +5,19 @@
 **Home tile:** Play & Learn · ages 2+ · "Paint, stamp, mix colors and color in pictures" · registry `layout:'full'`
 (slim header, edge-to-edge paper)
 
+## The world: the messy studio (Dec 29 2026)
+One wooden desk fills the screen. A real sheet of paper is taped on it; under it lies a strip of desk where a frog lives in
+the paint water, four brushes with faces stand in a row (one for each size), a mouse nibbles cheese, and tubes, a mug, a
+pencil and a lamp lie about. Tools and colours are the things themselves (blobs, tubes, sponge, stamp block, wand).
+
 ## How it plays
+- Every visit with nothing saved starts on **a picture somebody began** (a dinosaur, an octopus or a snail with a house, picked at
+  random): paint over it, fill its empty parts with the bucket, or tap the curled corner of the paper to take it away.
+- **Wand (Magic menu > Wake up!):** tap a stamped picture and it steps out of its print and walks about on little shoes; tap any
+  paint and a blot in that colour comes alive. They hop away from painting fingers, jump for joy with a heart when two
+  meet, and walk off by themselves after a while.
+- **The desk:** the frog's water takes the colour in hand, and a second colour mixes in it (same table as the mixing pot); a
+  brush sets its size; a tube squirts and gives its colour; the mouse runs across the paper leaving footprints that fade; mug, tape and pencil wobble.
 - Quick colour strip (one tap per colour; whatever doesn't fit is in the 🎨 menu) and a slim bar: 🎨 colours (with a
   mixing pot), 🖌️ brushes + sizes, ⭐ stamps, 🪄 magic, 📄 paper and pictures, 🧽 eraser, undo, redo.
 - Portrait: tools under the paper. Landscape: tools down the right side; menus open beside them.
@@ -24,6 +36,10 @@
 - Keyboard: 1-9 colours, Z/Backspace undo, Y redo, M mirror, E eraser, F fill, [ ] size.
 
 ## Code map
+- Pictures: `art-src/paint/` (`make.py`, `kit.py`, `stamps.py`, `desk.py`), packed by `python3 tools/art/pack.py paint --quality 68` into `art/atlas.webp`
+  and `paint-art.js`. Names: `s-*` stamps, `c-*` blobs, `t-*` tubes, `i-*` tools, `br1-4`/`tf1-4` brush family and their (tinted) hair,
+  `x-*` idea pictures; `bg-start1-3` begun pictures, `bg-tooth` paper grain, `bg-desk`.
+- Page: `.pp-board` (the desk) holds `.pp-sheet` (the paper: canvases start, ink, lines, guide, fx) and `.pp-kin` (the desk strip).
 - `paint.js`: three stacked canvases (`.pp-ink` the child's paint, `.pp-lines` colouring-page outlines that are never
   erased, `.pp-guide` the mirror guide); the paper colour is the board background.
 - Each finger keeps a brush `{tool, color, size, stamp}` from the moment it touches down (`fingerBrush()`); drawing
@@ -43,6 +59,10 @@
   pictures in the book once saves finish, flush()).
 
 ## Done (covered by tests, `12-play-and-learn` › 08 Magic Paint and `20-layout-touch`)
+- **Dec 29 2026 (seen in `tools/shots`, not in a browser; the Playwright suite has not been run on it):** the messy studio: about 150
+  drawn pictures, 59 of them stamps; emoji are gone from tools, menus, captions, ideas and stamps (they remain only as the
+  stamps' ids in `data-v` and the state, and as a fallback when the pictures are missing). Colouring pages are inked twice
+  like a brush pen and have more to colour around the counted parts (`DECO`). Begun pictures, the wand, the desk strip.
 - **Dec 28 (checked in jsdom, not yet in the Playwright suite):** a single dot says one whole recorded sentence for its colour ("Red dot!", one literal per colour in `DOT`, "A dot!" for anything else); two to twenty dots say `learn.sayN('{n} dots!')`; above twenty only the caption shows.
 - **Dec 28 (not yet in the test suite):** 🌟 Glitter brush (free): a line of colour with white and gold flecks. Juice on a top canvas `.pp-fx` (never part of the picture, the book, Save or undo, off with reduced motion): twinkling glitter trails behind every painting finger in its colour, a pop ring on every stamp, a splash ring on every fill.
 - **Dec 28:** brush hook for paint packs later (`BRUSH_FX` and `window.PAINT_PACKS`, see Code map). Nothing is sold through it yet.
@@ -87,6 +107,7 @@ different colour.
 
 ## Not done / known gaps
 - The new dot lines ("Red dot!" … "Olive green dot!", "A dot!", "Two dots!" … "Twenty dots!") still need recording; until then the device voice says them. Fill lines ("Red roof. It's a triangle.") are still built from names and are not recorded.
+- The begun pictures are fixed drawings (three); woken stamps are forgotten when the game closes, and prints made before a reload can only wake as blots.
 - No paint pack exists yet: `shop.js` has no brush pack and nothing sets `window.PAINT_PACKS`.
 - Nothing in the game deletes pictures from the book, and it has no size limit: it grows until the device's storage is
   full (then a caption says the book is full). Clearing the site's data in the browser empties it.
@@ -100,6 +121,11 @@ different colour.
 - On a phone held sideways the paper is slightly narrower than before the side tools (about 73% of the screen vs 76%).
 
 ## Keep it this way
+- The begun picture is its own layer (`.pp-start`) with its own field in a saved record (`start`, optional). It is never in the ink,
+  `hasInk()` or `_debug.pixel`, so blank paper is still not kept in the book.
+- Walking stamps, blots, the mouse and its prints are drawn on `.pp-fx` only. Nothing on the desk may paint into the child's picture.
+- `DECO` lines may not cut a counted part in two: use open strokes, or small closed shapes inside or beside it.
+- Taps on the desk are caught on `.pp-board` itself; `.pp-kin` never takes pointer events, so paint reaches the paper's edge.
 - Drawing code takes a brush argument; never read the global colour/tool inside `dab`, `segment`, `stampAt` or `fillAt`
   (that's what keeps children from changing each other's lines).
 - Don't name variables after shared helpers (`party`, `pop`, `win`, `burst`...): all scripts share one global scope.
@@ -133,4 +159,4 @@ Upgrades, most learning first:
 - What is the same on both sides of your mirror picture?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

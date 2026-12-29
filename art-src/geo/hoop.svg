@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="640" viewBox="0 0 620 640"><defs>
+<filter id="felt" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".055 .075" numOctaves="2" seed="3" result="big"/>
+ <feDisplacementMap in="SourceGraphic" in2="big" scale="5" xChannelSelector="R" yChannelSelector="G" result="e"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".42 .3" numOctaves="3" seed="8" result="f0"/><feDisplacementMap in="f0" in2="big" scale="26" xChannelSelector="G" yChannelSelector="R" result="f"/>
+ <feDiffuseLighting in="f" surfaceScale="1.25" diffuseConstant="1.14" lighting-color="#fffaf2" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+ <feComposite in="e" in2="l" operator="arithmetic" k1="1.04" k2=".06" result="m"/>
+ <feComposite in="m" in2="e" operator="in"/></filter>
+<filter id="fuzz" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="felts" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".12 .14" numOctaves="2" seed="3" result="big"/>
+ <feDisplacementMap in="SourceGraphic" in2="big" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="e"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".7 .5" numOctaves="2" seed="8" result="f"/>
+ <feDiffuseLighting in="f" surfaceScale=".7" diffuseConstant="1.16" lighting-color="#fffaf2" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+ <feComposite in="e" in2="l" operator="arithmetic" k1="1.04" k2=".06" result="m"/><feComposite in="m" in2="e" operator="in"/></filter>
+<filter id="fuzzs" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".4" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="b8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter>
+<filter id="wood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .22" numOctaves="3" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 .25  0 0 0 0 .12  0 0 0 0 .05  0 0 0 2.4 -1.05" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gg"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gg"/></feMerge></filter>
+<linearGradient id="sheen" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a1030" stop-opacity=".30"/></linearGradient>
+</defs><circle cx="310" cy="336" r="272" fill="none" stroke="#140a24" stroke-opacity=".4" stroke-width="34" filter="url(#sh)" transform="translate(5 10)"/><g filter="url(#wood)"><circle cx="310" cy="330" r="272" fill="none" stroke="#c08a4e" stroke-width="32"/></g><circle cx="310" cy="330" r="286" fill="none" stroke="#7e4f28" stroke-width="4"/><circle cx="310" cy="330" r="257" fill="none" stroke="#6b3f1e" stroke-width="5"/><circle cx="310" cy="328" r="276" fill="none" stroke="#f0cf9c" stroke-opacity=".8" stroke-width="7"/><rect x="286" y="22" width="48" height="40" rx="7" fill="#caa14a" stroke="#6f5220" stroke-width="3"/><path d="M262 34H358" stroke="#e9cf86" stroke-width="13" stroke-linecap="round"/><path d="M262 31H358" stroke="#fff7d8" stroke-width="3" stroke-linecap="round"/></svg>

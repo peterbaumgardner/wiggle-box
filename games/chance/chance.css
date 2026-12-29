@@ -1,2 +1,31 @@
-.ch-big{min-width:64px;min-height:56px;font-size:22px;border-radius:16px}
-.ch-ask{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.ch-ask .pbtn{flex:1 1 140px}
+/* chance: an old carnival at evening, painted wood and brass (docs/art-direction.md) */
+@font-face{font-family:Rye;src:url(../../fonts/Rye.woff2) format('woff2');font-display:swap}
+#game[data-g="chance"]{
+  --world:linear-gradient(rgba(40,6,8,.0),rgba(40,6,8,.28)),url(art/bg-planks.webp) 0 0/760px auto;
+  --title-font:Rye,var(--font-display);--title-ink:#ffd76a;--title-stroke:0;--title-shadow:0 2px 0 #7a1a14,0 4px 0 #3b1512,0 0 18px rgba(255,190,70,.45);
+  --key:radial-gradient(circle at 36% 30%,#fff3c0,#f0b944 48%,#a5681a);--key-ink:#3b1512;--key-edge:3px solid #3b1512;--key-lift:inset 0 0 0 3px rgba(255,246,210,.45),0 4px 0 #3b1512;
+  --stage:#5a2a1c;--frame:5px solid #3b1512;--frame-r:16px;--frame-lift:0 0 0 5px #dba136,0 0 0 8px #3b1512;
+  --panel:linear-gradient(#2a8a84,#1f716d);--panel-2:#fbecc8;--panel-ink:#3b1512;--panel-line:#3b1512;
+  --btn:linear-gradient(#fff3d2,#f0d49a);--btn-ink:#3b1512;--btn-edge:3px solid #3b1512;--btn-lift:inset 0 0 0 2px #fffbe8,0 4px 0 #3b1512;--btn-r:10px;--btn-on:linear-gradient(#ffd97a,#eda62c);--btn-on-ink:#3b1512;--btn-go:linear-gradient(#e8483c,#b8261f);--btn-go-ink:#fff6dc;
+  --tab:#f0d49a;--tab-ink:#3b1512;--say:#fbecc8;--say-ink:#3b1512;--say-edge:4px double #b8261f}
+#game[data-g="chance"] .gtitle{font-weight:400;font-size:clamp(24px,4vw,44px)}
+/* the toolbar is the booth's striped awning */
+#game[data-g="chance"] .lab-top{border-bottom:3px solid #3b1512;padding:7px 10px 9px;background:linear-gradient(rgba(60,10,10,0) 60%,rgba(60,10,10,.3)),repeating-linear-gradient(90deg,#c8312b 0px,#c8312b 46px,#f8e6bf 46px,#f8e6bf 92px);position:relative;z-index:1;box-shadow:0 5px 10px rgba(30,6,8,.45)}
+#game[data-g="chance"] .pbtn,#game[data-g="chance"] .opt{white-space:nowrap;font-weight:900}
+#game[data-g="chance"] .opt{box-shadow:inset 0 0 0 2px #fffbe8,0 4px 0 #3b1512;padding:4px 12px 4px 8px}
+#game[data-g="chance"] .opt.on{box-shadow:inset 0 0 0 2px #fff2b8,0 2px 0 #3b1512;transform:translateY(2px)}
+#game[data-g="chance"] .ch-i{margin:-8px 6px -6px 0}
+#game[data-g="chance"] .sep{background:#3b1512;height:44px}
+#game[data-g="chance"] .tag{font-family:Rye,var(--font-display);font-weight:400}
+#game[data-g="chance"] .fx.hot{background:transparent}
+#game[data-g="chance"] .simhint{top:auto;bottom:10px;border-radius:10px;font-family:Rye,var(--font-body);font-weight:400}
+#game[data-g="chance"] .floaty{font-family:Rye,var(--font-display);font-weight:400;background:#ffe9a8;border:4px solid #3b1512;border-radius:12px;color:#7a1a14;box-shadow:0 0 0 4px #dba136}
+#game[data-g="chance"] .pb{background:#c8312b;color:#fff6dc;border-color:#3b1512}
+#game[data-g="chance"] .pb.both{background:#ffcf5a;color:#3b1512}
+.ch-big{min-width:64px;min-height:54px;font-size:22px}
+#game[data-g="chance"] .ch-big.go{font-family:Rye,var(--font-display);font-weight:400;font-size:24px;padding-inline:14px 18px}
+.ch-ask{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.ch-ask .pbtn{flex:1 1 140px;justify-content:center}
+@media (max-width:600px){#game[data-g="chance"] .gtitle{font-size:18px}#game[data-g="chance"] .lab-top{padding:5px 6px 7px;gap:6px}#game[data-g="chance"] .opt,#game[data-g="chance"] .pbtn{font-size:15px;padding:3px 9px 3px 6px}}
+#game[data-g="chance"] .inav{background:#f0d49a;color:#3b1512;border:3px solid #3b1512}
+/* the buttons of a mode stay together: if they don't fit beside the modes the whole group drops a line, and the toolbar folds */
+#game[data-g="chance"] .lab-top>.pbar{flex-wrap:nowrap}

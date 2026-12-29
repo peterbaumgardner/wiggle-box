@@ -1,94 +1,110 @@
-/* Bubble Pop: a sunny sky over the sea, real-looking wobbly bubbles, specials, the Find card, two-kid zones */
-.bub-world{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#7fd3ff 0%,#bfeaff 55%,#e8f9ff 78%)}
-.bub-sun{position:absolute;top:7%;right:8%;width:min(16vw,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6b0 0 40%,#ffd84a 41% 62%,rgba(255,216,74,0) 63%);
-  box-shadow:0 0 60px 20px rgba(255,224,110,.45);animation:bubSun 6s ease-in-out infinite}
-@keyframes bubSun{50%{transform:scale(1.07) rotate(10deg)}}
-.bub-cloud{position:absolute;width:160px;height:52px;border-radius:40px;background:#fff;opacity:.9;filter:drop-shadow(0 6px 0 rgba(29,24,66,.08));animation:bubCloud linear infinite}
-.bub-cloud::before,.bub-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.bub-cloud::before{width:70px;height:70px;left:24px;top:-34px}.bub-cloud::after{width:54px;height:54px;left:78px;top:-24px}
-.bub-cloud.c1{top:14%;animation-duration:70s;animation-delay:-20s}.bub-cloud.c2{top:30%;transform:scale(.7);animation-duration:95s;animation-delay:-60s}.bub-cloud.c3{top:6%;transform:scale(.5);animation-duration:120s;animation-delay:-5s}
-@keyframes bubCloud{from{left:-200px}to{left:110%}}
-.bub-sea{position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(#3fc1e8,#1f8fd6)}
-.bub-sea i{position:absolute;left:-10%;right:-10%;top:-16px;height:32px;background:radial-gradient(circle at 20px 0,transparent 18px,#3fc1e8 19px) repeat-x;background-size:40px 32px;animation:bubWave 4s linear infinite}
-.bub-sea i+i{top:-8px;opacity:.6;animation-duration:7s;animation-direction:reverse}
-@keyframes bubWave{to{transform:translateX(40px)}}
+/* Bubble Pop, "Coral reef": airbrushed lagoon. The canvas (.bub-reef) fills the whole screen, header too; bubbles are
+   buttons in front of it. Everything is inside #game[data-g="bubbles"] or uses the bub- prefix. */
+@font-face{font-family:'Sniglet';src:url(../../fonts/Sniglet.woff2) format('woff2');font-weight:400 800;font-display:swap}
+#game[data-g="bubbles"]{--world:linear-gradient(#dffbf2,#7fe9e2 22%,#36c3dc 46%,#1a63ad);--title-font:'Sniglet','Baloo 2',sans-serif;--title-ink:#c8215c;--title-stroke:0;--title-shadow:0 2px 0 #fff,0 0 14px #fff;
+  --deep:#0b4574;--glass:radial-gradient(circle at 32% 20%,#ffffff 0,rgba(255,255,255,.94) 34%,rgba(206,247,250,.92) 72%,rgba(150,226,238,.95));
+  --key:var(--glass);--key-ink:#0b4574;--key-edge:2px solid rgba(255,255,255,.95);--key-lift:0 5px 14px rgba(9,60,110,.35),inset 0 -5px 9px rgba(40,150,190,.35);
+  --stage:transparent;--frame:0;--frame-r:0;
+  --btn:var(--glass);--btn-ink:#0b4574;--btn-edge:2px solid rgba(255,255,255,.95);--btn-font:'Sniglet','Baloo 2',sans-serif;--btn-r:30px;--btn-lift:0 5px 12px rgba(9,60,110,.32),inset 0 -5px 9px rgba(40,150,190,.35);
+  --btn-on:radial-gradient(circle at 32% 18%,#fff3c4 0,#ffd257 45%,#ff9f3f);--btn-on-ink:#5a2508;--say:rgba(255,255,255,.94);--say-ink:#0b4574;--say-edge:0;--say-font:'Sniglet','Baloo 2',sans-serif}
+#game[data-g="bubbles"] .gbar{position:relative;z-index:5;pointer-events:none}
+#game[data-g="bubbles"] .gbar>*{pointer-events:auto}
+#game[data-g="bubbles"] .gtitle{pointer-events:none}
+#game[data-g="bubbles"] .stage{margin:0;overflow:visible}
+#game[data-g="bubbles"] .back,#game[data-g="bubbles"] .gbar .pill{font-size:0;background:url(art/bg-keys.webp) var(--kx,0%) 50%/600% auto no-repeat,var(--glass);background-origin:content-box,border-box;background-clip:content-box,border-box;padding:7px}
+#game[data-g="bubbles"] .back{width:60px;height:60px}#game[data-g="bubbles"] .snd2{width:52px;height:52px;border-radius:50%;--kx:20%}
+#game[data-g="bubbles"] #snd2[aria-pressed="false"]{--kx:40%}#game[data-g="bubbles"] .bgm-btn{--kx:60%}#game[data-g="bubbles"] .bgm-btn[aria-pressed="false"]{--kx:80%}
+#game[data-g="bubbles"] .gbar .pill:not(.snd2){background:var(--glass);position:relative;padding:4px 18px 4px 50px;min-height:48px;display:inline-flex;align-items:center}
+#game[data-g="bubbles"] .gbar .pill:not(.snd2)::before{content:"";position:absolute;left:6px;top:50%;width:40px;height:40px;margin-top:-21px;background:url(art/bg-keys.webp) 100% 0/600% 100% no-repeat}
+#game[data-g="bubbles"] .gbar .starn{font:800 22px/1 'Sniglet','Baloo 2',sans-serif;color:#0b4574}
+.bub-reef{position:absolute;z-index:0;pointer-events:none}
+#game[data-g="bubbles"] .chips.float{top:6px;gap:10px;padding:0 8px}
+#game[data-g="bubbles"] .chip{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:54px;padding:4px 14px;font-size:21px;font-weight:800;letter-spacing:.02em}
+#game[data-g="bubbles"] .bub-tool{min-width:54px;padding:4px 10px}
+#game[data-g="bubbles"] [data-m="col"]+.bub-tool{margin-left:18px}
+#game[data-g="bubbles"] .floaty{background:rgba(255,255,255,.95);border:0;border-radius:40px;padding:6px 22px;color:#0b4574;font-family:'Sniglet','Baloo 2',sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,36px);-webkit-text-stroke:0;text-shadow:none;box-shadow:0 8px 20px rgba(9,50,110,.4),inset 0 -6px 10px rgba(80,190,220,.35);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.bub-fl{font-size:1.4em;color:#d3245f}
 
-#stage .bubble{border:none;background:none;box-shadow:none;overflow:visible;z-index:2}
-.bub-skin{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.9);
-  background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.98) 0 8%,rgba(255,255,255,0) 9%),radial-gradient(circle at 68% 74%,rgba(255,255,255,.5) 0 4%,rgba(255,255,255,0) 5%),
-    radial-gradient(circle at 50% 50%,hsla(var(--h),95%,80%,.25) 0 55%,hsla(var(--h),95%,60%,.75) 80%,hsla(calc(var(--h) + 60),95%,65%,.9) 100%);
-  box-shadow:inset -10px -12px 22px hsla(var(--h),80%,40%,.35),inset 6px 8px 14px rgba(255,255,255,.4),0 8px 16px rgba(29,24,66,.15);
-  animation:bubWob var(--wob,3s) ease-in-out infinite}
+/* ---- a bubble: a wash of its colour, what rides in it, the label, and the shiny skin on top ---- */
+#stage .bubble{display:block;border:none;background:none;box-shadow:none;overflow:visible;z-index:2;font-family:'Sniglet','Baloo 2',sans-serif}
+.bub-tint{position:absolute;left:calc(var(--s) * .03);top:calc(var(--s) * .03);width:calc(var(--s) * .94);height:calc(var(--s) * .94);border-radius:50%;background:url(art/bg-wash.webp) 0 0/100% 100% no-repeat,radial-gradient(circle,hsla(var(--h),95%,80%,.1) 40%,hsla(var(--h),95%,66%,.42) 80%,hsla(var(--h),90%,52%,.5) 100%)}
+.bub-skin{position:absolute;z-index:3;left:calc(var(--s) * -.03);top:calc(var(--s) * -.03);width:calc(var(--s) * 1.06);height:calc(var(--s) * 1.06);border-radius:50%;background:url(art/bg-bub.webp) 50% 50%/100% 100% no-repeat;animation:bubWob var(--wob,3s) ease-in-out infinite;pointer-events:none}
 @keyframes bubWob{0%,100%{transform:scale(1,1)}25%{transform:scale(1.05,.95)}50%{transform:scale(.97,1.04)}75%{transform:scale(1.03,.97)}}
-#stage .bubble span{position:relative;font-size:calc(var(--s) * .46);line-height:1;text-shadow:0 2px 0 rgba(255,255,255,.8)}
-#stage .bubble.bub-small span{font-size:calc(var(--s) * .2);letter-spacing:-.05em;word-break:break-all;max-width:70%;line-height:1.05;text-align:center}
-.bub-gold .bub-skin{background:radial-gradient(circle at 30% 26%,#fff 0 9%,transparent 10%),radial-gradient(circle,#fff3b0 0 40%,#ffd23f 75%,#ff9f1c 100%);border-color:#fff7c2;
-  box-shadow:0 0 26px 8px rgba(255,210,63,.7),inset -8px -10px 18px rgba(200,120,0,.35)}
-.bub-gold{animation:bubGlint 1s ease-in-out infinite alternate}
+.bub-in{position:absolute;z-index:1;left:calc(var(--s) * .5);top:calc(var(--s) * .5);width:100px;height:100px;margin:-50px 0 0 -50px;pointer-events:none}
+.bub-pic{position:absolute;left:50px;top:50px;line-height:0}
+.bub-pic-s{left:67px;top:63px}
+#stage .bubble .bub-lab,.bubpop .bub-lab{z-index:2;font-family:'Baloo 2',sans-serif;position:absolute;left:0;right:0;top:calc(var(--s) * .25);text-align:center;font-weight:800;font-size:calc(var(--s) * .5);line-height:1;color:#0a3468;-webkit-text-stroke:0;text-shadow:0 0 calc(var(--s) * .05) #fff,0 0 calc(var(--s) * .05) #fff,0 2px 0 #fff}
+#stage .bub-duo .bub-lab{right:40%;top:calc(var(--s) * .12);font-size:calc(var(--s) * .54)}
+#stage .bub-num .bub-lab{top:calc(var(--s) * .1);font-size:calc(var(--s) * .54)}
+#stage .bub-hide .bub-lab,#stage .bub-small .bub-lab{font-size:0;opacity:0;text-shadow:none}
+.bub-minis{position:absolute;left:14px;top:56px;width:72px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px}
+.bub-minis-big{top:22px;height:56px;align-content:center;gap:2px 4px}
+.bub-gold{--h:44!important;animation:bubGlint 1s ease-in-out infinite alternate}
+.bub-gold .bub-skin{background-image:url(art/bg-bubg.webp)}
 @keyframes bubGlint{to{filter:brightness(1.18)}}
-.bub-rainbow .bub-skin{background:radial-gradient(circle at 30% 26%,#fff 0 9%,transparent 10%),conic-gradient(from 0deg,#ff4f7b,#ffc83d,#24c786,#18bfd6,#3e67f0,#9a5bff,#ff4f7b);opacity:.85;
-  animation:bubWob 2.4s ease-in-out infinite,bubSpin 6s linear infinite}
-@keyframes bubSpin{to{filter:hue-rotate(360deg)}}
-.bub-giant .bub-skin{border-width:5px}
-#stage .bubble.glow .bub-skin{box-shadow:0 0 0 6px rgba(255,255,255,.9),0 0 30px 10px hsla(var(--h),95%,60%,.8)}
+.bub-rainbow .bub-skin{background-image:url(art/bg-bubr.webp)}
+.bub-rainbow .bub-tint{background:radial-gradient(circle,rgba(255,255,255,.4),rgba(255,255,255,.12))}
+.bub-rainbow .bub-skin{animation:bubWob 2.4s ease-in-out infinite,bubTurn 9s linear infinite}
+@keyframes bubTurn{to{rotate:360deg}}
+#stage .bubble.glow .bub-tint{box-shadow:0 0 0 6px rgba(255,255,255,.9),0 0 34px 14px hsla(var(--h),95%,72%,.95)}
 .bubpop{position:absolute;left:0;top:0;border:none;background:none;padding:0;display:grid;place-items:center;z-index:2;pointer-events:none}
-.bubpop .bub-skin{animation:bubBurst .2s ease-out forwards}
-.bubpop span{font-family:var(--font-display);font-weight:800;font-size:calc(var(--s) * .46);animation:bubBurst .2s ease-out forwards}
+.bubpop .bub-skin,.bubpop .bub-tint{animation:bubBurst .2s ease-out forwards}
+.bubpop .bub-lab{animation:bubBurst .2s ease-out forwards}
+.bubpop .bub-in{display:none}
+.bubpop.bubpop .bub-lab{color:#0c3f78}
 @keyframes bubBurst{to{transform:scale(1.35);opacity:0}}
 
-.bub-card{position:absolute;z-index:5;left:12px;top:72px;background:#fff;border:var(--edge);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:8px 14px 10px;text-align:center;min-width:96px;pointer-events:none}
+/* ---- the Find card: a mother-of-pearl shell plate ---- */
+.bub-card{position:absolute;z-index:5;left:14px;top:70px;background:radial-gradient(circle at 30% 18%,#fff,#fff6fb 45%,#ffdcec 80%,#c8efff);border:0;border-radius:44% 44% 38% 38%/40% 40% 46% 46%;box-shadow:0 8px 20px rgba(9,50,110,.42),inset 0 0 0 5px rgba(255,255,255,.9),inset 0 -8px 14px rgba(255,120,180,.3);padding:18px 20px 14px;text-align:center;min-width:128px;pointer-events:none}
 .bub-card[hidden]{display:none}
 .bub-card.bump{animation:bump .5s}
-.bub-card::before{content:"🔍";position:absolute;top:-16px;left:-12px;font-size:30px}
-.bub-card-t{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,8vw,72px);line-height:1.05;max-width:160px;word-break:break-all}
-.bub-card-dots{display:flex;gap:4px;justify-content:center}
-.bub-card-dots i,.bub-dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:#eef2ff}
-.bub-card-dots i.on{background:#FFD23F}
-.bub-sw{display:inline-block;width:1em;height:1em;border-radius:50%;background:hsl(var(--h),90%,58%);border:4px solid var(--ink);vertical-align:middle}
+.bub-card::before{content:"";position:absolute;top:-16px;left:-10px;width:46px;height:46px;background:url(art/bg-lens.webp) 0 0/contain no-repeat}
+.bub-card-t{font-family:'Sniglet','Baloo 2',sans-serif;font-weight:800;color:#0b4574;font-size:clamp(52px,8vw,78px);line-height:1.05;max-width:170px;word-break:break-all;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:84px;align-items:center}
+.bub-card-dots{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.bub-card-dots i,.bub-dots i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(130,190,220,.55));box-shadow:inset 0 -2px 4px rgba(20,80,130,.35)}
+.bub-card-dots i.on,.bub-dots i.on{background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ffe9f4 40%,#ffc0dc 75%,#c8a0f0);box-shadow:0 0 8px #fff}
 
-/* Bubble Pop: two-kid zones */
+/* two-kid zones: a string of bubbles down the middle */
 .bub-split{position:absolute;inset:0;pointer-events:none;z-index:1}
 .bub-split[hidden]{display:none}
-.bub-line{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:repeating-linear-gradient(#fff 0 18px,transparent 18px 30px);opacity:.7}
+.bub-line{position:absolute;left:50%;top:66px;bottom:0;width:18px;margin-left:-9px;background:radial-gradient(circle at 40% 35%,#fff 0 18%,rgba(255,255,255,.35) 22% 52%,rgba(255,255,255,.85) 56% 62%,transparent 66%) 0 0/18px 30px repeat-y;opacity:.85}
 .bub-dots{position:absolute;bottom:14px;width:46%;display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
 .bub-dots[data-s="0"]{left:2%}.bub-dots[data-s="1"]{right:2%}
-.bub-dots i{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.15)}
-.bub-dots i.on{background:#FFD23F;border-color:#fff}
+.bub-dots i{width:24px;height:24px}
 
-/* Bubble Pop: 👂 Listen card (a big tap-to-hear-again button) */
-.bub-card.bub-ear{pointer-events:auto;cursor:pointer;background:#FFF6D0}
-.bub-card.bub-ear::before{content:"🔊"}
+/* Listen: the card is a big button, tap to hear it again */
+.bub-card.bub-ear{pointer-events:auto;cursor:pointer}
 .bub-earicon{display:inline-block;animation:bubEar 1.6s ease-in-out infinite}
 @keyframes bubEar{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
-.bub-card.bub-reveal{background:#D8FFE4;animation:bump .5s}
+.bub-card.bub-reveal{background:radial-gradient(circle at 30% 18%,#fff,#eafff0 45%,#b8f5cc 80%,#8fe0ff);animation:bump .5s}
 
-/* Bubble Pop: the jar. A glass jar in the corner, thick ink outline, that fills from the bottom with marbles */
-.bub-jar{position:absolute;z-index:3;right:10px;bottom:10px;width:clamp(84px,15vw,140px);aspect-ratio:100/124;padding:0;border:none;background:none;cursor:pointer;
-  filter:drop-shadow(0 5px 0 rgba(29,24,66,.22));transform-origin:50% 100%;touch-action:manipulation}
+/* the pearl jar in the corner */
+.bub-jar{position:absolute;z-index:3;right:12px;bottom:10px;--j:clamp(86px,13vw,158px);width:var(--j);height:calc(var(--j) * 1.2);padding:0;border:none;background:none;cursor:pointer;transform-origin:50% 100%;touch-action:manipulation}
 .bub-jar.bub-jar-up{bottom:64px}
-.bub-jar-glass{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.bub-jar-body{fill:rgba(255,255,255,.38);stroke:var(--ink);stroke-width:5}
-.bub-jar-neck{fill:rgba(255,255,255,.5);stroke:var(--ink);stroke-width:4}
-.bub-jar-lid{fill:#FF7FA8;stroke:var(--ink);stroke-width:4}
-.bub-jar[data-m="num"] .bub-jar-lid{fill:#4F8BFF}.bub-jar[data-m="col"] .bub-jar-lid{fill:#24C786}.bub-jar[data-m="ani"] .bub-jar-lid{fill:#FF9A3D}
-.bub-jar-shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.85}
-.bub-jar-in{position:absolute;left:11%;right:11%;top:30%;bottom:7%;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:1px;container-type:inline-size;pointer-events:none}
-.bub-jar-in i,.bub-fly{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);font-style:normal;font-family:var(--font-display);font-weight:800;line-height:1;color:var(--ink);
-  background:radial-gradient(circle at 32% 28%,#fff 0 14%,hsl(var(--h),90%,72%) 15% 60%,hsl(var(--h),80%,52%) 100%)}
-.bub-jar-in i{width:calc(100% / 6 - 1px);font-size:10px;font-size:9.5cqw}
-.bub-jar[data-m="num"] .bub-jar-in i,.bub-jar[data-m="col"] .bub-jar-in i{width:calc(100% / 4 - 1px);font-size:13px;font-size:13cqw}
-.bub-jar[data-m="ani"] .bub-jar-in i{width:calc(100% / 5 - 1px);font-size:11px;font-size:11cqw}
+.bub-jar-glass{position:absolute;left:0;top:0;width:100%;height:100%;background:url(art/bg-jar.webp) 50% 50%/100% 100% no-repeat;z-index:1;pointer-events:none}
+.bub-jar-in{position:absolute;left:13%;right:13%;top:34%;bottom:7%;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:1px;container-type:inline-size;pointer-events:none}
+.bub-jar-in i,.bub-fly{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;font-style:normal;font-family:'Sniglet','Baloo 2',sans-serif;font-weight:800;line-height:1;color:#0b2f63;overflow:hidden;
+  background:radial-gradient(circle at 32% 26%,#fff 0 16%,hsl(var(--h),95%,84%) 34%,hsl(var(--h),80%,66%) 78%,hsl(var(--h),70%,52%));box-shadow:0 1px 3px rgba(9,40,100,.4)}
+.bub-jar-in i{width:calc(100% / 6 - 1px);font-size:10px;font-size:10.5cqw}
+.bub-jar[data-m="num"] .bub-jar-in i,.bub-jar[data-m="col"] .bub-jar-in i{width:calc(100% / 4 - 1px);font-size:13px;font-size:14cqw}
+.bub-jar[data-m="ani"] .bub-jar-in i{width:calc(100% / 5 - 1px)}
 .bub-jar-in i.new{animation:bubMarble .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bubMarble{0%{transform:translateY(-60%) scale(1.6)}100%{transform:none}}
-.bub-jar-n{position:absolute;left:50%;top:1%;transform:translateX(-50%);font:800 clamp(11px,1.8vw,14px)/1 var(--font-body);color:#fff;text-shadow:0 1px 0 var(--ink);pointer-events:none}
+.bub-jar-n{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:2;font:800 clamp(12px,1.7vw,17px)/1 'Sniglet','Baloo 2',sans-serif;color:#3f1d08;background:#ffe9b8;border-radius:20px;padding:3px 8px;pointer-events:none}
 .bub-jar.gulp{animation:bubGulp .45s ease-out}
 @keyframes bubGulp{30%{transform:scale(1.14,.86)}60%{transform:scale(.94,1.08)}100%{transform:none}}
 .bub-jar.shake{animation:bubShake .5s ease-in-out}
 @keyframes bubShake{20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}100%{transform:none}}
-.bub-jar.full .bub-jar-body{fill:rgba(255,226,122,.55)}
-.bub-jar.full .bub-jar-lid{fill:#FFD23F}
-.bub-jar.full::after{content:"⭐";position:absolute;left:50%;top:-24%;transform:translateX(-50%);font-size:clamp(22px,4vw,34px);animation:bubSun 2s ease-in-out infinite}
+.bub-jar.full{filter:drop-shadow(0 0 16px #ffe27a)}
 .bub-jar.party{animation:bubParty 1s ease-in-out 2}
 @keyframes bubParty{0%,100%{transform:none}25%{transform:scale(1.2,.85) rotate(-6deg)}50%{transform:scale(.9,1.15) rotate(5deg)}75%{transform:scale(1.1) rotate(-3deg)}}
-.bub-fly{position:absolute;z-index:6;width:34px;font-size:18px;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.bub-jar,.bub-jar-in i,.bub-earicon,.bub-jar.full::after{animation:none!important}}
+.bub-fly{position:absolute;z-index:6;width:36px;font-size:19px;pointer-events:none}
+@media(min-width:900px) and (min-height:520px){#game[data-g="bubbles"] .chips.float{top:-72px;z-index:6;left:200px;right:200px}.bub-card{top:8px}}
+@media(max-width:600px){.bub-jar{--j:76px;right:4px}#game[data-g="bubbles"] .chips.float{gap:5px;top:2px;padding:0 4px}#game[data-g="bubbles"] .chip{min-width:0;width:47px;height:47px;padding:0;font-size:15px}#game[data-g="bubbles"] .gtitle{font-size:22px}#game[data-g="bubbles"] .chip .spr{zoom:.78}#game[data-g="bubbles"] .bub-tool{min-width:0;padding:0}#game[data-g="bubbles"] [data-m="col"]+.bub-tool{margin-left:2px}
+  #game[data-g="bubbles"] .back{width:50px;height:50px}#game[data-g="bubbles"] .snd2{width:46px;height:46px}.bub-card{min-width:104px;padding:14px 12px 10px;left:6px;top:56px}}
+@media(prefers-reduced-motion:reduce){.bub-jar,.bub-jar-in i,.bub-earicon,.bub-skin,.bub-gold{animation:none!important}}
+
+.bub-jarpic{display:inline-block;width:70px;height:84px;background:url(art/bg-jar.webp) 0 0/100% 100% no-repeat}
+.bub-eyed{position:relative;display:inline-block;line-height:0;vertical-align:middle;font-style:normal}
+.bub-eyed>i{position:absolute;line-height:0}
+.bub-jar[data-m="ani"] .bub-jar-in i{display:block;text-align:center;line-height:0}

@@ -1,133 +1,149 @@
-/* Puzzle Box: a cosy themed board per puzzle, chunky outlined pieces, squashy moves, medals.
-   Pieces are drawn with CSS only (gradients, outlines, shadows); no outside art. */
+/* Puzzle Box: the temple of the monkeys. The hall is on the canvas (puzzles.js); the puzzles on top are page elements wearing
+   carved pictures, handed over as --ring1.., --tile1.., --disc0.. by puzzles.js. */
+@font-face{font-family:"Caesar Dressing";src:url(../../fonts/CaesarDressing.woff2) format("woff2");font-display:swap}
+#game[data-g="puzzles"]{--ink2:#3A2114;--title-font:"Caesar Dressing",var(--font-display);--title-ink:#FFE3A0;--title-stroke:0;--title-shadow:0 2px 0 #3A2114,0 4px 0 #3A2114,0 0 16px rgba(255,190,90,.45);
+  --world:linear-gradient(rgba(70,30,8,.12),rgba(58,24,8,.5)),#B9813F url(art/bg-stone.webp);--bar:transparent;--stage:transparent;--frame:0;--frame-r:0;
+  --panel:transparent;--panel-2:#FBE8BE;--panel-ink:#3A2114;--panel-line:#3A2114;
+  --btn:linear-gradient(170deg,#FBE3AE,#E3B66E 80%,#C8944C);--btn-ink:#3A2114;--btn-edge:0;--btn-r:12px 14px 11px 15px;--btn-lift:inset 2px 3px 0 rgba(255,250,225,.8),inset -2px -4px 0 rgba(122,70,24,.38),0 0 0 3px #3A2114,0 6px 0 1px rgba(58,33,20,.8);--btn-font:var(--font-body);
+  --btn-on:linear-gradient(170deg,#59D3C6,#1FA7A0 70%,#12807C);--btn-on-ink:#08201F;--btn-go:linear-gradient(170deg,#FFE27A,#F2B632 70%,#C98A1C);--btn-go-ink:#3A2114;
+  --tab:linear-gradient(#FBE3AE,#DDB06A);--tab-ink:#3A2114;--say:#FBE8BE;--say-ink:#3A2114;--say-edge:3px solid #3A2114}
+#game[data-g="puzzles"] .stage{margin:0;overflow:hidden}
+#game[data-g="puzzles"] .gbar{padding-block:8px 6px}
+#game[data-g="puzzles"] .gtitle{font-weight:400;font-size:clamp(28px,4.6vw,46px);letter-spacing:.03em}
+#game[data-g="puzzles"] .back,#game[data-g="puzzles"] .gbar .pill{border:0;color:#3A2114;background:radial-gradient(circle at 34% 26%,#FFF6CF,#F4BD3C 46%,#B8701A);box-shadow:inset 0 0 0 3px rgba(255,246,200,.55),inset 0 -5px 8px rgba(110,54,8,.45),0 0 0 4px #3A2114,0 7px 0 1px rgba(58,33,20,.75)}
+#game[data-g="puzzles"] .back{background:radial-gradient(circle at 34% 26%,#B8FFF2,#22ADA5 48%,#0D6B69);color:#fff}
+#game[data-g="puzzles"] .gbar .pill{margin-block:2px 4px}
+#game[data-g="puzzles"] .lab{background:none}
+#game[data-g="puzzles"] .lab-top{border:0;padding:6px 14px 12px;gap:10px;align-items:center}
+#game[data-g="puzzles"] .lab-top>.pbar{flex:0 0 auto!important;flex-wrap:nowrap;gap:0;align-items:center}
+#game[data-g="puzzles"] .lab-top>.pbar>*+*{margin-left:10px}
+#game[data-g="puzzles"] .lab-top .opt,#game[data-g="puzzles"] .lab-top .pbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:3px 12px 3px 7px;font-size:15px;font-weight:800;line-height:1.1;white-space:nowrap;border:0;box-shadow:var(--btn-lift)}
+#game[data-g="puzzles"] .sep{background:#3A2114;opacity:.5;height:34px}
+/* how many rings: one carved strip of little towers */
+.pz-sizes{display:inline-flex;align-items:flex-end;border-radius:14px;background:linear-gradient(#A8703A,#8A5A2C);box-shadow:inset 0 4px 6px rgba(58,24,8,.55),0 0 0 3px #3A2114,0 6px 0 1px rgba(58,33,20,.8);padding:2px 5px;width:286px}
+.pz-sizes:has(.cgh){width:auto}
+#game[data-g="puzzles"] .lab-top .pz-size{width:46px;background:none;box-shadow:none;min-width:46px;min-height:48px;padding:2px 5px;gap:0;position:relative;border-radius:10px;opacity:.92}
+#game[data-g="puzzles"] .lab-top .pz-size.on{background:linear-gradient(170deg,#59D3C6,#1FA7A0);box-shadow:inset 1px 2px 0 rgba(230,255,250,.7),0 0 0 2px #3A2114;opacity:1}
+#game[data-g="puzzles"] .lab-top .pz-size .pz-md{position:absolute;right:0;bottom:0;margin:0}
+#game[data-g="puzzles"] .pop .pz-size{min-width:64px;min-height:64px}
+.pz-md{line-height:1;margin-left:2px}
+#game[data-g="puzzles"] .simhint{font-weight:800;border-radius:12px 15px 11px 14px;box-shadow:inset 1px 2px 0 #fff,0 5px 0 rgba(58,33,20,.75);padding:5px 18px;font-size:clamp(14px,1.6vw,18px);width:max-content;max-width:94%;top:6px}
+#game[data-g="puzzles"] .idock{background:none;border:0}
+#game[data-g="puzzles"] .idock .itabs{background:none;border:0;padding:9px 14px 10px;gap:9px}
+#game[data-g="puzzles"] .itab{border:0;border-radius:11px 13px 10px 12px;bottom:0;font-weight:800;box-shadow:inset 1px 2px 0 rgba(255,250,225,.8),0 0 0 3px #3A2114,0 5px 0 1px rgba(58,33,20,.75)}
+#game[data-g="puzzles"] .itab.on{background:linear-gradient(170deg,#59D3C6,#1FA7A0)}
+#game[data-g="puzzles"] .itab.hot::before{background:#C9593A}
+#game[data-g="puzzles"] .idock:not(.closed) .lab-panel{background:#FBE8BE;border:4px solid #3A2114;border-radius:14px;margin:0 12px 10px;box-shadow:inset 0 0 0 3px #D9A866}
+#game[data-g="puzzles"] .inav{border:3px solid #3A2114;background:#FBE8BE;color:#3A2114}
+#game[data-g="puzzles"] .pop{border:5px solid #3A2114;border-radius:18px;background:#B9813F url(art/bg-stone.webp);box-shadow:inset 0 0 0 3px #E3B66E,0 10px 26px rgba(40,16,4,.55)}
+#game[data-g="puzzles"] .popitem{border:0;border-radius:12px;font-weight:800;box-shadow:inset 1px 2px 0 rgba(255,250,225,.8),0 0 0 3px #3A2114,0 5px 0 1px rgba(58,33,20,.75)}
 
-/* ---------- hints, home flag, next button (kept from Dec 25) ---------- */
-@keyframes pzPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,61,.9)}50%{box-shadow:0 0 0 10px rgba(255,200,61,0)}}
-.pz-hint{animation:pzPulse 1s ease-in-out infinite;outline:4px solid var(--sun);outline-offset:2px;position:relative;z-index:2}
-.peg.pz-to{background:radial-gradient(ellipse at 50% 85%,rgba(36,199,134,.35),transparent 70%)}
-.peg.pz-home::after{content:'🏁';position:absolute;top:2px;right:8px;font-size:clamp(18px,3.4vw,28px);filter:drop-shadow(0 2px 0 rgba(29,24,66,.35))}
-@keyframes pzNext{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-.pz-next{animation:pzNext 1s ease-in-out infinite;background:var(--sun)}
-.pz-md{font-size:1.1em;line-height:1;margin-left:2px}
+/* ---------- the boards sit in the middle of the hall; the canvas gets every touch that misses them ---------- */
+.pzl.pz-box{background:none;pointer-events:none;padding:var(--top) 0 var(--gap);justify-content:center;gap:14px}
+.pz-box>*{pointer-events:auto}
+.pz-box.pz-m-hanoi{justify-content:flex-end}
+.pz-box.pz-m-play{display:none}
 
-/* ---------- the boards: one cosy scene per puzzle ---------- */
-.pzl.pz-box{transition:background .4s}
-.pz-box.pz-m-hanoi{background:
-  radial-gradient(60px 26px at 14% 16%,#fff 60%,transparent 62%),radial-gradient(44px 22px at 20% 12%,#fff 60%,transparent 62%),
-  radial-gradient(70px 28px at 82% 22%,#fff 60%,transparent 62%),radial-gradient(40px 20px at 76% 18%,#fff 60%,transparent 62%),
-  linear-gradient(to top,#6DBB4C 0 9%,#8ED463 9% 13%,transparent 13%),linear-gradient(#9FDCFF,#E4F6FF 70%)}
-.pz-box.pz-m-lights{background:
-  radial-gradient(2px 2px at 12% 18%,#fff 60%,transparent),radial-gradient(2px 2px at 30% 8%,#fff 60%,transparent),radial-gradient(3px 3px at 52% 14%,#FFF7C2 60%,transparent),
-  radial-gradient(2px 2px at 74% 10%,#fff 60%,transparent),radial-gradient(2px 2px at 90% 26%,#fff 60%,transparent),radial-gradient(2px 2px at 8% 70%,#fff 60%,transparent),
-  radial-gradient(2px 2px at 94% 78%,#fff 60%,transparent),radial-gradient(40px 40px at 88% 12%,#FFF7C2 45%,rgba(255,247,194,.25) 55%,transparent 70%),
-  linear-gradient(#211C57,#3D3290 70%,#5A3FA0)}
-.pz-box.pz-m-binary{background:
-  linear-gradient(to top,#B5773F 0 7%,#1D1842 7% 7.8%,transparent 7.8%),
-  repeating-linear-gradient(90deg,rgba(181,119,63,.10) 0 46px,transparent 46px 92px),linear-gradient(#FFF1D6,#FFE1B0)}
-.pz-box.pz-m-sudoku{background:
-  repeating-linear-gradient(0deg,rgba(255,79,94,.12) 0 24px,transparent 24px 48px),
-  repeating-linear-gradient(90deg,rgba(255,79,94,.12) 0 24px,transparent 24px 48px),#FFF8EE}
+@keyframes pzPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.pz-hint{outline:5px solid #FFE27A;outline-offset:1px;border-radius:14px;position:relative;z-index:2;box-shadow:0 0 0 9px rgba(255,214,90,.45)}
+.lamp.pz-hint,.sp.pz-hint{animation:pzPulse 1s ease-in-out infinite}
+.peg.pz-to{background:radial-gradient(ellipse 50% 24% at 50% 90%,rgba(90,240,210,.95),rgba(60,220,190,0))!important}
+.pz-next{animation:pzPulse 1s ease-in-out infinite;background:var(--btn-go)!important}
 
-/* ---------- Tower: wooden pegs on a plank, fat shiny disks ---------- */
-.pz-box .peg{border:0;background:transparent;padding-bottom:clamp(14px,3cqh,20px);border-radius:16px;touch-action:none}
-.pz-box .peg.from{background:radial-gradient(ellipse at 50% 80%,rgba(255,200,61,.45),transparent 70%)}
-.pz-box .peg.pz-over{background:radial-gradient(ellipse at 50% 80%,rgba(36,199,134,.45),transparent 70%)}
-.pz-box .pole{width:14px;margin-left:-7px;top:10%;border-width:3px;background:linear-gradient(90deg,#E0A469,#C98B4F 45%,#9E6633);border-radius:8px 8px 0 0}
-.pz-box .pole::before{content:'';position:absolute;left:50%;top:-10px;width:20px;height:20px;margin-left:-10px;border:3px solid var(--ink);border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#F4C38E,#C98B4F 60%)}
-.pz-base{position:absolute;left:3%;right:3%;bottom:0;height:clamp(12px,3cqh,18px);border:3px solid var(--ink);border-radius:10px;z-index:0;
-  background:linear-gradient(#E3A766,#B9773F 60%,#965A2A);box-shadow:0 4px 0 rgba(29,24,66,.28)}
-.pz-box .disk,.pz-ghost.disk{border:3.5px solid var(--ink);color:#fff;text-shadow:0 2px 0 rgba(29,24,66,.55);font-family:var(--font-display);
-  box-shadow:inset 0 5px 0 rgba(255,255,255,.42),inset 0 -6px 0 rgba(29,24,66,.22),0 3px 0 rgba(29,24,66,.35);
-  background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,0) 50%),var(--c);transform-origin:50% 100%}
-.pz-box .disk.lift{animation:pzBob 1.1s ease-in-out infinite}
-@keyframes pzBob{0%,100%{transform:translateY(calc(-1 * clamp(18px,6cqh,40px))) scale(1.04,1.06)}50%{transform:translateY(calc(-1 * clamp(24px,8cqh,48px))) scale(1.04,1.06)}}
-@keyframes pzDrop{0%{transform:translateY(-34px) scale(.92,1.12)}55%{transform:translateY(2px) scale(1.16,.78)}75%{transform:translateY(-3px) scale(.96,1.06)}100%{transform:none}}
+/* ---------- Tower: carved rings with monkey faces on golden poles ---------- */
+.pz-box .hanoi{width:var(--bwid);height:var(--hh);min-height:0;flex:none;gap:0}
+.pz-box .peg{border:0;background:transparent;border-radius:16px;touch-action:none;gap:0;padding:0 0 calc(var(--base)*.86)}
+.pz-box .peg.from{background:radial-gradient(ellipse 50% 18% at 50% 92%,rgba(255,240,150,.95),rgba(255,226,122,0))}
+.pz-box .peg.pz-over{background:radial-gradient(ellipse 50% 24% at 50% 90%,rgba(90,240,210,.95),rgba(60,220,190,0))}
+.pz-box .pole{width:var(--pole);height:auto;margin-left:calc(var(--pole)/-2);top:0;bottom:calc(var(--base)*.7);border:0;border-radius:0;background:var(--polepic) center/100% 100% no-repeat}
+.pz-base{position:absolute;left:-1%;right:-1%;bottom:0;height:var(--base);z-index:0;background:var(--plinth) center/100% 100% no-repeat}
+.pz-home .pz-base{background-image:var(--plinthsun)}
+.pz-box .disk,.pz-ghost.disk{border:0;border-radius:0;background:var(--f) center/auto 128% no-repeat,var(--r) center/100% 100% no-repeat;display:block;height:var(--rh);margin-bottom:-2px;transform-origin:50% 100%;overflow:visible}
+.disk b{position:absolute;right:5%;top:28%;width:1.6em;text-align:center;border-radius:99px;background:#FBE8BE;color:#3A2114;font:900 var(--num)/1.5 var(--font-body);box-shadow:0 0 0 2px #3A2114}
+.pz-box .disk.lift{animation:pzBob 1.1s ease-in-out infinite;transform:translateY(-34px)}
+@keyframes pzBob{0%,100%{transform:translateY(-28px) scale(1.04,1.06)}50%{transform:translateY(-38px) scale(1.04,1.06)}}
+@keyframes pzDrop{0%{transform:translateY(-40px) scale(.94,1.1)}55%{transform:translateY(2px) scale(1.1,.82)}75%{transform:translateY(-3px) scale(.97,1.05)}100%{transform:none}}
 .pz-box .disk.drop{animation:pzDrop .36s cubic-bezier(.3,1.3,.6,1)}
 @keyframes pzNo{0%,100%{transform:none}20%{transform:translateY(-10px) rotate(-6deg)}45%{transform:translateY(-4px) rotate(5deg)}70%{transform:rotate(-3deg)}}
 .pz-box .disk.pz-no{animation:pzNo .45s ease-out}
 .pz-box .disk.pz-gone{visibility:hidden}
 @keyframes pzHop{0%,100%{transform:none}35%{transform:translateY(-22px) scale(.95,1.08)}60%{transform:translateY(0) scale(1.1,.86)}}
 .pz-box .hanoi.pz-won .peg.pz-home .disk{animation:pzHop .55s ease-in-out calc(var(--k) * 80ms) 2}
+.pz-ghost{position:absolute!important;left:0;top:0;margin:0!important;z-index:8;pointer-events:none!important;transition:none}
 
-/* the piece that follows a finger */
-.pz-ghost{position:absolute!important;left:0;top:0;margin:0;z-index:8;pointer-events:none;transition:none;
-  filter:drop-shadow(0 10px 6px rgba(29,24,66,.3))}
-
-/* ---------- Lights out: sleepy lanterns in a night sky (put them all to sleep) ---------- */
-.pz-box .lgrid{padding:clamp(8px,2cqmin,14px);border:4px solid var(--ink);border-radius:26px;background:rgba(255,255,255,.08);box-shadow:0 6px 0 var(--ink)}
-.pz-box .lamp{position:relative;border-radius:40% 40% 30% 30%;background:linear-gradient(#4B4596,#2D2870);box-shadow:inset 0 4px 0 rgba(255,255,255,.12),0 5px 0 var(--ink)}
-.pz-box .lamp::before{content:'';position:absolute;left:24%;right:24%;top:40%;height:14%;
-  background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) no-repeat 0 60%/32% 3px,linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) no-repeat 100% 60%/32% 3px}
-.pz-box .lamp.on{background:radial-gradient(circle at 40% 32%,#FFFBE0,#FFD84D 55%,#FF9F2B);box-shadow:inset 0 4px 0 rgba(255,255,255,.5),0 5px 0 var(--ink),0 0 26px rgba(255,200,61,.85)}
-.pz-box .lamp.on::before{background:radial-gradient(circle at 16% 50%,var(--ink) 0 26%,transparent 30%),radial-gradient(circle at 84% 50%,var(--ink) 0 26%,transparent 30%);height:18%}
-.pz-box .lamp.on::after{content:'';position:absolute;left:40%;right:40%;top:60%;height:8%;border:3px solid var(--ink);border-top:0;border-radius:0 0 60% 60%}
-@keyframes pzFlip{0%{transform:scale(.82) rotate(-6deg)}55%{transform:scale(1.1) rotate(3deg)}100%{transform:none}}
+/* ---------- Lights out: sun lanterns to put to sleep, on a slab of night stone ---------- */
+.pz-box .lgrid{width:var(--lw);grid-template-columns:repeat(var(--n),var(--lc));gap:var(--lg);padding:14px;border:0;border-radius:24px 28px 22px 27px;background:linear-gradient(160deg,#4A4270,#2C2650);box-shadow:inset 3px 4px 0 rgba(190,180,240,.35),inset -4px -6px 0 rgba(10,6,34,.5),0 0 0 5px #1C1638,0 0 0 11px #C18A4A,0 0 0 14px #3A2114,0 14px 24px rgba(10,4,30,.5)}
+.pz-box .lamp{position:relative;width:var(--lc);height:var(--lc);aspect-ratio:auto;border:0;border-radius:50%;background:var(--disc0) center/100% 100% no-repeat;box-shadow:none;min-width:0}
+.pz-box .lamp.on{background:var(--disc1) center/108% 108% no-repeat;box-shadow:0 0 22px 2px rgba(255,190,70,.55)}
+.pz-box .lamp:active{transform:scale(.93);box-shadow:none}
+@keyframes pzFlip{0%{transform:scale(.82) rotate(-10deg)}55%{transform:scale(1.1) rotate(5deg)}100%{transform:none}}
 @keyframes pzHit{0%{transform:translateY(5px) scale(1.12,.84)}60%{transform:scale(.96,1.06)}100%{transform:none}}
 .pz-box .lamp.pz-flip{animation:pzFlip .34s cubic-bezier(.3,1.4,.6,1) 60ms both}
 .pz-box .lamp.pz-hit{animation:pzHit .3s ease-out}
 @keyframes pzSnore{0%,100%{transform:none}50%{transform:translateY(-4px)}}
 .pz-box .lgrid.pz-won .lamp{animation:pzSnore 1.2s ease-in-out calc(var(--k) * 90ms) 2}
 
-/* ---------- Binary: light bulbs on a workshop shelf ---------- */
-.pz-box .bintarget{background:var(--paper);border:4px solid var(--ink);border-radius:999px;padding:0 .7em;box-shadow:0 5px 0 var(--ink)}
-.pz-box .bintarget.sm{background:#FFF7E6;box-shadow:0 3px 0 var(--ink)}
-.pz-box .bintarget.pz-yes{background:#D8F8E8;animation:pzHit .35s ease-out}
-.pz-box .bit .bb{position:relative;margin-bottom:12px;box-shadow:inset 0 5px 0 rgba(255,255,255,.14),0 4px 0 var(--ink)}
-.pz-box .bit .bb::after{content:'';position:absolute;left:30%;right:30%;bottom:-13px;height:11px;border:3px solid var(--ink);border-top:0;border-radius:0 0 8px 8px;
-  background:repeating-linear-gradient(#B7BFD0 0 3px,#7D8699 3px 6px)}
-.pz-box .bit .bv{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:0 6px}
+/* ---------- Binary: a row of torch bowls, each worth the number carved above it ---------- */
+.pz-box .bintarget{background:linear-gradient(170deg,#FBE3AE,#E3B66E);color:#3A2114;border:0;border-radius:14px 17px 13px 16px;padding:0 .7em;font-family:"Caesar Dressing",var(--font-display);font-weight:400;box-shadow:inset 2px 3px 0 rgba(255,250,225,.85),inset -2px -4px 0 rgba(122,70,24,.35),0 0 0 4px #3A2114,0 8px 0 rgba(58,33,20,.75)}
+.pz-box .bintarget b{color:#A32A18;font-family:var(--font-body);font-weight:900}
+.pz-box .bintarget.sm{font-size:clamp(18px,2.4vw,26px)}
+.pz-box .bintarget.pz-yes{background:linear-gradient(170deg,#8DF0DF,#2DB9AF);animation:pzHit .35s ease-out}
+.pz-box .bins{flex-wrap:nowrap;align-items:flex-end;gap:8px;width:var(--bns)}
+.pz-box .bit{position:relative;width:var(--bw)!important;gap:0}
+.pz-box .bit .bv{min-width:62%;padding:.02em .3em;text-align:center;border-radius:9px 11px 8px 10px;background:linear-gradient(170deg,#FFF0CC,#E3B66E);color:#3A2114;font:900 clamp(15px,calc(var(--bw)*.27),36px)/1.25 var(--font-body);box-shadow:inset 1px 2px 0 #fff,0 0 0 3px #3A2114,0 4px 0 1px rgba(58,33,20,.7)}
+.pz-fire{width:100%;height:calc(var(--bw)*.74);margin:6px 0 calc(var(--bw)*-.6);position:relative;z-index:1;pointer-events:none}
+.bit.on .pz-fire{background:var(--fire) center bottom/contain no-repeat;animation:pzFire .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes pzFire{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.94,1.1) skewX(4deg)}}
+.pz-box .bit .bb{width:100%;height:calc(var(--bw)*1.34);aspect-ratio:auto;border:0;border-radius:0;background:var(--bowl) center/100% 100% no-repeat;box-shadow:none;color:#3A2114;font:900 clamp(15px,calc(var(--bw)*.2),30px)/calc(var(--bw)*2.4) var(--font-body);display:block;text-align:center;margin:0;padding:0}
+.pz-box .bit.on .bb{background:var(--bowl) center/100% 100% no-repeat;box-shadow:none;color:#3A2114}
 .pz-box .bit.pz-pop .bb{animation:pzHit .32s ease-out}
 
-/* ---------- Number grid: a wooden tray on a picnic blanket ---------- */
-.pz-box .sgrid{border:5px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink),0 0 0 8px #C98B4F,0 7px 0 8px #965A2A}
-.pz-box .sc{transition:background .15s}
-.pz-box .sc.fx2{background:linear-gradient(#FFF6DC,#FDEBC0);color:var(--ink)}
-.pz-box .sc:not(.fx2){background:#fff;box-shadow:inset 0 3px 0 rgba(29,24,66,.06)}
-.pz-box .sc.sel{background:#FFF3C4;box-shadow:inset 0 0 0 4px var(--sun)}
-.pz-box .sc.pz-over{background:#D8F8E8;box-shadow:inset 0 0 0 4px var(--leaf)}
-.pz-box .sc.bad{background:#FFD9DF}
+/* ---------- Number grid: glazed tiles set into sandstone ---------- */
+.pz-box .sgrid{width:var(--sw)!important;grid-template-columns:repeat(var(--n),auto);border:0;border-radius:12px;overflow:visible;gap:2px;padding:9px;background:linear-gradient(160deg,#D9A866,#B07A3C);box-shadow:inset 3px 4px 0 rgba(255,240,205,.75),inset -4px -6px 0 rgba(90,46,12,.4),0 0 0 5px #3A2114,0 0 0 12px #1FA7A0,0 0 0 16px #3A2114,0 16px 22px rgba(40,16,4,.45)}
+.pz-box .sc,.pz-box .sc.fx2{width:var(--sc);height:var(--sc);aspect-ratio:auto;border:0;box-shadow:0 3px 4px rgba(58,24,4,.45);border-radius:9px;background:var(--t) center/100% 100% no-repeat;color:#fff;font:900 calc(var(--sc)*.5)/1 var(--font-body);text-shadow:0 2px 0 #3A2114,0 0 4px #3A2114,2px 0 0 #3A2114,-2px 0 0 #3A2114,0 -2px 0 #3A2114;display:grid;place-items:center;position:relative;margin:0}
+.pz-box .sc.br{margin-right:7px;border:0}.pz-box .sc.bb{margin-bottom:7px;border:0}
+.pz-box .sc:not(.fx2):not(:empty){transform:translateY(-3px)}
+.pz-box .sc.sel{box-shadow:0 0 0 5px #FFE27A,0 0 16px 6px rgba(255,220,90,.8);background-color:transparent;z-index:2}
+.pz-box .sc.sel.pz-s1{box-shadow:0 0 0 5px #7DEBFF,0 0 16px 6px rgba(90,220,255,.8)}
+.pz-box .sc.pz-over{box-shadow:0 0 0 5px #5BE0A0}
+.pz-box .sc.bad{box-shadow:0 0 0 5px #E8382E;z-index:3}
 .pz-box .sc.bad.pz-pop{animation:pzNo .4s ease-out}
 .pz-box .sc.pz-pop{animation:pzHit .3s ease-out}
-.pz-box .sp,.pz-ghost.sp{width:clamp(52px,9cqmin,66px);height:clamp(52px,9cqmin,66px);border-radius:18px;touch-action:none;
-  box-shadow:inset 0 5px 0 rgba(255,255,255,.4),inset 0 -5px 0 rgba(29,24,66,.18),0 4px 0 var(--ink)}
-.sc.pic,.sp.pic{font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif}
-.sc.pic{font-size:clamp(20px,3.6vw,38px)}
-@keyframes pzRow{0%{background:#FFF7C2;transform:scale(1)}40%{transform:scale(1.08)}100%{transform:none}}
+.pz-ani{display:block;width:calc(var(--sc)*.8);height:calc(var(--sc)*.8);background:center/contain no-repeat;margin:auto}
+.sp .pz-ani{width:calc(var(--sp)*.8);height:calc(var(--sp)*.8)}
+.pz-box .sp,.pz-ghost.sp{display:inline-grid;place-items:center;width:var(--sp);height:var(--sp);border:0;border-radius:10px;touch-action:none;background:var(--t) center/100% 100% no-repeat;color:#fff;font:900 30px/1 var(--font-body);text-shadow:0 2px 0 #3A2114,0 0 4px #3A2114,2px 0 0 #3A2114,-2px 0 0 #3A2114,0 -2px 0 #3A2114;box-shadow:0 6px 8px rgba(40,16,4,.4)}
+.pz-box .spad{gap:clamp(5px,1.4cqw,10px);flex:none;flex-wrap:nowrap;padding:8px 12px;border-radius:16px 18px 15px 19px;background:linear-gradient(170deg,rgba(251,227,174,.96),rgba(214,166,96,.96));box-shadow:inset 2px 3px 0 rgba(255,250,225,.8),0 0 0 4px #3A2114,0 8px 0 rgba(58,33,20,.7);margin-top:10px}
+@keyframes pzRow{0%{transform:scale(1)}40%{transform:scale(1.14) rotate(3deg)}100%{transform:none}}
 .sc.pz-row{animation:pzRow .6s ease-out}
+/* two children: each half of the grid has its own pad and its own picked square */
+@media (max-width:600px){#game[data-g="puzzles"] .simhint{width:94%;font-size:14px;padding:4px 10px}}
+.pz-pads{display:flex;justify-content:center;align-items:flex-start;gap:14px;width:max-content;max-width:none;flex:none}
+.pz-box .pz-pad{gap:4px;padding:6px 8px;flex-wrap:wrap;max-width:340px}
+.pz-box .pz-pad.pz-s0{box-shadow:inset 0 0 0 4px #FFD23E,0 0 0 4px #3A2114}
+.pz-box .pz-pad.pz-s1{box-shadow:inset 0 0 0 4px #4BCBE6,0 0 0 4px #3A2114}
+.pz-box .pz-pad{--sp:50px}
+.pz-tall .pz-pads{width:100%;gap:8px}.pz-tall .pz-pad{flex:1 1 0;max-width:50%;justify-content:center}
 
-/* ---------- the medal card after a win ---------- */
-.pz-win{position:absolute;left:50%;top:46%;z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;
-  padding:14px 22px 12px;min-width:min(260px,80%);background:var(--paper);border:5px solid var(--ink);border-radius:30px;box-shadow:0 8px 0 var(--ink);
-  transform:translate(-50%,-50%);animation:pzCardIn .5s cubic-bezier(.3,1.5,.5,1) both;font-family:var(--font-display);font-weight:800}
+/* ---------- the medal tablet after a win ---------- */
+.pz-win{position:absolute;left:50%;top:46%;z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 30px 14px;min-width:min(270px,80%);color:#3A2114;
+  background:linear-gradient(165deg,#FCE7B8,#E0B066 80%,#C18A46);border-radius:24px 30px 22px 28px;box-shadow:inset 3px 4px 0 rgba(255,250,225,.9),inset -4px -6px 0 rgba(110,60,18,.4),0 0 0 6px #3A2114,0 0 0 11px #1FA7A0,0 0 0 15px #3A2114,0 18px 30px rgba(30,10,0,.55);transform:translate(-50%,-50%);animation:pzCardIn .5s cubic-bezier(.3,1.5,.5,1) both}
 .pz-win.out{animation:pzCardOut .35s ease-in both}
 @keyframes pzCardIn{0%{transform:translate(-50%,-30%) scale(.3) rotate(-10deg);opacity:0}100%{transform:translate(-50%,-50%);opacity:1}}
 @keyframes pzCardOut{to{transform:translate(-50%,-60%) scale(.8);opacity:0}}
-.pz-rays{position:absolute;left:50%;top:44px;width:200px;height:200px;margin:-100px 0 0 -100px;z-index:-1;border-radius:50%;
-  background:repeating-conic-gradient(rgba(255,200,61,.55) 0 12deg,transparent 12deg 30deg);animation:pzSpin 6s linear infinite}
-.pz-w-s .pz-rays{background:repeating-conic-gradient(rgba(170,184,214,.6) 0 12deg,transparent 12deg 30deg)}
-.pz-w-b .pz-rays{background:repeating-conic-gradient(rgba(214,140,80,.5) 0 12deg,transparent 12deg 30deg)}
-@keyframes pzSpin{to{transform:rotate(360deg)}}
-.pz-medal{font-size:clamp(56px,12vmin,92px);line-height:1;filter:drop-shadow(0 4px 0 rgba(29,24,66,.35));animation:pzMedal .7s cubic-bezier(.3,1.6,.5,1) .1s both}
+.pz-rays{position:absolute;left:50%;top:80px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,190,.95),rgba(255,214,90,.5) 45%,rgba(255,214,90,0) 70%)}
+.pz-medal{position:relative;line-height:1;animation:pzMedal .7s cubic-bezier(.3,1.6,.5,1) .1s both}
 @keyframes pzMedal{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
-.pz-podium{display:flex;gap:10px;align-items:flex-end}
-.pz-podium span{font-size:24px;opacity:.28;filter:grayscale(1)}
-.pz-podium span.on{opacity:1;filter:none;font-size:30px}
-.pz-wtxt{font-size:clamp(20px,3.4vmin,28px)}
-.pz-wtxt b{color:var(--berry);font-size:1.25em}
-.pz-new{position:absolute;top:-14px;right:-14px;background:var(--berry);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:16px;
-  transform:rotate(12deg);animation:pzNext .8s ease-in-out infinite}
+.pz-podium{position:relative;display:flex;gap:10px;align-items:flex-end}
+.pz-podium span{opacity:.4}.pz-podium span.on,.pz-podium .on span{opacity:1}
+.pz-wtxt{position:relative;display:flex;align-items:center;gap:8px;font:800 clamp(20px,3.4vmin,28px)/1.2 var(--font-body)}
+.pz-wtxt b{color:#A32A18;font-size:1.25em}
+.pz-new{position:absolute;top:-16px;right:-18px;background:#C9391F;color:#fff;border-radius:12px;padding:4px 12px;font:900 17px/1.2 var(--font-body);box-shadow:0 0 0 4px #3A2114;transform:rotate(10deg)}
 
-@media (prefers-reduced-motion:reduce){
-  .pz-hint,.pz-next,.pz-box .disk,.pz-box .lamp,.pz-box .lgrid .lamp,.pz-box .sc,.pz-box .bit .bb,.pz-box .bintarget,.sc.pz-row,.pz-win,.pz-rays,.pz-medal,.pz-new{animation:none!important}
-  .pz-win{transform:translate(-50%,-50%)}
-}
-
-/* ---------- Number grid with two children: each half of the grid has its own pad and its own picked square ---------- */
-.pz-pads{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:min(100%,640px);flex:none}
-.pz-box .pz-pad{flex:1 1 0;max-width:50%;gap:6px;padding:6px;border-radius:22px}
-.pz-box .pz-pad.pz-s0{background:rgba(255,200,61,.28)}
-.pz-box .pz-pad.pz-s1{background:rgba(24,191,214,.24)}
-.pz-box .pz-pad .sp{width:clamp(48px,7cqmin,58px);height:clamp(48px,7cqmin,58px)}
-.pz-box .sgrid.pz-sgrid2{width:min(94cqw,calc(100cqh - 270px),440px)}
-.pz-box .sc.sel.pz-s1{background:#D6F6FB;box-shadow:inset 0 0 0 4px #18BFD6}
+@media (max-width:600px){#game[data-g="puzzles"] .lab-top{padding:4px 8px 9px;gap:8px}#game[data-g="puzzles"] .lab-top .opt,#game[data-g="puzzles"] .lab-top .pbtn{font-size:13px;padding:2px 8px 2px 5px;gap:4px;min-height:44px}#game[data-g="puzzles"] .lab-top .pz-size{padding:2px 1px;min-width:44px}
+  .pz-box .spad{padding:6px 8px;gap:4px}#game[data-g="puzzles"] .idock .itabs{padding:7px 8px 8px}}
+@media (max-height:520px){.pz-m-sudoku.pz-box:not(.pz-tall){flex-direction:row}.pz-m-sudoku:not(.pz-tall) .spad{flex-direction:column;flex-wrap:wrap;margin:0 0 0 14px;max-height:100%}.pz-box .sp,.pz-ghost.sp{font-size:24px}.pz-box .bintarget{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.pz-hint,.pz-next,.pz-box .disk,.pz-box .lamp,.pz-box .lgrid .lamp,.pz-box .sc,.pz-box .bit .bb,.bit.on .pz-fire,.pz-box .bintarget,.sc.pz-row,.pz-win,.pz-medal{animation:none!important}.pz-win{transform:translate(-50%,-50%)}}
+/* the header's round buttons wear drawn pictures instead of emoji */
+#game[data-g="puzzles"] #snd2{font-size:0;background:url(art/bg-snd.webp) center/60% no-repeat,radial-gradient(circle at 34% 26%,#B8FFF2,#22ADA5 48%,#0D6B69)}
+#game[data-g="puzzles"] #snd2[aria-pressed="false"]{background:url(art/bg-mut.webp) center/60% no-repeat,radial-gradient(circle at 34% 26%,#B8FFF2,#22ADA5 48%,#0D6B69)}
+#game[data-g="puzzles"] .back.bgm-btn{font-size:0;background:url(art/bg-mus.webp) center/60% no-repeat,radial-gradient(circle at 34% 26%,#B8FFF2,#22ADA5 48%,#0D6B69)}

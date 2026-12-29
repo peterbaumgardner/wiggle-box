@@ -1,4 +1,43 @@
-/* Wave Lab: faster or slower? */
-.wv-guess{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.95);border:var(--edge);border-radius:24px;padding:10px 14px;box-shadow:0 5px 0 var(--ink);max-width:calc(100% - 20px)}
-.wv-guess b{font-family:var(--font-display);font-size:clamp(17px,2.6vw,22px)}
-.wv-guess button{width:clamp(56px,9vw,72px);aspect-ratio:1;border-radius:18px;border:4px solid var(--ink);background:var(--sun);font-size:clamp(30px,5vw,40px);box-shadow:0 4px 0 var(--ink);flex:none}
+/* Wave Lab: a woodblock print. Indigo sea cloth, rice paper, vermilion seals, an indigo key line round everything. */
+@font-face{font-family:Shojumaru;src:url(../../fonts/Shojumaru.woff2) format('woff2');font-display:swap}
+#game[data-g="waves"]{
+  --world:#24477a url(art/bg-sea.webp) 0 0/120px;
+  --title-font:Shojumaru,var(--font-display);--title-ink:#fbf5e6;--title-stroke:0;--title-shadow:0 3px 0 #17243f,2px 0 0 #17243f,-2px 0 0 #17243f,0 -2px 0 #17243f;
+  --key:#f3e6ca;--key-ink:#17243f;--key-edge:3px solid #17243f;--key-lift:2px 3px 0 #17243f;
+  --frame:4px solid #17243f;--frame-r:6px;--frame-lift:0 0 0 5px #f3e6ca,0 0 0 8px #17243f;--stage:#f3e6ca;
+  --panel:#f3e6ca url(art/bg-paper.webp) 0 0/320px;--panel-2:#fbf5e6;--panel-ink:#17243f;--panel-line:#17243f;
+  --btn:#fbf5e6;--btn-ink:#17243f;--btn-edge:2.5px solid #17243f;--btn-lift:2px 3px 0 rgba(23,36,63,.85);--btn-r:5px;
+  --btn-on:#ecc05c;--btn-on-ink:#17243f;--btn-go:#b5332a;--btn-go-ink:#fff8ea;--tab:#cfe0dd;--tab-ink:#17243f;
+  --say:#fbf5e6;--say-ink:#17243f;--say-edge:3px solid #17243f;--say-font:var(--font-body);
+}
+#game[data-g="waves"] .gtitle{font-size:clamp(20px,3.3vw,38px);letter-spacing:.02em}
+#game[data-g="waves"] .stage{margin-top:6px}
+#game[data-g="waves"] :is(#back,#snd2,.bgm-btn){font-size:0;background:#f3e6ca center/66% no-repeat}
+#game[data-g="waves"] #back{background-color:#d9542c;background-image:url(art/bg-back.webp)}
+#game[data-g="waves"] #snd2{background-image:url(art/bg-snd.webp)}
+#game[data-g="waves"] #snd2[aria-pressed="false"]{background-image:url(art/bg-mut.webp)}
+#game[data-g="waves"] .bgm-btn:is(.bgm-btn,#x){background-image:url(art/bg-mus.webp)}
+#game[data-g="waves"] .bgm-btn[aria-pressed="false"]{opacity:.55}
+#game[data-g="waves"] .gbar .pill{border-radius:8px}
+#game[data-g="waves"] .lab-top{border-bottom:4px solid #17243f;gap:7px;padding:7px 8px;position:relative;z-index:3}
+#game[data-g="waves"] .lab-top .sep{background:#17243f;opacity:.4}
+#game[data-g="waves"] :is(.pbtn,.opt){padding:2px 9px;min-height:48px;font-size:15px;font-weight:900;white-space:nowrap;box-shadow:var(--btn-lift)}
+#game[data-g="waves"] .opt.on{box-shadow:inset 0 -4px 0 #d9542c,2px 3px 0 rgba(23,36,63,.85)}
+#game[data-g="waves"] .lab-top>.pbar{flex:0 0 auto!important;flex-wrap:nowrap}#game[data-g="waves"] .hbar{display:inline-flex;gap:5px;flex-wrap:nowrap}
+#game[data-g="waves"] .hbar .pbtn{padding:2px 7px}
+#game[data-g="waves"] .hbar .pbtn.on{background:#ecc05c}
+#game[data-g="waves"] .idock{border-top:4px solid #17243f}
+#game[data-g="waves"] .itab{border:2px solid #17243f;border-radius:4px}
+#game[data-g="waves"] .simhint{top:9px;border-radius:4px;box-shadow:3px 4px 0 #17243f;font-weight:900;font-size:clamp(14px,1.5vw,19px);padding:6px 16px;width:max-content;max-width:min(860px,94%)}
+#game[data-g="waves"] .pop{border-radius:8px;box-shadow:4px 6px 0 rgba(23,36,63,.6);background:#f3e6ca}
+#game[data-g="waves"] .popitem{border-radius:6px}
+#game[data-g="waves"] .floaty{font-family:Shojumaru,var(--font-body);-webkit-text-stroke:0;color:#b5332a;background:#fbf5e6;border:3px solid #17243f;border-radius:4px;box-shadow:3px 4px 0 #17243f;text-shadow:none;font-size:clamp(18px,3vw,30px);padding:8px 18px}
+#game[data-g="waves"] .waves-chal{top:auto;bottom:12px;left:12px;border:3px solid #17243f;border-radius:4px;background:#fbf5e6;color:#17243f;box-shadow:3px 4px 0 #17243f;font-weight:900;font-size:22px;min-height:50px;padding:4px 12px 4px 6px}
+#game[data-g="waves"] .chal-tag{font-size:0;width:16px;height:34px;border-radius:3px;background:#b5332a}
+/* faster or slower? */
+#game[data-g="waves"] .wv-guess{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:7;display:flex;gap:12px;align-items:center;background:#fbf5e6;color:#17243f;border:4px solid #17243f;border-radius:6px;padding:10px 16px;box-shadow:5px 6px 0 #17243f;max-width:calc(100% - 20px)}
+#game[data-g="waves"] .wv-guess b{font-size:clamp(17px,2.4vw,23px)}
+#game[data-g="waves"] .wv-guess button{display:grid;place-items:center;width:clamp(66px,9vw,84px);aspect-ratio:1;border-radius:6px;border:3px solid #17243f;background:#ecc05c;box-shadow:2px 3px 0 #17243f;flex:none}
+#game[data-g="waves"] :is(.pbtn,.opt) .spr{margin:0 3px 0 0}
+@media (max-width:600px){#game[data-g="waves"] .lab-top{gap:5px;padding:5px 6px}#game[data-g="waves"] :is(.pbtn,.opt){padding:1px 7px;min-height:44px;font-size:14px}#game[data-g="waves"] .simhint{font-size:13px;padding:5px 10px}#game[data-g="waves"] .waves-chal{bottom:8px;left:8px;font-size:18px;min-height:44px}}
+#game[data-g="waves"] :is(.cgh,[hidden]){display:none!important}

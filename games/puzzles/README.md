@@ -17,6 +17,16 @@
   (`.pzl` in the shared `css/app.css`; new hint and animation styles in `puzzles.css`). Test hook: `GAMES.puzzles._debug` (H, LO, BI, SU, press, setMode, countSol).
 
 ## Done (covered by tests, `14-think-lab` › 22 Puzzle Box)
+- **Dec 29 2026, temple of the monkeys (seen in tools/shots pictures, not on a real tablet):** the game opens in **Play**, a carved sandstone hall
+  with nothing to solve. Rings thread onto three golden poles in any order, animal tiles stack, fruit, idols and gems can be thrown.
+  - **Pokeable:** three stone monkeys that wake up, a monkey on a vine (all vines swing), lion that pours sand, sand heap with buried treasure, two
+    torches, sun disc (day, dusk, night), snake in its pot, scarab, toucan, gong, drum, the secret door (three knocks, or any win).
+  - **Surprises:** banana on a monkey = awake and a peel; ring on a monkey = hat; ring on the snake = hoop; gem in a torch = blue fire; coconut in a
+    torch = two halves; anything in the lion's mouth = shot back out; four rings in order on one pole = party and the door opens.
+  - The four puzzles are the same rules in new clothes: carved rings with monkey faces, sun lanterns, torch bowls with the value above, glazed
+    tiles with drawn animals. Ring counts are one strip of little towers. Medals are drawn. Monkeys cheer, gasp and wake as you play.
+  - Pictures: `art-src/puzzles/make.py` (all our own). `puzzles.js` hands them to the page elements as `--ring1`, `--plaq` tiles and so on;
+    `fit()` gives every board its size in pixels.
 - Guests (age unknown) now get the small boards first, like the other games, Dec 26 2026.
 - Adapts and talks (Dec 26 2026, not yet in the test suite): Lights Out opens at 3×3, 4×4 or 5×5 by `learn.level('think.plan')`, Sudoku 4×4 has fewer gaps at first, the tower starts with 4 disks once a child is ready; 5×5 and 6×6 are hidden for named children under 7. Finishing a tower says how many moves; Lights Out, Sudoku and Binary say their results; Binary says each target.
 - Every press feeds the pet. (Dec 2026, not yet in the test suite.)
@@ -72,6 +82,8 @@ take turns there, or each drag a disk with their own finger.
 - Dec 26 2026 (critic panel fixes): Tower pays one star per tower size (or a new best). Lights, Binary and Sudoku log their tries.
 
 ## Not done / known gaps
+- The recorded hint for Binary still says "bulbs" while the picture shows torch bowls (no new voice lines were made).
+- Loose toys in Play are not saved. The new look has no Playwright test and its speed on a cheap tablet has not been measured.
 - No 9×9 Sudoku; no difficulty choice for Lights Out beyond board size.
 - Binary gives no medal yet (only the pop and the ✅ line).
 - Tower tap-tap (`H.held`) is one per board (see above). Guests count as one child, so two guests share one Number grid pad.
@@ -81,6 +93,8 @@ take turns there, or each drag a disk with their own finger.
 - The info panel is still mostly text (formulas, rules).
 
 ## Keep it this way
+- `.pzl` lets touches through (`pointer-events:none`); only its children catch them, so the hall behind stays pokeable.
+- Files in `art-src/puzzles/` must not start with `tile` unless they are the home tile (pack.py takes them for it).
 - New Sudoku boards must keep exactly one solution (`countSol`).
 
 ## Learning plan
@@ -104,4 +118,4 @@ Upgrades, most learning first:
 - How would you explain Sudoku to a friend?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

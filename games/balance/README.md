@@ -10,12 +10,21 @@ and a seesaw mode that teaches torque (weight × distance).
 - **Seesaw (🛝):** put blocks on pegs so the seesaw balances; the torque maths is shown.
 
 ## Code map
-- `balance.js`: two modes (`alg`, `torque`). Styles in the shared `css/app.css`. Test hook: `GAMES.balance._debug`
+- `balance.js`: three modes (`play`, `alg`, `torque`). Look: `balance.css`, pictures `balance-art.js`; `sp()` draws a picture and its eyes (table `EYE`), `geo` / `panAt` place the bough and baskets, `scale` draws them, `movePlay` moves free play. Test hook: `GAMES.balance._debug`
   (L, R, x, take, split, solved, setMode, tq, items, li, holds = how many things fingers are holding).
 - Spoken puzzle: `sideLine` / `readScale` / `readSeesaw` build one line from literal sentences and `eq.sayN('...{n}...')`
   templates (named so `tools/voice-lines.mjs` finds them, 0 to 20), said with one `say` so the clips play back to back.
-- Look: all canvas, drawn each frame (`draw`, `drawItem`, `drawBlock`, `face`, `badge`). Item slots (`layoutAlg`) never
+- Look: all canvas, drawn each frame (`draw`, `drawItem`, `drawBlock`, `judge`). Item slots (`layoutAlg`) never
   move during the plop animation (`plop`), so taps and tests always hit; only the drawing is offset.
+
+## Done, Dec 29 2026: the gouache jungle and free play (looked at in tools/shots pictures and played in jsdom; not in the test suite)
+- **🐒 Play is the opening mode** (`mode === 'play'`, new): the scale is a bough on a tree with two big baskets, and animals and fruit are the weights, with weights that are about right for real ones: feather 0, frog ½, coconut 1, banana 1, pineapple 2, tortoise 3, monkey 4, melon 5, sloth 6, baby elephant 100 (`KG`). Drag, throw or tap (a tap hops into the lighter basket, or back out). Each basket shows its kg. A different pair starts in the baskets each time; New friends deals again.
+- They slide to the low side, hold on, land with a squash. The toucan judge leans to the heavy side and holds up = or ≠.
+- **Surprises:** the elephant lands and the other side flies out; monkey + banana = eaten, and the scale does not move (its weight is now in the monkey); elephant + feather = a sneeze that empties the baskets; a coconut dropped hard cracks open; tortoises hide from heavy landings. Three picture riddles (challengeCards).
+- **Pokes:** toucan, knothole eyes, vines, bushes, butterflies, ground, rock, and the ruler snake (pull its head: one number per step).
+- **Mystery box** kept as it was, in the same tree: purple crates with peeking eyes, number fruits (golden coins with leaves); the solved crate opens and its coins hop out.
+- **Seesaw:** a log on a rock. The snake along the log is the ruler (its stripes are the pegs). Weights are the same animals with the same kg, and can be dragged from the ground to a stripe, or from stripe to stripe; tapping still works.
+- **Art:** `art-src/balance/make.py` draws everything (54 pictures and the jungle); pack with `python3 tools/art/pack.py balance --quality 80`.
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 02 Balance Scale)
 - **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** `learn.level('math.algebra')` (up after three levels solved with no tip, down after two with tips) sets how many coins hide in a box. On the ten fixed levels a child the game has seen struggle gets the same puzzle with smaller boxes (x at most 2 at level 0, 3 at 1, 4 at 2), and a child at level 4 or more gets one more coin per box (pans stay at 20 coins or fewer). Made-up levels after ten grow only as fast as the staircase allows. The level number still only goes up. Test hook `_debug.fixed = true` keeps the levels as written (the Playwright level test uses it).
@@ -70,9 +79,11 @@ holds.
 - The voice scan also records "one boxes" / "one coins" from the templates; the game never says those (it uses the
   singular literals), so they are wasted clips.
 - No Playwright tests yet for dragging, the spoken puzzle or Hear it.
-- Seesaw: no dragging of blocks onto pegs yet (tap the block, then the peg).
+- The Playwright test "unbalanced moves show ≠" taps the Mystery box right after opening: it now has to press `[data-mode="alg"]` first, because the game opens in Play.
 
 ## Keep it this way
+- Free play weights are the same as the seesaw's (coconut 1 … sloth 6): change both or neither (`KG`, `WHO`).
+- Eating never changes the weight in a basket.
 - Undo must record only real moves (that was a past bug).
 - Hit-testing uses the item slots from `layoutAlg`, never the animated drawing position.
 - Every spoken sentence stays a literal or an `eq.sayN` / `learn.sayN` template with numbers 20 or under.
@@ -98,4 +109,4 @@ Upgrades, most learning first:
 - What makes the seesaw tip?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

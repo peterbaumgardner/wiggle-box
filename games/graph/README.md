@@ -1,5 +1,7 @@
 # Graph Rider (`graph`)
 
+**World (Dec 29 2026):** a glossy candy valley; the track is a yellow wafer rail and gummy bears ride it.
+
 **What it is:** a function is a roller-coaster track. Shape the equation so a rider on the track collects every star.
 **Home tile:** Math Lab · ages 8+ · "Bend the track with equations. Ride through the stars."
 
@@ -14,9 +16,21 @@
 
 ## Code map
 - `graph.js`: `FAM` table (parameters with ranges, the function, its derivative, the equation as HTML, a level
-  generator). Styles in the shared `css/app.css`. Test hook: `GAMES.graph._debug` (q, target, stars, setQ, ride, FAM...).
+  generator). Styles in `graph.css`; pictures are placed in the "candy valley" section. Test hook: `GAMES.graph._debug` (q, target, stars, setQ, ride, FAM...).
 
 ## Done (covered by tests, `13-math-lab` › 17 Graph Rider)
+- **Dec 29 2026, candy coaster (seen in `tools/shots` pictures and the Node smoke test, not in a real browser or the Playwright suite):**
+  - Art: `art-src/graph/make.py` draws every picture (four gummy bears x four moods, three wafer carts, star sweets, gingerbread
+    boy, cupcake, ice-cream mountain, gumdrops, lollipops, clouds, sun, fish, duck, chocolate river, toys, icons), packed into
+    `art/atlas.webp` + `bg-candy`. The theme is `graph.css` (Lilita One, pink stripes, icing, mint).
+  - The track bends like jelly towards the new equation (`qv` is only what is drawn), sugar sticks grow under it, and the parked train
+    sits on it: the bears throw their arms up while it moves. Axes are candy canes, numbers sit on little sweets.
+  - Sandbox: a wafer tray with five toys to drag out (jelly, doughnut, marshmallow, chocolate, popper). On the track they change the ride
+    (bounce, loop, squash, chocolate hats, confetti); in the river they float; the gingerbread boy eats them, the cupcake wears them, a
+    cloud carries them. Back on the tray = put away. At most 12 at once, not saved.
+  - Tap the train for a fun ride: it collects stars and can win, but a miss says nothing and logs nothing.
+  - Things to poke: sun, clouds (rain sprinkles), ice-cream mountain (erupts), lollipops, canes, gumdrops, gingerbread, cupcake, river,
+    duck, stars, the track itself.
 - Dec 28 2026 (not yet in the test suite): **ages**: under 7 (and a guest, who is 4 by default) gets no steepness or area
   card and no star coordinates; young players (named under 9, or a guest not set to big kids) see no Wave, Growth or
   area card; a guest set to big kids gets the whole game. **Info cards speak**: each card has one recorded-style sentence
@@ -54,6 +68,9 @@ One track: fingers act as one- and two-finger gestures on it, not as separate pl
 - The rider and cards have not been seen in a real browser yet.
 
 ## Keep it this way
+- Toys and pictures never touch the maths: they only lift, turn or squash the drawn train and set `ride.v` inside its usual range. Stars are judged from `q`, not `qv`.
+- The hints talk about "the yellow track" and "the pink dot": keep those colours.
+- The pink dots win over toys under the finger; the two starting toys sit at x = 1 and 5, where no star is ever placed.
 - Every generated target must stay reachable on the control grid (the test checks every family).
 
 ## Learning plan
@@ -77,4 +94,4 @@ Upgrades, most learning first:
 - What does the number in front of x do?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

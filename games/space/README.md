@@ -20,12 +20,25 @@
   doesn't change its orbit). A right guess (🤝) gives a star and `think.predict`; a sticker explains it.
 
 ## Code map
+- **World:** a 1962 silkscreen space poster. Pictures come from `art-src/space/make.py` (one Python script draws all of them),
+  packed by `python3 tools/art/pack.py space --quality 64`. `bake()` draws the still layer once per size (sky discs, orbit
+  rings, moon, grain); `place()` seats the toys (beside the sky on wide screens, above and below it on tall ones);
+  `live()` moves them; `poke()` is each toy's silly thing; `meet()` is what happens when two bodies touch.
+- `Rof(b)` is the size a body is **drawn** (`SHOW`); `b.r` is the small size the physics uses. Don't mix them up.
 - `space.js`: Earth's orbit radius = 1 in the solar-system layout; integration of every body each step.
   Resizing rescales positions and speeds by k and GM by k³, so orbits keep their shape and timing.
 - Styles: shared lab styles in `css/app.css`; the race bar in `space.css` (`spc-` prefix).
-- Test hook: `GAMES.space._debug` (bodies, simT, gm, hole, fast, names, paths, focus, aim, race, aimVel...).
+- Test hook: `GAMES.space._debug` (bodies, simT, gm, hole, fast, names, paths, focus, aim, race, aimVel, toys, toy(id), poke, Rof...).
 
 ## Done (covered by tests, `16-science-labs` › 25 Space Orbits)
+- **Dec 29 2026, the poster world (seen in `tools/shots`, smoke test passes, not in the Playwright suite):** every emoji and
+  code-drawn ball replaced by our own pictures. Planets have faces: they sleep, wake when touched, swell up big and look at
+  the finger. Print colours, start angles, saucer seats and stars change per visit.
+  - Toys: a dog cosmonaut to fling (real gravity; bounces off the Sun toasted, comes back dizzy from the black hole, plants a
+    flag on a planet she hits), three alien saucers (tap: beams up the cow; drop on a planet: leaves a ring, flag or ice cap),
+    moon cow, rocket, dome, rover, dish, two worms, satellite, poster stars, a bear constellation.
+  - Things that meet: asteroid + planet = ring; comet + planet = ice cap; two of the children's own planets melt into one
+    mixed bigger planet (momentum kept); the solar system's own planets only go boing. Near the black hole all stretch like taffy.
 - **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** 🔢 Order follows `learn.level('think.sort')` (up after three right picks in a row, down after two wrong ones): the four rocky planets first, then six, then all eight. The real-distance line scales to the farthest planet in the set. Two wrong picks for the same place make the right planet glow (`.sp-glow`). Finishing a short set says "Those are the four rocky planets, closest to the Sun!" or "Six planets in order! Two more live farther out."; the 🔢 sticker is still for all eight.
 - **Dec 28 2026 (jsdom check, not yet in the Playwright suite):** Aim mode snaps a near-circle throw and caps a huge one at 1.27 × circle speed (bound); the ⚖️ race ends in a tie (both lap counters 1.00).
 - On small screens each inner orbit keeps a clear gap outside the Sun (it used to sit inside it on portrait phones), Dec 26 2026.
@@ -47,11 +60,16 @@ Several fingers can aim and throw planets at the same time (each finger is its o
 - Dec 26 2026 (critic panel fixes): Inner planets orbit at true distance ratios (Mercury about 4 laps per Earth lap). The 17th body never removes a planet. The race picks a new near and far pair and shuffles the buttons.
 
 ## Not done / known gaps
+- Merging, rings, saucers and the dog have no Playwright tests; frame rate on a real cheap tablet not measured.
+- The inner planets are close together (true distance ratios), so Mercury, Venus and Earth cover each other at times.
 - The two new Order lines need recording (tools/make-voice.py); until then they use the device voice.
 - The Playwright drags still pass in Aim mode (guests count as age 4), but no Playwright test covers Aim or the ⚖️ race yet.
 - Order mode still says each planet's name built from data ("Mercury."), not a recorded literal.
 
 ## Keep it this way
+- `meet()` never moves, merges or removes a planet of the solar system: the Kepler test needs all eight orbits exact.
+- Toys sit outside the orbits when at rest, so a tap beside the Sun always makes a planet.
+- Flat inks only: no outlines, no gradients except stipple; new pictures go in `make.py` with the same six inks.
 - Any change to the integrator must keep the energy/angular-momentum test passing (long-run drift).
 
 ## Learning plan
@@ -77,4 +95,4 @@ Upgrades, most learning first:
 - What would happen if the Sun disappeared?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

@@ -1,5 +1,7 @@
 # Circuit Lab (`circuit`)
 
+**World (Dec 29 2026):** a pressed-tin toy town at dusk; the pegs of the board stand in the town square.
+
 **What it is:** a breadboard of dots where children wire batteries, bulbs, fans, switches and resistors, and see current
 flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 **Home tile:** Science Lab · ages 7+ · "Wire batteries, bulbs and fans. See the current flow."
@@ -21,9 +23,22 @@ flow. The numbers are real: the board is solved with nodal analysis (V = I·R).
 - `circuit.js`: modified nodal analysis with Norton-equivalent batteries; `solve(skip)` can treat a part as removed to
   find out what depends on what (that's how series vs parallel is read from the real wiring).
 - The board never shrinks under placed parts: a narrower screen squeezes the dots closer instead of renumbering them.
-- Styles in the shared `css/app.css`. Test hook: `GAMES.circuit._debug` (edges, solve, sol, setTool, place, geom).
+- Styles in `circuit.css`. Pictures are placed in the "tin toy town" and "parts" sections. Test hook: `GAMES.circuit._debug` (edges, solve, sol, setTool, place, geom).
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 06 Circuit Lab)
+- **Dec 29 2026, tin toy town (seen in `tools/shots` pictures and the Node smoke test, not in a real browser or the Playwright suite):**
+  - Art: `art-src/circuit/make.py` draws every picture (four lamp people with seven faces, battery with a face, tortoise resistor,
+    knife switch, three wind toys for a fan: propeller, merry-go-round, music box; five houses with lit windows, robot, bird, cat,
+    chick, mouse, train, big wheel, moon, airship, tulips, medals, icons), packed into `art/atlas.webp` + `bg-sky`, `bg-square`.
+    The theme is `circuit.css` (Bungee, enamel red, cream tin, brass).
+  - The town feels the current (`townPower`): every lit bulb lights windows, street lamps glow, the robot dances and his dial shows the
+    amps, the bird sings, wheel and train run faster. A short circuit makes everyone jump (`zapAll`).
+  - Things to poke: robot, bird, moon, airship, every house (the clock tower bongs), train, big wheel, mouse, tulips, and every part.
+  - Parts can be picked up and put down somewhere else (drag a part by its middle; it goes back if the place is taken).
+  - Cat and chick can be carried: on a lit bulb they warm up, the chick pecks a dark bulb, a running fan spins them, a live wire or
+    battery makes them hop off, the cat chases the mouse. Bulbs next to a running fan lean in the wind; two lit neighbours share hearts;
+    a running music box makes all lit bulbs dance.
+  - Tall screens get 4 (phone) or 5 (tablet) rows of pegs, the town above and the locals below.
 - **Dec 28 (checked in jsdom, not yet in the Playwright suite):** medals render (10, one 🎀 after the first mission); the board saved on leaving comes back whole and still lights its bulb.
 - **Dec 25 (not yet in the test suite):** 🔧 Fix it: builds a ready-made loop (one or two bulbs) with one fault: a missing wire, an open switch or a burned-out bulb; when every bulb lights it says "Fixed it!", gives a sticker and names what was wrong (`think.debug`).
 - **Dec 25 (not yet in the test suite):** four design challenges (`create.design`): fan + bulb together, dim bulb with a resistor (bulb power under 1.2 W), bright bulb (over 4 W, pops at 14 W), two bulbs on two batteries. Each finished challenge plays a fanfare.
@@ -50,10 +65,13 @@ Each finger is tracked and keeps its own wire-in-progress, so two children can w
 
 ## Not done / known gaps
 - No capacitors, LEDs (with direction) or AC.
-- Medal styles are inline (the registry entry has no `css:true`, so there is no circuit.css); move them to a file if the entry gets one.
+- The town (houses, robot, cat...) starts fresh each visit; only the circuit itself is kept.
 - "Here is your circuit from last time!" still needs recording. Info cards are still silent (0 of 6); no adaptive level; the 7+ formula panel is unchanged.
 
 ## Keep it this way
+- Who a lamp person is, a fan's toy, wire colours and springs live in the `LIFE` WeakMap, never in the saved part (the save format is unchanged).
+- Pegs win over scenery: a touch on a peg always starts a wire; pets on the roofs don't take touches meant for pegs or parts.
+- Houses, square and pegs are baked in `bake()`; only draw moving things per frame.
 - Series/parallel labels must come from the solver, never from counting parts (that was the old bug).
 
 ## Learning plan
@@ -78,4 +96,4 @@ Upgrades, most learning first:
 - What things at home use circuits?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

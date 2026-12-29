@@ -1,1 +1,38 @@
-/* balance: the look of this game (docs/art-direction.md) */
+/* Balance Scale: a mid-century gouache jungle. Deep green leaf cloth, cream painted paper, coral and ochre. */
+@font-face{font-family:'Spicy Rice';src:url(../../fonts/SpicyRice.woff2) format('woff2');font-display:swap}
+#game[data-g="balance"]{
+  --world:#1d4a3f url(art/bg-leaf.webp) 0 0/240px;
+  --title-font:'Spicy Rice',var(--font-display);--title-ink:#f6e8c8;--title-stroke:0;--title-shadow:0 3px 0 #12302c;
+  --key:#f6e8c8;--key-ink:#54301f;--key-edge:0;--key-lift:0 4px 0 #b57a22;
+  --frame:0;--frame-r:26px 18px 30px 16px;--frame-lift:0 0 0 6px #e2a63a,0 0 0 10px #12302c;--stage:#9fd0c4;
+  --panel:#f6e8c8 url(art/bg-paint.webp) 0 0/320px;--panel-2:#fdf6e4;--panel-ink:#3a2518;--panel-line:#c58e55;
+  --btn:#fffaf0;--btn-ink:#3a2518;--btn-edge:0;--btn-lift:0 4px 0 #c9a163;--btn-r:16px 12px 18px 11px;
+  --btn-on:#e2a63a;--btn-on-ink:#2c1a10;--btn-go:#2f6b4c;--btn-go-ink:#fdf6e4;--tab:#dfe3b4;--tab-ink:#2b3a20;
+  --say:#fdf6e4;--say-ink:#3a2518;--say-edge:0;--say-font:var(--font-body);
+}
+#game[data-g="balance"] .gtitle{font-size:clamp(26px,4.2vw,48px);letter-spacing:.01em}
+#game[data-g="balance"] .stage{margin:8px 10px 12px}
+#game[data-g="balance"] :is(#back,#snd2,.bgm-btn){font-size:0;background:#f6e8c8 center/62% no-repeat}
+#game[data-g="balance"] #back{background-color:#e76f51;background-image:url(art/bg-back.webp);box-shadow:0 4px 0 #8f3422}
+#game[data-g="balance"] #snd2{background-image:url(art/bg-snd.webp)}
+#game[data-g="balance"] #snd2[aria-pressed="false"]{background-image:url(art/bg-mut.webp)}
+#game[data-g="balance"] .bgm-btn:is(.bgm-btn,#x){background-image:url(art/bg-mus.webp)}
+#game[data-g="balance"] .bgm-btn[aria-pressed="false"]{opacity:.6}
+#game[data-g="balance"] .lab-top{border-bottom:5px solid #2f6b4c;gap:8px;padding:8px 12px 9px;position:relative;z-index:3}
+#game[data-g="balance"] .lab-top .sep{background:#c58e55}
+#game[data-g="balance"] :is(.pbtn,.opt,.lvl){min-height:48px;font-weight:900;font-size:16px;white-space:nowrap;box-shadow:var(--btn-lift)}
+#game[data-g="balance"] :is(.pbtn,.opt){padding:3px 13px}
+#game[data-g="balance"] :is(.pbtn,.opt) .spr{margin:0 4px 0 0}
+#game[data-g="balance"] .opt.on{box-shadow:0 4px 0 #8f5c12}
+#game[data-g="balance"] .lvl{background:#1f6b66;color:#fdf6e4;box-shadow:0 4px 0 #12302c;padding:0 15px;line-height:48px}
+#game[data-g="balance"] .idock{border-top:5px solid #2f6b4c}
+#game[data-g="balance"] .itab{border:0;border-radius:12px 9px 13px 8px;box-shadow:0 3px 0 #a9ad72}
+#game[data-g="balance"] #tqbank:not([hidden]){display:flex;align-items:center;gap:14px;flex-wrap:wrap}#game[data-g="balance"] #tqbank .pbar{flex-wrap:nowrap;flex:none}#game[data-g="balance"] #tqbank .opt{min-width:106px;flex:none}#game[data-g="balance"] #tqbank .tagline{color:#3a2518;margin:0}
+#game[data-g="balance"] .simhint{top:auto;bottom:14px;border-radius:18px 13px 20px 12px;box-shadow:0 5px 0 #c9a163;font-weight:900;font-size:clamp(15px,1.7vw,20px);padding:8px 20px;width:max-content;max-width:min(640px,92%)}
+#game[data-g="balance"] .pop{border:0;border-radius:22px 16px 24px 14px;box-shadow:0 0 0 5px #e2a63a,0 12px 24px rgba(10,40,34,.5)}
+#game[data-g="balance"] .popitem{border-radius:14px;box-shadow:var(--btn-lift)}
+#game[data-g="balance"] .floaty{font-family:'Spicy Rice',var(--font-body);-webkit-text-stroke:0;color:#8f3422;background:#fdf6e4;border:0;border-radius:20px 14px 22px 13px;box-shadow:0 5px 0 #e2a63a;text-shadow:none;padding:8px 22px}
+#game[data-g="balance"] .balance-chal{left:auto;right:12px;top:12px;border:0;border-radius:18px 13px 20px 12px;background:#fdf6e4;color:#3a2518;box-shadow:0 5px 0 #c9a163;font-weight:900;font-size:22px;min-height:52px;padding:4px 14px 4px 10px;gap:9px}
+#game[data-g="balance"] .chal-tag{font-size:0;width:14px;height:34px;border-radius:8px;background:#e76f51}
+@media (max-width:600px){#game[data-g="balance"] .stage{margin:6px 8px 10px}#game[data-g="balance"] .lab-top{gap:6px;padding:6px 7px 7px}#game[data-g="balance"] :is(.pbtn,.opt,.lvl){font-size:14px;min-height:44px}#game[data-g="balance"] :is(.pbtn,.opt){padding:2px 8px}#game[data-g="balance"] .lvl{padding:0 9px;line-height:44px}#game[data-g="balance"] .balance-chal{top:8px;right:8px;font-size:17px;min-height:42px;padding:2px 9px 2px 7px}}
+#game[data-g="balance"] :is(.cgh,[hidden]){display:none!important}

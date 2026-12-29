@@ -1,34 +1,59 @@
-/* Firework Sky: the pattern strip and the How many? answers */
-.fw-pat{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(255,255,255,.95);border:var(--edge);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:8px 12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+/* Firework Sky, "Lantern festival": red lacquer with gold, washi paper, ink. Everything is inside
+   #game[data-g="fireworks"] or uses the fw- prefix. */
+@font-face{font-family:'Mystery Quest';src:url(../../fonts/MysteryQuest.woff2) format('woff2');font-display:swap}
+#game[data-g="fireworks"]{--world:#2a0d1c url(art/bg-lacquer.webp) 0 0/640px 160px;--title-font:'Mystery Quest','Baloo 2',cursive;--title-ink:#FFE3A0;--title-stroke:0;--title-shadow:0 0 14px rgba(255,150,60,.85),0 2px 0 #5a1018;
+  --washi:radial-gradient(circle at 50% 42%,#FFFDEB 0,#FFE9AE 46%,#FFC565 82%,#F09A3C);--ink2:#33120F;
+  --key:var(--washi);--key-ink:#4A1410;--key-edge:3px solid #2A0D1C;--key-lift:0 0 0 2px #D99A3E,0 0 16px rgba(255,170,70,.55);
+  --stage:#1A1258;--frame:0;--frame-r:0;--panel:transparent;--panel-ink:#FFE9BC;--panel-line:#D99A3E;--panel-2:#FFF3D0;
+  --btn:linear-gradient(#FFF6DA,#FFE2A6 60%,#F3BC6A);--btn-ink:#33120F;--btn-edge:0;--btn-font:'Mystery Quest','Baloo 2',cursive;--btn-r:14px;--btn-lift:0 0 0 2px #2A0D1C,0 0 0 4px #D99A3E;
+  --btn-on:radial-gradient(circle at 50% 60%,#FFF3C0 0,#FF8A3E 55%,#E23A22);--btn-on-ink:#33120F;--say:#FFF3D0;--say-ink:#33120F;--say-edge:0;--say-font:'Mystery Quest','Baloo 2',cursive}
+#game[data-g="fireworks"] .gbar{padding-block:9px;position:relative;z-index:3;border-bottom:4px solid #D99A3E;box-shadow:inset 0 -7px 0 #1C0814}
+#game[data-g="fireworks"] .gtitle{font-size:clamp(28px,4.4vw,46px);letter-spacing:.01em;line-height:1}
+#game[data-g="fireworks"] .stage{margin:0;border:0;border-radius:0}
+#game[data-g="fireworks"] .back,#game[data-g="fireworks"] .gbar .pill{font-size:0;background:url(art/bg-keys.webp) var(--kx,0%) 50%/600% auto no-repeat,var(--washi);background-origin:content-box,border-box;background-clip:content-box,border-box;padding:6px}
+#game[data-g="fireworks"] .back{width:58px;height:58px}#game[data-g="fireworks"] .snd2{width:50px;height:50px;border-radius:50%;--kx:20%}
+#game[data-g="fireworks"] #snd2[aria-pressed="false"]{--kx:40%}#game[data-g="fireworks"] .bgm-btn{--kx:60%}#game[data-g="fireworks"] .bgm-btn[aria-pressed="false"]{--kx:80%}
+#game[data-g="fireworks"] .gbar .pill:not(.snd2){background:var(--washi);position:relative;padding:4px 18px 4px 50px;min-height:46px;display:inline-flex;align-items:center}
+#game[data-g="fireworks"] .gbar .pill:not(.snd2)::before{content:"";position:absolute;left:6px;top:50%;width:42px;height:42px;margin-top:-22px;background:url(art/bg-keys.webp) 100% 0/600% 100% no-repeat}
+#game[data-g="fireworks"] .gbar .starn{font:400 27px/1 'Mystery Quest','Baloo 2',cursive;color:#33120F}
+/* the lacquer shelf with four wooden festival tags */
+#game[data-g="fireworks"] .dock{border:0;border-top:4px solid #D99A3E;padding:10px 14px 12px;background:#2a0d1c url(art/bg-lacquer.webp) 0 -30px/640px 160px;box-shadow:inset 0 5px 0 #1C0814}
+#game[data-g="fireworks"] .drow{gap:14px;justify-content:center}
+#game[data-g="fireworks"] .opt{display:inline-flex;align-items:center;gap:8px;padding:3px 18px 3px 8px;min-height:52px;font-size:24px;font-weight:400;box-shadow:var(--btn-lift),0 6px 12px rgba(0,0,0,.5)}
+#game[data-g="fireworks"] .opt.on{box-shadow:0 0 0 2px #2A0D1C,0 0 0 4px #FFD98A,0 0 24px rgba(255,150,60,.95);transform:translateY(-2px)}
+#game[data-g="fireworks"] .oe{font-size:0;display:inline-flex}
+#game[data-g="fireworks"] .otext{font:700 15px/1.25 'Nunito',sans-serif;color:#FFE9BC;opacity:1}
+#game[data-g="fireworks"] .simhint{border-radius:6px 22px 6px 22px;padding:8px 24px;font-size:25px;font-weight:400;box-shadow:0 0 0 3px #D99A3E,0 0 26px rgba(255,170,70,.6);z-index:6;top:14px;max-width:min(92%,520px)}
+#game[data-g="fireworks"] .floaty{background:none;border:0;box-shadow:none;color:#FFF6D0;font-family:'Mystery Quest','Baloo 2',cursive;font-weight:400;font-size:clamp(40px,7vw,76px);-webkit-text-stroke:0;text-shadow:0 0 4px #1A0F4A,0 0 10px #1A0F4A,0 0 26px #FF8A3E,0 3px 0 #7A1A1E;display:flex;align-items:center;gap:4px}
+/* patterns: a string of paper lanterns, then the choices */
+.fw-pat{position:absolute;top:10px;left:0;right:0;margin:0 auto;box-sizing:border-box;width:calc(var(--n,6) * 54px + 44px);min-width:310px;z-index:5;background:rgba(28,8,40,.86);border-radius:10px 30px 10px 30px;box-shadow:0 0 0 3px #D99A3E,0 0 26px rgba(255,150,60,.45);padding:6px 18px 12px;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:calc(100% - 12px)}
 .fw-pat[hidden],.fw-quiz[hidden]{display:none}
-.fw-row{display:flex;gap:6px;align-items:center}
-.fw-row i{width:clamp(28px,5vw,44px);aspect-ratio:1;border-radius:50%;background:var(--c);border:3px solid var(--ink);box-shadow:0 0 10px var(--c);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:22px}
-.fw-row i.fw-q{border-style:dashed;animation:pulse 1s infinite}
+.fw-row{display:flex;gap:2px;align-items:flex-start;justify-content:center;border-top:3px solid #7a5ab0}
+.fw-row i{position:relative;display:block;font-style:normal;line-height:0}
+.fw-row i.fw-q{animation:pulse 1s infinite}
+.fw-row i.fw-q b{position:absolute;left:0;right:0;top:12px;text-align:center;font:400 36px/1 'Mystery Quest',cursive;color:#FFF6D0;text-shadow:0 0 6px #000,0 0 3px #000}
 .fw-opts{display:flex;gap:12px}
-.fw-opt{width:clamp(50px,8vw,64px);aspect-ratio:1;border-radius:50%;background:var(--c);border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
-.fw-opt.on{outline:5px solid var(--sun);outline-offset:3px;transform:scale(1.1)}
-.fw-quiz{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:4;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.95);border:var(--edge);border-radius:24px;padding:10px 14px;box-shadow:0 5px 0 var(--ink)}
-.fw-quiz b{font-family:var(--font-display);font-size:26px}
-.fw-ans{width:clamp(56px,9vw,72px);aspect-ratio:1;border-radius:18px;border:4px solid var(--ink);background:var(--sun);font-family:var(--font-display);font-weight:800;font-size:clamp(28px,5vw,40px);box-shadow:0 4px 0 var(--ink)}
+.fw-opt{width:74px;height:86px;border-radius:18px;border:0;padding:5px 0 0;display:block;text-align:center;line-height:0;background:linear-gradient(#FFF6DA,#FFE2A6 60%,#F3BC6A);box-shadow:0 0 0 2px #2A0D1C,0 0 0 4px #D99A3E;overflow:hidden;touch-action:manipulation}
+.fw-opt.on{background:radial-gradient(circle,#fff,#FF8A3E);transform:scale(1.1)}
+/* how many? */
+.fw-quiz{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:5;display:flex;gap:14px;align-items:center;background:rgba(28,8,40,.88);border-radius:10px 30px 10px 30px;padding:12px 20px;box-shadow:0 0 0 3px #D99A3E,0 0 26px rgba(255,150,60,.45)}
+.fw-quiz b{font:400 32px/1 'Mystery Quest','Baloo 2',cursive;color:#FFE9BC}
+.fw-ans{width:clamp(56px,9vw,76px);aspect-ratio:1;border-radius:46%;border:0;background:radial-gradient(circle at 50% 55%,#FFFDEB,#FFD873 50%,#FF8A2E);font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(30px,5vw,44px);color:#33120F;box-shadow:0 0 0 3px #2A0D1C,0 0 18px #FFB45C}
 .fw-ans:disabled{opacity:.35}
-.fw-opt{display:grid;place-items:center;font-size:clamp(20px,3.4vw,28px);color:rgba(29,24,66,.75);font-family:system-ui,sans-serif}.fw-row i{color:rgba(29,24,66,.75);font-family:system-ui,sans-serif}
-/* Firework Sky: the child picks the next colour or shape. Big swatches float on the lake. */
-.fw-pick{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(5px,1.4vw,10px);padding:6px 10px;max-width:calc(100% - 12px);
-  background:rgba(14,10,46,.55);border:3px solid rgba(255,255,255,.35);border-radius:999px;backdrop-filter:blur(2px)}
+/* the counter: powder pots, or shapes cut from paper. A pot picks the colour and pours a layer into the rocket. */
+.fw-pick{position:absolute;left:0;right:0;margin:0 auto;width:606px;bottom:10px;z-index:4;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(3px,1vw,10px);padding:7px 10px 5px;max-width:calc(100% - 12px);
+  background:linear-gradient(#7a4a26,#4a2615 30%,#2f160f);border-radius:12px;box-shadow:0 0 0 3px #1C0814,0 0 0 5px #D99A3E,0 10px 18px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,220,160,.35)}
 .fw-pick[hidden]{display:none}
-.fw-sw{flex:0 0 auto;width:clamp(48px,7.5vw,58px);aspect-ratio:1;border-radius:50%;padding:0;border:4px solid var(--ink);background:var(--c,#fff);
-  box-shadow:0 0 14px var(--c,transparent),inset -4px -5px 0 rgba(0,0,0,.18),inset 4px 4px 0 rgba(255,255,255,.35);display:grid;place-items:center;transition:transform .12s;touch-action:manipulation}
-.fw-sw.on{transform:scale(1.18);outline:4px solid #FFF6D0;outline-offset:3px}
+.fw-sw{flex:0 0 auto;width:62px;height:60px;border-radius:18px;padding:0;border:0;background:none;display:grid;place-items:center;transition:transform .12s;touch-action:manipulation}
+.fw-sw.on{transform:translateY(-9px) scale(1.16);background:radial-gradient(circle,rgba(255,236,170,.75),rgba(255,190,90,.25) 55%,rgba(255,190,90,0) 72%)}
 .fw-sw.fw-boing{animation:fwBoing .45s cubic-bezier(.3,1.7,.5,1)}
-@keyframes fwBoing{0%{transform:scale(.8,1.2)}60%{transform:scale(1.28,.9)}100%{transform:scale(1.18)}}
-.fw-dice{background:#fff;font-size:clamp(20px,3.6vw,28px)}
-.fw-shp{background:#2B2366}
-.fw-shp svg{width:78%;height:78%;overflow:visible}
-.fw-shp svg>*{fill:#FFD93D;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
-.fw-shp svg .fw-ink{fill:var(--ink);stroke:none}.fw-shp svg .fw-line{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
-.fw-shp.on svg>*:not(.fw-ink):not(.fw-line){fill:#FF7FC8}
-/* two children: one strip per half of the lake, each the size of its half (wraps to rows) */
-.fw-pick.fw-half{max-width:calc(50% - 12px);width:max-content;border-radius:30px;padding:6px}
-.fw-pick.fw-l{left:25%}.fw-pick.fw-r{left:75%}
-@media(max-width:420px){.fw-pick{gap:6px;padding:6px 8px;border-radius:30px;width:max-content;max-width:calc(100% - 12px)}.fw-pick.fw-half{max-width:calc(50% - 8px);gap:5px;padding:5px}.fw-sw{width:48px;border-width:3px}}
-@media(prefers-reduced-motion:reduce){.fw-sw.fw-boing{animation:none}}
+@keyframes fwBoing{0%{transform:scale(.8,1.2)}60%{transform:translateY(-14px) scale(1.28,.9)}100%{transform:translateY(-9px) scale(1.16)}}
+/* two children: one counter per half */
+.fw-pick.fw-half{max-width:none;width:calc(50% - 12px);padding:6px;margin:0 6px}
+.fw-pick.fw-l{right:auto}.fw-pick.fw-r{left:50%;right:auto}
+@media(max-width:600px){.fw-row{flex-wrap:wrap}#game[data-g="fireworks"] .gtitle{font-size:25px}#game[data-g="fireworks"] .drow{gap:9px;flex-wrap:nowrap;justify-content:space-between}#game[data-g="fireworks"] .dock{padding:9px 9px 10px}
+  #game[data-g="fireworks"] .opt{flex:1 1 0;min-width:0;flex-direction:column;gap:0;padding:2px 2px 5px;font-size:17px;min-height:60px}
+  #game[data-g="fireworks"] .otext{display:none}#game[data-g="fireworks"] .simhint{font-size:20px;padding:6px 16px}
+  #game[data-g="fireworks"] .back{width:50px;height:50px}#game[data-g="fireworks"] .snd2{width:46px;height:46px}
+  .fw-pick{gap:0 4px;padding:5px 6px 3px;width:264px}.fw-sw{width:58px;height:54px}.fw-opt{width:62px;height:76px}.fw-pat{padding:4px 8px 10px}}
+@media(prefers-reduced-motion:reduce){.fw-sw.fw-boing,.fw-row i.fw-q{animation:none}}

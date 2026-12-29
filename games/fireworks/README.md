@@ -1,26 +1,41 @@
 # Firework Sky (`fireworks`)
 
-**What it is:** tap the night sky to launch fireworks that burst into named colours, shapes, or numbers you can count.
+**What it is:** a lantern festival in an ink-dark harbour. Tap the night sky to launch fireworks that burst into named colours, shapes, or numbers you can count.
 **Home tile:** Play & Learn · ages 2+ · "Tap for colors, shapes and counting fireworks"
 
 ## How it plays
 - Three modes: Colors (each burst names its colour), Shapes (bursts form shapes), Count (bursts count up to ten; ten
   earns a star).
 - Tap or scribble anywhere: every tap launches a rocket toward it. If the sky is empty for a while, one launches by itself.
-- In Colors and Shapes, a strip of big swatches floats on the lake: tap a colour (or a shape) and every firework is that
+- In Colors and Shapes, a counter of powder pots (or paper shapes) stands on the pier: tap a colour (or a shape) and every firework is that
   one until you change it; 🎲 goes back to surprises.
 - My sky: eight bursts (a held, big burst counts two; a finished pattern, a count to ten or a right "How many?" add more) make
   a show, and a show earns a star that shoots into the child's own night sky. Six stars join into a star picture
   (dipper, house, W, kite, crown). Kept per child between visits; at most six new stars a day, five pictures in all.
 
+- The harbour is a sandbox: light and drag lanterns, poke the crowd, the cat, the drum, the moon, the houses and the water,
+  draw with a sparkler, fill a rocket.
+
 ## Code map
+- The harbour is one block near the top of `fireworks.js`: lists `lamps` (on the strings), `fly` (lanterns in the air),
+  `crowd`, `town`, `lotus`, `boat`; `place()` lays it out (wide and tall), `hitAt()`/`touch()`/`drag()`/`letGo()` are the fingers,
+  `drawWater()` mirrors the finished sky in rippling bands. Sparks are drawn on their own fading canvas (`lc`).
+- Pictures: `art-src/fireworks/` (python3 make.py, then `tools/art/pack.py fireworks --quality 80`): `kit.py` has the ink, cloth and
+  washi-paper brushes; `folk.py`, `lamps.py`, `town.py`, `scene.py`; `light.py` samples the spark pictures (`PIX`).
 - `fireworks.js`: rockets and sparks in arrays, drawn every frame with `g.loop`. Limits: at most 12 rockets and 4,000
-  sparks (the oldest are dropped). Styles in the shared `css/app.css`. Test hook: `GAMES.fireworks._debug`
+  sparks (the oldest are dropped). Styles in `fireworks.css`. Test hook: `GAMES.fireworks._debug`
   (rockets, sparks, count, mode, pat, quiz, sky, show, `showAdd(n)`, pick, `choose(value)`).
 - My sky is kept with `learn.firsts('fireworks.sky')`, ids `k.j:c.s@MMDD` (picture, star, colour, size, day); read back per
   child through `learn.dataFor` (children together see everyone's stars).
 
 ## Done (covered by tests, `12-play-and-learn` › 13 Firework Sky)
+- **Dec 29 2026, Lantern festival (looked at in tools/shots, jsdom smoke; no real browser yet):** new world, 75 pictures. Every
+  third colour burst or so is a picture in light (dragon, fish, cat, flower, butterfly, rabbit). Paper lanterns: tap one on a string to
+  light it (all lit = golden rain), pull it off and let it float; tap a floating one and it becomes its picture; two put
+  together make a big dragon, butterfly or rabbit; put one on the cat's boat or in someone's hand. The rocket on the pier
+  fills with up to four layers of the powders you tap (and a shape): tap it to send it up. A sparkler follows a moving finger, and what it
+  draws goes up as a firework. Drum (four beats = a volley), moon rabbit, owl, carp kites, bridge parade, lotus lights,
+  jumping fish, windows, a crowd of animals that turns round and cheers.
 - **Dec 28 2026 (jsdom smoke only, no Playwright test yet):** pick the next colour or shape (swatches with thick outlines;
   shapes drawn in SVG; the picked one boings and says "Blue!" / "A heart!"; the rocket glows in the picked colour). My sky:
   the next star waits as a dashed ring that brightens with each burst; when the show is big enough a shooting star flies from
@@ -42,6 +57,8 @@
 Yes: every finger launches its own rockets. With two or more children picked (Dec 28), the lake shows two pick strips, one on each half, and a rocket takes the colour or shape picked on the half it is launched from, so each child chooses their own next firework. One child or guests: one strip for the whole sky. Checked in jsdom with two players picked (scratch script, not in the suite).
 
 ## Not done / known gaps
+- The harbour has only been seen in tools/shots, not on a real tablet: check the speed (the water mirrors the canvas in 22 bands every frame).
+- On a phone the opening hint covers the moon for a few seconds. Phone held sideways and the two-children counters not looked at.
 - Guests count as one child, so two guests share one strip.
 - The two half-strips wrap to two or three rows on a narrow phone; not seen in a real browser yet.
 - The star pictures have no names said out loud yet.
@@ -53,6 +70,8 @@ Yes: every finger launches its own rockets. With two or more children picked (De
 - Dec 28 2026: "No way to choose which colour or shape comes next" closed (pick strip); My sky added.
 
 ## Keep it this way
+- Lanterns in the air only catch a tap in Colors; in Shapes, Counting and Patterns the tap goes through to the sky.
+- Taps on the water and the pier do not launch (they make lotus lights, cheers, drum beats); the sky does.
 - Keep the rocket and spark caps: they protect slow tablets when several children tap at once.
 
 ## Learning plan
@@ -78,4 +97,4 @@ Upgrades, most learning first:
 - What shape would you like to see in the sky?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

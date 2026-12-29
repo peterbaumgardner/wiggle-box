@@ -1,1 +1,46 @@
-/* laser: the look of this game (docs/art-direction.md) */
+/* Laser Lab: a glow cave. Dark rock, buttons like lit crystals, light that blooms (docs/art-direction.md). */
+@font-face{font-family:Audiowide;src:url(../../fonts/Audiowide.woff2) format('woff2');font-display:swap}
+#game[data-g="laser"]{
+  --world:radial-gradient(ellipse 50% 60% at 12% 0,rgba(79,240,255,.3),transparent 70%),radial-gradient(ellipse 50% 70% at 90% 0,rgba(255,95,210,.3),transparent 70%),#120a24 url(art/bg-home.webp) 50% 0/cover;
+  --title-font:Audiowide,var(--font-display);--title-ink:#eafcff;--title-stroke:0;--title-shadow:0 0 6px #4ff0ff,0 0 22px #4ff0ff,0 0 44px #8b5cff;
+  --key:radial-gradient(circle at 34% 24%,#8f6bff,#4a2f9e 60%,#241250);--key-ink:#eafcff;--key-edge:2px solid #b9a2ff;--key-lift:0 0 16px rgba(139,92,255,.85),inset 0 -5px 10px rgba(10,4,24,.6);
+  --stage:#0a0418;--frame:2px solid #7c5cff;--frame-r:26px 34px 24px 32px;--frame-lift:0 0 0 5px #1a0f38,0 0 30px 4px rgba(124,92,255,.65);
+  --panel:linear-gradient(#2a1a5a,#160c36);--panel-2:#1c1142;--panel-ink:#efe8ff;--panel-line:#5a43b0;
+  --btn:linear-gradient(#43308a,#2a1a62);--btn-ink:#f3eeff;--btn-edge:2px solid #8f7be8;--btn-lift:inset 0 -4px 8px rgba(8,2,24,.55),0 0 8px rgba(124,92,255,.4);--btn-r:14px 18px 13px 17px;
+  --btn-on:linear-gradient(#eaffb0,#b4f03a);--btn-on-ink:#17220a;--btn-go:#c8ff4a;--btn-go-ink:#17220a;
+  --tab:#33216e;--tab-ink:#efe8ff;--say:linear-gradient(#eafcff,#b8f0ff);--say-ink:#0f1c3a;--say-edge:0;--say-font:Audiowide,var(--font-body)}
+#game[data-g="laser"] .gtitle{font-weight:400;font-size:clamp(24px,4vw,44px);letter-spacing:.02em}
+#game[data-g="laser"] :is(#back,#snd2,.bgm-btn){font-size:0;background-image:url(art/bg-back.webp),var(--key);background-size:54%,cover;background-position:center;background-repeat:no-repeat}
+#game[data-g="laser"] #snd2{background-image:url(art/bg-snd.webp),var(--key)}
+#game[data-g="laser"] #snd2[aria-pressed="false"]{background-image:url(art/bg-mut.webp),var(--key)}
+#game[data-g="laser"] #snd2+.bgm-btn{background-image:url(art/bg-mus.webp),var(--key)}
+#game[data-g="laser"] .bgm-btn[aria-pressed="false"]{opacity:.55}
+#game[data-g="laser"] .gbar .pill{font-weight:900}
+#game[data-g="laser"] .stage{overflow:hidden}
+#game[data-g="laser"] .lab{background:#0a0418}
+#game[data-g="laser"] .lab-top{border-bottom:2px solid #5a43b0;gap:6px;padding:7px 10px}
+#game[data-g="laser"] .lab-top .sep{background:#8f7be8;opacity:.5}
+#game[data-g="laser"] :is(.pbtn,.opt,.lvl){display:inline-flex;align-items:center;gap:6px;padding:4px 11px;font-size:15px;text-transform:none;white-space:nowrap}
+#game[data-g="laser"] [hidden],#game[data-g="laser"] .cgh{display:none!important}
+#game[data-g="laser"] .lab-top>.pbar{gap:6px}
+#game[data-g="laser"] :is(.opt.on,.popitem.on){box-shadow:0 0 16px rgba(200,255,74,.75);border-color:#f4ffd0}
+#game[data-g="laser"] .lvl{background:#120a2e;color:#c8ff4a;border-color:#5a43b0;font-family:Audiowide,var(--font-body);font-weight:400;min-height:40px}
+#game[data-g="laser"] .lvl .spr{margin:-4px 0}
+#game[data-g="laser"] .itab{border-width:2px}
+#game[data-g="laser"] .idock{border-top:2px solid #5a43b0}
+#game[data-g="laser"] .itab.on{color:#c8ff4a}
+#game[data-g="laser"] .fx{background:transparent;color:#efe8ff}
+#game[data-g="laser"] .fx :is(i,em,var,span[style]){filter:brightness(1.5) saturate(.8)}
+#game[data-g="laser"] .simhint{border-radius:14px 18px 13px 17px;font-weight:400;font-size:clamp(15px,1.7vw,20px);box-shadow:0 0 22px rgba(79,240,255,.8);max-width:min(640px,calc(100% - 20px));box-sizing:border-box;width:max-content}
+#game[data-g="laser"] .pop{border:2px solid #8f7be8;box-shadow:0 0 34px rgba(124,92,255,.8);border-radius:22px}
+#game[data-g="laser"] .popitem .spr{margin-bottom:2px}
+#game[data-g="laser"] .floaty{font-family:Audiowide,var(--font-body);font-weight:400;-webkit-text-stroke:0;color:#c8ff4a;text-shadow:0 0 14px #c8ff4a,0 0 3px #120a24;background:rgba(18,10,46,.92);border:2px solid #c8ff4a;border-radius:16px;box-shadow:0 0 26px rgba(200,255,74,.6)}
+@media (max-width:600px){#game[data-g="laser"] .gtitle{font-size:20px}#game[data-g="laser"] :is(.pbtn,.opt,.lvl){padding:2px 8px;font-size:13px}#game[data-g="laser"] .lab-top{padding:5px;gap:4px}}
+/* the toy tray: a picture with its name under it, so all ten toys fit on one row */
+#game[data-g="laser"] #inv .opt{flex-direction:column;gap:0;justify-content:flex-end;min-width:58px;min-height:50px;padding:3px 5px 2px;font-size:11.5px;line-height:1.05}
+#game[data-g="laser"] #inv .opt .spr{margin:auto 0}
+#game[data-g="laser"] :is(.pbtn.small,.opt[data-lm]){min-height:50px}
+#game[data-g="laser"] #inv{flex:none!important;flex-wrap:nowrap!important}
+#game[data-g="laser"] .opt .spr{clip-path:inset(1px)}
+#game[data-g="laser"] .inav{background:#43308a;color:#efe8ff;border:2px solid #8f7be8;border-radius:12px}
+@media (max-width:600px){#game[data-g="laser"] .lvl{padding:2px 6px;font-size:11px}#game[data-g="laser"] .lvl .spr{zoom:.8}}

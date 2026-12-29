@@ -1,11 +1,23 @@
 # Shape Lab (`geo`)
 
-**What it is:** a shape quest first (make the shape the game asks for, with the voice reading every prompt), then a free
-polygon board, circles and π, and for older children Pythagoras and the unit circle.
+**What it is:** a felt picture on a quilt: loose pieces of felt to stick together, dress and wake up, and one big shape to
+pull about by its buttons. Then a shape quest (make the shape the game asks for, with the voice reading every prompt), circles and π, and for older children Pythagoras and the unit circle.
 **Home tile:** Math Lab · ages 5+ · "Make the shape the game asks for. Corners, sides, area."
 
 ## How it plays
-- **🎯 Quest (opens here):** rounds of five challenges. Levels follow `learn.level('math.geometry')` (up after three right,
+- **Free (opens here):** drag the button corners of the big shape (the seam sews itself again behind the fox's needle), or drag
+  the whole shape; its name is on a cloth label. Tap a cloth on the washing line to dress it, or drag the cloth onto any
+  piece. **Scraps:** tap one and it wakes into a creature that fits its shape (triangle bird, square robot, rectangle car,
+  rhombus fish, kite, trapezoid boat, hexagon turtle, octagon octopus); tap again and it sleeps, turned a little. Drop two so
+  that two sides lie close and they are sewn together (`stick`): square + triangle = house (tap: the door opens, a mouse
+  looks out), hexagons = honeycomb with bees, two squares side by side = train, on top = tower with a crown, rhombus +
+  triangle = big fish, three triangles = windmill, anything else = a creature with feet. Two fingers turn a piece. The
+  basket gives a new scrap (drop one in to put it away), the scissors snip a corner off (a square becomes a pentagon) or
+  unpick a seam, "Cut it out" turns the big shape into a creature. Keep / My makes save the whole cloth.
+- **Scenery to poke:** fox, pincushion hedgehog (pins fly), spool (changes the yarn), tape-measure snail (a tape in grid
+  units), sun, two clouds (rain makes the flowers big), tree (drops buttons), pines, mushroom, flowers, button beetle, basket.
+  Three skies (day, sunset, dusk) and other cloths, scraps and flowers each visit.
+- **Quest:** rounds of five challenges. Levels follow `learn.level('math.geometry')` (up after three right,
   down after two misses): 0 count corners (big ➕ ➖ buttons), 1-3 name shapes (square, rectangle, right and isosceles
   triangles, kite, rhombus, parallelogram, trapezoid), 4 rectangle area, 5 rectangle perimeter, 6 triangle area. Every
   prompt and hint is a whole recorded sentence; the shape's name is said when it changes. 🔊 says the prompt again (free).
@@ -14,7 +26,7 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
   side lengths only for perimeter. A round ends in a party; its star comes the first time each level's round is finished
   (`learn.firsts('geo.round')`). Level 7 mixes every challenge. The 📗 shape book (14 shapes) fills as shapes are made in
   the quest or the free board (kept between visits). The helping hand taps ➕/➖ or drags a corner outward.
-- **⬟ Free:** drag corners; the shape is named (triangle, square, pentagon...); "Make it perfect" makes it regular
+- **Free, the maths:** the shape is named (triangle, square, pentagon...); "Make it perfect" makes it regular
   (3-8 corners); two fingers on empty space twist the whole shape.
 - **Pythagoras:** drag the two legs; the squares on the sides add up (finds 3-4-5, 6-8-10).
 - **Circle:** drag the radius; C = 2πr and A = πr²; unroll the circle to measure the circumference.
@@ -23,9 +35,19 @@ polygon board, circles and π, and for older children Pythagoras and the unit ci
 ## Code map
 - `geo.js`: modes `poly`, `pyth`, `circ`, `unit`; a coordinate plane from `plane()` in `js/ui.js`. The view only
   re-zooms after the finger lifts, so handles never run away from the finger.
-- Styles in the shared `css/app.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
+- The felt world: `patch` (one piece of felt), `yarnLine`, `stitch`, `tag`, scraps (`toys`, `groups`, `stick`, `recipe`,
+  `drawToy`, `drawGroup`), scenery (`scenery` paints sky and hills once per size, `place` lays out who sits where for
+  landscape and upright screens, `act` is what a poke does), fingers (`grab`, `carry`, `drop`).
+- Pictures: `art-src/geo/` (`felt.py` = the felt, thread and button brushes, `make.py` + `make2.py` = every picture), then
+  `python3 tools/art/pack.py geo --quality 56`. `games/geo/art/`, `geo-art.js` and `tile.webp` are made, not edited.
+- Styles in `geo.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
 
 ## Done (covered by tests, `13-math-lab` › 16 Shape Lab)
+- **Dec 29 2026 (jsdom smoke and rules tests, and looked at in `tools/shots` pictures; no real browser yet):** the felt world above:
+  100 drawn pictures, no emoji on the board or buttons, opens in Free with scraps out, picture card (square + triangle = ?)
+  from `js/challenges.js`, Keep / My makes, quilt bars and Life Savers title. The quest prompt hangs on a cloth banner with
+  five buttons for the round; circles are a yarn ball that unrolls, Pythagoras is three patchwork squares, the unit circle is
+  an embroidery hoop. Corners now stop at the edge of the cloth.
 - **Dec 28 (not yet in the test suite; checked in jsdom):** name challenges (quest levels 1-3 and 🎯 Shape hunt) no longer
   show or say the live name. The panel shows 🔍 Clues instead: corners, square corners, matching sides and (for four
   corners) pairs of sides pointing the same way, counted but never named. The name appears in gold once the shape is
@@ -72,6 +94,8 @@ Each finger drags its own corner in polygon mode (per-finger handle), so two chi
 - "Make it perfect" on a triangle wasn't called equilateral; circle/Pythagoras handles ran away from the finger: fixed.
 
 ## Not done / known gaps
+- The scraps have no spoken names yet (new lines would need recording); the picture card is silent.
+- The Playwright suite has not been run on the felt version. Free is now the first chip; the tests click it themselves.
 - No 3-D shapes, no transformations (reflect/translate) mode.
 - Circle, Pythagoras and the unit circle are still explore-only boards (no challenges of their own).
 - Two children share one quest shape (each can drag a corner; the prompt is shared).
@@ -79,6 +103,9 @@ Each finger drags its own corner in polygon mode (per-finger handle), so two chi
 - The shape book is still text pills; no picture of each shape.
 
 ## Keep it this way
+- Sides of scraps that should fit are 3 squares long (hexagons 1.9): keep new pieces to that, so they stick edge to edge.
+- Big-shape corners win over everything else under a finger; nothing in the page may cover the top middle of the board.
+- `patch` draws every piece of felt; textures are baked in the fabric pictures. No shadowBlur or filters per frame.
 - Keep re-zooming only after the finger lifts.
 
 ## Learning plan
@@ -102,4 +129,4 @@ Upgrades, most learning first:
 - Which shape has the most corners you can think of?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

@@ -5,6 +5,7 @@ crystals; split white light into a rainbow.
 **Home tile:** Science Lab · ages 7+ · "Bounce lasers off mirrors. Split light into a rainbow."
 
 ## How it plays
+- Opens in ✨ free play (Dec 29 2026): ten kinds of toys in the tray, a beam already making its rainbow. 🧩 Puzzles is one tap away.
 - Puzzle mode (24 hand-made puzzles in four worlds, then made-up bonus puzzles) and free play.
 - Worlds: 🌼 Mirror Meadow (1-6), 💎 Crystal Caves (7-12: walls, glass windows, two lasers), 🌊 Splitter Sea (13-18),
   🌈 Rainbow Ridge (19-24: white light and prisms, color crystals). 🗺️ Map shows them as a painted map with a dotted
@@ -18,6 +19,13 @@ crystals; split white light into a rainbow.
   Fixed pieces can't be moved.
 
 ## Code map
+- **World:** a glow cave. All pictures come from `art-src/laser/make.py`, packed by `python3 tools/art/pack.py laser --quality 62`.
+  Things light can fall on are painted in greys and dyed at run time with the colour of the light (`dye`, `tint`, `blend`).
+  `setWorld` picks one of five painted caves; `bake()` draws cave + flagstones once per size; `place()` seats the cave
+  animals; `shineOut()` carries beams that leave the board to the animals they reach; `live()` moves everything.
+- `X(x,y)`/`Y(x,y)` turn board units into pixels. In free play on a tall screen the board lies on its side (`turned`) so
+  squares are about 40% bigger; puzzles never turn (their words say up and down). Always use X/Y, never `ox+i*cs`.
+- `SOAK` lists the pieces that swallow light (crystal, mushroom, egg, disco); `hits` maps each lit thing to its colours; `lit` still holds only crystals.
 - `laser.js`: ray tracer over a grid of pieces `{k, i, j, a (angle), fixed, col, white}`; reflection, Snell refraction
   with dispersion (violet bends most), total internal reflection past the critical angle.
 - `LEVELS`: each puzzle has `t` (said aloud once recorded), `p` (pieces), `inv`, `par` and `sol` (one fewest-pieces
@@ -27,11 +35,18 @@ crystals; split white light into a rainbow.
 - Rays carry `d0`/`d1` (distance travelled), used only to draw the beam growing out of the laser.
 - The hum: one sawtooth + sine through a lowpass, raised a step per bounce, fades 16 frames after the beam stops moving
   and stops after 5 s of quiet; registered in `soundHooks`, stopped in `g.onEnd`.
-- Styles in the shared `css/app.css` (the game draws everything new on its canvas, so it needs no CSS file of its own).
+- Styles in `laser.css` (theme) on top of `css/app.css`.
   Test hook: `GAMES.laser._debug` (rays, pieces, trace, lit, load, add, setMode, LEVELS, level, li, view, medalOf, reach,
   nodes, mapTap, party).
 
 ## Done (covered by tests, `15-laser-physics` › 19 Laser Lab)
+- **Dec 29 2026, the glow cave (seen in `tools/shots`; smoke test passes; a scratch jsdom script re-solved all 24 puzzles and
+  re-checked Snell in free play; not in the Playwright suite):** moles hold the mirrors and put on shades when light hits them,
+  beetles hold the splitters, a firefly sits in the laser, a fish sleeps in the glass, rocks wake up. Beams have a hot core and bloom.
+  - New free-play toys: mushroom (lights, grows and toots in the colour that hits it; colours add up), egg (about 3 s of light
+    hatches a baby axolotl in that colour, which hops about), disco ball (lit: the whole cave dances), extra lasers.
+  - Around the board: bat (flies), frog, glow-worms, mushrooms, crystals, flowers, jellyfish, snail, moth. All pokeable, all
+    light up when a beam reaches them. Each puzzle world has its own cave; three free-play set-ups in random order.
 - **Dec 28 (checked in jsdom with a scratch script, not in the suite):** 24 hand-made puzzles. For every one of them and
   made-up puzzles 25-60: it does not start solved, its `sol` fits its pieces and lights every crystal, and for 1-24 `par`
   equals the length of `sol`. Medals checked: puzzle 2 with 4 mirrors gives silver, with 3 gold.
@@ -72,15 +87,18 @@ finger. Keys, the wheel and the measure panel follow the piece touched last. On 
   prisms in 19-24.
 
 ## Not done / known gaps
+- The Playwright laser tests in `15-laser-physics` expect the game to open in Puzzle 1. It now opens in free play, so the puzzle
+  tests need one more line first: click `[data-lm="puz"]`.
+- On phones the toy tray folds into one menu button. Egg, disco and mushroom have no Playwright tests.
 - No lenses (only flat surfaces and prisms).
 - Glass in puzzles is only a window the beam passes straight through: a glass block shifts a beam by under half a
   square, too little to aim at a crystal on this grid, so no puzzle needs a turned glass block.
 - New puzzle lines, medal lines and help lines need recording (tools/voice-lines.mjs lists them).
 - The 24 puzzles, medals, map and help have no Playwright tests yet; the solve check above lives in a scratch script.
-- One selected piece for everyone: two children can't each turn their own mirror at the same moment.
 - The miss record (`learn.tried` skips) is still not read by anything (no easier puzzle after misses).
 
 ## Keep it this way
+- Free-play set-ups keep row 3 (the middle) empty except for the prism at 4,3: a test measures the beam there.
 - Optics are tested against independent Snell/critical-angle maths: keep refractive indices and dispersion as they are
   unless you update the tests with sourced values.
 
@@ -107,4 +125,4 @@ Upgrades, most learning first:
 - How could you get the light around a corner?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

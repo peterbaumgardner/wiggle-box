@@ -1,11 +1,19 @@
 # Prime Garden (`primes`)
 
-**What it is:** primes as a garden. Tap a number to wilt its multiples (the sieve of Eratosthenes); build factor trees;
+**What it is:** a glasshouse from an old botanical book. Plant, water and move flowers; blocks of flowers show rows × columns.
+Then primes as a garden. Tap a number to wilt its multiples (the sieve of Eratosthenes); build factor trees;
 find the GCD and LCM of pairs.
 **Home tile:** Math Lab · ages 7+ · "Wilt the multiples. Only the primes keep blooming."
 
 ## How it plays
-- **🟦 Rectangles (opens here):** rounds of five numbers that adapt (`learn.level('math.multiply')`: 0 small even
+- **Garden (opens here, free play):** seven seed packets hang on a string: tap one to throw a seed, drag it to sow a line, or tap
+  the soil to plant the chosen kind. Plants grow by themselves, faster under the watering-can bird (keep pouring and a
+  flower turns giant). Drag flowers into place; any block that fills its rectangle gets a wooden sign (2×3=6) and butterflies
+  (`check`). Every garden starts with a block that has one gap. Drop a flower on another kind and they make the rainbow
+  Mirabilis; on the snail, the cactus or the mole and they wear it; in a pot and it stands there; on the flytrap and it
+  spits out two seedlings. The trowel digs plants up (and a worm). Poke: cactus, flytrap, snail, mole (throws a seedling),
+  two pots, two hanging ferns, bees. ↺ makes a new garden.
+- **Rectangles:** rounds of five numbers that adapt (`learn.level('math.multiply')`: 0 small even
   numbers, 1 twelve and friends, 2 small primes mixed in, 3 up to 36, 4 up to 48). Tap a number of rows; every tap is said
   ("It fits! Four in each row." / "Two left over. It does not fit."), and the end says whether the number is prime. A
   number counts as tidy when the child tapped about √n row counts or fewer. A round with 3 of 5 tidy ends in a party; its
@@ -18,14 +26,22 @@ find the GCD and LCM of pairs.
 - **GCD / LCM:** twelve pairs (12 & 18, 8 & 12 ... 45 & 60); the next pair always differs from the last.
 
 ## Code map
-- `primes.js`: four modes (Rectangles, Factor tree, Sieve, Common); `PAIRS` list. All the art is hand-drawn SVG
-  symbols made in `init` (`pg-sprout`, `pg-bloom`, `pg-wilt`, `pg-pebble`, `pg-bee`, `pg-fly`; no outside art).
+- `primes.js`: five modes (Garden, Rectangles, Factor tree, Sieve, Common); `PAIRS` list. One canvas behind everything draws the
+  glasshouse, the soil (`bedY` slides per mode, like a camera), the garden, the flowers of Rectangles walking into rows
+  (`arrPlants`, `drawArray`) and the bark and leaves of the factor tree (`drawTree`, between the number fruit in the page).
+  The page layer (`.garden.pg`) lets fingers through except on its own buttons.
+- Pictures: `art-src/primes/` (`engrave.py` = ink line, hatching and tint brushes, `make.py` + `make2.py` = every plate), then
+  `python3 tools/art/pack.py primes --quality 74`.
   Taps go through one handler per mode (`H.sieve`, `H.tree`, `H.venn`, `H.array`), fired on the finger lifting on the
-  same button (per `pointerId`) or on click. Styles: `primes.css` (sky, pots, bugs, beds, tree) on top of the shared
+  same button (per `pointerId`) or on click. Styles: `primes.css` on top of the shared
   `.pot/.fn/.pb` looks in `css/app.css`, scoped under `.garden.pg`. Test hook: `GAMES.primes._debug`
   (setMode, dead, tree, pair, PAIRS, crowned, AR, POOLS, arrRound).
 
 ## Done (covered by tests, `14-think-lab` › 21 Prime Garden)
+- **Dec 29 2026 (jsdom smoke and rules tests, and looked at in `tools/shots` pictures; no real browser yet):** the glasshouse and the
+  free garden above; seven engraved flower kinds and a crossbred one, seed packets, snail in a top hat, mole, watering-can
+  bird, cactus, flytrap. The sieve fills the screen (twenty or ten across, no scrollbar; only a small phone scrolls, five
+  across). Rectangles: a counting tag at the end of each row (4, 8, 12). The factor tree grows upward as a real tree.
 - **Dec 28 look and feel (jsdom smoke and a jsdom play-through only; no real browser yet):** a sunny garden (sky, sun,
   clouds, hills). Sieve: a wooden-framed soil bed of 100 pots, each at least 56 px (ten across when they fit, else five
   across, scrolling on short screens); every pot starts as a sprout, a prime blooms (petal colour by number) with a
@@ -62,16 +78,17 @@ same button; several wilting waves can run at the same time (the sieve no longer
 - Dec 26 2026 (re-score #2): Rectangles: a round is won only after every rectangle is found and each row count up to the square root has been tried, so tapping 1 row no longer proves a prime.
 
 ## Not done / known gaps
+- The free garden is not saved between visits, and only its rectangles speak ("It fits! ... in each row.").
+- The Playwright suite has not been run on the glasshouse version.
 - The sieve stops at 100; the GCD/LCM pairs are twelve hand-picked ones plus made-up pairs under 100.
-- The Dec 28 look has not been seen in a real browser (none on the cloud computer): check the bee and butterfly
-  flight paths, the pot size on a 360 px phone (five across, scrolling) and the factor-tree flowers behind numbers.
 - New spoken lines need recording (`node tools/voice-lines.mjs` lists them; until then they use the device voice):
   "{n} is not prime. It wilts!", "{n} already wilted.", "{n} is prime. It cannot split.", "What two numbers make {n}?",
   "All the leaves are prime! {n} is made of primes."
 - Win labels with factors ("60 = 2 × 2 × 3 × 5", "GCD = 6") are shown, not spoken.
-- Common mode's circles are still the shared look; no bees there.
 
 ## Keep it this way
+- `.garden.pg` stays `pointer-events:none` with its buttons switched back on, or the scene can't be poked.
+- A new flower kind needs `f<n>` (200x300, foot at the bottom middle), a packet and a petal colour in `petals`.
 - Animated wilting steps are tied to the mode; keep them stopping on a mode switch.
 
 ## Learning plan
@@ -95,4 +112,4 @@ Upgrades, most learning first:
 - Is 1 a prime? Why or why not?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

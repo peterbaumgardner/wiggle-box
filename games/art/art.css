@@ -1,7 +1,61 @@
-/* Math Art: guess the points on the spirograph star */
-.art-guess{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.95);border:var(--edge);border-radius:24px;padding:10px 14px;box-shadow:0 5px 0 var(--ink)}
-.art-guess b{font-family:var(--font-display);font-size:24px}
-.art-gb{width:clamp(56px,9vw,72px);aspect-ratio:1;border-radius:18px;border:4px solid var(--ink);background:var(--sun);font-family:var(--font-display);font-weight:800;font-size:clamp(28px,5vw,40px);box-shadow:0 4px 0 var(--ink)}
-/* quest */
-.art-big{min-width:56px;min-height:52px;font-size:24px;border-radius:16px}
-.art-more{min-width:48px}
+/* Math Art: a stained-glass window in a quiet stone hall. The window, the creatures and the floor are drawn on the canvas
+   (art.js); this file turns the header and tools into jewel panes set in lead on the same stone. */
+@font-face{font-family:"Limelight";src:url(../../fonts/Limelight.woff2) format("woff2");font-display:swap}
+#game[data-g="art"]{--title-font:"Limelight",var(--font-display);--title-ink:#FFDD6B;--title-stroke:0;--title-shadow:0 2px 0 #17151F,0 4px 0 #17151F,0 0 18px rgba(255,190,70,.55);
+  --world:linear-gradient(rgba(28,16,48,.1),rgba(28,16,48,.42)),#5d5370 url(art/bg-wall.webp);--bar:transparent;--stage:transparent;--frame:0;--frame-r:0;
+  --panel:transparent;--panel-2:#FFF6DC;--panel-ink:#231B33;--panel-line:#17151F;
+  --btn:radial-gradient(circle at 26% 18%,#FFFFFF,rgba(255,255,255,0) 46%),linear-gradient(160deg,#FFF9E6,#F3DDAE);--btn-ink:#231B33;--btn-edge:3px solid #17151F;--btn-r:9px;--btn-lift:inset 0 0 0 1.5px rgba(150,146,176,.8),0 4px 0 #17151F;--btn-font:var(--font-body);
+  --btn-on:radial-gradient(circle at 30% 20%,#FFFBE0,rgba(255,255,255,0) 50%),linear-gradient(160deg,#FFD84D,#F59E1B);--btn-on-ink:#231B33;--btn-go:radial-gradient(circle at 30% 20%,#FFFBE0,rgba(255,255,255,0) 50%),linear-gradient(160deg,#FFD84D,#F59E1B);--btn-go-ink:#231B33;
+  --tab:linear-gradient(#FFF9E6,#EBD3A2);--tab-ink:#231B33;--say:#FFF6DC;--say-ink:#231B33;--say-edge:3px solid #17151F}
+#game[data-g="art"] .stage{margin:0;overflow:hidden}
+#game[data-g="art"] .gbar{padding-block:8px 6px}
+#game[data-g="art"] .gtitle{font-weight:400;letter-spacing:.02em}
+#game[data-g="art"] .back,#game[data-g="art"] .gbar .pill{color:#fff;border:4px solid #17151F;box-shadow:inset 0 0 0 2px rgba(200,196,224,.6),inset 0 -6px 10px rgba(20,8,40,.4),0 3px 0 #17151F}
+#game[data-g="art"] .back{background:radial-gradient(circle at 34% 26%,#FFB3B3,#D3202F 48%,#7C0E1E)}
+#game[data-g="art"] .gbar .pill{background:radial-gradient(circle at 34% 24%,#A9C8FF,#1F57D6 50%,#122E80)}
+#game[data-g="art"] .gbar .pill:last-child{background:radial-gradient(circle at 34% 24%,#C6A5FF,#6A32BE 52%,#36166E)}
+#game[data-g="art"] .lab{background:none}
+#game[data-g="art"] .lab-top{border:0;padding:4px 12px 9px;gap:7px;align-items:center}
+#game[data-g="art"] .lab-top>.pbar{flex:0 0 auto!important;flex-wrap:nowrap;gap:0;align-items:center}
+#game[data-g="art"] .lab-top>.pbar>*+*{margin-left:7px}
+#game[data-g="art"] .lab-top .opt,#game[data-g="art"] .lab-top .pbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:3px 11px 3px 7px;font-size:15px;font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:var(--btn-lift)}
+#game[data-g="art"] .lab-top .opt.on{box-shadow:inset 0 0 0 1.5px #FFF3B8,0 4px 0 #17151F,0 0 16px 3px rgba(255,200,80,.65)}
+#game[data-g="art"] .lab-top .art-more,#game[data-g="art"] .lab-top .art-big,#game[data-g="art"] #less,#game[data-g="art"] #more{padding:3px 8px}
+#game[data-g="art"] [hidden]{display:none!important}
+#game[data-g="art"] .lvl{border-radius:9px;font-weight:800;padding:0 9px;min-height:40px;display:inline-flex;align-items:center;background:#231B33;color:#FFE9A8;border:3px solid #17151F}
+#game[data-g="art"] .sep{background:#17151F;opacity:.55;border-radius:2px;height:34px}
+#game[data-g="art"] .simhint{font-weight:800;border-radius:9px;box-shadow:inset 0 0 0 2px #C9A24E,0 4px 0 rgba(23,21,31,.7);padding:5px 16px;font-size:clamp(14px,1.6vw,18px);width:max-content;max-width:94%;top:6px}
+#game[data-g="art"] .idock{background:none;border:0}
+#game[data-g="art"] .idock .itabs{background:none;border:0;padding:6px 12px 8px}
+#game[data-g="art"] .itab{border-radius:9px;bottom:0;font-weight:800;box-shadow:inset 0 0 0 1.5px rgba(150,146,176,.7),0 3px 0 #17151F}
+#game[data-g="art"] .itab.on{background:linear-gradient(#FFD84D,#F59E1B)}
+#game[data-g="art"] .idock:not(.closed) .lab-panel{background:#FFF6DC;border:4px solid #17151F;box-shadow:inset 0 0 0 2px #C9A24E;border-radius:10px;margin:0 12px 10px}
+#game[data-g="art"] .inav{border:3px solid #17151F;background:#FFF6DC;color:#231B33}
+#game[data-g="art"] .pop{border:5px solid #17151F;border-radius:14px;background:#5d5370 url(art/bg-wall.webp);box-shadow:inset 0 0 0 2px #C9A24E,0 10px 26px rgba(16,8,30,.55)}
+#game[data-g="art"] .popitem{border-radius:10px;font-weight:800;box-shadow:0 4px 0 #17151F}
+#game[data-g="art"] .popitem .pe{display:grid;place-items:center;height:58px}
+/* the quest plaque on the sill */
+.art-card{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:9px;min-height:58px;max-width:min(94%,640px);padding:5px 24px 5px 9px;border:4px solid #17151F;border-radius:12px;color:#231B33;
+  background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.85),rgba(255,255,255,0) 45%),linear-gradient(170deg,#FFE9A6,#E3A93A 78%,#B9781F);box-shadow:inset 0 0 0 2px rgba(255,250,220,.8),0 5px 0 #17151F,0 9px 18px rgba(16,8,30,.45);touch-action:manipulation}
+.art-card b{font:400 34px/1 "Limelight",var(--font-display)}
+.art-goal{display:inline-flex;align-items:center;gap:4px}
+.art-txt{font:800 clamp(14px,1.8vw,19px)/1.15 var(--font-body);text-align:left}
+.art-side{display:grid;justify-items:center;gap:4px;border-left:3px solid rgba(23,21,31,.35);padding-left:10px}
+.art-now{display:inline-flex;align-items:center;gap:3px;font:900 17px/1 var(--font-body)}
+.art-dots{display:flex;width:86px;justify-content:center;gap:4px}
+.art-dots i{width:10px;height:10px;border:2px solid #17151F;border-radius:50%;background:#8b6a3a}
+.art-dots i.on{background:radial-gradient(circle at 35% 30%,#FFD0D0,#D3202F 60%)}
+.art-card.won{box-shadow:inset 0 0 0 2px #fff,0 5px 0 #17151F,0 0 26px 8px rgba(255,216,90,.9)}
+/* guess: jewels to choose from */
+.art-guess{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:5;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;max-width:94%;background:#FFF6DC;color:#231B33;border:4px solid #17151F;border-radius:12px;padding:10px 16px;box-shadow:inset 0 0 0 2px #C9A24E,0 6px 0 rgba(23,21,31,.8)}
+.art-guess b{font:400 clamp(19px,2.6vw,25px)/1.1 "Limelight",var(--font-display)}
+.art-gb{width:clamp(58px,9vw,74px);aspect-ratio:1;border-radius:14px;border:4px solid #17151F;color:#fff;font:900 clamp(26px,4.6vw,36px)/1 var(--font-body);background:radial-gradient(circle at 34% 24%,#A9C8FF,#1F57D6 50%,#122E80);box-shadow:inset 0 0 0 2px rgba(220,226,255,.6),0 4px 0 #17151F}
+.art-gb:nth-of-type(2){background:radial-gradient(circle at 34% 24%,#FFB3B3,#C81B2B 50%,#7C0E1E)}
+.art-gb:nth-of-type(3){background:radial-gradient(circle at 34% 24%,#A6F0C6,#0B7A44 52%,#064326)}
+.art-gb:active{transform:translateY(4px)}
+@media (max-width:600px){#game[data-g="art"] .simhint{width:94%;font-size:14px;padding:4px 10px}#game[data-g="art"] .lab-top{padding:3px 6px 7px;gap:5px}#game[data-g="art"] .lab-top>.pbar>*+*{margin-left:5px}#game[data-g="art"] .lab-top .opt,#game[data-g="art"] .lab-top .pbtn{font-size:13px;padding:2px 7px 2px 4px;gap:4px;min-height:44px}#game[data-g="art"] .idock .itabs{padding:4px 6px 6px}.art-card{min-height:52px;gap:6px;padding:3px 9px 3px 6px}.art-card b{font-size:28px}.art-guess{padding:8px 10px;gap:9px;bottom:70px}}
+@media (max-height:520px){.art-card{min-height:44px;padding:1px 9px 1px 6px;bottom:5px}.art-card b{font-size:26px}.art-guess{bottom:54px;padding:6px 10px}.art-gb{width:50px;font-size:24px}#game[data-g="art"] .lab-top .opt,#game[data-g="art"] .lab-top .pbtn{min-height:44px}}
+/* the header's round buttons wear drawn pictures instead of emoji */
+#game[data-g="art"] #snd2{font-size:0;background:url(art/bg-snd.webp) center/60% no-repeat,radial-gradient(circle at 34% 24%,#A9C8FF,#1F57D6 50%,#122E80)}
+#game[data-g="art"] #snd2[aria-pressed="false"]{background:url(art/bg-mut.webp) center/60% no-repeat,radial-gradient(circle at 34% 24%,#A9C8FF,#1F57D6 50%,#122E80)}
+#game[data-g="art"] .back.bgm-btn{font-size:0;background:url(art/bg-mus.webp) center/60% no-repeat,radial-gradient(circle at 34% 24%,#A9C8FF,#1F57D6 50%,#122E80)}

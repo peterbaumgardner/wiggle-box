@@ -1,106 +1,129 @@
-/* Magic Paint: styles for this game only (loaded when the game opens). Every class starts with pp- (or .paint).
-   The paper fills the stage; quick colours and a slim bar of big category buttons; each category opens a pop-up menu. */
-.paint{position:absolute;inset:0;display:flex;flex-direction:column}
-.pp-board{position:relative;flex:1;min-height:0;overflow:hidden;background:#fff;touch-action:none}
-.pp-board canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-.pp-lines,.pp-guide,.pp-fx{pointer-events:none}
-/* the tools: quick colours + category bar. Portrait: under the paper. Landscape: down the right side (see the end). */
-.pp-side{flex:none;display:flex;flex-direction:column;background:var(--paper);border-top:var(--edge);--q:clamp(34px,5.6vmin,50px)}
-.pp-bar{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.2vw,10px);padding:6px clamp(6px,1.5vw,14px) 8px}
-/* one row of colour dots: the ones that don't fit wrap onto rows that are clipped away (all colours are in the 🎨 menu) */
-.pp-quick{flex:none;position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:24px clamp(6px,1.4vw,12px);padding:9px 12px 2px;height:calc(var(--q) + 12px);overflow:hidden;box-sizing:border-box}
-.pp-q{flex:none;width:var(--q);height:var(--q);padding:0;border-radius:50%;border:3px solid var(--ink);background:var(--c);touch-action:manipulation;-webkit-touch-callout:none;
-  box-shadow:0 3px 0 var(--ink);transition:transform .1s}
-.pp-q.rainbow{background:conic-gradient(#ff4f5e,#ffc83d,#24c786,#18bfd6,#3d7bff,#9a5bff,#ff4f7b,#ff4f5e)}
-.pp-q:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.pp-q.on{transform:scale(1.12);box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}
+/* Magic Paint: the messy studio (docs/art-direction.md). Loaded when the game opens. Every class starts with pp- (or .paint).
+   The whole screen is one wooden desk: a sheet of paper taped on it (.pp-sheet), a strip of desk under it where the frog, the
+   brush family and the mouse live (.pp-kin, height --strip), wet blobs of quick colours and the tools lying at the side. */
+@font-face{font-family:'Amatic SC';font-weight:700;src:url(../../fonts/AmaticSC.woff2) format('woff2');font-display:swap}
+#game[data-g="paint"]{
+  --world:url(art/bg-desk.webp) 50% 50%/cover #c98f56;--title-font:'Amatic SC',var(--font-display);--title-ink:#fffdf6;--title-stroke:0;--title-shadow:0 2px 0 #6e3f1c,0 0 10px rgba(70,34,10,.8);
+  --key:radial-gradient(circle at 34% 28%,#fff 0%,#fff4d2 26%,#f3d28a 62%,#c9903f 100%);--key-ink:#4a2a12;--key-edge:2px solid #8a5626;--key-lift:0 5px 9px rgba(60,28,8,.5);
+  --stage:transparent;--frame:0;--frame-r:0;--ink:#2b2440;--paper:#fffdf6;--pw:'Amatic SC',var(--font-display)}
+#game[data-g="paint"] .gtitle{font-weight:700;font-size:clamp(26px,5vw,40px);letter-spacing:.03em}
+#game[data-g="paint"] .back,#game[data-g="paint"] .gbar .pill{box-shadow:0 5px 9px rgba(60,28,8,.5)}
+#game[data-g="paint"][data-layout=full] .stage{border:0;border-radius:0;overflow:visible;margin:0}
+.paint{position:absolute;inset:0;display:flex;flex-direction:column;--strip:clamp(78px,14.5vh,122px)}
+.pp-board{position:relative;flex:1;min-height:0;touch-action:none}
+.pp-sheet{position:absolute;left:14px;right:10px;top:14px;bottom:calc(var(--strip) - 8px);background:#fff;box-shadow:0 1px 0 #cdbfa6,0 2px 0 #fff,0 3px 1px #b8a686,0 10px 22px rgba(60,28,8,.55)}
+.pp-sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+/* the tooth of the paper lies over everything on it, so paint looks brushed into the sheet */
+.pp-sheet::after{content:"";position:absolute;inset:0;background:url(art/bg-tooth.webp) 0 0/200px;pointer-events:none}
+.pp-start,.pp-lines,.pp-guide,.pp-fx,.pp-kin{pointer-events:none!important}
+.pp-kin{position:absolute;left:0;right:0;bottom:0;width:100%;height:calc(var(--strip)*1.62);z-index:3}
+.pp-q .pp-im,.pp-b .pp-im,.pp-fresh .pp-im,.pp-idea .pp-im{position:absolute;left:0;top:0}
+.pp-im{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-select:none}
+.pp-ic{display:inline-block;width:1.5em;height:1.5em;vertical-align:-.4em;margin-right:.18em}
+.pp-tape{position:absolute;width:104px;z-index:2;pointer-events:none}.pp-tape img{height:auto}
+.pp-tape.a{left:-26px;top:-2px;transform:rotate(-38deg)}.pp-tape.b{right:-26px;top:-2px;transform:rotate(38deg)}.pp-tape.c{left:44%;top:-17px;transform:rotate(-3deg)}
+.pp-fresh{position:absolute;right:0;bottom:0;width:clamp(64px,10vmin,96px);height:clamp(64px,10vmin,96px);border:0;padding:0;background:none;z-index:2;transform-origin:100% 100%;transition:transform .2s}
+.pp-fresh[hidden]{display:none}.pp-fresh:active{transform:scale(1.25)}
+/* the tools, lying on the desk. Portrait: under the paper. Landscape: down the right side (see the end). */
+.pp-side{flex:none;display:flex;flex-direction:column;--q:clamp(38px,6.4vmin,54px);background:linear-gradient(rgba(70,32,10,.34),rgba(70,32,10,.12));box-shadow:inset 0 4px 8px rgba(50,22,6,.4)}
+.pp-bar{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.2vw,10px);padding:4px clamp(6px,1.5vw,14px) 8px}
+/* one row of paint blobs: the ones that don't fit wrap onto rows that are clipped away (all colours are in the colour menu) */
+.pp-quick{flex:none;position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:24px clamp(3px,.9vw,8px);padding:7px 10px 2px;height:calc(var(--q) + 12px);overflow:hidden;box-sizing:border-box}
+.pp-q{position:relative;flex:none;width:var(--q);height:var(--q);padding:0;border:0;border-radius:50%;background:none;touch-action:manipulation;-webkit-touch-callout:none;transition:transform .15s cubic-bezier(.3,1.6,.6,1)}
+.pp-q:active{transform:scale(.86,1.08)}
+.pp-q.on{transform:scale(1.14) rotate(-5deg);background:radial-gradient(closest-side,rgba(255,250,225,.95) 74%,rgba(255,250,225,0) 100%)}
 .pp-q:focus-visible{outline:4px solid #3d7bff;outline-offset:2px}
 .pp-b,.pp-o,.pp-tab{-webkit-touch-callout:none}
-.pp-b{flex:1 1 0;min-width:0;max-width:76px;height:clamp(50px,8.5vmin,72px);border-radius:18px;border:3px solid var(--ink);background:var(--cloud);font-size:clamp(24px,4.4vmin,34px);
-  display:grid;place-items:center;padding:0;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 var(--ink);transition:transform .1s,background-color .12s}
-.pp-b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.pp-b.on{background:var(--sun)}
-.pp-b.open{background:#ffd54f;outline:4px solid var(--sky);outline-offset:2px}
+.pp-b{flex:1 1 0;min-width:0;max-width:84px;height:clamp(52px,9.4vmin,80px);border:0;background:none;border-radius:46% 54% 48% 52%/56% 46% 54% 44%;
+  display:block;padding:3px;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .15s cubic-bezier(.3,1.6,.6,1)}
+.pp-b .pp-bi{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;place-items:center;font-size:clamp(24px,4.4vmin,34px);line-height:1;color:var(--ink)}
+.pp-b:active{transform:scale(1.1,.9)}
+.pp-b.on{background:radial-gradient(closest-side,#fff3b8 0%,#ffe27a 78%,rgba(255,226,122,0) 100%);transform:scale(1.08) rotate(-3deg)}
+.pp-b.open{background:radial-gradient(closest-side,#fff 0%,#ffe9a0 80%,rgba(255,233,160,0) 100%);transform:scale(1.12)}
 .pp-b:focus-visible,.pp-o:focus-visible,.pp-tab:focus-visible{outline:4px solid #3d7bff;outline-offset:3px}
 .pp-gap{flex:0 1 18px}
-.pp-sw{width:62%;aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);background:var(--c)}
-.pp-sw.rainbow,.pp-swatch.rainbow{background:conic-gradient(#ff4f5e,#ffc83d,#24c786,#18bfd6,#3d7bff,#9a5bff,#ff4f7b,#ff4f5e)}
-.pp-b .pp-bi{line-height:1}
+.pp-sw{position:absolute;right:0;bottom:2px;width:clamp(20px,4vmin,32px);height:clamp(18px,3.6vmin,29px);border-radius:52% 48% 60% 40%/46% 58% 42% 54%;background:var(--c);border:2px solid #fffdf6;box-shadow:inset -3px -4px 5px rgba(0,0,0,.25),inset 3px 3px 4px rgba(255,255,255,.6),0 3px 5px rgba(50,22,6,.5)}
+.pp-sw.rainbow,.pp-swatch.rainbow{background:linear-gradient(120deg,#ff4f5e,#ff8a2b,#ffc83d,#24c786,#3d7bff,#9a5bff)}
 .pp-b .pp-dot{position:absolute;right:5px;bottom:5px;width:var(--d);height:var(--d);border-radius:50%;background:var(--ink);border:2px solid #fff}
 /* the menu covers part of the paper; the shade behind it catches taps so a tap outside closes it instead of painting */
-.pp-shade{position:absolute;inset:0;z-index:5;background:rgba(29,24,66,.18)}
-.pp-menu{position:absolute;z-index:6;left:10px;right:10px;bottom:10px;max-height:calc(100% - 20px);overflow-y:auto;overscroll-behavior:contain;
-  background:var(--paper);border:var(--edge);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:10px 12px 14px;animation:ppUp .16s ease-out}
+.pp-shade{position:absolute;inset:0;z-index:5;background:rgba(58,28,8,.34)}
+/* a page out of a sketchbook */
+.pp-menu{position:absolute;z-index:6;left:10px;right:10px;bottom:10px;max-height:calc(100% - 20px);overflow-y:auto;overscroll-behavior:contain;color:var(--ink);
+  background:linear-gradient(rgba(255,120,120,.0) 0px,rgba(0,0,0,0) 2px),linear-gradient(#fffaf0,#f8eed8);border:0;border-radius:6px 18px 14px 8px;box-shadow:0 0 0 2px #e2d2b0,0 0 0 8px #b5793c,0 0 0 10px #7d4c1f,0 18px 34px rgba(50,22,6,.6);padding:10px 16px 14px;animation:ppUp .16s ease-out}
 @keyframes ppUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
-.pp-menu h3{margin:6px 2px 8px;font-family:var(--font-display);font-weight:800;font-size:clamp(18px,2.6vw,24px);color:var(--ink)}
-.pp-menu h3 small{font-family:system-ui,sans-serif;font-size:.65em;font-weight:700;opacity:.6;margin-left:6px}
-.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(64px,11vmin,84px),1fr));gap:8px;margin-bottom:6px}
-.pp-o{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(64px,11vmin,84px);padding:6px 2px;border-radius:18px;
-  border:3px solid var(--ink);background:var(--cloud);touch-action:manipulation;user-select:none;-webkit-user-select:none;color:var(--ink)}
-.pp-o.on{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
-.pp-oi{font-size:clamp(28px,5vmin,38px);line-height:1}
-.pp-let{font-family:var(--font-display);font-weight:800}
-.pp-ol{font-size:12px;font-weight:900;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pp-swatch{display:block;width:clamp(34px,6vmin,46px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);background:var(--c)}
-.pp-swatch.sq{border-radius:10px}
-.pp-swatch.empty{border-style:dashed;opacity:.5;display:grid;place-items:center;font-weight:900}
-.pp-swatch.big{width:clamp(46px,8vmin,60px)}
-.pp-shp{width:clamp(34px,6vmin,46px);height:clamp(34px,6vmin,46px)}
-.pp-shp path{fill:var(--sky);stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+.pp-menu h3{margin:4px 2px 6px;font-family:var(--pw);font-weight:700;font-size:clamp(26px,4vw,36px);line-height:1.1;letter-spacing:.02em;color:#8a3a2a}
+.pp-menu h3 small{font-family:var(--font-body);font-size:.45em;font-weight:800;color:#6b5a4a;margin-left:8px;letter-spacing:0}
+.pp-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pp-o{flex:0 0 auto;width:clamp(72px,12vmin,98px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(72px,12vmin,96px);padding:4px 2px;border-radius:14px;border:0;background:none;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;color:var(--ink);transition:transform .12s}
+.pp-o:active{transform:scale(1.08,.92)}
+.pp-o.on{background:#ffe27a;box-shadow:0 3px 0 #dcae3a;transform:rotate(-2deg)}
+.pp-oi{font-size:clamp(30px,5.4vmin,42px);line-height:1;flex:none}
+img.pp-oi{width:clamp(48px,8.4vmin,66px);height:clamp(48px,8.4vmin,66px)}
+.pp-tube{width:clamp(40px,7vmin,54px);height:clamp(66px,11.5vmin,92px)}
+.pp-let{font-family:var(--font-display);font-weight:800;color:#3d6fd9}
+.pp-ol{font-size:13px;font-weight:900;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-swatch{display:block;width:clamp(36px,6.4vmin,50px);height:clamp(34px,6vmin,47px);border-radius:52% 48% 60% 40%/46% 58% 42% 54%;background:var(--c);box-shadow:inset -4px -5px 7px rgba(0,0,0,.2),inset 4px 4px 6px rgba(255,255,255,.6),0 3px 5px rgba(50,22,6,.35)}
+.pp-swatch.sq{border-radius:3px;height:clamp(42px,7.6vmin,60px);box-shadow:0 2px 5px rgba(50,22,6,.5)}
+.pp-swatch.empty{border:3px dashed #b59a70;background:none;box-shadow:none;display:grid;place-items:center;font-weight:900}
+.pp-swatch.big{width:clamp(50px,9vmin,70px);height:clamp(47px,8.4vmin,66px)}
+.pp-shp{width:clamp(42px,7.4vmin,58px);height:clamp(42px,7.4vmin,58px)}
 .pp-mix{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .pp-mix .mixin{flex:1 1 300px;margin:0}
 .pp-eq{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--ink);padding:4px 8px}
 .pp-res{font-size:22px;min-width:3em}
-.pp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.pp-tab{border:3px solid var(--ink);border-radius:999px;background:var(--cloud);padding:6px 14px;font-weight:900;font-size:16px;min-height:44px;color:var(--ink)}
-.pp-tab.on{background:var(--sun)}
-/* what the game says about the child's painting */
-.pp-say{position:absolute;z-index:4;left:50%;top:10px;transform:translate(-50%,-12px);opacity:0;pointer-events:none;max-width:min(640px,calc(100% - 24px));width:max-content;
-  display:block;line-height:1.25;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.94);border:3px solid var(--sc,var(--ink));
-  font-family:var(--font-display);font-weight:800;font-size:clamp(17px,2.8vw,26px);color:var(--ink);text-align:center;transition:opacity .25s,transform .25s;box-shadow:0 3px 0 var(--sc,var(--ink))}
-.pp-say.show{opacity:1;transform:translate(-50%,0)}
-.pp-say small{font-size:.7em;opacity:.75}
+.pp-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;border-bottom:3px solid #d9b777}
+.pp-tab{border:0;border-radius:12px 12px 0 0;background:#ecd9b0;padding:4px 14px;font-weight:900;font-size:16px;min-height:46px;color:var(--ink)}
+.pp-tab.on{background:#ffe27a}
+/* what the game says about the child's painting: a torn strip of paper */
+.pp-say{position:absolute;z-index:4;left:50%;top:22px;transform:translate(-50%,-12px);opacity:0;pointer-events:none;max-width:min(860px,calc(100% - 60px));width:max-content;
+  display:block;line-height:1.25;padding:5px 20px 6px;border-radius:3px 12px 4px 10px;background:#fff6d8;border-bottom:5px solid var(--sc,var(--ink));
+  font-family:var(--font-display);font-weight:800;font-size:clamp(16px,2vw,21px);color:var(--ink);text-align:center;transition:opacity .25s,transform .25s;box-shadow:0 5px 12px rgba(60,28,8,.4)}
+.pp-say.show{opacity:1;transform:translate(-50%,0) rotate(-.6deg)}
+.pp-say small{font-size:.7em;color:#5d5068}
 .pp-big{font-size:1.6em;line-height:1;vertical-align:-.12em;margin-right:.15em;color:var(--sc,var(--ink));-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
 .pp-cw{color:var(--c);-webkit-text-stroke:1.2px var(--ink);paint-order:stroke fill}
-.pp-rb{background:linear-gradient(90deg,#ff4f5e,#ff8a2b,#ffc83d,#24c786,#3d7bff,#9a5bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pp-chip{display:inline-block;vertical-align:-.15em;margin-right:.3em;width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);background:var(--c);flex:none}
-.pp-chip.dot{width:var(--d);height:var(--d);background:var(--ink);border:0}
+.pp-rb{background:linear-gradient(90deg,#d92f45,#c75a00,#0f8a57,#2a5fd9,#7a3bd9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pp-chip{display:inline-block;vertical-align:-.15em;margin-right:.3em;width:28px;height:26px;border-radius:52% 48% 60% 40%/46% 58% 42% 54%;background:var(--c);box-shadow:inset -3px -3px 4px rgba(0,0,0,.22),inset 3px 3px 4px rgba(255,255,255,.6);flex:none}
+.pp-chip.dot{width:var(--d);height:var(--d);background:var(--ink);box-shadow:none}
 .pp-sdot{display:block;width:var(--d);height:var(--d);border-radius:50%;background:var(--ink)}
-@media (max-width:600px){.pp-bar{padding:6px 4px;gap:4px}.pp-b{border-radius:14px;border-width:2.5px}.pp-gap{flex-basis:4px}.pp-menu{left:6px;right:6px;bottom:6px;padding:8px 8px 12px}
-  .pp-grid{gap:6px}.pp-say{font-size:16px;padding:4px 12px}}
+@media (max-width:600px){.pp-bar{padding:2px 4px 6px;gap:1px}.pp-gap{flex-basis:2px}.pp-menu{left:12px;right:12px;bottom:12px;padding:6px 10px 12px}
+  .pp-grid{gap:4px}.pp-say{font-size:16px;padding:4px 12px}.pp-sheet{left:9px;right:9px;top:10px}.pp-idea{width:calc(var(--strip)*.8);height:calc(var(--strip)*.74)}.pp-tape{width:74px}}
 /* Landscape (tablets, laptops, phones on their side): the tools stand down the right side, so the paper keeps the
    full height. Quick colours become a column next to the bar. */
 @media (orientation:landscape){
   .paint{flex-direction:row}
-  .pp-side{flex-direction:row-reverse;border-top:0;border-left:var(--edge);--q:clamp(32px,6.2vh,48px)}
-  .pp-bar{flex-direction:column;padding:6px;gap:clamp(4px,1vh,8px)}
-  .pp-b{flex:1 1 0;width:clamp(48px,8.5vh,72px);max-width:none;height:auto;min-height:0;max-height:72px;font-size:clamp(20px,4.2vh,32px)}
+  .pp-side{flex-direction:row-reverse;--q:clamp(32px,6.5vh,54px);--b:clamp(50px,9.6vh,80px);width:calc(var(--q) + var(--b) + 26px);background:linear-gradient(90deg,rgba(70,32,10,.34),rgba(70,32,10,.1));box-shadow:inset 4px 0 8px rgba(50,22,6,.4)}
+  .pp-bar{flex-direction:column;box-sizing:border-box;width:calc(var(--b) + 12px);padding:6px 4px 6px 8px;gap:clamp(2px,.7vh,8px)}
+  .pp-b{flex:1 1 0;width:var(--b);max-width:none;height:auto;min-height:0;max-height:84px}
   .pp-gap{flex:0 1 10px}
-  .pp-quick{flex-direction:column;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:clamp(5px,1vh,10px) 24px;
-    height:auto;width:calc(var(--q) + 18px);padding:14px 0 14px 9px;box-sizing:border-box;border-right:2px dashed rgba(29,24,66,.15)}
+  .pp-quick{flex-direction:column;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:clamp(2px,.5vh,6px) 24px;
+    height:auto;width:calc(var(--q) + 12px);padding:8px 0 8px 4px;box-sizing:border-box}
   /* the menu opens beside the tools and leaves the rest of the paper showing */
-  .pp-menu{left:auto;right:8px;top:8px;bottom:auto;width:min(560px,calc(100% - 16px));max-height:calc(100% - 16px)}
+  .pp-menu{left:auto;right:12px;top:14px;bottom:auto;width:min(580px,calc(100% - 24px));max-height:calc(100% - 28px)}
 }
 @media (orientation:landscape) and (max-height:540px){
-  .pp-menu{width:auto;left:8px;bottom:8px}
-  .pp-b{border-radius:14px}
-  .pp-say{font-size:16px;padding:4px 12px;top:6px}
+  .paint{--strip:52px}
+  .pp-menu{width:auto;left:12px;bottom:12px}
+  .pp-say{font-size:16px;padding:4px 12px;top:8px}
 }
 /* the picture book: a strip of finished pictures, oldest on the left, scrolled to the newest */
-.pp-book{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;padding:4px 2px 10px;margin-bottom:6px;scroll-snap-type:x proximity}
-.pp-pic{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border:3px solid var(--ink);border-radius:16px;background:var(--cloud);
+.pp-book{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;padding:6px 4px 12px;margin-bottom:6px;scroll-snap-type:x proximity}
+.pp-pic{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 3px;border:0;border-radius:2px;background:#fff;box-shadow:0 4px 9px rgba(50,22,6,.4);
   touch-action:pan-x;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;scroll-snap-align:end;color:var(--ink)}
-.pp-pic img{display:block;height:clamp(84px,15vmin,120px);width:auto;max-width:clamp(120px,26vmin,190px);object-fit:contain;border-radius:8px;border:1px solid rgba(29,24,66,.15);pointer-events:none}
+.pp-pic:nth-child(odd){transform:rotate(-1.5deg)}.pp-pic:nth-child(even){transform:rotate(1.2deg)}
+.pp-pic img{display:block;height:clamp(84px,15vmin,120px);width:auto;max-width:clamp(120px,26vmin,190px);object-fit:contain;pointer-events:none}
 .pp-pic span{font-size:12px;font-weight:900}
 .pp-pic:focus-visible{outline:4px solid #3d7bff;outline-offset:3px}
-.pp-empty{margin:0 2px 8px;font-weight:800;opacity:.7}
+.pp-empty{margin:0 2px 8px;font-weight:800;color:#6b5a4a}
 /* the old picture flying into the book after New paper */
-.pp-away{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;transform-origin:50% 50%;border-radius:12px;box-shadow:0 8px 24px rgba(29,24,66,.35)}
-/* 💡 idea button and card */
-.pp-idea{position:absolute;z-index:5;right:10px;top:10px;width:clamp(48px,7vw,60px);aspect-ratio:1;border:4px solid var(--ink);border-radius:50%;background:var(--sun);font-size:clamp(24px,3.6vw,30px);box-shadow:0 4px 0 var(--ink);padding:0;animation:ppIdea 3s ease-in-out infinite}
-.pp-idea:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-@keyframes ppIdea{0%,85%,100%{transform:none}90%{transform:rotate(-12deg) scale(1.06)}95%{transform:rotate(10deg) scale(1.06)}}
-.pp-ideacard{position:absolute;z-index:5;left:50%;bottom:14px;transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:12px;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:8px 16px;box-shadow:0 5px 0 var(--ink);font-family:var(--font-display);font-weight:800;font-size:clamp(16px,2.6vw,22px);max-width:calc(100% - 24px);transition:transform .3s cubic-bezier(.3,1.4,.6,1),opacity .25s}
-.pp-ideacard.show{transform:translate(-50%,0);opacity:1}
-.pp-ie{font-size:clamp(30px,5vw,44px);font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.pp-sheet .pp-away{z-index:3;pointer-events:none;transform-origin:50% 50%;box-shadow:0 8px 24px rgba(29,24,66,.35)}
+/* the desk lamp gives ideas; its card */
+.pp-idea{position:absolute;z-index:4;right:0;bottom:2px;width:calc(var(--strip)*1.06);height:calc(var(--strip)*.98);border:0;background:none;padding:0;transform-origin:80% 100%;animation:ppIdea 5s ease-in-out infinite}
+.pp-idea .lit{display:none}.pp-idea.lit .lit{display:block}.pp-idea.lit .off{display:none}
+.pp-idea:active{transform:scale(1.06,.94)}
+@keyframes ppIdea{0%,88%,100%{transform:none}92%{transform:rotate(-7deg)}96%{transform:rotate(5deg)}}
+.pp-ideacard{position:absolute;z-index:5;left:50%;bottom:calc(var(--strip) + 14px);transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:12px;background:#fff6b0;border:0;border-radius:3px 3px 26px 3px;padding:10px 22px 10px 14px;box-shadow:0 8px 16px rgba(60,28,8,.45);color:var(--ink);font-family:var(--font-display);font-weight:800;font-size:clamp(17px,2.8vw,25px);max-width:calc(100% - 24px);transition:transform .3s cubic-bezier(.3,1.4,.6,1),opacity .25s}
+.pp-ideacard.show{transform:translate(-50%,0) rotate(-1deg);opacity:1}
+.pp-ie{display:flex;flex:none}.pp-ie img{width:clamp(52px,9vmin,84px);height:clamp(52px,9vmin,84px)}
 @media (prefers-reduced-motion:reduce){.pp-idea{animation:none}}

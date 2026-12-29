@@ -1,111 +1,135 @@
-/* Prime Garden: a sunny garden. Every class here starts with pg- or pr-, or is scoped under .garden.pg (the shared
-   .pot/.fn/.pb looks live in css/app.css; these override them for this game only). All art is hand-drawn SVG in
-   primes.js (symbols pg-sprout, pg-bloom, pg-wilt, pg-pebble, pg-bee, pg-fly). */
-.pg-defs{position:absolute;width:0;height:0;overflow:hidden}
-.garden.pg{color:var(--ink);background:
-  radial-gradient(circle at calc(100% - 48px) 46px,#FFE45C 0 24px,#FFCF2E 25px 28px,rgba(255,214,58,.32) 29px 46px,transparent 47px),
-  radial-gradient(ellipse 54px 20px at 16% 54px,#fff 97%,transparent),
-  radial-gradient(ellipse 36px 17px at calc(16% + 40px) 44px,#fff 97%,transparent),
-  radial-gradient(ellipse 46px 16px at 62% 92px,rgba(255,255,255,.85) 97%,transparent),
-  radial-gradient(ellipse 120% 40% at 0% 104%,#8FDA6A 0 70%,transparent 70.5%),
-  radial-gradient(ellipse 110% 34% at 100% 106%,#79CC55 0 70%,transparent 70.5%),
-  linear-gradient(#9FDDFF 0,#DDF5FF 52%,#E9FAD9 100%)}
-.garden.pg button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Prime Garden: an old botanical book that came alive. Foxed paper, engraver's ink, a glasshouse, seed labels. All pictures come from
+   art-src/primes; the scene is a canvas (primes.js), these are the paper pieces on top. Classes start with pg- or pr-. */
+@font-face{font-family:'Emilys Candy';src:url(../../fonts/EmilysCandy.woff2) format('woff2');font-display:swap}
+#game[data-g="primes"]{
+  --world:#f6ebcf url(art/bg-paper.webp) 0 0/420px;--bar:transparent;
+  --title-font:'Emilys Candy',var(--font-display);--title-ink:#3b2a20;--title-stroke:.6px #3b2a20;--title-shadow:2px 2px 0 #dd9a86;
+  --key:#fdf6e2;--key-ink:#3b2a20;--key-edge:2.4px solid #3b2a20;--key-lift:0 0 0 4px #c7d6b0,0 0 0 5.6px #3b2a20;
+  --frame:2.4px solid #3b2a20;--frame-r:6px;--frame-lift:0 0 0 5px #f6ebcf,0 0 0 7px #3b2a20;--stage:#d5e4da;
+  --panel:#c79a64 url(art/bg-plank.webp) 0 50%/auto 100%;--panel-2:#fdf6e2;--panel-ink:#3b2a20;--panel-line:#3b2a20;
+  --btn:#fdf3da;--btn-ink:#3b2a20;--btn-edge:2.2px solid #3b2a20;--btn-lift:0 3px 0 #3b2a20;--btn-r:5px;
+  --btn-on:#f2cf6b;--btn-on-ink:#3b2a20;--btn-go:#c7d6a4;--btn-go-ink:#3b2a20;--tab:#f3e6c4;--tab-ink:#3b2a20;
+  --say:#fdf6e2;--say-ink:#3b2a20;--say-edge:2.4px solid #3b2a20}
+#game[data-g="primes"] .stage{margin:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+#game[data-g="primes"] .gtitle{font-size:clamp(27px,3.9vw,50px);font-weight:400;letter-spacing:.02em}
+#game[data-g="primes"] .gbar :is(.back,.pill){border-radius:50%;margin:0 3px}
+#game[data-g="primes"] .gbar .pill{border-radius:22px}
+#game[data-g="primes"] :is(#back,#snd2,.bgm-btn){font-size:0;background-size:62%;background-position:center;background-repeat:no-repeat}
+#game[data-g="primes"] #back{background-image:url(art/bg-back.webp)}
+#game[data-g="primes"] #snd2{background-image:url(art/bg-snd.webp)}
+#game[data-g="primes"] #snd2[aria-pressed="false"]{background-image:url(art/bg-mut.webp)}
+#game[data-g="primes"] .bgm-btn{background-image:url(art/bg-mus.webp)}
+#game[data-g="primes"] .bgm-btn[aria-pressed="false"]{opacity:.55}
+#game[data-g="primes"] .lab-top{border-bottom:2.4px solid #3b2a20;gap:10px;padding:9px 14px 12px}
+#game[data-g="primes"] .lab-top .sep{background:#3b2a20;opacity:.6;height:40px}
+#game[data-g="primes"] :is(.pbtn,.opt){font-size:17px;font-weight:900;padding:2px 13px 2px 7px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:46px;box-shadow:inset 0 0 0 3px #fdf3da,inset 0 0 0 4px rgba(59,42,32,.4),0 3px 0 #3b2a20}
+#game[data-g="primes"] .opt.on{box-shadow:inset 0 0 0 3px #f2cf6b,inset 0 0 0 4px rgba(59,42,32,.45),0 3px 0 #3b2a20}
+#game[data-g="primes"] :is(.cgh,[hidden]){display:none!important}
+#game[data-g="primes"] .spr{margin:-3px 0}
+#game[data-g="primes"] .simhint{border-radius:4px;font-weight:900;padding:8px 22px;box-shadow:inset 0 0 0 3px #fdf6e2,inset 0 0 0 4px rgba(59,42,32,.4),0 7px 12px rgba(59,42,32,.35)}
+#game[data-g="primes"] .idock{border-top:2.4px solid #3b2a20}
+#game[data-g="primes"] .idock .itabs{border-bottom:0;padding:9px 12px 0;gap:8px}
+#game[data-g="primes"] .idock.closed .itabs{padding:9px 12px 10px}
+#game[data-g="primes"] .itab{border:2.2px solid #3b2a20;border-radius:4px 4px 0 0;bottom:0}
+#game[data-g="primes"] .idock.closed .itab{border-radius:4px}
+#game[data-g="primes"] .itab.on{background:#fdf6e2}
+#game[data-g="primes"] .itab.hot::before{background:#c9544f}
+#game[data-g="primes"] .inav{border:2.2px solid #3b2a20;border-radius:4px;background:#fdf3da}
+#game[data-g="primes"] .pop{border:2.4px solid #3b2a20;border-radius:6px;background:#fdf6e2;box-shadow:inset 0 0 0 4px #fdf6e2,inset 0 0 0 5px rgba(59,42,32,.4),0 14px 26px rgba(59,42,32,.45)}
+#game[data-g="primes"] .popitem{border:2.2px solid #3b2a20;border-radius:5px;background:#f3e6c4;display:inline-flex;align-items:center;gap:6px;font-weight:900}
+#game[data-g="primes"] .popitem.on{background:#f2cf6b}
+#game[data-g="primes"] .floaty{background:#fdf6e2;color:#3b2a20;border:2.4px solid #3b2a20;border-radius:5px;font-family:'Emilys Candy',var(--font-display);font-weight:400;box-shadow:inset 0 0 0 4px #fdf6e2,inset 0 0 0 5px rgba(59,42,32,.4),0 12px 20px rgba(59,42,32,.4)}
+#game[data-g="primes"] .stage[data-pg="tree"] .simhint{left:max(17%,170px);top:12px}
+/* the paper layer over the scene: only its own buttons and papers catch a finger, everything else is the garden's */
+.garden.pg{background:none;color:#3b2a20;pointer-events:none;padding:10px;scrollbar-width:none;z-index:2}
+.garden.pg::-webkit-scrollbar{display:none}
+.garden.pg :is(button,.venn,.frow){pointer-events:auto}
+.garden.pg button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:#3b2a20}
 
-/* ---------- sieve: a bed of 100 pots ---------- */
-.pg-meter{display:flex;flex-direction:column;align-items:center;gap:5px;font-family:var(--font-display);font-weight:800;font-size:clamp(16px,2.4vw,21px);background:rgba(255,255,255,.82);border:3px solid var(--ink);border-radius:18px;padding:6px 14px;box-shadow:0 3px 0 var(--ink)}
-.pg-meter b{color:#E0447F;font-size:1.2em}
-.pg-meter>div{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,520px)}
-.pg-meter i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);background:#fff;transition:background .3s,transform .3s}
-.pg-meter i.on{background:#FF6FA8;transform:scale(1.15)}
-.pg-bed{position:relative;flex:none;padding:10px;border-radius:22px;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink),inset 0 0 0 5px #C98B4E;
-  background:radial-gradient(#6E4428 1.4px,transparent 2px) 0 0/13px 13px,#8A5A36}
-.garden.pg .sieve{width:auto;display:grid;grid-template-columns:repeat(var(--cols,10),var(--ps,56px));gap:6px}
-.garden.pg .pot.pg-pot{position:relative;width:var(--ps,56px);height:var(--ps,56px);min-width:56px;min-height:56px;aspect-ratio:auto;padding:0 0 4px;
-  display:flex;align-items:flex-end;justify-content:center;overflow:visible;opacity:1;transform:none;cursor:pointer;
-  border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);
-  background:radial-gradient(ellipse 64% 30% at 50% 90%,#5E3A20 0 96%,transparent 100%),linear-gradient(#C99467,#AE7A4E);transition:background .3s,opacity .3s,transform .12s}
+/* ---------- rectangles ---------- */
+.pr-arr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 10px 12px}
+.pr-q{display:flex;align-items:center;justify-content:center;gap:2px 18px;background:#fdf6e2;border:2.4px solid #3b2a20;border-radius:4px;box-shadow:inset 0 0 0 4px #fdf6e2,inset 0 0 0 5px rgba(59,42,32,.4),0 6px 10px rgba(59,42,32,.3);padding:6px 22px 5px;text-align:center;font-weight:900;font-size:clamp(17px,2vw,25px);max-width:96%}
+.pr-q b{font-family:'Emilys Candy',var(--font-display);font-weight:400;font-size:1.5em;line-height:.9;color:#b23f45}
+.pr-dots{flex:none;display:flex;gap:9px;justify-content:center;height:32px}
+.pr-dots i{width:22px;height:30px;opacity:.28}
+.pr-dots i.on{opacity:1}
+.pr-bed{flex:1}
+.pr-foot{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+.pr-say{white-space:nowrap;display:flex;align-items:center;gap:6px;background:#f3e6c4;border:2.2px solid #3b2a20;border-radius:4px;padding:4px 16px;font-weight:900;font-size:clamp(16px,1.9vw,22px)}
+.pr-say.ok{background:#dfe9bd}
+.pr-rows{width:100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.pr-rows>span:first-child{font-weight:900;font-size:18px;background:#fdf6e2;border-radius:4px;padding:3px 9px}
+.pr-r{min-width:56px;height:56px;border:2.4px solid #3b2a20;border-radius:5px 5px 14px 14px;background:#fdf3da;font-weight:900;font-size:24px;box-shadow:inset 0 0 0 3px #fdf3da,inset 0 0 0 4px rgba(59,42,32,.35),0 4px 0 #3b2a20;cursor:pointer;transition:transform .1s}
+.pr-r:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2a20}
+.pr-r.got{background:#c7d6a4;box-shadow:inset 0 0 0 3px #c7d6a4,inset 0 0 0 4px rgba(59,42,32,.35),0 4px 0 #3b2a20}
+.pr-r.on{background:#f2cf6b;box-shadow:inset 0 0 0 3px #f2cf6b,inset 0 0 0 4px rgba(59,42,32,.35),0 4px 0 #3b2a20}
+
+/* ---------- sieve: a hundred plants with number labels ---------- */
+.garden.pg[data-mode="sieve"]{align-items:stretch;gap:4px;padding:8px 10px}
+.pg-meter{align-self:center;white-space:nowrap;display:flex;align-items:center;gap:14px;background:#fdf6e2;border:2.4px solid #3b2a20;border-radius:4px;padding:4px 16px;font-weight:900;font-size:clamp(15px,1.8vw,20px);box-shadow:inset 0 0 0 3px #fdf6e2,inset 0 0 0 4px rgba(59,42,32,.4)}
+.pg-meter>span,.pg-meter>div{flex:none}
+.pg-meter b{font-size:1.35em;color:#b23f45}
+.pg-meter>div{display:flex;gap:4px;flex-wrap:nowrap;justify-content:center}
+.pg-meter i{width:17px;height:26px;opacity:.22}
+.pg-meter i.on{opacity:1}
+.pg-bed{position:relative;flex:none;width:100%}
+.garden.pg .sieve{width:calc(var(--cols,10)*var(--pw,56px));margin:0 auto;display:grid;grid-template-columns:repeat(var(--cols,10),var(--pw,56px));gap:0}
+.garden.pg .pot.pg-pot{position:relative;width:var(--pw,56px);height:var(--ph,56px);min-width:0;min-height:0;aspect-ratio:auto;padding:0;border:0;background:none;box-shadow:none;opacity:1;transform:none;display:block;cursor:pointer;transition:transform .12s;overflow:visible}
 .garden.pg .pot.pg-pot::before{content:none}
-.garden.pg .pot.pg-pot:active{transform:scale(.92)}
-.pg-pot .pg-plant{position:absolute;left:12%;top:0;width:76%;height:66%;transform-origin:50% 100%;pointer-events:none;overflow:visible}
-.pg-pot span{position:relative;z-index:1;font-family:var(--font-display);font-weight:900;font-size:calc(var(--ps,56px)*.34);line-height:1;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
-.garden.pg .pot.pg-pot.crown{background:radial-gradient(circle at 50% 30%,rgba(255,246,194,.95) 0 22%,transparent 60%),radial-gradient(ellipse 64% 30% at 50% 90%,#3F9A33 0 96%,transparent 100%),linear-gradient(#A6EE84,#6CC24A);
-  box-shadow:0 3px 0 var(--ink),0 0 14px 3px rgba(255,200,61,.85)}
-.garden.pg .pot.pg-pot.dead{background:radial-gradient(ellipse 64% 30% at 50% 90%,#5B4E42 0 96%,transparent 100%),linear-gradient(#A69886,#8C7E6C);opacity:.72}
-.garden.pg .pot.pg-pot.dead span{color:#EEE8DC}
-.garden.pg .pot.pg-pot.one{background:linear-gradient(#E4DFF0,#CFC8E0)}
-.garden.pg .pot.pg-pot.typing{outline:4px solid var(--sky);outline-offset:2px}
-@keyframes pgBloom{0%{transform:scale(.15,.1)}40%{transform:scale(1.3,.7)}62%{transform:scale(.86,1.2)}80%{transform:scale(1.06,.95)}100%{transform:scale(1)}}
-@keyframes pgSquash{0%{transform:scale(1)}30%{transform:scale(1.13,.86)}60%{transform:scale(.95,1.06)}100%{transform:scale(1)}}
-@keyframes pgDroop{0%{transform:none}45%{transform:scale(.9,1.04) rotate(-10deg)}100%{transform:none}}
-.garden.pg .pot.pg-pop{animation:pgSquash .45s ease-out backwards;animation-delay:var(--d,0ms)}
+.garden.pg .pot.pg-pot:active{transform:scale(.9)}
+.pg-pot .pg-plant{position:absolute;left:calc(50% - var(--w,50px)/2);bottom:15px;margin:0!important;transform-origin:50% 100%}
+.pg-pot span:not(.spr){position:absolute;left:50%;bottom:1px;width:2em;margin-left:-1em;box-sizing:border-box;text-align:center;z-index:1;padding:1px 0;background:#fdf3da;border:1.8px solid #3b2a20;border-radius:3px;font-weight:900;font-size:clamp(14px,calc(var(--pw,56px)*.27),20px);line-height:1.12;color:#3b2a20}
+.garden.pg .pot.crown span:not(.spr){background:#f2cf6b}
+.garden.pg .pot.dead span:not(.spr){background:#cdb898;color:#3b2a20}
+.garden.pg .pot.dead .pg-plant{opacity:.92}
+.garden.pg .pot.typing{outline:4px solid #b23f45;outline-offset:-2px}
+@keyframes pgBloom{0%{transform:scale(.15,.1)}40%{transform:scale(1.3,.7)}62%{transform:scale(.86,1.2)}80%{transform:scale(1.06,.95)}100%{transform:none}}
+@keyframes pgDroop{0%{transform:none}45%{transform:scale(.9,1.04) rotate(-12deg)}100%{transform:none}}
 .pg-pop .pg-plant{animation:pgBloom .62s cubic-bezier(.3,1.2,.5,1) backwards;animation-delay:var(--d,0ms)}
 .pg-droop .pg-plant{animation:pgDroop .5s ease-out}
 
-/* ---------- bees and butterflies ---------- */
+/* ---------- bees over the sieve and the tree ---------- */
 .pg-bugs{position:absolute;inset:0;pointer-events:none;z-index:3}
-.pg-bug{position:absolute;left:0;top:0;width:32px;height:25px;opacity:0;transform:translate(-50px,-36px);transition:transform 1.7s cubic-bezier(.45,.05,.4,1),opacity .6s}
+.pg-bug{position:absolute;left:0;top:0;width:44px;height:34px;opacity:0;transform:translate(-50px,-36px);transition:transform 1.7s cubic-bezier(.45,.05,.4,1),opacity .6s}
 .pg-bug.pg-on{opacity:1}
-.pg-bug svg{display:block;width:100%;height:100%;overflow:visible;animation:pgHover 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-.37s)}
-.pg-bug:not(.pg-left) svg{scale:-1 1}
-.pg-fly{width:34px;height:28px}
+.pg-bug .spr{animation:pgHover 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-.37s)}
+.pg-bug:not(.pg-left) .spr{scale:-1 1}
 @keyframes pgHover{from{translate:0 -3px}to{translate:0 4px}}
-#pg-bee .pg-wing{transform-box:fill-box;transform-origin:50% 100%;animation:pgFlap .11s linear infinite alternate}
-#pg-fly .pg-wing{transform-box:view-box;transform-origin:22px 18px;animation:pgFlutter .32s ease-in-out infinite alternate}
-@keyframes pgFlap{to{transform:scaleY(.45)}}
-@keyframes pgFlutter{to{transform:scaleX(.3)}}
 
-/* ---------- rectangles: line the flowers up in equal rows ---------- */
-.pr-arr{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2cqh,16px);width:min(100%,760px);min-height:100%;justify-content:center;padding:8px}
-.pr-q{font-family:var(--font-display);font-weight:800;font-size:clamp(17px,2.8vw,24px);text-align:center;background:rgba(255,255,255,.82);border-radius:18px;padding:4px 14px}
-.pr-q b{font-size:1.4em;color:var(--grape)}
-.pg-plot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;max-width:100%}
-.pg-bw{position:relative;max-width:100%}
-.pr-bed{display:grid;grid-template-columns:repeat(var(--c),var(--s,30px));gap:6px;padding:12px 14px 14px;border-radius:20px;border:4px solid var(--ink);
-  box-shadow:0 5px 0 var(--ink),inset 0 0 0 4px #C98B4E;background:radial-gradient(#6E4428 1.4px,transparent 2px) 0 0/13px 13px,#8A5A36;max-width:100%;transition:background .3s}
-.pr-bed.ok{background:radial-gradient(#4FA83A 1.4px,transparent 2px) 0 0/13px 13px,#6CC24A}
-.pr-f{position:relative;display:block;width:var(--s,30px);height:var(--s,30px);transform-origin:50% 100%;animation:pgBloom .5s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:var(--d,0ms)}
-.pr-f .pg-plant{position:relative;z-index:1;display:block;width:100%;height:100%;overflow:visible}
-.pr-f::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-4px;height:26%;border-radius:50%;background:#5A3820}
-.pr-bed.ok .pr-f::after{background:#3F9A33}
-.pg-tray{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 8px 6px;max-width:110px;border:4px solid var(--ink);border-radius:14px 14px 28px 28px;background:linear-gradient(#F08A55,#D96A38);box-shadow:0 4px 0 var(--ink)}
-.pg-trayf{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.pg-tray .pr-f{--s:26px}
-.pg-tray .pr-f::after{background:#7A4426}
-.pg-tray span{font-family:var(--font-display);font-weight:900;font-size:17px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
-.pr-say{font-weight:800;font-size:clamp(16px,2.4vw,21px);background:rgba(255,255,255,.85);border-radius:999px;padding:4px 14px}
-.pr-rows{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}
-.pr-rows span{font-weight:900;margin-right:4px;font-size:18px}
-.pr-r{min-width:56px;height:56px;border:3px solid var(--ink);border-radius:16px;background:#fff;font-family:var(--font-display);font-weight:900;font-size:22px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .1s}
-.pr-r:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.pr-r.on{background:var(--sun)}
-.pr-r.got{border-color:#1FA463;box-shadow:0 4px 0 #1FA463;background:#D4F7E1}
-.pr-r.on.got{background:var(--sun)}
-.pr-dots{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
-.pr-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:rgba(255,255,255,.8)}
-.pr-dots i.on{background:#FFC83D}
-
-/* ---------- factor tree ---------- */
-.pg-tw{position:relative;max-width:100%}
-.garden.pg .fk::before{border:6px solid #8B5A2B;border-bottom:0}
-.garden.pg .fn.pg-fn{position:relative;isolation:isolate;min-width:64px;height:64px;cursor:pointer;color:var(--ink);
-  background:radial-gradient(circle at 34% 28%,#D9FFD0,#5BDB93 72%);transform-origin:50% 0}
-.garden.pg .fn.pg-fn.split{background:radial-gradient(circle at 34% 28%,#F2FFEE,#A6E8B9 72%)}
-.garden.pg .fn.pg-fn.prime{background:transparent;border-color:transparent;box-shadow:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
-.pg-tb{position:absolute;width:104px;height:104px;left:calc(50% - 52px);top:calc(50% - 39px);z-index:-1;pointer-events:none;overflow:visible}
-.garden.pg .fn.pg-pick{box-shadow:0 0 0 5px var(--sun),0 4px 0 var(--ink)}
+/* ---------- factor tree: number fruit; the bark and leaves are drawn on the scene ---------- */
+.garden.pg[data-mode="tree"]{padding:0;overflow:hidden;display:block}
+.pg-tw{position:absolute;inset:0;max-width:none}
+.garden.pg .tree{padding:0;min-width:0;display:block;position:static}
+.garden.pg .fn.pg-fn{position:absolute;width:var(--fs,80px);min-width:0;height:var(--fs,80px);padding:0;border:0;background:none;box-shadow:none;cursor:pointer;display:block;font-family:var(--font-body);font-weight:900;font-size:calc(var(--fs,80px)*.36);transform-origin:50% 100%}
+.pg-tb{position:absolute!important;margin:0!important}
+.garden.pg .pg-num{position:absolute;left:0;right:0;top:0;line-height:var(--fs,80px);text-align:center;z-index:1}
+.fn:not(.prime) .pg-num{margin-top:.12em}
+.garden.pg .fn.pg-pick .pg-num{color:#a3262e;font-size:1.25em}
 .garden.pg .fn.pg-pop{animation:pgSprout .55s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:var(--d,0ms)}
-@keyframes pgSprout{0%{transform:scale(.2) translateY(-30px)}55%{transform:scale(1.2,.8)}80%{transform:scale(.92,1.1)}100%{transform:none}}
-.garden.pg .splits{background:rgba(255,255,255,.85);border-radius:20px;padding:6px 10px}
-.garden.pg .splits .opt{min-height:56px;font-size:21px;padding:6px 18px;background:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+@keyframes pgSprout{0%{transform:scale(.2) translateY(30px)}55%{transform:scale(1.2,.8)}80%{transform:scale(.92,1.1)}100%{transform:none}}
+.garden.pg .splits{position:absolute;left:0;right:0;bottom:2.5%;gap:10px;z-index:4;padding:0 8px}
+.garden.pg .splits .note{background:#fdf6e2;border:2.2px solid #3b2a20;border-radius:4px;padding:5px 12px;font-weight:900;font-size:18px;color:#3b2a20;opacity:1}
+.garden.pg .splits .opt{min-height:56px;font-size:22px;padding:4px 18px;cursor:pointer}
 
-/* ---------- common factors ---------- */
-.garden.pg .vc.va{background:rgba(255,111,168,.24)}
-.garden.pg .vc.vb{background:rgba(62,103,240,.18)}
-.garden.pg .frow{background:rgba(255,255,255,.8);border-radius:14px;padding:6px 8px}
-.garden.pg .frow button.pb.sm{min-width:56px;height:56px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+/* ---------- common factors: two round flower beds that overlap ---------- */
+.garden.pg[data-mode="venn"]{justify-content:center;gap:7px}
+.garden.pg{--v:190px}
+.garden.pg .venn{display:block;position:relative;flex:none;width:calc(var(--v)*1.66);height:var(--v);min-height:0}
+.garden.pg .vc{position:absolute;top:0;width:var(--v);height:var(--v);aspect-ratio:auto;box-sizing:border-box;border:3px solid #3b2a20;box-shadow:inset 0 0 0 5px #fdf6e2,inset 0 0 0 6.5px #3b2a20;gap:2px}
+.garden.pg .vc.va{left:0;background:rgba(243,184,190,.94);padding:0 34% 0 6%}.garden.pg .vc.vb{right:0;background:rgba(178,192,226,.86);padding:0 6% 0 34%}
+.garden.pg .vmid{position:absolute;left:50%;top:0;width:60px;margin-left:-30px;height:var(--v);justify-content:center}
+.garden.pg .vmid .note{font-size:12px;text-align:center;color:#3b2a20}
+.garden.pg .vc b{font-family:'Emilys Candy',var(--font-display);font-weight:400;font-size:38px}
+.garden.pg .pb{display:inline-block;text-align:center;line-height:37px;box-sizing:border-box;border:2.2px solid #3b2a20;background:#fdf6e2}
+.garden.pg .pb.sm{line-height:29px}.garden.pg .frow button.pb.sm{line-height:44px}
+.garden.pg .pb.both{background:#f2cf6b}
+.garden.pg .frow{width:min(100%,900px);background:#fdf6e2;border:2.2px solid #3b2a20;border-radius:4px;padding:5px 12px;gap:4px}
+.garden.pg .frow .note{color:#3b2a20;font-weight:800;opacity:1}
+.garden.pg .frow button.pb.sm{min-width:50px;height:50px;font-size:20px;font-weight:900;cursor:pointer;border-radius:50% 50% 46% 46%;background:#dfe9bd;box-shadow:0 3px 0 #3b2a20}
+.garden.pg .frow button.pb.sm.both{background:#f2cf6b}
 
-@media (prefers-reduced-motion:reduce){
-  .pr-f,.pg-pop .pg-plant,.garden.pg .pot.pg-pop,.pg-droop .pg-plant,.garden.pg .fn.pg-pop,.pg-bug svg,#pg-bee .pg-wing,#pg-fly .pg-wing{animation:none}
-  .pg-bug{transition:opacity .6s}
-}
+@media (min-width:760px){.pr-q>span{flex:none;white-space:nowrap}}
+@media (max-height:680px){.garden.pg{--v:140px}}
+@media (max-width:600px){#game[data-g="primes"] .gbar{gap:7px;padding-left:10px;padding-right:10px}#game[data-g="primes"] .gtitle{font-size:21px}#game[data-g="primes"] .back{width:50px;height:50px}#game[data-g="primes"] .stage{margin:6px 12px 12px}#game[data-g="primes"] .lab-top{gap:7px;padding:7px 8px 10px}#game[data-g="primes"] :is(.pbtn,.opt){font-size:15px;padding:2px 8px 2px 5px}
+  .pr-rows>span:first-child{display:none}.pr-r{min-width:47px;height:50px;font-size:21px}.pr-rows{gap:6px}.pr-q{flex-direction:column;padding:7px 12px}.pg-meter{flex-direction:column;gap:2px}.pg-meter>div{flex-wrap:wrap;max-width:300px}.pg-meter i{width:16px}}
+@media (prefers-reduced-motion:reduce){.pg-pop .pg-plant,.pg-droop .pg-plant,.garden.pg .fn.pg-pop,.pg-bug .spr{animation:none}.pg-bug{transition:opacity .6s}}

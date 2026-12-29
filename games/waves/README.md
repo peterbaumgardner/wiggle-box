@@ -13,7 +13,17 @@ sound string you can hear.
 ## Code map
 - `waves.js`: three simulations `PD` (pendulum), `RP` (ripples), `ST` (string). The string's oscillator fades out and
   really stops, even after leaving the game, and the sound button silences it.
-- Styles in the shared `css/app.css`. Test hook: `GAMES.waves._debug` (PD, RP, ST, setMode, t, mode, dims).
+- Look: `waves.css`, pictures `waves-art.js`; `sp()` draws a picture and its eyes (table `EYE`: they follow the last finger and blink); `paintStill` paints sky and mountain once. Test hook: `GAMES.waves._debug` (PD, RP, ST, setMode, t, mode, dims).
+
+## Done, Dec 29 2026: the woodblock sea (looked at in tools/shots pictures and played in jsdom; not in the test suite)
+- **One world, three prints.** Pendulum: toys hang on ropes under a temple roof over a rolling sea with a great wave, a mountain, a pagoda isle, a heron, a crab, a drum and a boat. Ripples: a pond from above. Sound string: a string between two dragon posts at night, and a whale that sings it.
+- **Pendulum toys:** the middle rope is `PD` (exact, always the one measured). Two to four more ropes (`HX`) carry other toys with their own length and swing; every finger can grab, stretch and throw its own. Seven toys (lantern, bell, monkey, daruma, octopus, teapot, fish) are dealt at random; the two left over sit in the boat: drag one to a rope, or tap it to send it to the middle rope.
+- **Surprises** (only for a swing a child made in the last 9 s): lantern + bell = evening falls and every lantern lights; monkey + any toy = the monkey jumps across and they change ropes; a toy dipped in the sea splashes, and the crab may ride along; the teapot fills and pours; a dipped lantern hisses out. Three picture riddles (challengeCards) show some of them.
+- **Pokes:** sun/moon (day and night), clouds, mountain, isle, great wave, sea (fish jump), boat, heron, crab, drum. Moon, Mars and Jupiter have their own skies; the earthly sky is one of four at random.
+- **Pond:** five flat inks for the water; floating lanterns are the drips (tap to add or remove, drag to move). Splashes from fingers, frogs and rain are extra rings that fade. Lily pads, leaves, buds, frog and turtle ride the waves and can be dragged; koi dart from splashes and come to a finger that stays; the rain cloud opens the buds; a dragonfly near the frog gets the tongue.
+- **String:** birds sit on the n + 1 still points (tap one: it sings its harmonic), numbered lanterns hang where the string swings most, the near sea takes the string's shape, the whale is bigger for low notes and opens its mouth while it sounds.
+- Numbers are quieter: length and angle show while a finger holds the rope or the panel is open; energy tubes only while the panel is open.
+- **Art:** `art-src/waves/make.py` draws everything (88 pictures, eyes in eyes.json); pack with `python3 tools/art/pack.py waves --quality 76`.
 
 ## Done (covered by tests, `16-science-labs` › 28 Wave Lab)
 - **Dec 28 (not yet in the test suite):** 🥁 Match the beat is matched by ear: while the drum plays, the bottom readout says "Listen to the drum!" instead of "drum 2.0 s · swing 1.8 s", and the panel swaps the period formula and stopwatch for a 🥁 Listen card (keep time with the drum, longer = slower) and a tries count. The numbers come back when the drum stops or the match is made.
@@ -35,9 +45,11 @@ Ripples: every finger can add or remove sources. Pendulum and string: one pendul
 - Dec 26 2026 (critic panel fixes): Ripples now spread out from each drip at the wave speed instead of appearing everywhere at once. One guess box at a time.
 
 ## Not done / known gaps
-- Age 8+: nothing simplified for younger children.
+- The water is look-ups per pixel (about 90,000 cells every other frame): not timed on a real cheap tablet.
 
 ## Keep it this way
+- Nothing decorative may change `PD`, `RP.sources` or `ST`: a bump pushes only the other toys, never the middle pendulum.
+- Water colours: the blue channel is 200 where the water is flat, higher on crests, lower in troughs (the ripple tests read it).
 - Any long sound must register in `soundHooks` (see `js/sound.js`) so the sound button and a hidden tab can stop it.
 
 ## Learning plan
@@ -62,4 +74,4 @@ Upgrades, most learning first:
 - How does a guitar make different notes?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._
