@@ -8,11 +8,24 @@ line; the beaker shows the sum as a fraction, decimal and percent.
 - Tap a bottle to pour it. Too much warns ("Too much! Undo or empty the beaker."); Undo and Empty fix it.
 - Levels climb through bottle sets: halves and sixths first, later thirds, quarters, eighths, twelfths and more.
 
+- **The room is a sandbox around that.** Drag or tap an ingredient: into the cauldron it brews (three make a brew), into the
+  glass vessel it floats, onto the cat or the owl they react. Give a finished brew to the cat or the owl and they grow,
+  shrink, float, turn stripy, starry, see-through, into a frog, or breathe fire for a while. Nothing there needs a level.
+
 ## Code map
-- `potion.js`: `gen()` builds each level from a pool of denominators that grows with the level. Styles in the shared
-  `css/app.css`. Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
+- `potion.js`: `gen()` builds each level from a pool of denominators that grows with the level. Look in `potion.css`, pictures in
+  `potion-art.js` + `art/` (made from `art-src/potion/make.py`; pack with `tools/art/pack.py potion --quality 74`). Test hook: `GAMES.potion._debug` (target, bottles, pourB, lvl, gen, setLvl, pours).
 
 ## Done (covered by tests, `13-math-lab` › 15 Potion Lab)
+- **Dec 29 2026, a new world (looked at in screenshots at 1280x800, 390x780 and 800x1200; smoke and logic pass; not yet in
+  the Playwright suite or a real browser):** a candlelit apothecary in storybook ink. 97 own drawings and a painted wall
+  replace every shape and emoji. Fraction bottles have nine shapes and are drawn at their true sizes next to each other
+  (`HOLD`), the vessel sits over a flame with a wooden measuring stick, and a paper note always shows the amount to make.
+  Bottles can be tapped (as before) or dragged to the vessel or the cauldron.
+- Same day, sandbox: eight ingredients, eight brews, five surprise pairs (chili+ice, star+feather, frog+slime,
+  mushroom+eye flower, slime+chili), dropped things fall, bounce and can be picked up again, one held thing per finger.
+  Pokeable: cat, owl, jars, candles, spider, herbs, moon and window, broom, flying book, mouse, cauldron, vessel, fire.
+  Shelves, jars, first brew and loose toys are shuffled every visit.
 - **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** how hard a potion is follows `learn.level('math.fractions')` (up after three clean potions, no Undo and four pours or fewer; down after two messy ones). The level number still only goes up, but the potion is built at `e = min(level, 2 + 2 × staircase)`: a child who keeps overfilling stays on halves and quarters with two pours, one who pours cleanly climbs as fast as before. The hidden line and decimals/percents also follow `e`. Test hook `_debug.ease`.
 - **Dec 28 (checked in a jsdom run, not in the test suite):** the hidden line. From level 5 for a youngest player of 8+, and from level 9 for 6-7, the gold line and its ★ are hidden (a gold ? sits by the beaker instead) until the potion is made, so the child pours from the number in the panel, not by eye with Undo. The ticks and the number line stay. Under-6s and guests set to little kids always see the line. The first hidden level says "The line is hidden! Read the number, then pour." The helping hand now points at a bottle that still leads to the target (Undo when it is too full, Empty when no bottle fits), not just the first bottle.
 - A level done with an undo still finishes but pays no star, and the voice suggests working it out before pouring; a first-time potion says so, Dec 26 2026.
@@ -41,6 +54,8 @@ Tap-based: every tap pours one bottle into the shared beaker.
 - After the last bottle set the bottles stay the same; only the target size and the number of pours keep growing.
 
 ## Keep it this way
+- Bottles are checked first in `fingers().down`, so nothing in the room can steal a tap meant for a bottle; pouring happens on lift.
+- Change a bottle's body in `make.py` and you must copy its printed share into `HOLD`, or its size lies about the fraction.
 - Every target must be exactly pourable from the bottles offered (the test checks twelve levels).
 
 ## Learning plan
@@ -64,4 +79,4 @@ Upgrades, most learning first:
 - How many quarters make a whole?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

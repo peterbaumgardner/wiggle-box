@@ -1,43 +1,105 @@
-/* Word Builder: flying letters, the sounding-out glow, rhyme family row, picture choices, the word shelf */
-.wd-stage{background:linear-gradient(#fff6e0,#ffe7b8);gap:10px}
-.wd-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
-.wd-fam{display:flex;gap:8px;background:#fff;border:var(--edge);border-radius:20px;padding:6px 12px;box-shadow:0 5px 0 var(--ink)}
-.wd-fam[hidden]{display:none}
-.wd-famw{font-size:clamp(34px,6vw,56px);line-height:1.1;opacity:.45;transition:transform .3s,opacity .3s}
-.wd-famw.on{opacity:1;animation:bump .5s}
-.wd-stage .slot{font-family:var(--font-display);font-weight:800;font-size:clamp(40px,7vw,64px);transition:transform .15s,background .15s}
-.wd-stage .slot.incoming{color:transparent}
-.wd-stage .slot.land{animation:wdLand .35s ease-out}
-.wd-stage .slot.read{transform:translateY(-10px) scale(1.12);background:#fff;box-shadow:0 0 0 5px var(--sun)}
-.wd-stage .slot.wd-onset{background:#fff;border-color:var(--berry);border-style:dashed}
-.wd-stage .slot.wd-rime{background:#d8f7e8}
-@keyframes wdLand{40%{transform:scale(1.2,0.85)}70%{transform:scale(.95,1.08)}}
-.wd-stage .lt{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,6vw,54px);animation:wdIn .4s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:var(--d,0ms)}
-@keyframes wdIn{0%{opacity:0;transform:translateY(30px) scale(.6) rotate(-10deg)}}
-.wd-fly{position:fixed;z-index:60;margin:0;pointer-events:none;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:clamp(34px,6vw,54px);border:var(--edge);border-radius:20px;background:var(--c);box-shadow:0 10px 10px rgba(29,24,66,.3)}
-.wd-stage .lt.wd-pic{width:clamp(90px,16vw,150px);font-size:clamp(54px,10vw,96px);background:#fff}
-.wd-pic.wd-right{background:var(--leaf)!important;animation:bump .5s}
-.wd-pic.wd-no{opacity:.45}
+/* Word Builder: a sticker scene book. A red cloth cover, a printed picture, die-cut stickers, wooden letter blocks. */
+@font-face{font-family:'Baloo 2';src:url(../../fonts/Baloo2.woff2) format('woff2');font-weight:400 800;font-display:swap}
+#game[data-g="words"]{
+  --world:radial-gradient(circle at 50% 0,rgba(255,255,255,.22),transparent 60%),repeating-linear-gradient(0deg,rgba(120,10,30,.12) 0,rgba(120,10,30,.12) 2px,transparent 2px,transparent 5px),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0,rgba(255,255,255,.08) 2px,transparent 2px,transparent 5px),linear-gradient(#e04b45,#c43740);
+  --title-font:'Baloo 2',system-ui,sans-serif;--title-ink:#b3202f;--title-stroke:0;--title-shadow:none;
+  --key:#fffdf7;--key-ink:#3a2348;--key-edge:4px solid #fff;--key-lift:0 3px 7px rgba(70,8,24,.5),inset 0 0 0 4px #ffd257;
+  --stage:#8fd0ea;--frame:7px solid #fffdf7;--frame-r:22px;--frame-lift:0 5px 14px rgba(70,8,24,.55);
+  --btn:#fffdf7;--btn-ink:#3a2348;--btn-edge:0 solid transparent;--btn-on:#ffd84f;--btn-on-ink:#3a2348;--btn-lift:0 3px 6px rgba(40,20,60,.32);
+  --say:#fffdf7;--say-ink:#3a2348;--say-edge:3px solid #ffd257}
+/* the title is a sticker too */
+#game[data-g="words"] .gtitle{flex:0 1 auto;margin-right:auto;background:#fffdf7;border-radius:18px;padding:0 20px 0 18px;line-height:1.5;box-shadow:0 3px 7px rgba(70,8,24,.45);transform:rotate(-1.2deg)}
+#game[data-g="words"] .gbar{border-bottom:0;background-image:repeating-linear-gradient(90deg,#ffe9b0 0,#ffe9b0 12px,transparent 12px,transparent 22px);background-position:0 100%;background-size:100% 3px;background-repeat:no-repeat;padding-block:9px 11px}
+#game[data-g="words"] .stage{margin-top:9px}
+#game[data-g="words"] .floaty{background:#fffdf7;border:0;box-shadow:0 4px 12px rgba(40,20,60,.4)}
+.words.wd-stage{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:none}
+.wd-cv{flex:1 1 auto;min-height:0;width:100%;height:0;display:block;touch-action:none;cursor:grab}
+.wd-spr{display:block}
+/* over the picture: places on the left, ways to play on the right */
+.wd-hud{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px;pointer-events:none}
+.wd-tabs,.wd-hud .chips{display:flex;flex:none;gap:7px;flex-wrap:nowrap;pointer-events:auto}
+.wd-hud .chips{justify-content:flex-end}
+.wd-tab,.wd-book,#game[data-g="words"] .wd-hud .chip{height:60px;min-width:60px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:0;border-radius:20px;background:rgba(255,253,247,.94);box-shadow:0 3px 7px rgba(30,30,70,.35);touch-action:manipulation;position:relative}
+.wd-tab.on,#game[data-g="words"] .wd-hud .chip.on{background:#ffd84f;box-shadow:0 0 0 4px #fffdf7,0 4px 9px rgba(30,30,70,.45)}
+.wd-tab.full{box-shadow:0 0 0 4px #6cc65a,0 4px 9px rgba(30,30,70,.4)}
+.wd-tab:active,.wd-book:active,#game[data-g="words"] .wd-hud .chip:active{transform:scale(.93)}
+.wd-book{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 12px 0 8px}
+.wd-book b{font-family:var(--font-display);font-weight:800;font-size:23px;color:#3a2348;line-height:1}
+/* the album of every word */
+.wd-shelf{position:absolute;left:10px;top:80px;z-index:5;width:min(620px,calc(100% - 20px));max-height:calc(100% - 100px);overflow:auto;background:#fff6e2;border:6px solid #fffdf7;border-radius:22px;box-shadow:0 8px 24px rgba(30,20,60,.5);touch-action:pan-y}
+.wd-shelf[hidden]{display:none}
+.wd-scene{padding:8px;display:grid;gap:8px}
+.wd-page{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-radius:16px;padding:6px;background:#dff2c4}
+.wd-page[data-room=food]{background:#ffe2b4}.wd-page[data-room=home]{background:#e6dcfa}.wd-page[data-room=park]{background:#cfeaf8}
+.wd-thing{width:60px;height:60px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;filter:brightness(0) opacity(.2)}
+.wd-thing.got{filter:none}
+.wd-flypic{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%)}
+/* the tray: a planed board with the quest on the left and the blocks on it */
+.wd-tray{flex:none;box-sizing:border-box;height:166px;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,34px);padding:12px 16px 14px;position:relative;z-index:3;
+  background:linear-gradient(#f3c98a 0,#f3c98a 5px,transparent 5px,transparent 100%),repeating-linear-gradient(1.2deg,rgba(130,72,24,.16) 0,rgba(130,72,24,.16) 2px,transparent 2px,transparent 13px,rgba(255,232,190,.18) 13px,rgba(255,232,190,.18) 15px,transparent 15px,transparent 27px),linear-gradient(#d99a55,#c07c3a);box-shadow:0 -5px 12px rgba(40,24,60,.32)}
+.wd-quest{--sw:clamp(56px,6.6vw,84px);display:flex;flex:none;box-sizing:border-box;width:calc(158px + var(--n,3)*(var(--sw) + 7px));align-items:center;gap:12px;background:#fffaf0;border-radius:20px;padding:7px 14px 7px 8px;box-shadow:inset 0 0 0 3px #ffd98a,0 3px 7px rgba(80,36,4,.4)}
+.wd-stage[data-mode=read] .wd-quest,.wd-stage[data-mode=free] .wd-quest{width:calc(22px + var(--n,3)*(var(--sw) + 7px))}
+.wd-stage[data-mode=read] .wd-top,.wd-stage[data-mode=free] .wd-top{display:none}
+.wd-stage[data-mode=rhyme] .wd-quest{width:calc(286px + var(--n,3)*(var(--sw) + 7px))}
+.wd-top{display:flex;flex:none;align-items:center;gap:10px;justify-content:center}
+.wd-stage .pic{width:122px;height:122px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;box-shadow:none;font-size:0;touch-action:manipulation}
+.wd-stage .pic[hidden]{display:none}
+.wd-stage .pic:active{transform:scale(.92)}
+.pic.wig{animation:wdDance .5s}
 .pic.wd-dance{animation:wdDance .8s ease-in-out 2}
 @keyframes wdDance{25%{transform:rotate(-12deg) scale(1.15)}50%{transform:translateY(-14px)}75%{transform:rotate(10deg) scale(1.1)}}
-.wd-shelf{display:flex;align-items:stretch;gap:8px;width:100%;background:rgba(255,255,255,.75);border:3px solid var(--ink);border-radius:18px;padding:5px 8px;overflow:hidden;flex:none}
-.wd-book{font-family:var(--font-display);font-weight:800;font-size:22px;flex:none;align-self:center}
-/* picture rooms: four tabs, and the room's scene with a shadow for every word still to make */
-.wd-tabs{display:grid;grid-template-columns:repeat(2,52px);gap:4px;flex:none;align-content:center}
-.wd-tab{width:52px;height:52px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:24px;line-height:1;display:grid;place-items:center;padding:0;position:relative;touch-action:manipulation}
-.wd-tab.on{background:var(--sun);box-shadow:0 0 0 3px #fff inset}
-.wd-tab.full::after{content:'⭐';position:absolute;right:-6px;top:-8px;font-size:15px}
-.wd-scene{position:relative;flex:1;min-width:0;height:clamp(96px,15vh,140px);border-radius:14px;border:3px solid var(--ink);overflow:hidden;background:linear-gradient(#bfe9ff 0 52%,#9be07f 52%)}
-.wd-scene[data-room=food]{background:linear-gradient(#ffe9c9 0 55%,#c98b52 55% 60%,#e2a96d 60%)}
-.wd-scene[data-room=home]{background:linear-gradient(#e7dcff 0 62%,#c9a77c 62%)}
-.wd-scene[data-room=park]{background:linear-gradient(#8fd3ff,#d8f3ff 55%,#7fd36b 55%)}
-.wd-scene.wd-peek{animation:bump .4s}
-.wd-thing{position:absolute;min-width:48px;min-height:48px;display:grid;place-items:center;box-sizing:border-box;transform:translate(-50%,-50%);font-size:clamp(24px,4.6vh,40px);line-height:1;filter:brightness(0) opacity(.2);transition:filter .5s;padding:4px;touch-action:manipulation;cursor:pointer}
-.wd-thing.got{filter:none}
-.wd-thing.wd-arrive{filter:brightness(0) opacity(.2)}
-.wd-thing.wd-new{animation:wdPop .6s cubic-bezier(.2,.9,.3,1.5)}
-@keyframes wdPop{0%{transform:translate(-50%,-50%) scale(.4)}60%{transform:translate(-50%,-70%) scale(1.35)}100%{transform:translate(-50%,-50%) scale(1)}}
-.wd-flypic{position:fixed;z-index:60;pointer-events:none;font-size:clamp(54px,9vw,90px);line-height:1;transform:translate(-50%,-50%)}
-.wd-stage[data-mode=read] .slots .slot{background:#fff;border-style:solid}
-@media (max-height:520px){.wd-shelf{display:none}.wd-stage{gap:6px}}
-@media (prefers-reduced-motion:reduce){.wd-thing.wd-new,.wd-scene.wd-peek{animation:none}}
+.wd-stage[data-mode=rhyme] .wd-top{width:252px}
+.wd-fam{display:flex;flex:none;flex-wrap:wrap;width:120px;gap:2px}
+.wd-fam[hidden]{display:none}
+.wd-famw{width:58px;height:54px;display:flex;align-items:center;justify-content:center;filter:brightness(0) opacity(.18)}
+.wd-famw.on{filter:none;animation:bump .5s}
+.wd-stage .slots{gap:7px}
+.wd-stage .slot{display:flex;align-items:center;justify-content:center;flex:none;width:var(--sw);height:var(--sw);aspect-ratio:auto;border:3px dashed #b98a5a;border-radius:16px;background:#f6e6c8;color:#3a2348;font-family:var(--font-display);font-weight:800;font-size:clamp(32px,4.2vw,52px);line-height:1;transition:transform .15s,background-color .15s}
+.wd-stage .slot.fill{border:0;background:var(--b2) center/100% 100% no-repeat}
+.wd-stage .slot.fill:nth-child(2){background-image:var(--b4)}.wd-stage .slot.fill:nth-child(3){background-image:var(--b0)}.wd-stage .slot.fill:nth-child(4){background-image:var(--b3)}
+.wd-stage .slot.incoming{color:transparent;background-image:none}
+.wd-stage .slot.land{animation:wdLand .35s ease-out}
+.wd-stage .slot.read{transform:translateY(-10px) scale(1.14)}
+.wd-stage .slot.wd-onset{outline:4px dashed #e8364f;outline-offset:3px;border-radius:16px}
+@keyframes wdLand{40%{transform:scale(1.2,.85)}70%{transform:scale(.95,1.08)}}
+.wd-stage .tiles{margin:0;padding:0;gap:9px;flex:none;width:min(600px,52%)}
+.wd-stage .lt,.wd-fly{width:clamp(58px,6.8vw,88px);height:clamp(58px,6.8vw,88px);aspect-ratio:auto;border:0;border-radius:15px;padding:0;background:var(--c) center/100% 100% no-repeat;box-shadow:0 5px 6px -1px rgba(70,30,4,.55);color:#3a2348;font-family:var(--font-display);font-weight:800;font-size:clamp(34px,4.6vw,56px);line-height:1;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.wd-stage .lt{transform:rotate(var(--r,0deg));animation:wdIn .4s cubic-bezier(.2,.9,.3,1.4) backwards;animation-delay:var(--d,0ms);touch-action:none}
+@keyframes wdIn{0%{opacity:0;transform:translateY(30px) scale(.6) rotate(-10deg)}}
+.wd-stage .lt:active{transform:translateY(3px) scale(.95)}
+.wd-stage .lt.glow{outline:5px dashed #fffdf7;outline-offset:3px}
+.wd-stage .wd-abc{gap:6px;width:min(812px,63%)}
+.wd-stage .wd-abc .lt{width:clamp(38px,4.1vw,52px);height:clamp(38px,4.1vw,52px);font-size:clamp(24px,2.9vw,36px);border-radius:11px;animation-delay:0ms}
+.wd-fly{position:fixed;z-index:60;margin:0;pointer-events:none}
+.wd-stage .lt.wd-pic{width:clamp(88px,9.5vw,126px);height:clamp(88px,9.5vw,126px);background:#fffaf0;border-radius:22px;box-shadow:inset 0 0 0 3px #ffd98a,0 5px 6px -1px rgba(70,30,4,.55)}
+.wd-stage .wd-pic.wd-right{background:#bff0a4;animation:bump .5s}
+.wd-pic.wd-no{opacity:.45}
+/* narrow and low screens: words.js sets these classes from the size of the stage */
+.wd-nar .wd-tray{flex-direction:column;height:auto;gap:9px;padding:10px 6px 12px}
+.wd-nar .wd-quest{--sw:54px;padding:4px 10px 4px 4px;width:calc(122px + var(--n,3)*61px)}
+.wd-nar.wd-stage[data-mode=rhyme] .wd-quest{width:calc(214px + var(--n,3)*47px);--sw:40px}
+.wd-nar.wd-stage[data-mode=rhyme] .wd-top{width:200px}
+.wd-nar.wd-stage[data-mode=rhyme] .wd-fam{width:104px}.wd-nar .wd-famw{width:50px;height:44px}
+.wd-nar .wd-famw .spr{zoom:.8}
+.wd-nar.wd-stage .pic{width:92px;height:88px}.wd-nar.wd-stage .pic .spr{zoom:.72}
+.wd-nar.wd-stage .slot{font-size:32px}
+.wd-nar.wd-stage .tiles{gap:7px;width:100%}
+.wd-nar.wd-stage .lt{width:51px;height:51px;font-size:32px}
+.wd-nar.wd-stage .wd-abc{gap:5px;height:auto}
+.wd-nar.wd-stage .wd-abc .lt{width:40px;height:40px;font-size:25px}
+.wd-nar.wd-stage .lt.wd-pic{width:82px;height:82px}.wd-nar .wd-pic .spr{zoom:.74}
+.wd-nar .wd-hud{flex-direction:column;gap:6px;padding:7px}
+.wd-nar .wd-tabs,.wd-nar .wd-hud .chips{gap:5px}
+.wd-nar .wd-hud .chips{justify-content:flex-start}
+.wd-nar .wd-tab,.wd-nar .wd-book,#game[data-g="words"] .wd-nar .wd-hud .chip{height:50px;min-width:50px;border-radius:16px;padding:0 3px}
+.wd-nar .wd-book{padding:0 7px}
+.wd-nar .wd-hud .chip .spr{zoom:.76}
+.wd-nar .wd-shelf{top:124px;max-height:calc(100% - 134px)}
+.wd-low.wd-stage .pic{width:74px;height:74px}.wd-low.wd-stage .pic .spr{zoom:.6}
+.wd-low .wd-quest{--sw:48px}.wd-low .wd-tray{height:92px;padding:6px 10px}.wd-low.wd-stage .slot{font-size:30px}
+.wd-low.wd-stage .lt{width:52px;height:52px;font-size:32px}.wd-low.wd-stage .lt.wd-pic{width:74px;height:74px}.wd-low .wd-pic .spr{zoom:.66}
+.wd-low .wd-tab,.wd-low .wd-book,#game[data-g="words"] .wd-low .wd-hud .chip{height:46px;min-width:48px}
+.wd-low.wd-stage .wd-abc{gap:4px}.wd-low.wd-stage .wd-abc .lt{width:35px;height:35px;font-size:22px}
+@media (prefers-reduced-motion:reduce){.wd-stage .lt,.pic.wig,.pic.wd-dance,.wd-famw.on{animation:none}}
+#game[data-g="words"] .talk-card{background:#fffdf7;border:0;border-radius:18px;box-shadow:0 4px 12px rgba(40,20,60,.4)}
+#game[data-g="words"] .talk-card.talk-top{top:84px}

@@ -12,8 +12,14 @@ working hardest, and the lesson is real: triangles win.
 ## Code map
 - `bridge.js`: pin-jointed truss model (stiffness, strain limits, self-weight, real collapse). Everything is measured in
   grid squares, so the same bridge behaves the same on every screen. After a failure the pieces fall for real.
-- Styles: the guess bubble in `bridge.css`, the rest in the shared `css/app.css`. Drawing: `scene()` (sky, hills,
-  river, `cliff()`), `beam()`, `drawTruck()`, `buddies()`; effects in `stepFx()` (rings, splash drops, falling halves, puffs). Test hook: `GAMES.bridge._debug` (nodes, beams, addBeam, go, result, peak).
+- Theme in `bridge.css`; pictures in `bridge-art.js` + `art/` (packed from `art-src/bridge/`). Drawing: `skyLayer()` (sky and
+  cliffs, cached), `scene()`, `front()`, `beam()`/`lay()` (texture along a bowed line), `drawTruck()`, `drawToy()`; toys in
+  `stepToys()` (states home, held, fall, on, ride, swim, hop, cross), sky and river life in `stepLife()`, touching in `grabs`/`thing`. Test hook: `GAMES.bridge._debug` (nodes, beams, addBeam, go, result, peak).
+
+## Done: the watercolour canyon (Dec 29 2026; looked at in tools/shots pictures at 1280x800, 390x780, 800x1200; smoke test passes; not run in a real browser)
+- **World:** ink-and-wash pictures drawn by `art-src/bridge/make.py` (76 in the atlas, day and evening skies, CaveatBrush title, sketchbook bars). Waterfall, river with a trout and an otter, birds that perch on the bridge and trees, a mole, fox, fossil and crystals under the grass; which props stand where changes every visit.
+- **Drop anything on the bridge:** two goats (0.12 t), pumpkin (0.3), piano (0.5), hippo (1.1), elephant (1.6). They land on the beam under them with their real weight through the same truss model (`toyLoads`), stack on each other, ride on the truck (it gets heavier: `truckRide`), fall in the river and climb home. A goat on the piano plays it. If the bridge breaks under a toy it is mended by itself; it is never logged as a failed try and never blocked by the budget.
+- Goats walk out over a finished deck and hurry back when it strains. A bear drives one of three trucks (honey, ice cream, hay) and worries, yells or cheers. Clouds rain when poked, then a rainbow. Tap the truck to start the test.
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 03 Bridge Builder)
 - **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** `learn.level('create.design')` (up after three trucks across in a row, down after two that fall) shapes each level when it starts: at level 0 the gap is two squares shorter (never under 4) and the truck 0.7 as heavy, at 1 one square shorter and 0.85, from 4 the first five levels get one more square of gap, more budget and a heavier truck (1.15 to 1.2). Worked out once per level, so it never changes under a bridge being built; a kept bridge remembers its gap (`c` in the snapshot). Test hook `_debug.fixed = true` keeps the levels as written (the Playwright bridge tests use it).
@@ -67,6 +73,9 @@ Each finger keeps its own beam-in-progress (a set of drags), so two children can
 - Only three materials; no cables (tension-only parts), so suspension bridges can't be built.
 
 ## Keep it this way
+- A finger within 24 px of a dot always builds; toys and scenery only get the touches that miss the dots.
+- Everybody hops off the deck before the truck drives (`clearBridge`), so a level's result is the bridge's own; only what was put on the truck counts.
+- Change pictures in `make.py`, run it, then `python3 tools/art/pack.py bridge --quality 80`.
 - Keep all physics in grid units (the screen-size test checks it).
 - The "bare road fails, truss holds" test is the core lesson; never tune materials so a bare road passes.
 
@@ -92,4 +101,4 @@ Upgrades, most learning first:
 - Which beam do you think works hardest? Why?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

@@ -1,5 +1,7 @@
 # Physics Lab (`physics`)
 
+**World:** the Cardboard workshop. Everything is cut from corrugated card: fluted edges, tape, brass split pins, marker
+mouths, paper eyes. A garage wall with a pegboard, a window, a cuckoo clock, a cat in a box.
 **What it is:** a physics sandbox built on the Matter.js engine with a custom renderer. Throw, stack, crash and launch
 things; draw ramps; switch gravity; solve ramp puzzles.
 **Home tile:** Science Lab · ages 3+ · "Build, crash, launch and solve puzzles"
@@ -20,15 +22,21 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - `physics.js`: `loadMatter()` loads `matter.min.js` (repo root) the first time, with a real retry if the load failed;
   `physicsLab(stage, g)` is the game. Scale: 153 px per metre (`PXM`).
 - Styles: shared lab styles in `css/app.css`; the experiment bar in `physics.css` (`phx-` prefix).
+- Drawing: `T(name,x,y)` draws a toy picture (150 px per unit `u`, times the scale 0.74 in `art-src/physics/pack.json`, which must match `AS`); `room` holds the wall things; `strip()` draws ramps and drawn shapes (cached per body in `w.img`).
 - Test hook: `GAMES.physics._debug` (engine, world, spawn, scene, startPuzzle, LEVELS, tool...).
 
 ## Done (covered by tests, `15-laser-physics`)
+- **Dec 29 2026, the Cardboard workshop (seen in tools/shots pictures on desktop, tablet and phone sizes; jsdom smoke run; not in the Playwright suite):**
+  - Art: 170 pictures of our own, all drawn by `art-src/physics/make.py` + `make_scene.py`, packed in `art/atlas.webp`; `art/bg-wall|bg-peg|bg-bench|bg-front.webp`; `tile.webp`. Every body has a card picture (5 balls, 5 crates, 3 bricks, 3 triangles, 3 cars, 2 rockets, 4 balloons, 3 jellies, 2 eggs, castle blocks, dominoes), picked at random. Bloop is a split-pin puppet in three outfits who stands up by himself (a soft lift on the head, `forces()`).
+  - Things to poke (grab tool, empty space, `pokeRoom`): window (day, rain, night, snow), cuckoo clock, three paper planes that fly a lap, bunting that plays notes, sun doodle, marker jar, glue, tape-dispenser snail, wind-up mouse, desk lamp, the cat, and five pegboard tools that come off into the hand as real bodies and hang up again when dropped on their peg.
+  - Surprises: hammer (or a boom, or a hard-dropped brick) opens a crate and something is inside; a balloon let go just above a thing ties on and lifts it (a brick needs three); two jellies make a bigger jelly; an egg under the lit lamp hatches; the cat bats at what rolls past, chases the mouse and throws back what is dropped in its box.
+  - Idle life after about 9 s without a finger; all big motion off with prefers-reduced-motion. Puzzles and experiments show the room pale and still.
+  - Free play (Playground, Empty) uses toys 1.3 times bigger; other scenes, puzzles and experiments keep the old size. The formula tabs are hidden in little mode.
 - The Earth-gravity note in experiments is a whole recorded sentence, Dec 26 2026.
 - **Dec 25 (not yet in the test suite):** 🏁 How tall? In free play, the highest thing standing still is measured on the ruler; a new record (10 cm or more higher) draws a gold flag line with its height in metres, chimes and says "Taller!"; sticker at 2 m (`math.measure`). Resets with each scene; off in puzzles, experiments and zero or upside-down gravity.
 - **Dec 25:** seven more puzzles (twelve in all: cave, gap, hill, stairs, two walls, middle start, long trip); solving one
   plays a fanfare with a star burst and records `think.plan`.
-- Calmer look (Dec 2026, not yet in the test suite): soft lit wall, metre grid and a ruler up the left edge, a solid floor,
-  soft shadows under things, shading on shapes and a shine on balls, fading motion trails that show the curved path of a throw.
+- A ruler up the left edge, soft shadows under things, fading motion trails that show the curved path of a throw.
 - Experiments checked in a headless run of the same engine settings (Dec 2026): brick and ball land together (0.85 s from
   3.7 m), ice beats the crate down the ramp (0.6 s vs 1.7 s), the short swing makes 7 crossings to the long one's 5 in 8 s,
   the ball bounces back to about 59% and the brick and crate barely bounce. Right guesses give a star and `think.predict`.
@@ -70,6 +78,9 @@ held becomes a twist handle for that body.
   solved in the suite; `PUZZLE_RAMPS` in the test covers the first five.
 
 ## Keep it this way
+- No emoji and no bare shapes for things children play with: add a picture to `make.py` and pack with `python3 tools/art/pack.py physics --quality 50`.
+- Crates only open for a hammer, a boom or a hard brick, never from a fall: the bounce experiment and the suite drop crates.
+- Tied balloons and pegboard tools are not saved in My makes.
 - Top speed is capped (~16 m/s) so nothing tunnels through a wall in one frame; keep that cap if you add faster things.
 - `matter.min.js` must stay in the offline list (`tools/games.mjs` adds it); the offline test opens Physics Lab offline.
 
@@ -96,4 +107,4 @@ Upgrades, most learning first:
 - Which is heavier, the brick or the balloon? How can you tell?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

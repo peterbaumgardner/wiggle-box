@@ -20,7 +20,9 @@ const files = [
 ].filter(f => { try { readFileSync(join(root, f)); return true } catch { return false } });
 
 const out = new Map();   // key -> text as it should be spoken
-const add = t => { for (const s of sentences(t)) { const k = keyOf(s); if (k && k.length <= 160 && !out.has(k)) out.set(k, s) } };
+/* words shown on screen but never spoken (a drawn icon replaced the emoji that used to mark them as labels) */
+const LABELS = new Set(['shortcut', 'going up', 'going down', 'taller', 'soap', 'tap the water to drop the soap']);
+const add = t => { for (const s of sentences(t)) { const k = keyOf(s); if (k && !LABELS.has(k) && k.length <= 160 && !out.has(k)) out.set(k, s) } };
 
 /* (1) literals that read like something said to a child */
 const looksSpoken = s => s.length >= 2 && s.length <= 160 && /^[A-Z0-9"']/.test(s) && !/[<>{}#=;\\|@$`_]|px\b|\.js|\.css|https?:/.test(s)

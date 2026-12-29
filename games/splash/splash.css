@@ -1,25 +1,86 @@
-/* Splash Lab: the float-or-sink guess bubble */
-.spl-guess{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:8px 12px;border:3px solid #2F6FE0;border-radius:22px;background:rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(0,0,0,.2);animation:splIn .4s ease-out}
+/* Splash Lab, "Bath time": mint tiles, brass and warm enamel. Everything here is inside #game[data-g="splash"]. */
+@font-face{font-family:'Sniglet';src:url(../../fonts/Sniglet.woff2) format('woff2');font-weight:400 800;font-display:swap}
+#game[data-g="splash"]{--world:#BFE9DA url(art/bg-tile.webp) 0 0/432px 432px repeat;--title-font:'Sniglet','Baloo 2',sans-serif;--title-ink:#0E5C6B;--title-stroke:0;--title-shadow:0 2px 0 #fff,0 3px 5px rgba(14,92,107,.25);
+  --brass:linear-gradient(145deg,#FFF1BE,#E3B24A 40%,#9A651D 78%,#EBC468);--cream:radial-gradient(circle at 35% 26%,#FFFFFF,#FFF7E6 55%,#EADFC6);--navy:#17454F;
+  --key:var(--cream);--key-ink:#17454F;--key-edge:4px solid #D9A945;--key-lift:0 4px 0 #8F5A17,0 7px 12px rgba(20,70,70,.3),inset 0 2px 3px #fff;
+  --stage:transparent;--frame:0;--frame-r:0;--panel:transparent;--panel-2:#FFF9EC;--panel-ink:#17454F;--panel-line:#D9A945;
+  --btn:linear-gradient(#FFFFFF,#FFF6E2 60%,#EEE0C4);--btn-ink:#17454F;--btn-edge:0;--btn-font:'Sniglet','Baloo 2',sans-serif;--btn-r:20px;--btn-lift:0 4px 0 #A97838,0 7px 10px rgba(70,35,5,.35);--btn-on:linear-gradient(#FFE58F,#FFC63A 60%,#EFA51E);--btn-on-ink:#5A3206;--tool-r:20px;
+  --say:#FFFDF6;--say-ink:#17454F;--say-edge:3px solid #D9A945;--say-font:'Sniglet','Baloo 2',sans-serif;--tab:#FFF6E2;--tab-ink:#17454F}
+#game[data-g="splash"] .gbar{padding-block:8px;position:relative;z-index:2;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0));border:0}
+/* the brass towel rail that divides the bar from the room */
+#game[data-g="splash"] .gbar::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:10px;background:linear-gradient(#FFF1BE,#E3B24A 35%,#8F5A17 80%,#C08A35);box-shadow:0 5px 8px rgba(20,80,80,.28)}
+#game[data-g="splash"] .stage{margin:0;overflow:hidden}
+#game[data-g="splash"] .stage:has(.simwrap){background:transparent}
+#game[data-g="splash"] .back,#game[data-g="splash"] .gbar .pill{font-size:0;background:url(art/bg-keys.webp) var(--kx,0%) 50%/600% 100% no-repeat,var(--cream)}
+#game[data-g="splash"] .back{width:58px;height:58px}#game[data-g="splash"] .snd2{width:50px;height:50px;--kx:20%}
+#game[data-g="splash"] #snd2[aria-pressed="false"]{--kx:40%}#game[data-g="splash"] .bgm-btn{--kx:60%}#game[data-g="splash"] .bgm-btn[aria-pressed="false"]{--kx:80%}
+#game[data-g="splash"] .gbar .pill{padding:4px 18px 4px 46px;min-height:44px;background:url(art/bg-keys.webp) 100% 50%/240px 40px no-repeat,var(--cream);background-origin:border-box;background-size:auto,auto;position:relative}
+#game[data-g="splash"] .gbar .pill{background:var(--cream)}
+#game[data-g="splash"] .gbar .pill::before{content:"";position:absolute;left:6px;top:50%;width:38px;height:38px;margin-top:-19px;background:url(art/bg-keys.webp) 100% 0/600% 100% no-repeat}
+#game[data-g="splash"] .gbar .starn{font:700 22px/1 'Sniglet','Baloo 2',sans-serif;color:#17454F}
+.spl-room{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;touch-action:none}
+.spl .simcv{z-index:1;right:auto;bottom:auto}
+/* the floor starts just under the tub */
+.spl .simarea{background:linear-gradient(rgba(90,45,10,.35),rgba(90,45,10,0) 14px) left bottom/100% 40px no-repeat,url(art/bg-floor.webp) left bottom/640px 176px repeat-x;background-size:100% 34px,640px 34px}
+#game[data-g="splash"] .dock{border:0;padding:8px 12px 12px;background:url(art/bg-floor.webp) left top/640px 176px;color:var(--navy);box-shadow:none}
+#game[data-g="splash"] .drow{gap:9px}
+#game[data-g="splash"] .tool{border:0;min-width:74px;padding:5px 7px 7px;font-size:14px;font-weight:700;box-shadow:0 4px 0 #A97838,0 8px 10px rgba(70,35,5,.35),inset 0 2px 2px #fff}
+#game[data-g="splash"] .tool .ti{font-size:0;height:46px;display:flex;align-items:center;justify-content:center}
+#game[data-g="splash"] .tool.on{box-shadow:0 4px 0 #A8640C,0 8px 10px rgba(70,35,5,.4),inset 0 2px 2px #FFF6CF;transform:translateY(-3px)}
+#game[data-g="splash"] .tool .caret{display:none}
+#game[data-g="splash"] .pbtn.small{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;padding:6px 14px 6px 9px;min-height:52px}
+/* the three paints are bath bombs */
+#game[data-g="splash"] .cdot{width:54px;height:54px;border:0;background:radial-gradient(circle at 33% 26%,#fff 0%,#fff 9%,rgba(255,255,255,.5) 15%,rgba(255,255,255,0) 34%),radial-gradient(circle at 40% 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.3) 100%),linear-gradient(var(--c),var(--c));box-shadow:0 5px 8px rgba(70,35,5,.45),inset 0 -5px 8px rgba(0,0,0,.18)}
+#game[data-g="splash"] .cdot.on{box-shadow:0 0 0 4px #FFFDF6,0 0 0 8px #D9A945,0 8px 12px rgba(70,35,5,.4);transform:scale(1.06)}
+#game[data-g="splash"] .sep{background:#7A4A20;opacity:.4}
+#game[data-g="splash"] .simhint{border-radius:26px;padding:9px 22px;font-weight:700;box-shadow:0 4px 0 #B98332,0 10px 18px rgba(20,70,70,.25);z-index:6}
+#game[data-g="splash"] .floaty{border:3px solid #D9A945;background:#FFFDF6;color:#17454F;box-shadow:0 4px 0 #B98332;font-family:'Sniglet','Baloo 2',sans-serif;font-size:clamp(20px,3.4vw,36px)}
+#game[data-g="splash"] .fxo .itab{border:2px solid #D9A945;border-bottom:0;background:rgba(255,249,236,.94);font-family:'Sniglet','Baloo 2',sans-serif;font-weight:700;color:#17454F}
+#game[data-g="splash"] .fxo .itab.on,#game[data-g="splash"] .fxo-b{background:#FFF9EC}
+#game[data-g="splash"] .fxo-b{border-top:3px solid #D9A945;color:#17454F}
+#game[data-g="splash"] .pop{border:4px solid #D9A945;border-radius:28px;background:#FFF9EC;box-shadow:0 6px 0 #9A651D,0 18px 34px rgba(20,60,60,.4);padding:14px}
+#game[data-g="splash"] .popitem{border:0;border-radius:22px;font-family:'Sniglet','Baloo 2',sans-serif;font-weight:700;font-size:16px;color:#17454F;box-shadow:0 4px 0 #CDB68C,inset 0 2px 2px #fff}
+#game[data-g="splash"] .popitem.on{box-shadow:0 4px 0 #A8640C}
+#game[data-g="splash"] .popitem .pe{font-size:0}
+#game[data-g="splash"] .chal-card{border:3px solid #D9A945;border-radius:24px;background:#FFFDF6;box-shadow:0 4px 0 #B98332,0 10px 18px rgba(20,70,70,.25);z-index:5}
+#game[data-g="splash"] .chal-tag{font-size:0;width:34px;height:34px;background:url(art/bg-keys.webp) 100% 0/600% 100% no-repeat}
+.spl-sum{display:inline-flex;align-items:center;gap:7px;color:#17454F}.spl-sum b{font:700 22px/1 'Sniglet','Baloo 2',sans-serif}
+/* a drop of paint */
+.spl-d{display:block;flex:none;width:22px;height:22px;border-radius:2px 50% 50% 50%;transform:rotate(45deg);background:radial-gradient(circle at 34% 60%,#fff 0%,#fff 12%,rgba(255,255,255,0) 30%),linear-gradient(var(--c),var(--c));box-shadow:inset -2px -3px 4px rgba(0,0,0,.18)}
+.spl-pic{display:block;pointer-events:none}
+/* the float-or-sink guess bubble */
+.spl-guess{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:10px 14px;border:4px solid #D9A945;border-radius:30px;background:#FFF9EC;box-shadow:0 5px 0 #9A651D,0 14px 26px rgba(20,60,60,.35);animation:splIn .4s ease-out}
 .spl-guess[hidden]{display:none}
-.spl-gtoy{font-size:40px}
-.spl-gb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;min-height:72px;border:3px solid #9CC3FF;border-radius:18px;background:#EAF3FF;font-size:30px;line-height:1.05;cursor:pointer;touch-action:manipulation}
-.spl-gb:active{transform:scale(.94)}
+.spl-gb{display:flex;align-items:center;justify-content:center;min-width:84px;min-height:80px;border:0;border-radius:22px;background:linear-gradient(#fff,#E4F6FA);box-shadow:0 4px 0 #8CC3CF,inset 0 2px 2px #fff;cursor:pointer;touch-action:manipulation}
+.spl-gb:active{transform:translateY(3px)}
 @keyframes splIn{from{opacity:0;transform:translate(-50%,20px)}}
-/* Splash Lab: the Floats / Sinks sorting tray */
-.spl-tray{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.9);border:3px solid var(--ink);border-radius:16px;padding:4px 8px;pointer-events:none;max-width:46%}
+/* the Floats / Sinks sorting tray: a soap dish */
+.spl-tray{position:absolute;right:max(16px,4.4%);bottom:13%;z-index:4;display:flex;flex-direction:column;gap:4px;background:rgba(255,253,246,.94);border:3px solid #D9A945;border-radius:20px;padding:5px 10px;pointer-events:none;max-width:46%;box-shadow:0 4px 10px rgba(20,60,60,.3)}
 .spl-tray[hidden]{display:none}
-.spl-trow{display:flex;align-items:center;gap:6px;min-height:30px}
-.spl-trow b{font-size:16px;flex:none}
-.spl-trow span{display:flex;flex-wrap:wrap;gap:2px;font-size:24px}
+.spl-trow{display:flex;align-items:center;gap:6px;min-height:34px}
+.spl-trow b{flex:none;font-size:0}
+.spl-trow span{display:flex;gap:2px}
 .spl-trow i{font-style:normal;animation:medalIn .6s both}
-/* Splash Lab: the toy box (big pictures, no words) */
-.spl-toys{display:grid;grid-template-columns:repeat(4,minmax(72px,100px));gap:10px;padding:2px}
-.spl-toy.popitem{min-height:0;aspect-ratio:1;padding:4px;border-radius:24px;background:var(--bg,#EAF3FF);justify-content:center;animation:splPopIn .32s var(--d,0ms) both;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
-.spl-toy.popitem.on{background:var(--sun);box-shadow:0 0 0 4px rgba(255,176,32,.45),inset 0 -6px 0 rgba(0,0,0,.08)}
-.spl-te{font-size:clamp(44px,7.4vw,60px);line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+/* the toy box: big pictures, no words */
+.spl-toys{width:min(440px,78vw);display:grid;grid-template-columns:repeat(4,minmax(72px,100px));gap:12px;padding:2px}
+.spl-toy.popitem{min-height:0;aspect-ratio:1;padding:4px;justify-content:center;animation:splPopIn .32s var(--d,0ms) both}
+.spl-te{display:flex;align-items:center;justify-content:center}
 .spl-toy:active .spl-te{transform:scale(1.15) rotate(-6deg)}
-@media (max-width:420px),(max-height:460px){.spl-toys{grid-template-columns:repeat(4,minmax(58px,1fr));gap:7px}.spl-te{font-size:40px}}
-@media (max-height:460px) and (orientation:landscape){.spl-toys{grid-template-columns:repeat(6,minmax(54px,80px))}}
+@media (max-width:420px),(max-height:460px){.spl-toys{grid-template-columns:repeat(4,minmax(58px,1fr));gap:8px}.spl-te img{width:52px;height:52px}}
+@media (max-height:460px) and (orientation:landscape){.spl-toys{width:min(520px,80vw);grid-template-columns:repeat(6,minmax(54px,80px))}}
 @keyframes splPopIn{from{opacity:0;transform:scale(.5) translateY(14px)}}
 .tool.spl-wig .ti{animation:splWig .5s}
 @keyframes splWig{25%{transform:rotate(-14deg) scale(1.25)}60%{transform:rotate(10deg) scale(1.15)}}
+.floaty .spl-d{width:30px;height:30px}
+@media (max-width:600px){.spl-trow span{flex-wrap:wrap}#game[data-g="splash"] .simhint{top:66px}#game[data-g="splash"]{--world:#BFE9DA url(art/bg-tile.webp) 0 0/300px 300px repeat}
+  #game[data-g="splash"] .tool{min-width:52px;font-size:11px;padding:3px 4px 5px;border-radius:15px}#game[data-g="splash"] .tool .ti{height:36px}#game[data-g="splash"] .tool .ti .spr,#game[data-g="splash"] .tool .ti img{zoom:.78}
+  #game[data-g="splash"] .back{width:48px;height:48px}#game[data-g="splash"] .snd2{width:42px;height:42px}#game[data-g="splash"] .dock{padding:6px 8px 9px}#game[data-g="splash"] .drow{gap:6px}
+  #game[data-g="splash"] .pbtn.small{font-size:12px;padding:3px 9px 3px 5px;min-height:42px}#game[data-g="splash"] .pbtn.small .spr{zoom:.75}
+  .spl-d{width:17px;height:17px}.spl-sum{gap:5px}}
+@media (prefers-reduced-motion:reduce){.spl-toy.popitem,.spl-guess,.tool.spl-wig .ti{animation:none}}
+/* phone on its side: the bar stands on the left and the tools on the right, so everything gets smaller */
+@media (orientation:landscape) and (max-height:540px){#game[data-g="splash"] .gbar::after{display:none}#game[data-g="splash"] .dock{padding:5px 6px}#game[data-g="splash"] .drow{gap:5px}
+  #game[data-g="splash"] .tool{min-width:50px;font-size:11px;padding:2px 4px 4px;border-radius:14px}#game[data-g="splash"] .tool .ti{height:32px}#game[data-g="splash"] .tool .ti .spr,#game[data-g="splash"] .tool .ti img{zoom:.68}
+  #game[data-g="splash"] .back{width:46px;height:46px}#game[data-g="splash"] .snd2{width:42px;height:42px}#game[data-g="splash"] .pbtn.small{font-size:11px;padding:2px 7px 2px 4px;min-height:38px}#game[data-g="splash"] .pbtn.small .spr{zoom:.65}
+  #game[data-g="splash"] .simhint{font-size:14px;padding:5px 14px}.spl-tray{bottom:16%}}
+#game[data-g="splash"] .fxo .inav{border:2px solid #D9A945;background:#FFF9EC;color:#17454F}

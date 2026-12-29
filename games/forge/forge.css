@@ -1,54 +1,64 @@
-/* Number Forge: a blacksmith's forge. Brick wall, a glowing hearth, embers, hot metal cards on an iron anvil */
-.forge{background:
-  radial-gradient(ellipse 75% 42% at 50% 104%,rgba(255,138,43,.75),rgba(255,79,94,.25) 55%,transparent 75%),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M0 1.5H80M0 21.5H80M40 1.5V21.5M20 21.5V40M60 21.5V40' fill='none' stroke='%231D1842' stroke-opacity='.45' stroke-width='3'/%3E%3C/svg%3E"),
-  linear-gradient(#6B3530,#4A2633 55%,#311B33)}
-.forge::before{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;pointer-events:none;
-  background:radial-gradient(ellipse 60% 60% at 50% 100%,rgba(255,200,61,.45),transparent 70%);animation:fFlick 1.6s ease-in-out infinite alternate}
-@keyframes fFlick{0%{opacity:.6}40%{opacity:1}70%{opacity:.75}100%{opacity:.95}}
-.fembers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.fembers i{position:absolute;bottom:-10px;width:7px;height:7px;border-radius:50%;background:#FFC83D;box-shadow:0 0 10px 3px rgba(255,138,43,.8);animation:fRise 5s linear infinite;opacity:0}
-.fembers i:nth-child(1){left:12%;animation-delay:0s}.fembers i:nth-child(2){left:24%;animation-delay:1.7s;animation-duration:6s}
-.fembers i:nth-child(3){left:37%;animation-delay:3.1s}.fembers i:nth-child(4){left:49%;animation-delay:.8s;animation-duration:4.4s}
-.fembers i:nth-child(5){left:58%;animation-delay:2.4s;animation-duration:5.6s}.fembers i:nth-child(6){left:69%;animation-delay:4s}
-.fembers i:nth-child(7){left:78%;animation-delay:1.2s;animation-duration:6.4s}.fembers i:nth-child(8){left:88%;animation-delay:3.6s}
-.fembers i:nth-child(9){left:31%;animation-delay:4.6s;animation-duration:4.8s}
-@keyframes fRise{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}100%{transform:translate(30px,-85vh) scale(.3);opacity:0}}
-.forge>*:not(.fembers){position:relative;z-index:1}
+/* forge: a dragon's smithy, chunky facets and molten metal (docs/art-direction.md) */
+@font-face{font-family:Bangers;src:url(../../fonts/Bangers.woff2) format('woff2');font-display:swap}
+#game[data-g="forge"]{
+  --world:radial-gradient(ellipse 60% 70% at 6% 100%,rgba(255,106,31,.5),transparent 70%),linear-gradient(115deg,#4a4260 0%,#4a4260 12%,#3b3552 12.2%,#3b3552 31%,#443d5c 31.2%,#443d5c 46%,#322c48 46.2%,#322c48 68%,#3a3454 68.2%,#3a3454 84%,#2a2540 84.2%);
+  --title-font:Bangers,var(--font-display);--title-ink:#ffc23d;--title-stroke:0;--title-shadow:0 3px 0 #a81e12,0 6px 0 #0e0a17,0 0 26px rgba(255,120,30,.7);
+  --key:linear-gradient(135deg,#ffd98a 0%,#ffd98a 34%,#f2a93d 34.5%,#f2a93d 66%,#c9731f 66.5%);--key-ink:#24100a;--key-edge:3px solid #0e0a17;--key-lift:0 5px 0 #0e0a17;
+  --stage:#1a1528;--frame:6px solid #0e0a17;--frame-r:10px;--frame-lift:0 0 0 4px #6a76a0,0 0 0 8px #0e0a17,0 0 44px 8px rgba(255,106,31,.35);
+  --panel:linear-gradient(100deg,#6a6488 0%,#6a6488 22%,#5c5678 22.2%,#5c5678 47%,#67608a 47.2%,#67608a 71%,#544e70 71.2%);--panel-2:linear-gradient(#f6ddb0,#e2b878);--panel-ink:#24100a;--panel-line:#0e0a17;
+  --btn:linear-gradient(160deg,#ffe9b8 0%,#ffe9b8 48%,#f5c878 48.5%);--btn-ink:#24100a;--btn-edge:3px solid #0e0a17;--btn-lift:0 4px 0 #0e0a17;--btn-r:9px;--btn-on:linear-gradient(160deg,#ffb84a 0%,#ffb84a 48%,#ff8a2b 48.5%);--btn-on-ink:#24100a;--btn-go:#8edb4a;
+  --tab:#f0cf94;--tab-ink:#24100a;--say:linear-gradient(160deg,#fff1cf 0%,#fff1cf 50%,#f7d794 50.5%);--say-ink:#24100a;--say-edge:3px solid #0e0a17}
+#game[data-g="forge"] .gtitle{font-weight:400;letter-spacing:.04em;font-size:clamp(30px,4.6vw,50px)}
+#game[data-g="forge"] .stage{overflow:hidden}
+#game[data-g="forge"] .back,#game[data-g="forge"] .gbar .pill{border-radius:14px}
+#game[data-g="forge"] .simhint{border-radius:9px;top:auto;bottom:10px;box-shadow:0 4px 0 #0e0a17}
+#game[data-g="forge"] .pbtn .spr,#game[data-g="forge"] .opt .spr{margin:-6px 4px -4px -4px}
+#game[data-g="forge"] .pbtn,#game[data-g="forge"] .opt{white-space:nowrap}
+#game[data-g="forge"] .fx.hot{background:transparent}
+#game[data-g="forge"] .sep{background:#0e0a17;opacity:.6}
+#game[data-g="forge"] .floaty{font-family:Bangers,var(--font-display);font-weight:400;letter-spacing:.03em;background:linear-gradient(160deg,#fff1cf 0%,#fff1cf 50%,#ffc85a 50.5%);border:4px solid #0e0a17;border-radius:10px;color:#24100a}
+
+/* the round's own pieces, laid on the painted anvil: forge.js sets --fx (its middle), --ftop, --fops, --fbar */
+.forge{position:absolute;inset:0;display:block;padding:0;overflow:hidden;background:none;pointer-events:none}
+.forge>*{position:absolute;left:calc(var(--fx,50%) - var(--fw,90%)/2);width:var(--fw,90%)}
+.fbar{top:var(--fbar,28%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px}
+.forge>.fcards{bottom:var(--ftop,40%);gap:clamp(6px,1vw,14px);align-items:flex-end}
+.forge>.fops{bottom:var(--fops,6%);gap:clamp(6px,.9vw,12px)}
+.forge button{pointer-events:auto}
+.fheat{display:flex;align-items:center;gap:5px}
+.fheat i{display:block;width:clamp(80px,10vw,130px);height:16px;border:3px solid #0e0a17;border-radius:6px;background:#2a2540;overflow:hidden}
+.fheat b{display:block;height:100%;width:8%;background:linear-gradient(90deg,#7cc8ff,#ffc83d,#ff4f2e);transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.fheat.hot span:last-child{animation:pulse .6s infinite}
+.fheat.bump{animation:bump .4s}
+.fpar{display:flex;flex:none;white-space:nowrap;align-items:center;justify-content:center;gap:4px 8px;color:#ffe9b8;font-weight:900;font-size:clamp(14px,1.4vw,17px)}
+.fgold,.fshelf{background:#1a1528;border:3px solid #0e0a17;border-radius:8px;padding:2px 9px;box-shadow:inset 0 0 0 2px #c98a3a}
+.fhits{display:flex;gap:0}
+.fhits i{font-style:normal;opacity:.4;transition:opacity .2s}
+.fhits i.on{opacity:1;animation:bump .3s}
+.fhits i.over.on{opacity:.7}
+
+/* number ingots */
+.forge .fcard{border:0;border-radius:0;box-shadow:none;background:var(--c-card,linear-gradient(#ffd070,#ff9a35)) 50% 50%/100% 100% no-repeat;color:#24100a;height:var(--fch,120px);min-width:calc(var(--fch,120px)*.84);padding:12px 12px 2px 20px;gap:0;touch-action:none;transform-origin:50% 100%;filter:drop-shadow(0 0 12px rgba(255,150,50,.55))}
+.forge .fcard span{font-size:calc(var(--fch,120px)*.46);line-height:.95;text-shadow:0 2px 0 rgba(255,250,210,.6)}
+.forge .fcard.made{background-image:var(--c-made,linear-gradient(#fff0a8,#ffb43f))}
+.forge .fcard.sel{background-image:var(--c-sel,linear-gradient(#fff,#ffe27a));transform:translateY(-14px) rotate(-3deg)}
+.forge .fcard.goal{background-image:var(--c-goal,linear-gradient(#f4ffb0,#8fe05a));color:#12300c}
+.forge .fcard small{opacity:.9;font-size:13px}
+.forge .fcard:active{transform:translateY(3px) scale(1.02,.97);box-shadow:none}
+.forge .fcard.fdrag{z-index:5;transition:none}
+.fpips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;width:calc(var(--fch,120px)*.56);margin-top:3px}
+.fpips b{width:calc(var(--fch,120px)*.078);height:calc(var(--fch,120px)*.078);border-radius:50%;background:#24100a}
+.forge .fop{border:0;box-shadow:none;background:var(--c-op,linear-gradient(#ffdf9a,#c98a3a)) 50% 50%/100% 100% no-repeat;color:#24100a;width:clamp(56px,5.6vw,74px);height:clamp(56px,5.6vw,74px)}
+.forge .fop.sel{background-image:var(--c-opon,linear-gradient(#fff3b0,#ff8a2b));color:#24100a;transform:scale(1.18) rotate(-6deg)}
+.forge .fop:active{box-shadow:none;transform:scale(.94)}
 .forge.fshake{animation:fShake .22s}
 @keyframes fShake{25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
 
-/* the hot-and-cold meter and the gold line */
-.fheat{display:flex;align-items:center;gap:8px;font-size:26px}
-.fheat i{display:block;width:min(46vw,260px);height:18px;border:3px solid var(--ink);border-radius:999px;background:#e8f4ff;overflow:hidden}
-.fheat b{display:block;height:100%;width:8%;background:linear-gradient(90deg,#7cc8ff,#ffc83d,#ff4f5e);transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
-.fheat.hot span:last-child{animation:pulse .6s infinite}
-.fheat.bump{animation:bump .4s}
-.fpar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;color:#FFF1D6;font-weight:900;font-size:clamp(15px,2.2vw,19px)}
-.fgold{background:rgba(29,24,66,.55);border:3px solid #FFC83D;border-radius:999px;padding:4px 12px}
-.fhits{display:flex;gap:2px;font-size:clamp(20px,3vw,26px)}
-.fhits i{font-style:normal;opacity:.35;filter:grayscale(1);transition:opacity .2s}
-.fhits i.on{opacity:1;filter:none;animation:bump .3s}
-.fhits i.over.on{filter:grayscale(.6) brightness(.8)}
-.fshelf{background:rgba(29,24,66,.45);border-radius:999px;padding:4px 12px}
-
-/* hot metal cards */
-.forge .fcard{background:linear-gradient(#FFF6DE,#FFD27A);box-shadow:0 7px 0 var(--ink),0 0 18px 2px rgba(255,170,60,.55);border-radius:22px}
-.forge .fcard.made{background:linear-gradient(#FFE6B8,#FF9F4A);animation:fGlow 1.4s ease-in-out infinite alternate}
-.forge .fcard.sel{background:linear-gradient(#FFFDF2,#FFC83D);box-shadow:0 12px 0 var(--ink),0 0 34px 10px rgba(255,214,90,.95);transform:translateY(-10px) rotate(-2deg)}
-.forge .fcard.goal{background:linear-gradient(#8DF5C2,#1FA463);color:#fff;text-shadow:0 3px 0 var(--ink);box-shadow:0 7px 0 var(--ink),0 0 0 5px var(--sun),0 0 36px 10px rgba(255,200,61,.85);animation:none}
-.forge .fcard small{opacity:.75}
-@keyframes fGlow{from{box-shadow:0 7px 0 var(--ink),0 0 16px 2px rgba(255,120,40,.55)}to{box-shadow:0 7px 0 var(--ink),0 0 32px 8px rgba(255,120,40,.9)}}
-.fpips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:76px}
-.fpips b{width:10px;height:10px;border-radius:50%;background:var(--ink)}
-.forge .fcard.goal .fpips b{background:#fff}
-.forge .fop{background:linear-gradient(#FFFFFF,#E3E6F3)}
-.forge .fop.sel{background:var(--berry);color:#fff;box-shadow:0 5px 0 var(--ink),0 0 22px 6px rgba(255,79,94,.6)}
-.fanvil{width:min(72vw,380px);height:auto;margin-top:calc(-1 * clamp(8px,2vh,22px));filter:drop-shadow(0 6px 0 rgba(29,24,66,.5))}
-
-/* the clang: flying cards, the hammer, the new card pops out */
-.ffly{position:fixed;z-index:60;margin:0;pointer-events:none}
-.fhammer{position:fixed;z-index:61;font-size:64px;line-height:1;pointer-events:none;transform-origin:85% 85%}
+/* the clang: the two ingots fly together, the new one pops out */
+.fcard.ffly{position:fixed;z-index:60;margin:0;pointer-events:none;border:0;box-shadow:none;border-radius:8px;background:linear-gradient(#ffd070,#ff9a35);color:#24100a}
 .fcard.fnew{animation:fNew .45s cubic-bezier(.2,.9,.3,1.5)}
-@keyframes fNew{0%{transform:scale(.2) rotate(-20deg);filter:brightness(2)}60%{transform:scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.forge::before,.fembers i,.forge .fcard.made,.forge.fshake{animation:none}.fembers{display:none}}
+@keyframes fNew{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.15)}}
+#game[data-g="forge"] .ftall .simhint{top:12px;bottom:auto}
+.fnarrow .fgold{display:none}
+@media (max-width:600px){#game[data-g="forge"] .gtitle{font-size:20px;white-space:normal;line-height:1}}
+@media (prefers-reduced-motion:reduce){.forge.fshake,.fcard.fnew{animation:none}}

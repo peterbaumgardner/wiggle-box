@@ -1,1 +1,54 @@
-/* trace: the look of this game (docs/art-direction.md) */
+/* Letter Trace: a crayon notebook. Waxy blue cover, wire rings, ruled paper, paper scraps for buttons. */
+@font-face{font-family:Gaegu;src:url(../../fonts/Gaegu.woff2) format('woff2');font-weight:700;font-display:swap}
+#game[data-g="trace"]{
+  --world:#3a78d6;--title-font:Gaegu,'Baloo 2',system-ui,sans-serif;--title-ink:#3b3350;--title-stroke:0;--title-shadow:none;
+  --key:url(art/bg-disc.webp) center/100% 100% no-repeat;--key-ink:#3b3350;--key-edge:0;--key-lift:none;
+  --stage:#fff9ea;--frame:0;--frame-r:0;--panel:#ffbe48;--panel-ink:#3b3350;
+  --btn:url(art/bg-scrap.webp) center/100% 100% no-repeat;--btn-ink:#3b3350;--btn-edge:0;--btn-r:0;--tool-r:0;--btn-font:Gaegu,'Baloo 2',system-ui,sans-serif;
+  --btn-on:url(art/bg-scrapon.webp) center/100% 100% no-repeat;--btn-on-ink:#3b2340;
+  --say:#fff3a8;--say-ink:#3b3350;--say-edge:4px solid #e4572e;--say-font:Gaegu,'Baloo 2',system-ui,sans-serif}
+#game[data-g="trace"] .gbar{background:url(art/bg-cover.webp) center/100% 100% no-repeat;padding-block:8px 20px;position:relative;z-index:2}
+/* the wire that holds the pages */
+#game[data-g="trace"] .gbar::after{content:"";position:absolute;left:0;right:0;bottom:-20px;height:44px;background:url(art/bg-ring.webp) 8px 0/60px 44px repeat-x;pointer-events:none}
+#game[data-g="trace"] .gtitle{flex:0 1 auto;margin-right:auto;font-weight:700;font-size:clamp(27px,3.6vw,42px);line-height:1.2;padding:6px 30px 8px;background:url(art/bg-tape.webp) center/100% 100% no-repeat;transform:rotate(-1.4deg)}
+#game[data-g="trace"] .gbar .pill{border-radius:0;background:var(--btn);padding:10px 20px;font-family:Gaegu,'Baloo 2',sans-serif;font-size:26px}
+#game[data-g="trace"] .stage{margin:0}
+#game[data-g="trace"] .simhint{font-size:clamp(20px,2.4vw,27px);font-weight:700;border-radius:8px 14px 10px 16px;box-shadow:0 4px 8px rgba(60,40,20,.25);top:26px}
+#game[data-g="trace"] .floaty{font-family:Gaegu,'Baloo 2',sans-serif;background:#fff3a8;border:4px solid #e4572e;box-shadow:none}
+#game[data-g="trace"] .dock{background:#ffbe48 url(art/bg-dock.webp) center/100% 100% no-repeat;border-top:0;padding:20px 12px 10px;gap:6px;position:relative;z-index:2}
+.tr-wrap .drow{gap:8px;justify-content:safe center}
+.tr-wrap .opt,.tr-wrap .tool{flex:none;flex-direction:row;display:flex;align-items:center;justify-content:center;gap:7px;height:54px;min-height:54px;min-width:92px;padding:0 17px;font-size:23px;font-weight:700;line-height:1;text-transform:none;box-shadow:none;transform:none;touch-action:manipulation}
+.tr-wrap .opt.on,.tr-wrap .tool.on{box-shadow:none;transform:rotate(-1.5deg)}
+.tr-wrap .opt:active,.tr-wrap .tool:active{transform:translateY(3px) rotate(1deg)}
+/* the quiz pages: a card of thick paper on the same page, with the doodles still alive round it */
+.abc-play{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px 8px 8px;pointer-events:none;text-align:center}
+.abc-play.active{display:flex}
+.abc-card{pointer-events:auto;box-sizing:border-box;width:min(760px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vh,10px);padding:clamp(20px,3vh,28px) 22px;background:url(art/bg-card.webp) center/100% 100% no-repeat;color:#3b3350;font-family:Gaegu,'Baloo 2',system-ui,sans-serif;touch-action:pan-y}
+.abc-prompt{font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0}
+.abc-caption{font-weight:700;font-size:clamp(21px,2.6vw,29px);line-height:1.1;margin:0;color:#5a4c78}
+.abc-hero{min-height:clamp(90px,17vh,136px);display:flex;align-items:center;justify-content:center;font-size:clamp(90px,16vh,130px);font-weight:700;line-height:1;color:#d92536}
+.abc-choices{display:flex;width:100%;gap:clamp(8px,1.6vw,18px);flex-wrap:wrap;justify-content:center}
+.abc-choice{width:clamp(72px,9vw,106px);height:clamp(72px,9vw,106px);border:0;background:url(art/bg-rub0.webp) center/100% 100% no-repeat;color:#2b2340;font-family:Gaegu,'Baloo 2',system-ui,sans-serif;font-weight:700;font-size:clamp(48px,6.4vw,74px);line-height:1;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation}
+.abc-choice[data-c="1"]{background-image:url(art/bg-rub1.webp)}.abc-choice[data-c="2"]{background-image:url(art/bg-rub2.webp)}.abc-choice[data-c="3"]{background-image:url(art/bg-rub3.webp)}.abc-choice[data-c="4"]{background-image:url(art/bg-rub4.webp)}
+.abc-choice:nth-child(odd){transform:rotate(-2.5deg)}.abc-choice:nth-child(even){transform:rotate(2deg)}
+.abc-choice:active{transform:scale(.93)}
+.abc-choice.good{transform:scale(1.14) rotate(-4deg);outline:6px solid #2f9e44;outline-offset:2px;border-radius:14px}
+.abc-choice.retry{animation:abc-wiggle .27s}
+.abc-choice.tr-here{outline:6px dashed #d92536;outline-offset:2px;border-radius:14px}
+.abc-feedback{min-height:1.2em;font-size:clamp(20px,2.6vw,28px);font-weight:700;color:#1f7a36}
+.abc-foot{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.abc-action{display:flex;align-items:center;gap:6px;min-height:52px;border:0;background:url(art/bg-scrap.webp) center/100% 100% no-repeat;color:#3b3350;font:700 22px/1 Gaegu,'Baloo 2',sans-serif;padding:0 22px;white-space:nowrap}
+.abc-status{display:flex;align-items:center;gap:5px;font-size:22px;font-weight:700}
+@keyframes abc-wiggle{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* narrow and low screens: trace.js sets these classes from the size of the stage */
+.tr-nar .dock{padding:16px 6px 8px;gap:4px}
+.tr-nar .drow{flex-wrap:nowrap;gap:3px;overflow:visible}
+.tr-nar .opt,.tr-nar .tool,.tr-low .opt,.tr-low .tool{flex:1 1 0;flex-direction:column;gap:0;min-width:0;height:54px;min-height:54px;padding:0 2px;font-size:15px}
+.tr-nar .spr,.tr-low .spr{zoom:.82}
+.tr-low .dock{flex-direction:row;padding:12px 6px 5px;gap:4px}
+.tr-low .drow{flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:2px;overflow:visible}
+.tr-low .opt,.tr-low .tool{height:46px;min-height:46px;font-size:13px}
+.tr-low .abc-play{padding:16px 8px 4px}.tr-low .abc-hero{min-height:0;font-size:54px}.tr-low .abc-hero .spr{zoom:.42}.tr-low .abc-card{padding:12px 18px 14px;gap:2px}.tr-low .abc-choice{width:60px;height:60px;font-size:42px}.tr-low .abc-action{min-height:44px}.tr-low .abc-card{position:relative}.tr-low .abc-status{display:none}.tr-low .abc-foot{position:absolute;right:26px;top:26px}.tr-low .abc-prompt{font-size:25px}
+@media (max-width:700px){#game[data-g="trace"] .gtitle{padding:4px 16px 6px}#game[data-g="trace"] .gbar .pill{padding:8px 12px}}
+@media (max-height:480px){#game[data-g="trace"] .gbar{padding-block:3px 14px}}
+@media (prefers-reduced-motion:reduce){.abc-choice.retry{animation:none}}

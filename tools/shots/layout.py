@@ -42,6 +42,20 @@ def rasters(h):
         f = raster(p)
         return f.as_uri() + '#2x' if f else m.group(0)
     return re.sub(r'(file:///[^"\'()<> ]+?\.svg)(?:[?#][^"\'()<> ]*)?', sub, h)
+def media(css, w, hh):
+    out=''; i=0
+    while True:
+        j=css.find('@media',i)
+        if j<0: return out+css[i:]
+        k=css.index('{',j); q=css[j+6:k]; d=1; e=k+1
+        while d and e<len(css): d+= {'{':1,'}':-1}.get(css[e],0); e+=1
+        def ok(q):
+            for n,op,v in re.findall(r'(min|max)-(width|height):\s*([\d.]+)px',q):
+                x=w if op=='width' else hh
+                if n=='min' and x<float(v) or n=='max' and x>float(v): return False
+            if 'portrait' in q and w>hh or 'landscape' in q and w<=hh: return False
+            return not re.search('hover|reduce|print|coarse',q)
+        out+=css[i:j]+(media(css[k+1:e-1],w,hh) if any(ok(x) for x in q.split(',')) else ''); i=e
 def doc(req):
     h = req['html']; base = Path(req['base'])
     def link(m):
@@ -56,6 +70,7 @@ def doc(req):
     h = re.sub(r'<script\b.*?</script>', '', h, flags=re.S)
     h = re.sub(r'(<style\b[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + fix_css(m.group(2)) + m.group(3), h, flags=re.S)
     w, hh = req['w'], req['h']
+    h = re.sub(r'(<style\b[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + media(m.group(2), w, hh) + m.group(3), h, flags=re.S)
     if req['cmd'] == 'png':
         h = re.sub(r'(<img\b[^>]*?\bsrc=")(?!data:|https?:|file:|/)([^"]+\.svg)', lambda m: m.group(1) + (base / m.group(2)).resolve().as_uri(), h)
         h = re.sub(r'url\((&quot;|["\']?)(?!data:|https?:|file:|#|/|&quot;)([^)"\'&]+)\1\)', lambda k: f"url('{(base / k.group(2)).resolve().as_uri()}')", h)

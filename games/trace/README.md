@@ -8,13 +8,31 @@ activities: discover, find, match and simple words.
 - Modes: ✍️ Trace (default; A-Z and 0-9, start at the green dot, follow the arrows), 🎈 Discover, 🔎 Find, 🧩 Match,
   🐱 Words (complete a short word).
 - Wrong taps give guidance without moving progress forward; a replay button repeats the prompt.
+- **The page (Dec 29):** a crayon notebook. The letter is a road, a crayon car drives it along the finger and leaves wax in
+  the colour in hand. The crayon box at the right edge sets the colour (10: eight colours, rainbow, rubber; a second tap on
+  the rubber cleans the page). Any other touch scribbles; scribbles stay when the letter changes, only the road is wiped.
+- Doodle friends stand behind the road: poke, drag, or put two together. Drag a marcher up out of the parade, or the
+  letter's picture off the page, to get a loose copy; drop it on the road at the bottom to put it back.
 - Keyboard: hold Space to trace along the line; arrows change the letter.
 
 ## Code map
 - `trace.js`: stroke data per character, a tolerance for wobbly tracing, `SETS` for the activities. Has a reduced-motion
   check. Styles in the shared `css/app.css`. Test hook: `GAMES.trace._debug` (state, toPx, strokes, literacy, tol, SETS).
 
+- Dec 29 parts of `trace.js`: `wax`/`rubLine` (crayon strokes), `bake` (page, lines and road drawn once), `settle` (today's
+  crowd), `poke` (what a doodle does), `meet` (two doodles together), `stroke` (scribbles), `helper` (picture or things to
+  count). Styles in `trace.css`; `tr-nar` / `tr-low` classes (set from the stage size) hold the phone layouts.
+- Art: `art-src/trace/` (`wax.py` crayon kit, `doodles.py`, `make.py` with paper, ground and buttons).
+  `python3 art-src/trace/make.py`, then `python3 tools/art/pack.py trace --quality 76`. `EYES` in trace.js comes from
+  `art-src/trace/eyes.json`: copy it again if a face moves.
+
 ## Done (covered by tests)
+- **Dec 29 2026, crayon notebook (seen in `tools/shots` pictures and jsdom smoke; no browser run yet):** own crayon art for
+  all 26 letter words, the quiz words, 25 doodles, crayons, buttons, tile. Friends differ each visit, look at the finger,
+  blink, react. Together: sun + cloud (rainbow), sun + moon (black night paper), cloud + flower (it grows), key + house,
+  dragon + anything, friend + rocket / umbrella / bus / hat / food, cat + yarn. Numbers show things to count and poke.
+  The ladybug, flower and rainbow ribbons below were replaced by the car, the flag and wax. Quiz pages are a card on the
+  same page with the doodles alive around it.
 - **Dec 28 (not yet in the Playwright suite; jsdom-checked):** 🎪 picture alphabet parade. A road along the bottom of the
   tracing board. The first time a child traces a letter (capital or little), its picture from `js/data.js` LETTERS flies down
   and joins a parade that marches along the road ("Apple joins the parade!"); a letter already in it jumps. Kept per child
@@ -39,6 +57,11 @@ activities: discover, find, match and simple words.
   replay is available; Trace stays the default and its controls still advance letters; word rounds show a correctly
   sized incomplete word and can be completed.
 - Each finished letter or number is logged as a try (steady if the finger left the line at most once). The path starts wider and narrows as the child gets steady (learn.level motor.trace, 0 to 4). (Dec 26 2026, not yet in the test suite.)
+
+## Keep (Dec 29)
+- The start marker stays green: the spoken hint says "Start at the green dot!".
+- Nothing may be drawn over the road except a doodle in the hand.
+- Not done: tried only in the picture rig, not on a real tablet; scribbles are not saved between visits.
 
 ## Several children at once
 Yes with 👫 Two: two lanes, each with its own letter and its own tracing finger. In one lane, any finger that touches

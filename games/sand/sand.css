@@ -1,58 +1,96 @@
-/* Element Box: styles for this game only (loaded when the game opens). Every class starts with eb-. */
-.eb-dock{padding:6px 8px;gap:0}
-.eb-bar{display:flex;align-items:stretch;gap:6px;overflow-x:auto;scrollbar-width:none}
+/* Element Box: a console-style pixel world. Every class starts with eb-. Loaded when the game opens. */
+@font-face{font-family:'EbPixel';src:url(../../fonts/PixelifySans.woff2) format('woff2');font-weight:400 700;font-display:swap}
+#game[data-g="sand"]{--px:4px;--e0:#1c1838;--world:linear-gradient(rgba(255,255,255,.06) 50%,rgba(255,255,255,0) 50%) 0 0/8px 8px,linear-gradient(#3b3278,#241d50);
+  --title-font:'EbPixel',monospace;--title-ink:#ffcc34;--title-stroke:0;--title-shadow:0 4px 0 #a33a1c,4px 4px 0 #1c1838,0 8px 0 #1c1838;
+  --key:#ff9a3c;--key-ink:#1c1838;--key-edge:0;--key-lift:none;
+  --stage:#6cc0f6;--frame:0;--frame-r:0;--panel:#7c4a2c;--panel-ink:#fff6d6;--panel-line:#1c1838;--panel-2:#fff0cc;
+  --btn:#fbe6b4;--btn-ink:#3a2348;--btn-edge:0;--btn-lift:none;--btn-r:0;--btn-font:'EbPixel',monospace;--btn-on:#ffcc34;--btn-on-ink:#3a2348;--btn-go:#62c94b;--btn-go-ink:#123a20;--tool-r:0;
+  --tab:#e8c48a;--tab-ink:#3a2348;--say:#fff6d6;--say-ink:#3a2348;--say-edge:0;--say-font:'EbPixel',monospace}
+#game[data-g="sand"] .eb-p{image-rendering:pixelated}
+/* a pixel box: square blocks for corners, light on top, shade below */
+#game[data-g="sand"] .back,#game[data-g="sand"] .gbar .pill,#game[data-g="sand"] .eb-b,#game[data-g="sand"] .eb-lb,#game[data-g="sand"] .popitem,#game[data-g="sand"] .pbtn,#game[data-g="sand"] .discbtn,#game[data-g="sand"] .eb-tab,#game[data-g="sand"] .simhint,#game[data-g="sand"] .eb-name,#game[data-g="sand"] .chal-card,#game[data-g="sand"] .eb-xc,#game[data-g="sand"] .eb-xgo,#game[data-g="sand"] .eb-xre{border:0;border-radius:0;
+  box-shadow:0 calc(-1*var(--px)) 0 0 var(--e0),0 var(--px) 0 0 var(--e0),calc(-1*var(--px)) 0 0 0 var(--e0),var(--px) 0 0 0 var(--e0),inset 0 var(--px) 0 0 rgba(255,255,255,.55),inset 0 calc(-1*var(--px)) 0 0 rgba(60,20,40,.28)}
+#game[data-g="sand"] .gbar .pill{background:#ffcc34;color:#3a2348;font-family:'EbPixel',monospace;font-size:24px}
+#game[data-g="sand"] .stage{margin:4px;box-shadow:0 0 0 4px #1c1838,0 0 0 8px #e8bc54,0 0 0 12px #1c1838}
+#game[data-g="sand"] .dock{border-top:0}
+/* the shelf the jars stand on */
+.eb-dock{padding:12px 12px 16px;gap:0;background:linear-gradient(90deg,rgba(28,24,56,.45) 0,rgba(28,24,56,.45) 4px,rgba(0,0,0,0) 4px) 0 0/148px 100%,linear-gradient(#1c1838 0,#1c1838 4px,#dca868 4px,#dca868 8px,#a8683a 8px,#a8683a 52%,#8a5230 52%,#8a5230 88%,#4a2a20 88%)}
+.eb-bar{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px}
 .eb-bar::-webkit-scrollbar{display:none}
-.eb-b{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:58px;min-height:54px;padding:4px 8px;border:3px solid var(--ink);border-radius:16px;
-  background:var(--cloud);font-weight:900;font-size:12px;line-height:1.1;color:var(--ink);touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.eb-b .ti{font-size:24px;line-height:1;display:grid;place-items:center;min-height:26px}
-.eb-b.on{background:var(--sun)}
-.eb-b:disabled{opacity:.4}
-.eb-b:active:not(:disabled){transform:translateY(2px)}
-.eb-el{flex-direction:row;gap:8px;min-width:120px;padding:4px 12px 4px 6px;font-size:15px}
+.eb-b{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:62px;min-height:62px;padding:5px 8px;background:#fbe6b4;font-family:'EbPixel',monospace;font-weight:600;font-size:15px;line-height:1.05;color:#3a2348;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.eb-b .ti{display:block;line-height:0;text-align:center;min-height:32px}
+.eb-b .dot{background:#3a2348}
+.eb-b.on{background:#ffcc34}
+.eb-b:disabled{opacity:.45}
+.eb-b:active:not(:disabled){transform:translateY(4px)}
+.eb-el{flex-direction:row;gap:8px;min-width:132px;padding:4px 14px 4px 8px;font-size:19px}
 .eb-el.dim .eb-sw{opacity:.4}
-.eb-sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-size:22px;flex:none}
+.eb-sw{width:42px;height:46px;display:block;line-height:0;text-align:center;flex:none}
 .eb-gap{flex:1 0 4px}
-.eb-dot{display:inline-block;width:32px;height:32px;border-radius:50%;border:3px solid var(--ink)}
-.eb-dot.ink{background:var(--ink);border:0}
-.eb-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.eb-tab{border:3px solid var(--ink);border-radius:999px;background:var(--cloud);padding:6px 12px;font-weight:900;font-size:14px;min-height:42px;color:var(--ink)}
-.eb-tab.on{background:var(--sun)}
-.eb-mh{font-family:var(--font-display);font-weight:800;font-size:18px;margin:4px 2px 8px;color:var(--ink)}
-.eb-mh:not(:first-child){margin-top:12px}
-@media (max-width:600px){.eb-bar{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:6px}.eb-gap{display:none}.eb-b{flex:1 1 15%;min-width:46px;min-height:48px;padding:3px 4px;border-radius:14px}.eb-b .eb-l{font-size:10px}.eb-b .ti{font-size:20px}
-  .eb-el{min-width:0;padding:3px 8px 3px 4px}.eb-el .eb-l{font-size:12px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-sw{width:28px;height:28px}}
-@media (orientation:landscape) and (max-height:540px){.eb-b{min-height:42px}.eb-b .ti{font-size:18px;min-height:20px}}
-/* the guess-then-see test bar (Worlds › Salt or sand?, Oil or water?, Melt the ice, Will it burn?) */
-.eb-exp{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:8px 12px;border:3px solid #1D1842;border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 6px 18px rgba(0,0,0,.3);animation:ebxIn .35s ease-out;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+.eb-dot{display:inline-block;width:32px;height:32px}
+.eb-dot.ink{background:#3a2348;border:0}
+.eb-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:4px 4px 14px}
+.eb-tab{background:#e8c48a;padding:4px 12px;font-family:'EbPixel',monospace;font-weight:600;font-size:17px;min-height:44px;color:#3a2348}
+.eb-tab.on{background:#ffcc34}
+.eb-mh{font-family:'EbPixel',monospace;font-weight:700;font-size:22px;margin:4px 2px 10px;color:#3a2348}
+.eb-mh:not(:first-child){margin-top:16px}
+#game[data-g="sand"] .pop{border:0;border-radius:0;background:#fff0cc;padding:16px;box-shadow:0 0 0 4px #1c1838,0 0 0 8px #e8bc54,0 0 0 12px #1c1838}
+#game[data-g="sand"] .popgrid{gap:14px}
+#game[data-g="sand"] .popitem{font-family:'EbPixel',monospace;font-weight:600;font-size:16px;padding:8px 6px}
+#game[data-g="sand"] .popitem:disabled{opacity:.45}
+#game[data-g="sand"] .popitem .pe{height:50px;display:block;line-height:0;text-align:center}
+#game[data-g="sand"] .eb-pals .pe{height:62px}
+#game[data-g="sand"] .simhint{font-size:22px;padding:8px 18px;font-weight:600;top:18px}
+#game[data-g="sand"] .discbtn{left:16px;top:16px;background:#a0f4d8;color:#14303c;font-family:'EbPixel',monospace;font-size:20px;font-weight:600;padding:6px 12px}
+#game[data-g="sand"] .discpanel{border:0;border-radius:0;background:#fff0cc;color:#3a2348;top:76px;left:20px;box-shadow:0 0 0 4px #1c1838,0 0 0 8px #3cc4b0,0 0 0 12px #1c1838}
+#game[data-g="sand"] .discpanel h3{font-family:'EbPixel',monospace}
+#game[data-g="sand"] .discpanel li{opacity:1;font-family:'EbPixel',monospace;font-weight:500;font-size:18px}
+#game[data-g="sand"] .discpanel li.got{color:#1d5c3c;font-weight:700}
+#game[data-g="sand"] .chal-card{left:16px;background:#fff6d6;color:#3a2348;padding:6px 12px;gap:10px}
+#game[data-g="sand"] .chal-card.chal-low{top:76px}
+#game[data-g="sand"] .chal-pic .eb-p{margin:0 3px}
+#game[data-g="sand"] .simarea:has(.eb-exp:not([hidden])) .simhint{top:auto;bottom:18px}
+#game[data-g="sand"] .simarea:has(.eb-exp:not([hidden])) .chal-card{display:none}
+#game[data-g="sand"] .chal-tag{font-size:0;width:26px;height:26px;background:var(--eb-star) center/contain no-repeat;image-rendering:pixelated}
+#game[data-g="sand"] .fxo .itab{background:#fff0cc;color:#3a2348;border:0;border-radius:0;font-family:'EbPixel',monospace;font-size:17px;box-shadow:0 -4px 0 #1c1838,-4px 0 0 #1c1838,4px 0 0 #1c1838}
+#game[data-g="sand"] .fxo-b{background:#fff0cc;color:#3a2348}
+@media (max-width:600px){.eb-bar{flex-wrap:wrap;justify-content:center;overflow:visible;gap:10px}.eb-gap{display:none}.eb-b{flex:1 1 15%;min-width:46px;min-height:50px;padding:3px 4px}.eb-b .eb-l{font-size:12px}
+  .eb-el{min-width:0;padding:3px 8px 3px 4px}.eb-el .eb-l{font-size:14px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-sw{width:34px;height:38px}#game[data-g="sand"] .simhint{font-size:17px;top:auto;bottom:16px;width:max-content;max-width:86%}}
+@media (orientation:landscape) and (max-height:540px){.eb-b{min-height:44px}.eb-dock{padding:8px 10px}.eb-bar{flex-wrap:wrap;justify-content:center;gap:10px}}
+/* the guess-then-see test bar (Worlds: Salt or sand?, Oil or water?, Melt the ice, Will it burn?) */
+.eb-exp{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:16px;padding:12px 18px;background:#fff0cc;box-shadow:0 0 0 4px #1c1838,0 0 0 8px #e8bc54,0 0 0 12px #1c1838;animation:ebxIn .35s ease-out;max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:center}
 .eb-exp[hidden]{display:none}
-.eb-xq{font-size:28px;letter-spacing:2px;white-space:nowrap}
-.eb-xch{display:flex;gap:8px}
-.eb-xc,.eb-xgo,.eb-xre{min-width:64px;min-height:64px;border:3px solid #9CC3FF;border-radius:18px;background:#EAF3FF;font-size:32px;line-height:1;cursor:pointer;touch-action:manipulation}
-.eb-xc.on{border-color:#FFB020;background:#FFF1C9;transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,176,32,.35)}
-.eb-xgo{background:#3DDC84;border-color:#1D1842}
+.eb-xq{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.eb-xch{display:flex;gap:14px}
+.eb-xc,.eb-xgo,.eb-xre{min-width:68px;min-height:68px;background:#cfeefc;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.eb-xc.on{background:#ffcc34;transform:scale(1.08)}
+.eb-xgo{background:#a6dc3c}
 .eb-xgo:disabled{opacity:.35}
-.eb-xre{background:#FFE07A;border-color:#1D1842}
+.eb-xre{background:#ff9a3c}
 .eb-xc:active,.eb-xgo:active,.eb-xre:active{transform:scale(.93)}
-@media (max-height:520px){.eb-xc,.eb-xgo,.eb-xre{min-width:52px;min-height:52px;font-size:26px}.eb-xq{font-size:22px}}
+@media (max-height:520px){.eb-xc,.eb-xgo,.eb-xre{min-width:52px;min-height:52px}}
 @keyframes ebxIn{from{opacity:0;transform:translate(-50%,-16px)}}
-/* the element's name under the painting finger */
-.eb-name{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:rgba(255,255,255,.94);border:3px solid var(--ink);border-radius:999px;padding:3px 12px;font-family:var(--font-display);font-weight:800;font-size:clamp(15px,2.2vw,19px);white-space:nowrap;opacity:0;transition:opacity .2s;box-shadow:0 3px 0 var(--ink)}
+/* the element's name over the painting finger */
+.eb-name{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:#fff6d6;color:#3a2348;padding:4px 14px;font-family:'EbPixel',monospace;font-weight:600;font-size:clamp(18px,2.4vw,23px);white-space:nowrap;opacity:0;transition:opacity .2s}
 .eb-name.show{opacity:1}
-/* the little box (players under 6): eight big picture buttons, a big Rain button, and 🧰 (hold) for all 50 */
+/* the little box (players under 6): eight jars, a big Rain button, friends, and the tool box (hold) for all 50 */
 .eb-bar[hidden]{display:none}
-.eb-lbar{flex-wrap:wrap;justify-content:center;gap:8px;overflow:visible}
-.eb-lb{flex:0 0 auto;width:72px;height:72px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:22px;background:var(--cloud);padding:0;
-  touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
-.eb-lsw{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-size:30px;line-height:1;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
-.eb-lb.on{background:var(--sun);transform:scale(1.1);box-shadow:0 0 0 4px rgba(255,176,32,.45)}
-.eb-lb:active{transform:scale(.92)}
-.eb-rain{width:96px;background:#BFE3FF}
-.eb-rain .eb-lsw{background:#3D7BFF;font-size:36px;width:60px;height:60px}
-.eb-rain.go .eb-lsw{animation:ebRain .5s ease-out}
-@keyframes ebRain{30%{transform:translateY(-8px) scale(1.15)}60%{transform:translateY(3px) scale(.95)}}
-.eb-more{width:54px;opacity:.75;position:relative;overflow:hidden}
-.eb-more .eb-lsw{width:38px;height:38px;font-size:22px;background:#fff}
-.eb-more::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--sun)}
+.eb-lbar{flex-wrap:nowrap;justify-content:center;gap:16px;overflow:visible}
+.eb-lb{flex:0 0 auto;width:78px;height:78px;display:block;text-align:center;background:#fbe6b4;padding:0;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.eb-lsw{display:block;line-height:0;text-align:center}
+.eb-lb.on{background:#ffcc34;transform:translateY(-8px)}
+.eb-lb:active{transform:translateY(4px)}
+#game[data-g="sand"] .eb-lb.eb-rain{width:104px;background:#9ad8ff}
+#game[data-g="sand"] .eb-lb.eb-pal{background:#ffc4dc}
+.eb-rain.go .eb-lsw{animation:ebRain .5s steps(5)}
+@keyframes ebRain{30%{transform:translateY(-8px)}60%{transform:translateY(4px)}}
+#game[data-g="sand"] .eb-more{width:64px;background:#d8b488;position:relative;overflow:hidden}
+.eb-more::after{content:'';position:absolute;left:0;bottom:0;height:8px;width:0;background:#62c94b}
 .eb-more.hold::after{width:100%;transition:width .9s linear}
-@media (max-width:600px){.eb-lbar{gap:6px}.eb-lb{width:calc(20% - 6px);min-width:52px;height:60px}.eb-lsw{width:44px;height:44px;font-size:26px}.eb-rain .eb-lsw{width:48px;height:48px;font-size:30px}.eb-more .eb-lsw{width:34px;height:34px}}
-@media (orientation:landscape) and (max-height:540px){.eb-lb{width:58px;height:58px}.eb-rain{width:76px}.eb-lsw{width:42px;height:42px;font-size:24px}.eb-rain .eb-lsw{width:46px;height:46px}}
+@media (max-width:1040px){.eb-lbar{gap:12px}.eb-lb{width:66px;height:70px}#game[data-g="sand"] .eb-lb.eb-rain{width:80px}}
+@media (max-width:860px){.eb-lbar{flex-wrap:wrap}}
+@media (max-width:600px){.eb-lbar{gap:12px 11px}.eb-lb,#game[data-g="sand"] .eb-lb.eb-rain,#game[data-g="sand"] .eb-more{width:calc(16.6% - 11px);min-width:48px;height:58px}.eb-lsw .eb-p{zoom:.76}}
+@media (orientation:landscape) and (max-height:540px){.eb-lb,#game[data-g="sand"] .eb-lb.eb-rain,#game[data-g="sand"] .eb-more{width:58px;height:58px}.eb-lsw .eb-p{zoom:.78}.eb-lbar{gap:12px;flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.eb-rain.go .eb-lsw,.eb-exp{animation:none}}
+#game[data-g="sand"] .floaty,.stage>.floaty{font-family:'EbPixel',monospace}
+#game[data-g="sand"] .floaty{font-size:26px;font-weight:600;border:0;border-radius:0;background:#fff6d6;color:#3a2348;padding:8px 16px;box-shadow:0 0 0 4px #1c1838}

@@ -1,163 +1,109 @@
-/* Hungry Monster: styles for this game only (loaded when the game opens). Every rule is scoped under .feed-v2. */
-.feed-v2{gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom,0px));overflow:hidden;touch-action:none;background:linear-gradient(#e3f6ff 0%,#d4f7d8 76%,#c9efc5 100%)}
-.feed-v2 .feed-head{flex:0 0 auto;text-align:center;max-width:100%;pointer-events:none;line-height:1.12}
-.feed-v2 .feed-name{font:900 clamp(17px,3vw,26px)/1.1 var(--font-display);color:var(--ink)}
-.feed-v2 .feed-caption{font:800 clamp(13px,2.4vw,19px)/1.12 var(--font-body);min-height:1.15em;color:#58345e}
-.feed-v2 .feed-world{position:relative;flex:1 1 auto;min-height:115px;width:100%;max-width:1150px;border:3px solid #538d72;border-radius:24px;background:linear-gradient(#b9e9ff 0%,#e4f8ff 57%,#bef0bd 58%,#a9df9c 100%);overflow:hidden;isolation:isolate;touch-action:none}
-.feed-v2 .feed-sky{position:absolute;inset:0;pointer-events:none;user-select:none}
-.feed-v2 .feed-cloud{position:absolute;top:5%;left:11%;font-size:clamp(24px,5vw,48px);opacity:.82;animation:feed-float 6s ease-in-out infinite}
-.feed-v2 .feed-sun{position:absolute;right:12%;top:5%;font-size:clamp(24px,5vw,42px);animation:feed-float 7s ease-in-out infinite reverse}
-.feed-v2 .feed-monster-area{position:absolute;inset:0 22% 15%;display:grid;place-items:center;pointer-events:none}
-.feed-v2 .monster{height:min(100%,270px);width:auto;aspect-ratio:1;max-width:100%;min-height:100px;pointer-events:auto;touch-action:none;cursor:pointer;filter:drop-shadow(0 6px 0 rgba(50,80,49,.22));animation:feed-breathe 2.4s ease-in-out infinite}
-.feed-v2 .monster:focus-visible,.feed-v2 .feed-station:focus-visible{outline:4px solid #ffaf18;outline-offset:2px}
-.feed-v2 .monster .mbody{transition:background-color .12s}
-.feed-v2 .monster[data-mood="bounce"] .mbody,.feed-v2 .monster[data-mood="giggle"] .mbody{animation:feed-wobble .35s ease-in-out 2}
-.feed-v2 .monster[data-mood="sour"] .mbody{background:#e8afec}
-.feed-v2 .monster[data-mood="sour"] .mouth{height:6%;width:18%;left:41%;right:auto;border-radius:50%}
-.feed-v2 .monster[data-mood="bubble"] .mouth,.feed-v2 .monster[data-mood="magic"] .mouth{height:21%}
-.feed-v2 .monster[data-mood="crunch"] .eye{transform:scaleY(.8)}
-.feed-v2 .monster[data-mood="giggle"] .eye{transform:rotate(10deg)}
-.feed-v2 .monster[data-mood="bounce"]{animation:feed-jump .36s ease-in-out 2}
-.feed-v2 .monster .feed-cheeks{position:absolute;left:15%;right:15%;top:45%;font-size:clamp(13px,3vw,22px);text-align:center;opacity:0;pointer-events:none}
-.feed-v2 .monster.feed-reacting .feed-cheeks{opacity:1;animation:feed-shine .45s ease-in-out 2}
-.feed-v2 .feed-worktop{position:absolute;left:0;right:0;bottom:3%;height:32%;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 2.5%;z-index:2}
-.feed-v2 .feed-station{pointer-events:auto;touch-action:none;border:3px solid #3e5547;background:#fff9d9dd;border-radius:20px;width:clamp(68px,15%,150px);height:100%;max-height:130px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 4px 0 #538d72;cursor:pointer}
-.feed-v2 .feed-station-label{font:900 clamp(10px,1.6vw,15px)/1 var(--font-body);color:#344d35}
-.feed-v2 .feed-bowl-icon,.feed-v2 .feed-garden-icon{font-size:clamp(27px,6vw,64px);line-height:1.15;pointer-events:none}
-.feed-v2 .feed-count,.feed-v2 .feed-garden-count{font:800 clamp(10px,1.6vw,14px)/1.1 var(--font-body);min-height:1.1em}
-.feed-v2 .feed-station.feed-active{background:#fae0ff}
-.feed-v2 .feed-station.feed-stirring .feed-bowl-icon{animation:feed-stir .45s ease-out}
-.feed-v2 .feed-station.feed-grow .feed-garden-icon{animation:feed-jump .45s ease-out}
-.feed-v2 .feed-items,.feed-v2 .feed-sparks{position:absolute;inset:0;pointer-events:none}
-.feed-v2 .feed-items{z-index:4}
-.feed-v2 .feed-sparks{z-index:5;overflow:hidden}
-.feed-v2 .feed-food{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:clamp(31px,5.5vw,53px);line-height:1;display:grid;place-items:center;width:1.34em;height:1.34em;padding:0;background:#ffffffbf;border:2px solid #4b705b;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;will-change:left,top;box-shadow:0 3px 0 #51734f}
-.feed-v2 .feed-food.feed-held{z-index:10;transform:translate(-50%,-50%) scale(1.22);box-shadow:0 8px 7px #396d4c77;cursor:grabbing}
-.feed-v2 .feed-food.feed-recipe{background:var(--recipe-color,#edb7f8);border:3px solid #72459d}
-.feed-v2 .feed-spark{position:absolute;font-size:clamp(16px,3vw,28px);animation:feed-spark-rise .75s ease-out forwards}
-.feed-v2 .feed-shelf{flex:0 0 auto;display:flex;gap:5px;align-items:center;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;max-width:100%;width:min(100%,1050px);min-height:55px;padding:4px 2px 7px;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin}
-.feed-v2 .feed-source{flex:0 0 clamp(50px,6.7vw,67px);height:clamp(50px,6.7vw,67px);border:3px solid #634c70;border-radius:17px;background:#fffaf2;box-shadow:0 3px 0 #886691;font-size:clamp(27px,3.7vw,39px);line-height:1;display:grid;place-items:center;padding:0;touch-action:none;user-select:none}
-.feed-v2 .feed-source:active{background:#ffeab4;transform:translateY(2px);box-shadow:0 1px 0 #886691}
-.feed-v2 .feed-foot{flex:0 0 auto;min-height:17px;width:min(100%,1050px);display:flex;justify-content:space-between;gap:10px;font:800 clamp(11px,2vw,15px)/1.1 var(--font-body);color:#375446}
-.feed-v2 .feed-foot #feed-total{white-space:nowrap}
-@keyframes feed-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
-@keyframes feed-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes feed-wobble{0%,100%{transform:rotate(0)}33%{transform:rotate(-7deg)}66%{transform:rotate(7deg)}}
-@keyframes feed-jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
-@keyframes feed-stir{0%,100%{transform:rotate(0)}50%{transform:rotate(35deg)}}
-@keyframes feed-shine{0%,100%{opacity:0}50%{opacity:1}}
-@keyframes feed-spark-rise{from{opacity:1;transform:translate(-50%,-50%) scale(.8)}to{opacity:0;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(1.2)}}
-@media(max-height:460px){
-  .feed-v2{padding:3px 7px;gap:3px}
-  .feed-v2 .feed-head{display:flex;justify-content:center;gap:10px;align-items:center}
-  .feed-v2 .feed-world{min-height:75px}
-  .feed-v2 .feed-station{min-height:48px;border-radius:13px}
-  .feed-v2 .feed-shelf{min-height:42px;padding:1px 2px 4px}
-  .feed-v2 .feed-source{flex-basis:42px;height:42px;font-size:27px;border-radius:12px}
-  .feed-v2 .feed-foot{font-size:11px}
-}
-@media(max-width:530px) and (orientation:portrait){
-  .feed-v2 .feed-monster-area{inset:0 15% 22%}
-  .feed-v2 .monster{height:min(95%,250px)}
-  .feed-v2 .feed-worktop{height:24%;bottom:2%;padding:0 2%}
-  .feed-v2 .feed-station{width:27%;max-height:105px}
-  .feed-v2 .feed-bowl-icon,.feed-v2 .feed-garden-icon{font-size:37px}
-}
-@media(prefers-reduced-motion:reduce){
-  .feed-v2 .monster,.feed-v2 .feed-sun,.feed-v2 .feed-cloud{animation:none!important}
-  .feed-v2 .feed-spark{animation-duration:.1s}
-  .feed-v2 .monster .mbody,.feed-v2 .monster .mouth{transition:none}
-}
-
-/* On narrow portrait screens expose every ingredient without horizontal scrolling. */
-@media(max-width:530px) and (orientation:portrait){
-  .feed-v2 .feed-shelf{flex-wrap:wrap;justify-content:center;overflow:visible;max-height:123px;row-gap:4px}
-  .feed-v2 .feed-source{flex-basis:44px;height:44px;font-size:28px}
-}
-/* Munch's wish: a thought bubble above him, with the number as dots that fill as the children count food in */
-.feed-v2 .feed-wish{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 16px);pointer-events:none;
-  display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px 10px;background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:0 4px 0 var(--ink)}
-.feed-v2 .feed-wish::after{content:"";position:absolute;left:50%;bottom:-16px;width:14px;height:14px;margin-left:-7px;background:#fff;border:3px solid var(--ink);border-radius:50%}
+/* Hungry Monster: the monster diner. The room, the monsters and the food are pictures drawn on .feed-cv (feed.js, "the
+   diner"); this file places the see-through touch targets over them and themes the words around them. */
+@font-face{font-family:"Luckiest Guy";src:url(../../fonts/LuckiestGuy.woff2) format("woff2");font-display:swap}
+#game[data-g="feed"]{--title-font:"Luckiest Guy",var(--font-display);--title-ink:#FFF3DA;--title-stroke:2px #5A0A22;--title-shadow:0 0 16px rgba(255,95,168,.9),0 3px 0 #5A0A22;
+  --world:linear-gradient(180deg,rgba(255,140,150,.3) 0px,rgba(60,0,30,.45) 130px),repeating-linear-gradient(90deg,#B51F3A 0px,#B51F3A 46px,#C62A46 46px,#C62A46 92px);
+  --bar:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%);
+  --key:linear-gradient(180deg,#fff,#C9DBE2 40%,#8FA6B3 52%,#E9F1F4);--key-ink:#5A0A22;--key-edge:3px solid #5A0A22;--key-lift:0 4px 0 #5A0A22,inset 0 0 0 3px rgba(255,255,255,.7);
+  --frame:5px solid #DCE8EC;--frame-r:30px;--stage:#FFE3B8;--frame-lift:0 0 0 3px #5B7080,0 0 0 6px #EEF5F7,0 0 0 8px #43596A,0 8px 18px rgba(40,0,20,.5);
+  --panel-2:#FFF3DA;--panel-ink:#4A1030;--btn:#FFF3DA;--btn-ink:#4A1030;--btn-edge:3px solid #B51F3A;--btn-lift:0 4px 0 #7A1A33;--btn-on:#FFD23F;--say:#FFF3DA;--say-ink:#4A1030;--say-edge:3px solid #B51F3A}
+#game[data-g="feed"] .gtitle{letter-spacing:.03em}
+.feed-v2,.feed-v2 *{box-sizing:border-box}
+.feed-v2{gap:0;padding:0;overflow:hidden;touch-action:none;background:none;align-items:stretch;font-family:var(--font-body)}
+.feed-v2 .feed-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.feed-v2 .feed-pic{margin:-.35em .1em -.25em}
+/* the order board under the awning */
+.feed-v2 .feed-head{position:relative;z-index:3;flex:0 0 auto;align-self:center;max-width:calc(100% - 20px);margin-top:6px;pointer-events:none}
+.feed-v2 .feed-caption{font:800 clamp(15px,2.3vw,22px)/1.3 var(--font-body);min-height:38px;padding:4px 20px;color:#FFF3DA;background:#2B1238;border:3px solid #DCE8EC;border-radius:14px;box-shadow:0 0 0 2px #5B7080,0 4px 8px rgba(40,0,30,.4);text-align:center}
+.feed-v2 .feed-caption b{color:#FFE45E}
+.feed-v2 .feed-caption small{font-size:.85em}
+.feed-v2 .feed-caption .feed-big{font-size:1.45em;line-height:1;color:#7FFFF0;font-family:"Luckiest Guy",var(--font-display)}
+.feed-v2 .feed-world{position:relative;flex:1 1 auto;min-height:115px;width:100%;touch-action:none;background:none;border:0;border-radius:0}
+/* Munch sits behind the counter; his wish hangs beside his head */
+.feed-v2 .monster{position:absolute;left:28%;width:36%;right:auto;top:4%;bottom:13%;height:auto;max-width:none;aspect-ratio:auto;touch-action:none;cursor:pointer;animation:none;filter:none}
+.feed-v2 .monster:focus-visible,.feed-v2 .feed-station:focus-visible,.feed-v2 .feed-plot:focus-visible,.feed-v2 .feed-source:focus-visible{outline:4px solid #FFE45E;outline-offset:-2px;border-radius:20px}
+.feed-v2 .feed-wish{position:absolute;z-index:3;left:60%;top:3%;max-width:40%;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 18px 12px;background:#FFFDF5;border:4px solid #6D35C6;border-radius:30px 34px 32px 28px;box-shadow:0 5px 0 rgba(75,33,147,.55)}
+.feed-v2 .feed-wish::before,.feed-v2 .feed-wish::after{content:"";position:absolute;background:#FFFDF5;border:4px solid #6D35C6;border-radius:50%}
+.feed-v2 .feed-wish::before{width:18px;height:16px;left:-20px;bottom:4px}.feed-v2 .feed-wish::after{width:10px;height:9px;left:-34px;bottom:-9px}
 .feed-v2 .feed-wish.feed-pop{animation:feed-wish-pop .45s ease-out}
-.feed-v2 .feed-wish-text{font:800 clamp(18px,3.2vw,30px)/1.15 var(--font-display);color:var(--ink);text-align:center;white-space:nowrap}
-.feed-v2 .feed-wish-text b{font-size:1.25em}
-.feed-v2 .feed-wish-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:min(100%,260px)}
-.feed-v2 .feed-wish-dots.five{max-width:calc(5 * 30px + 4 * 6px)}
-.feed-v2 .feed-wish-dots i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);background:#fff;transition:background-color .15s}
+.feed-v2 .feed-wish-text{font:800 clamp(18px,2.5vw,28px)/1.2 var(--font-display);color:#3B1A5C;text-align:center}
+.feed-v2 .feed-wish-text b{font-size:1.3em}
+.feed-v2 .feed-wish-dots{display:flex;justify-content:center;align-items:center;gap:6px;max-width:min(100%,260px)}
+.feed-v2 .feed-wish-dots.five{max-width:174px;flex-wrap:wrap}
+.feed-v2 .feed-wish-dots i{width:24px;height:24px;border-radius:50%;border:3px solid #6D35C6;background:#EFE3FF;transition:background-color .15s;flex:none}
 .feed-v2 .feed-wish-dots i.b{border-style:dashed}
-.feed-v2 .feed-wish-dots i.f{background:var(--leaf);animation:bump .35s}
-.feed-v2 .feed-wish-dots i.b.f{background:var(--sky)}
-.feed-v2 .feed-plus{font:800 22px/1 var(--font-display);padding:0 2px}
-.feed-v2 .feed-colour{color:var(--c);-webkit-text-stroke:1.2px var(--ink);paint-order:stroke fill}
-.feed-v2 .feed-letter{display:inline-block;min-width:1.2em;padding:0 .15em;border-radius:8px;background:var(--sun);border:2px solid var(--ink)}
-.feed-v2 .feed-caption .feed-big{font-size:1.5em;color:#127a4f}
-.feed-v2 .feed-caption small{opacity:.75}
-/* the name of the food you are carrying, first letter bold */
-.feed-v2 .feed-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);font:800 14px/1 var(--font-body);background:#fff;border:2px solid var(--ink);
-  border-radius:999px;padding:3px 8px;white-space:nowrap;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .12s}
-.feed-v2 .feed-tag b{color:#d0306b}
-.feed-v2 .feed-food.feed-held .feed-tag{opacity:1}
-/* a tapped food flying into Munch's mouth */
-.feed-v2 .feed-fly{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:clamp(31px,5.5vw,53px);line-height:1;pointer-events:none}
-@keyframes feed-wish-pop{0%{transform:translateX(-50%) scale(.6);opacity:0}70%{transform:translateX(-50%) scale(1.06);opacity:1}100%{transform:translateX(-50%) scale(1)}}
-/* the monster sits a little lower so the wish bubble fits above him */
-.feed-v2 .feed-monster-area{inset:22% 22% 12%}
-/* short screens (a phone on its side): the wish sits in the top-left corner so it never covers Munch's face */
-@media (max-height:540px) and (orientation:landscape){
-  .feed-v2 .feed-wish{left:8px;top:6px;transform:none;padding:5px 10px 7px;gap:4px;border-radius:18px}
-  .feed-v2 .feed-wish::after{left:auto;right:-14px;bottom:8px}
-  .feed-v2 .feed-wish.feed-pop{animation:feed-wish-pop-side .45s ease-out}
-  .feed-v2 .feed-wish-text{font-size:16px}
-  .feed-v2 .feed-wish-dots{gap:4px;max-width:140px}
-  .feed-v2 .feed-wish-dots.five{max-width:calc(5 * 20px + 4 * 4px)}
-  .feed-v2 .feed-wish-dots i{width:16px;height:16px;border-width:2px}
-  .feed-v2 .feed-monster-area{inset:0 22% 15%}
-}
-@keyframes feed-wish-pop-side{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:none}}
-/* Hungry Monster: surprises */
-.feed-ev{position:absolute;z-index:3;border:0;background:none;padding:0;font-size:clamp(34px,6vw,54px);line-height:1;touch-action:none;cursor:pointer;min-width:56px;min-height:56px}
-.feed-bfly{left:-70px;animation:feedFly 9s linear forwards}
+.feed-v2 .feed-wish-dots i.f{background:radial-gradient(circle at 35% 30%,#FFB0C0,#E3303C 60%);animation:bump .35s}
+.feed-v2 .feed-wish-dots i.b.f{background:radial-gradient(circle at 35% 30%,#CFF6FF,#2FA8D8 60%)}
+.feed-v2 .feed-plus{font:800 22px/1 var(--font-display);padding:0 2px;color:#3B1A5C}
+.feed-v2 .feed-colour{color:var(--c);-webkit-text-stroke:1.2px #2B1238;paint-order:stroke fill}
+.feed-v2 .feed-letter{display:inline-block;min-width:1.2em;padding:0 .15em;border-radius:8px;background:#FFD23F;border:2px solid #3B1A5C;color:#3B1A5C}
+.feed-v2 .feed-caption .feed-letter{color:#3B1A5C}
+/* the mixer and the window box */
+.feed-v2 .feed-station{position:absolute;bottom:1.5%;touch-action:none;cursor:pointer;border:0;background:none;z-index:2}
+.feed-v2 .feed-bowl{left:1.5%;width:13%;height:min(46%,230px)}
+.feed-v2 .feed-garden{right:1%;width:19%;height:min(32%,150px)}
+.feed-v2 .feed-count,.feed-v2 .feed-garden-count{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 clamp(11px,1.4vw,15px)/1 var(--font-body);color:#4A1030;background:#FFF3DA;border:2px solid #B51F3A;border-radius:9px;padding:3px 8px}
+.feed-v2 .feed-count:empty,.feed-v2 .feed-garden-count:empty{display:none}
+.feed-v2 .feed-count{bottom:-4px}.feed-v2 .feed-garden-count{bottom:-6px}
+/* Munch's patch: four pots on the counter where seeds from his wishes grow over days */
+.feed-v2 .feed-patch{position:absolute;left:34%;width:24%;bottom:1.5%;height:min(27%,132px);min-height:60px;display:flex;gap:1%;z-index:1;pointer-events:none}
+.feed-v2 .feed-plot{flex:1 1 0;min-width:48px;height:100%;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:pointer}
+/* the food along the front of the counter, and the red edge with the score */
+.feed-v2 .feed-shelf{flex:0 0 auto;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:0;width:100%;height:clamp(54px,15.5%,112px);padding:0 1.2% 2px;touch-action:none;z-index:2;overflow:visible}
+.feed-v2 .feed-source{min-width:0;border:0;background:none;padding:0;touch-action:none;user-select:none;cursor:grab;box-shadow:none}
+.feed-v2 .feed-foot{position:relative;z-index:2;flex:0 0 auto;min-height:38px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 24px 0;font:800 clamp(13px,1.8vw,17px)/1.1 var(--font-body);color:#FFF3DA;text-shadow:0 1px 2px #3A0010}
+.feed-v2 .feed-foot #feed-total{white-space:nowrap}
+/* food in play */
+.feed-v2 .feed-items{position:absolute;inset:0;pointer-events:none;z-index:4}
+.feed-v2 .feed-food{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:grab;will-change:left,top}
+.feed-v2 .feed-food>.spr,.feed-v2 .feed-food>canvas{display:block;filter:drop-shadow(0 7px 4px rgba(60,10,50,.35));animation:feed-bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+.feed-v2 .feed-food.feed-held{z-index:10;transform:translate(-50%,-50%) scale(1.18) rotate(-4deg);cursor:grabbing}
+.feed-v2 .feed-food.feed-recipe{animation:feed-shoot .5s cubic-bezier(.2,1.6,.4,1)}
+.feed-v2 .feed-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);display:none;padding:2px 12px;border-radius:10px;background:#FFF3DA;border:3px solid #B51F3A;color:#4A1030;font:800 clamp(15px,2.2vw,21px)/1.2 var(--font-display);white-space:nowrap}
+.feed-v2 .feed-tag b{color:#B51F3A;font-size:1.25em}
+.feed-v2 .feed-food.feed-held .feed-tag{display:block}
+.feed-v2 .feed-food.feed-recipe .feed-tag{display:none}
+.feed-v2 .feed-food.feed-sauced::after{content:"";position:absolute;left:24%;top:22%;width:52%;height:34%;background:var(--sauce);border-radius:48% 52% 60% 40% / 60% 44% 70% 46%;box-shadow:inset -4px -5px 0 rgba(60,0,20,.2),inset 4px 4px 0 rgba(255,255,255,.35)}
+.feed-v2 .feed-food.feed-homegrown::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,140,.95) 0 40%,rgba(255,210,63,0) 70%);z-index:-1}
+/* visitors in the air */
+.feed-ev{position:absolute;z-index:3;border:0;background:none;padding:0;line-height:1;touch-action:none;cursor:pointer;min-width:56px;min-height:56px}
+.feed-ev .spr{display:block}
+.feed-bfly{left:-90px;animation:feedFly 9s linear forwards}
+.feed-bfly .spr{animation:feedFlap .3s ease-in-out infinite alternate}
 .feed-bfly::after{content:"";position:absolute;inset:-12px}
-@keyframes feedFly{0%{left:-70px;transform:translateY(0) rotate(-8deg)}25%{transform:translateY(-30px) rotate(8deg)}50%{transform:translateY(10px) rotate(-6deg)}75%{transform:translateY(-24px) rotate(10deg)}100%{left:110%;transform:translateY(0)}}
-.feed-bfly.landed{transition:left 1s ease-in-out,top 1s ease-in-out;animation:feedFlap .3s ease-in-out infinite alternate}
-@keyframes feedFlap{to{transform:scaleX(.75)}}
-.feed-rain{width:90px;text-align:center;animation:feedRainIn .5s ease-out;pointer-events:none}
-.feed-drop{position:absolute;top:46px;width:4px;height:12px;border-radius:2px;background:#3E9BF0;animation:feedDrop .6s linear infinite}
-@keyframes feedDrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(110px);opacity:0}}
+@keyframes feedFly{0%{left:-90px;transform:translateY(0)}20%{transform:translateY(40px)}40%{transform:translateY(-20px)}60%{transform:translateY(50px)}80%{transform:translateY(-10px)}100%{left:104%;transform:translateY(20px)}}
+.feed-bfly.landed{transition:left 1s ease-in-out,top 1s ease-in-out;animation:none}
+@keyframes feedFlap{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
+.feed-rain{pointer-events:none;animation:feedRainIn .5s ease-out}
+.feed-drop{position:absolute;top:78%;animation:feedDrop .7s linear infinite}
+@keyframes feedDrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(170px);opacity:0}}
 @keyframes feedRainIn{0%{opacity:0;transform:translateY(-20px)}}
-.feed-rainbow{font-size:clamp(50px,9vw,90px);pointer-events:none;animation:feedRainIn .6s ease-out}
-.feed-balloon{bottom:-70px;animation:feedRise 8s linear forwards}
-@keyframes feedRise{0%{bottom:-70px;transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{bottom:110%;transform:rotate(-4deg)}}
+.feed-rainbow{pointer-events:none;animation:feedRainIn .6s ease-out}
+.feed-balloon{bottom:-120px;animation:feedRise 8s linear forwards}
+@keyframes feedRise{0%{bottom:-120px;transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{bottom:110%;transform:rotate(-4deg)}}
 .feed-bird{pointer-events:none;animation:feedLand .6s ease-out}
 .feed-bird.away{transition:transform 1s ease-in,opacity 1s;transform:translate(160px,-120px) rotate(-20deg);opacity:0}
 @keyframes feedLand{0%{transform:translate(-120px,-80px)}}
-/* Hungry Monster: Munch's patch, four plots of soil under Munch where seeds from his wishes grow over days */
-.feed-v2 .feed-patch{position:absolute;left:19%;right:19%;bottom:1%;height:12%;min-height:48px;max-height:110px;display:flex;gap:2%;align-items:flex-end;justify-content:center;z-index:1;pointer-events:none}
-.feed-v2 .feed-plot{position:relative;flex:1 1 0;max-width:120px;min-width:48px;height:100%;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:pointer;font-size:clamp(12px,2.1vw,20px)}
-.feed-v2 .feed-soil{position:absolute;left:4%;right:4%;bottom:0;height:42%;border-radius:50% 50% 14px 14px / 70% 70% 14px 14px;background:radial-gradient(circle at 30% 30%,#a8714a 0 8%,transparent 9%),radial-gradient(circle at 70% 55%,#7d4f31 0 7%,transparent 8%),linear-gradient(#946143,#6e4329);
-  border:3px solid var(--ink);box-shadow:inset 0 4px 0 rgba(255,255,255,.18),0 3px 0 rgba(50,80,49,.35)}
-.feed-v2 .feed-plot[data-stage="0"] .feed-soil{opacity:.8}
-.feed-v2 .feed-plant{position:absolute;left:50%;bottom:30%;width:0;height:0;pointer-events:none}
-.feed-v2 .feed-plant i{position:absolute;font-style:normal;line-height:1}
-.feed-v2 .feed-stem{left:-.14em;bottom:0;width:.28em;height:1em;border-radius:.2em;background:#3CC46F;border:2px solid var(--ink);transform-origin:50% 100%;animation:feed-sway 3s ease-in-out infinite}
-.feed-v2 .feed-leaf{bottom:.35em;width:.9em;height:.5em;background:#62D48C;border:2px solid var(--ink);border-radius:0 100% 0 100%}
-.feed-v2 .feed-leaf.l{right:.05em;transform:scaleX(-1)}.feed-v2 .feed-leaf.r{left:.05em}
-.feed-v2 .feed-plot[data-stage="2"] .feed-stem,.feed-v2 .feed-plot[data-stage="3"] .feed-stem{height:1.9em}
-.feed-v2 .feed-plot[data-stage="2"] .feed-leaf,.feed-v2 .feed-plot[data-stage="3"] .feed-leaf{bottom:.7em;width:1.15em;height:.65em}
-.feed-v2 .feed-bud{left:-.6em;bottom:1.6em;font-size:1.2em;animation:feed-sway 3s ease-in-out infinite}
-.feed-v2 .feed-fruit{left:-.95em;bottom:1.5em;font-size:1.9em;filter:drop-shadow(0 0 6px #fff6a8) drop-shadow(0 0 2px #ffd23f);animation:feed-ripe 1.2s ease-in-out infinite}
-.feed-v2 .feed-plot[data-stage="3"]::after{content:"✨";position:absolute;right:0;top:-.4em;font-size:1em;animation:feed-shine 1.4s ease-in-out infinite;pointer-events:none}
-.feed-v2 .feed-plot.feed-planted .feed-plant{animation:feed-sprout .6s cubic-bezier(.3,1.7,.5,1)}
-.feed-v2 .feed-plot.feed-wiggle .feed-plant{animation:feed-wobble .4s ease-in-out 2}
-.feed-v2 .feed-plot.feed-wiggle .feed-soil{animation:feed-squash .35s ease-out}
-.feed-v2 .feed-seed{position:absolute;left:0;top:0;z-index:6;transform:translate(-50%,-50%);width:38px;height:46px;border-radius:8px;border:3px solid var(--ink);background:#FFF6D0;display:grid;place-items:center;pointer-events:none;box-shadow:0 3px 0 var(--ink)}
-.feed-v2 .feed-seed i{font-style:normal;font-size:22px;line-height:1}
-.feed-v2 .feed-food.feed-homegrown{background:radial-gradient(circle,#fffbe0 0 55%,#ffe27a 100%);border:3px solid #e0a400;box-shadow:0 0 14px 4px #ffd23faa,0 3px 0 #b07d00}
-.feed-v2 .feed-food.feed-homegrown::before{content:"🌱";position:absolute;right:-.15em;top:-.25em;font-size:.45em}
-@keyframes feed-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes feed-ripe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-.12em) scale(1.08)}}
-@keyframes feed-sprout{0%{transform:scale(0)}100%{transform:scale(1)}}
-@keyframes feed-squash{40%{transform:scale(1.1,.85)}100%{transform:none}}
-@media(max-width:530px) and (orientation:portrait){.feed-v2 .feed-patch{left:max(8px,calc(50% - 112px));right:max(8px,calc(50% - 112px));bottom:2%;height:13%}}
-@media(max-height:460px){.feed-v2 .feed-patch{min-height:48px}}
-@media(prefers-reduced-motion:reduce){.feed-v2 .feed-stem,.feed-v2 .feed-bud,.feed-v2 .feed-fruit,.feed-v2 .feed-plot::after{animation:none!important}}
+@keyframes feed-bob{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.96)}}
+@keyframes feed-shoot{0%{transform:translate(-120%,20%) scale(.2)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes feed-wish-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+/* feed.js sets .feed-tall (an upright phone or tablet) and .feed-low (a phone on its side) from the size of the stage */
+.feed-tall .monster{left:14%;width:72%;top:35%}
+.feed-tall .feed-wish{left:50%;transform:translateX(-50%);top:15.5%;max-width:94%;padding:7px 18px 9px}
+.feed-tall .feed-wish.feed-pop{animation-name:feed-wish-pop-mid}
+@keyframes feed-wish-pop-mid{0%{transform:translateX(-50%) scale(.4);opacity:0}70%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%);opacity:1}}
+.feed-tall .feed-wish::before{left:calc(50% - 9px);bottom:-18px}.feed-tall .feed-wish::after{left:calc(50% - 14px);bottom:-31px}
+.feed-tall .feed-bowl{left:.5%;width:21%;height:min(29%,210px)}.feed-tall .feed-garden{right:.5%;width:22%;height:min(17%,130px)}
+.feed-tall .feed-patch{left:21.5%;width:55.5%;gap:0;height:min(17%,140px)}
+.feed-tall .feed-plot{min-width:0;flex:1 1 0}
+.feed-tall .feed-shelf{grid-template-columns:repeat(14,minmax(0,1fr));height:clamp(116px,23%,250px)}
+.feed-tall .feed-source{grid-column:span 2}.feed-tall .feed-source:nth-child(8){grid-column:2/span 2}
+.feed-tall .feed-caption{padding:3px 12px}.feed-tall .feed-foot{padding:0 16px}
+.feed-low .feed-head{position:absolute;top:3px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+.feed-low .feed-caption{min-height:26px;padding:0 12px;font-size:14px;border-width:2px}
+.feed-low .feed-world{min-height:0}
+.feed-low .monster{top:12%;bottom:18%}
+.feed-low .feed-wish{padding:4px 12px 6px;gap:3px;border-width:3px;left:61%;top:13%;border-radius:20px}.feed-low .feed-wish-text{font-size:17px}.feed-low .feed-wish-dots i{width:15px;height:15px;border-width:2px}.feed-low .feed-wish-dots.five{max-width:110px}
+.feed-low .feed-patch{min-height:48px;height:34%}.feed-low .feed-bowl{height:60%}.feed-low .feed-garden{height:40%}
+.feed-low .feed-shelf{height:54px}.feed-low .feed-foot{min-height:22px;font-size:12px}
+@media (prefers-reduced-motion:reduce){.feed-v2 .feed-food>.spr,.feed-v2 .feed-food>canvas,.feed-v2 .feed-wish.feed-pop{animation:none!important}}

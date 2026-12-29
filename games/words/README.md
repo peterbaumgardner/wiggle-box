@@ -13,12 +13,29 @@
 - Picture rooms (🐮 farm, 🍎 kitchen, 🧸 house, 🌳 park) along the bottom: shadows of the words still to make, made ones
   in colour. Tap a room tab to fill that room; tap a shadow to spell that word next; tap a made thing to hear its word.
 
+- **The picture (Dec 29):** one wide sticker-scene panorama (jungle, farm, doll's house, town park, seaside) fills the
+  screen. Drag an empty spot to pan. Every word made becomes a die-cut sticker that lives there: drag it, pinch it or hold
+  it to grow it, tap it and it does its own thing. White gaps are words still to make; tap one to spell it.
+- **🧱 Free (letter blocks):** the whole alphabet. Tapped letters line up; dragged ones become blocks in the picture. Any
+  word we know, typed or built from blocks side by side, appears as its sticker.
+
 ## Code map
 - `words.js`: `W3`, `W4` word lists, `FAM` rhyme families, `ROOMS` (words per room and the lines said), `sayOut`/`after`
   (sound-out paced by the voice). Styles in the shared `css/app.css` (`.pic`, `.slots`, `.slot`, `.tiles`, `.lt`) and `words.css`.
 - Test hook: `GAMES.words._debug` (W3, W4, FAM, word, posn, tiles, mode, fam, shelf, ROOMS, room).
 
+- `SCENE` in `words.js` (canvas): `HOME` (where each word lives), `SIZE`, tag sets (`BEAST`, `FOOD`, `WEAR`, `RIDE`...),
+  `act` (what a tapped sticker does), `together` (what two stickers do), `POKE` (scenery areas), `chain` (blocks to words).
+- Art: `art-src/words/` (`kit.py` shared shading and die-cut edge, `animals.py`, `things.py`, `props.py`, `scene.py` the
+  panorama). `python3 art-src/words/make.py`, then `python3 tools/art/pack.py words --quality 82`. `EYES` in words.js comes
+  from `art-src/words/eyes.json`: copy it again if a face moves.
+
 ## Done (covered by tests, `12-play-and-learn` › 12 Word Builder)
+- **Dec 29 2026, sticker scene book (seen in `tools/shots` pictures and jsdom smoke; no browser run yet):** own art for all
+  67 words, panorama, letter blocks, 40 props and buttons, tile. Starter stickers differ each visit. Things that react:
+  hat on an animal, animal on a bus, food and an animal, animal in bed or box, sun + rain (rainbow), sun + moon (night),
+  hen + egg, cat + fish, frog + bee, fan + kite, drum + everyone. Where stickers stand is saved in
+  `wb-words-scene-<id>` (new key; `wb-words-<id>` is unchanged). The room shelf became the album (📖 button) and the gaps.
 - **Dec 28 (not yet in the Playwright suite; jsdom-checked):** picture rooms. Four themed rooms fill a scene as words
   are made, from the same per-player shelf (`wb-words-<id>`, no new storage), so a non-reader sees what's left as
   shadows. Spelling rounds pick a shadow of the current length from the open room first; a full room says its line
@@ -46,12 +63,16 @@ Tap-based on one shared word: it's a take-turns game.
   is now said after the word, not over the sounds. The round picker could loop forever with a one-word pool: fixed.
 
 ## Not done / known gaps
-- No longer words; 🎵 Rhyme words (rat, log...) count on the shelf but live in no room.
-- Rooms are hidden on screens under 520 px tall (landscape phones), like the old shelf.
+- No longer words; 🎵 Rhyme words (rat, log...) have a place in the picture but no album page.
+- Gaps for the jungle and the sea are few: most words belong to the farm, house and park.
+- The scene has not been tried on a real tablet (speed with 60 stickers, pinch feel).
 - New Dec 28 lines (room lines, new words' "Can you spell nut?") have no clip until `tools/make-voice.py` is run.
 - Rooms show what's left as shadows, but there's no reward past four full rooms.
 
 ## Keep it this way
+- A new word needs a sticker in `art-src/words`, a `HOME` place, a `SIZE`, and tags if it should react.
+- `wd-nar` / `wd-low` classes (set from the stage size) hold the phone layouts, not media queries.
+- Emoji in `W3`/`W4`/`FAM` are data for the tests; nothing on screen uses them.
 - Every word needs a picture a young child recognises (the test checks every entry has one).
 
 ## Learning plan

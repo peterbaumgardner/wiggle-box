@@ -1,1 +1,22 @@
-/* potion: the look of this game (docs/art-direction.md) */
+/* potion: a candlelit apothecary, storybook ink and glow (docs/art-direction.md) */
+@font-face{font-family:MedievalSharp;src:url(../../fonts/MedievalSharp.woff2) format('woff2');font-display:swap}
+#game[data-g="potion"]{
+  --world:radial-gradient(ellipse 60% 90% at 8% 100%,rgba(255,154,58,.42),transparent 70%),radial-gradient(ellipse 40% 70% at 92% 0,rgba(120,130,230,.28),transparent 70%),linear-gradient(#3a2147,#221030);
+  --title-font:MedievalSharp,var(--font-display);--title-ink:#ffd98a;--title-stroke:0;--title-shadow:0 3px 0 #170d20,0 0 22px rgba(255,170,70,.6);
+  --key:radial-gradient(circle at 34% 26%,#ffe3a3,#d98f35 60%,#94521c);--key-ink:#2a1410;--key-edge:3px solid #170d20;--key-lift:0 4px 0 #170d20,inset 0 0 0 2px rgba(255,240,190,.45);
+  --stage:#2c1838;--frame:5px solid #170d20;--frame-r:20px 26px 18px 24px;--frame-lift:0 0 0 4px #8a5630,0 0 0 7px #170d20,0 0 40px 6px rgba(255,150,60,.3);
+  --panel:repeating-linear-gradient(1.2deg,rgba(40,18,14,.32) 0px,rgba(40,18,14,.32) 2px,transparent 3px,transparent 13px),linear-gradient(#9a5f36,#6b3b24);--panel-2:linear-gradient(#fff3d2,#f0d6a4);--panel-ink:#2a1410;--panel-line:#170d20;
+  --btn:linear-gradient(#fff3d2,#ecca90);--btn-ink:#2a1410;--btn-edge:3px solid #170d20;--btn-lift:0 4px 0 #170d20;--btn-r:12px 16px 11px 17px;--btn-on:linear-gradient(#ffd977,#f0a637);--btn-on-ink:#2a1410;--btn-go:linear-gradient(#c9f27a,#6fbf3f);--btn-go-ink:#16260c;
+  --tab:#e2bd84;--tab-ink:#2a1410;--say:linear-gradient(#fff6dc,#f3dcae);--say-ink:#2a1410;--say-edge:3px solid #170d20}
+#game[data-g="potion"] .gtitle{font-weight:400;font-size:clamp(28px,4.4vw,46px);letter-spacing:.01em}
+#game[data-g="potion"] .back,#game[data-g="potion"] .gbar .pill{text-shadow:0 1px 0 rgba(255,240,200,.6)}
+#game[data-g="potion"] .stage{overflow:hidden}
+#game[data-g="potion"] .lab-top{border-bottom:4px solid #170d20;box-shadow:inset 0 3px 0 rgba(255,214,150,.4)}
+#game[data-g="potion"] .itabs{border-top:0;box-shadow:inset 0 3px 0 rgba(255,214,150,.4)}
+#game[data-g="potion"] .pbtn .spr{margin:-6px 4px -4px -4px}
+#game[data-g="potion"] .simhint{border-radius:14px 20px 12px 18px;box-shadow:0 4px 0 #170d20}
+#game[data-g="potion"] .fx.hot{background:transparent}
+.potion-ok{font-size:0}.potion-ok .spr{margin-left:6px}
+#game[data-g="potion"] .floaty .spr{margin:-10px 0 -10px 8px}
+#game[data-g="potion"] .floaty{font-family:MedievalSharp,var(--font-display);background:linear-gradient(#fff6dc,#f3dcae);border:4px solid #170d20;border-radius:16px 22px 14px 20px;color:#2a1410}
+@media (max-width:600px){#game[data-g="potion"] .gtitle{font-size:20px;white-space:normal;line-height:1}}

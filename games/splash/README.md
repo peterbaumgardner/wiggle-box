@@ -7,7 +7,7 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 ## How it plays
 - Drag a finger through the water to push it around; pour from the nozzle; tools in the dock: toys, walls (draw a
   wall), springs/fountains, sponge, drains.
-- Toys (picked from the 🦆 toy box: twelve big pictures, no words; dropped with a tap) float or sink by their density; fish and octopus swim inside the water.
+- Toys (picked from the toy box: twelve big pictures, no words; dropped with a tap) float or sink by their density; fish and octopus swim inside the water.
 - Paint mixing uses RYB rules (yellow + blue = green, red + yellow = orange), with a "colour-mix detective" message.
 - Scenes (several presets, including a dam to break).
 - 👁️ Forces (Dec 2026): each toy shows a red arrow for its weight and a blue arrow for the water pushing up. A floater
@@ -16,10 +16,26 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 ## Code map
 - `splash.js`: `FluidSim` class at the top (double-density relaxation, Clavet et al. 2005; capsule walls, rigid toys,
   Archimedes buoyancy by measuring the area under the water line), then the game (`defineGame('splash')`).
-- Styles: the shared lab styles in `css/app.css`; the guess bubble, sorting tray and toy box in `splash.css` (`spl-` prefix).
-- Test hook: `GAMES.splash._debug` (tankGet, tankPut, sim, perf, scene, TOYS, tool, springs, addToy).
+- Two canvases: `.simcv` (first in the page; the inside of the tub, so its box is the whole tank: water, toys, foam) and
+  `.spl-room` behind it (window, shelf, taps, towel, tub). `seat()` places them, `plan()` lays out the room, `statics()` paints
+  what never moves, `play()` / `meet()` / `runBrass()` are the life of the toys, `LOOK` says how each toy is drawn.
+- Pictures: `art-src/splash/` (`make.py`, `make2.py`, `vinyl.py`, `caustic.py`; all our own drawings) packed into `art/` by
+  `python3 art-src/splash/make.py && python3 tools/art/pack.py splash`.
+- Styles: `splash.css` (`spl-` prefix and everything under `#game[data-g="splash"]`).
+- Test hook: `GAMES.splash._debug` (tankGet, tankPut, sim, perf, scene, TOYS, tool, springs, addToy, items, poke, SOAP, FOAM).
 
 ## Done (covered by tests)
+- **Dec 29 2026, "Bath time" (looked at in tools/shots pictures and played by the Node smoke test; not in the Playwright suite):**
+  the game is a tub in a mint-tiled bathroom. The twelve toys are glossy vinyl characters with faces: they look at the finger,
+  blink, get dizzy when bumped, gasp when they fall. The bath opens full of them, a different set each visit, with four kinds
+  of weather in the window.
+  - Pokeable (with the Pour or Push tool): window (wipe the steam, a cat or bird comes), towel (dances), three bottles (squirt
+    their colour into the bath and pick that paint), toothbrush cup, plant (grows; the shower waters it), shower, tap, plug
+    (a real drain), the outside of the tub (the water sloshes), soap bubbles (pop).
+  - Surprises: duck dropped on the boat = captain who sails it; soap dragged in water = foam and bubbles, and foam lands on
+    heads (it cheers the octopus up); the octopus steals floating toys and hugs them (poke it); egg on a rock, key or anchor =
+    a chick; fish + apple = bites.
+  - Walls are copper pipe, fountains are whales, the paints are bath bombs, water has caustics, sunbeams, a bright water line.
 - **Dec 28 2026 (jsdom check, not yet in the Playwright suite):** the toy box is twelve big picture buttons (4 across, each on its own soft colour, popping in one after another), with no words to read; picking one says its name ("A rubber duck!"), wiggles it into the Toys button, and the next tap on the water drops it. Dropping no longer says the bare toy name on every tap. The tiles keep `.popitem[data-toy]`, so the toy test still finds them.
 - **Dec 28 2026 (jsdom check):** 💾 Keep / 📂 My makes (js/makes.js): each child keeps up to 8 tanks with a picture: the water and its colours, walls, toys, fountains and drains. Water is packed to 5 letters a drop (about 10-16 KB a tank); a tank opens stretched to fit the screen it opens on. Colours already in a saved tank give no new star when it opens.
 - Each finger also keeps the water colour it started with, Dec 26 2026.
@@ -51,9 +67,13 @@ A toy already held by one finger can't be grabbed by another.
 ## Not done / known gaps
 - One of the two heaviest games for frame rate (with Element Box); only measured in a 2-core container with software
   rendering (`WIGGLE_BOX_TEST_REPORT.md` › Performance), never on a real tablet.
-- The toy box and saved tanks have no Playwright tests yet (checked in jsdom only; localStorage can't be checked there).
+- The bathroom, the surprises, the toy box and saved tanks have no Playwright tests yet (checked in jsdom only; localStorage can't be checked there).
 
 ## Keep it this way
+- The water canvas stays the first canvas and exactly the size of the sim: tests turn canvas fractions into tank places.
+- Only the Pour and Push tools poke the room; the other tools must work anywhere on the canvas.
+- `SOAP` is `prop:1`: never saved, asked about or sorted. The twelve `TOYS` keep their order (saved tanks use the index).
+- `levelNear` ignores fewer than 26 drops, so toys don't float on spray in the air.
 - Physics claims are tested against independent formulas: run `npm run test:game -- "Splash Lab"` after any change to
   `FluidSim`.
 - Keep the fish target clamped inside the water (see the comment in the fish update) or the "fish hover" test breaks.
@@ -81,4 +101,4 @@ Upgrades, most learning first:
 - Can you find something at home that floats?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

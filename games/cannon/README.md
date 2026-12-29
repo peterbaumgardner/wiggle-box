@@ -12,10 +12,17 @@ height and flight time.
 
 ## Code map
 - `cannon.js`: the ball's position is the exact formula at each moment; collisions (target, wall, cliff) are checked
-  every 4 ms of flight time. All art is drawn on the canvas in the same file (no images): `skyLayer` (cached per planet
-  and screen size), `hills`, `drawCannon`, `drawCastle`, `drawBalloon`, `drawBall`; effects are `puffs` (smoke, dust),
-  `bits` (bricks, chips, scraps) and `roll` (the after-landing hop, for the eyes only). Styles in the shared
-  `css/app.css`. Test hook: `GAMES.cannon._debug` (target, wall, set, fire, range, hmax, tof).
+  every 4 ms of flight time. Pictures: `cannon-art.js` + `art/` (packed from
+  `art-src/cannon/`). `skyLayer` (page, cached), `strip` (sliding waves), `TOYS`/`CAST` (who lives on which planet), `tgt`
+  (target size on screen), `drawGun`, `drawWall`; effects are `paper` (scraps, puffs), `bits` (torn target pieces) and `roll`
+  (the after-landing skips, for the eyes only). Theme in `cannon.css`. Test hook: `GAMES.cannon._debug` (target, wall, set, fire, range, hmax, tof).
+
+## Done: the pop-up pirate book (Dec 29 2026; looked at in tools/shots pictures at 1280x800, 390x780, 800x1200; smoke and logic tests pass; not run in a real browser)
+- **World:** cut-paper pictures drawn by `art-src/cannon/make.py` (93 in the atlas, a background page per planet with the fold down the middle, red cloth cover, parchment bars, Rancho title). Earth sea, Moon dust with the Earth in the sky, Mars mesas, Jupiter clouds: each has its own waves, cast and targets.
+- **Targets vary:** ship, fort, palm island, moon fort, rocket, Mars temple, cloud castle, lighthouse on the rock; hot-air balloon, fish airship, saucer. The wall is a sea serpent's neck (it goes dizzy when bonked) or a stack of crates. Never the same target twice running. A hit tears the picture itself into 16 pieces (`smash`).
+- **Toys:** every crab, gull, whale, snail, worm, jellyfish, bottle, buoy, boot and the chest can be poked, carried, thrown, and **dropped into the gun to be the next shot** (`loaded`, `shot.toy`). Clouds rain when poked, the sun spins, the parrot gunner cheers, sulks and naps, the serpent hides. Everything looks at the last finger and blinks.
+- **Ammo buttons:** cannonball, pie (splats), chicken (honks and skips six times), melon (bursts, crabs come to eat). Same formula for all: only the look after landing differs. Shots passing a cloud make it rain, a gull rides along, a pie sticks to the sun.
+- The view zooms to the target and follows a shot that flies past the edge; the numbers are small paper tags and a ruler on the page edge.
 
 ## Done (covered by tests, `11-cannon-chance-circuit` › 04 Cannon Launch)
 - **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** the target's size follows `learn.level('think.plan')` (up after three hits in three shots or fewer, down after two slow ones): 1.6× bigger at level 0, 1.35× at 1, 1.15× at 2, as written at 3, then a little smaller (0.92, 0.85, 0.8). Cliff castles keep their size. A child at level 0 or 1 gets the closer target after four misses instead of six. The kind of target (castle, balloon, wall, cliff, drifting) still follows the level number, so nothing is lost. Test hook `_debug.ease`.
@@ -47,13 +54,17 @@ One cannon: any finger aims it, the last one to let go fires. It's a take-turns 
 - Dec 26 2026 (Node logic test): switching planet kept the old planet's target, so Mars's far balloon couldn't be reached on Jupiter; a new planet now re-makes the level's target.
 
 ## Not done / known gaps
+- `tests/11-...` "aiming by dragging" assumes the gun's pivot at 40 px, 34 px from the corner; the pivot moved to make room for the parrot. Use `_debug.origin()` there (returns the pivot on the canvas).
+- The hit area is now as big as the picture (`onTarget`), so level sizes from the staircase are a little easier than before.
 - The size staircase uses `think.plan`, which Puzzle Box also moves, so play there shifts Cannon's target size too.
 - No air resistance (by design: the formulas shown are the no-drag ones).
 - The new look, the cliff stop and the three stars have no Playwright test yet (the jsdom smoke and logic tests pass).
-- Castles and balloons are drawn at their true size in metres, so on long-range views (Moon) they are small.
 - Still 8+ only: no younger layer (Learning plan 4).
 
 ## Keep it this way
+- Toys, clouds and ammo never change the flight path: the formula is the lesson.
+- Pupils are drawn by the game over empty eye whites; if a picture changes, update its eye spots in `TOYS`.
+- Change pictures in `make.py`, run it, then `python3 tools/art/pack.py cannon --quality 77`.
 - The panel formulas and the ball must agree: the test compares both against its own math.
 
 ## Learning plan
@@ -78,4 +89,4 @@ Upgrades, most learning first:
 - Where would you aim to get over a tall wall?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

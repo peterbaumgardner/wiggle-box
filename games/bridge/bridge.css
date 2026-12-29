@@ -1,6 +1,43 @@
-/* Bridge Builder: the "will it hold?" guess bubble */
-.brg-guess{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:6px 10px;border:3px solid #FF8A2B;border-radius:20px;background:rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+/* Bridge Builder: a watercolour canyon in a sketchbook. Wet washes, ink lines that are never quite straight. */
+@font-face{font-family:CaveatBrush;src:url(../../fonts/CaveatBrush.woff2) format('woff2');font-display:swap}
+#game[data-g="bridge"]{
+  --world:#9db59a url(art/bg-wash.webp) 0 0/360px;
+  --title-font:CaveatBrush,var(--font-display);--title-ink:#fffaf0;--title-stroke:0;--title-shadow:0 2px 0 #3a4a3c,2px 0 0 #3a4a3c,-1px -1px 0 #3a4a3c,0 5px 10px rgba(40,50,40,.45);
+  --key:#fffaf0;--key-ink:#3a3230;--key-edge:2.5px solid #3a3230;--key-lift:3px 4px 0 rgba(58,50,48,.28);
+  --frame:2.5px solid #3a3230;--frame-r:8px 14px 10px 16px;--frame-lift:0 0 0 7px #fbf5e6,0 0 0 8.5px rgba(58,50,48,.35),5px 9px 16px 6px rgba(50,60,50,.4);--stage:#fbf5e6;
+  --panel:#fbf5e6 url(art/bg-paper.webp) 0 0/360px;--panel-2:#fffaf0;--panel-ink:#3a3230;--panel-line:#3a3230;
+  --btn:#fffdf6;--btn-ink:#3a3230;--btn-edge:2.2px solid #3a3230;--btn-lift:2px 3px 0 rgba(58,50,48,.25);--btn-r:12px 7px 14px 8px;
+  --btn-on:#f3cf74;--btn-on-ink:#3a3230;--btn-go:#a9c47c;--btn-go-ink:#2c2a22;--tab:#e3e8d2;--tab-ink:#3a3230;
+  --say:#fffaf0;--say-ink:#3a3230;--say-edge:2.2px solid #3a3230;--say-font:CaveatBrush,var(--font-body);
+}
+#game[data-g="bridge"] .gtitle{font-size:clamp(30px,4.4vw,52px);letter-spacing:.01em}
+#game[data-g="bridge"] .stage{margin:6px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+#game[data-g="bridge"] .gbar :is(.back,.pill){border-radius:48% 52% 45% 55%/55% 47% 53% 45%}
+#game[data-g="bridge"] .gbar .pill{border-radius:18px 11px 20px 12px;font-family:CaveatBrush,var(--font-body)}
+#game[data-g="bridge"] :is(#back,#snd2,.bgm-btn){font-size:0;background-size:58%;background-position:center;background-repeat:no-repeat}
+#game[data-g="bridge"] #back{background-image:url(art/bg-back.webp)}
+#game[data-g="bridge"] #snd2{background-image:url(art/bg-snd.webp)}
+#game[data-g="bridge"] #snd2[aria-pressed="false"]{background-image:url(art/bg-mut.webp)}
+#game[data-g="bridge"] .bgm-btn{background-image:url(art/bg-mus.webp)}
+#game[data-g="bridge"] .bgm-btn[aria-pressed="false"]{opacity:.55}
+#game[data-g="bridge"] .lab-top{border-bottom:2.2px solid #3a3230;gap:6px;padding:8px 9px}
+#game[data-g="bridge"] .lab-top .sep{background:rgba(58,50,48,.35)}
+#game[data-g="bridge"] :is(.pbtn,.opt){font-family:CaveatBrush,var(--font-body);font-weight:400;font-size:clamp(17px,1.45vw,20px);padding:3px 8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#game[data-g="bridge"] :is(.cgh,[hidden]){display:none!important}
+#game[data-g="bridge"] .opt:nth-child(even){border-radius:8px 13px 7px 14px}
+#game[data-g="bridge"] .opt.on{box-shadow:0 0 0 3px rgba(217,112,44,.55)}
+#game[data-g="bridge"] .pbtn.go{font-size:23px}
+#game[data-g="bridge"] .lvl{background:#7fa3a8;color:#1f2a2c;font-family:CaveatBrush,var(--font-body);font-weight:400;font-size:20px;border:2.2px solid #3a3230;border-radius:7px 12px 8px 13px}
+#game[data-g="bridge"] .simhint{font-size:clamp(19px,2.1vw,26px);font-weight:400;border-radius:14px 8px 16px 9px;box-shadow:3px 5px 0 rgba(58,50,48,.25);padding:7px 20px}
+#game[data-g="bridge"] .idock,#game[data-g="bridge"] .itabs{border-width:2.2px}
+#game[data-g="bridge"] .itab{border-width:2.2px;font-family:CaveatBrush,var(--font-body);font-weight:400;font-size:19px}
+#game[data-g="bridge"] .pop{border-radius:16px 10px 18px 11px;box-shadow:5px 8px 14px rgba(50,50,40,.4)}
+#game[data-g="bridge"] .popitem{border-radius:12px 8px 14px 9px;font-family:CaveatBrush,var(--font-body);font-weight:400;font-size:18px;box-shadow:none}
+#game[data-g="bridge"] .floaty{font-family:CaveatBrush,var(--font-body);font-weight:400;background:#fffaf0;border:2.2px solid #3a3230;border-radius:16px 10px 18px 11px;box-shadow:3px 5px 0 rgba(58,50,48,.25)}
+.brg-guess{position:absolute;right:14px;top:62px;z-index:5;display:flex;align-items:center;gap:8px;background:#fffaf0;border:2.4px solid #3a3230;border-radius:18px 11px 20px 12px;padding:6px 12px;box-shadow:3px 5px 0 rgba(58,50,48,.28)}
 .brg-guess[hidden]{display:none}
-.brg-q{font-size:30px}
-.brg-gb{min-width:64px;min-height:64px;border:3px solid #FFC58F;border-radius:16px;background:#FFF3E6;font-size:32px;cursor:pointer;touch-action:manipulation}
-.brg-gb:active{transform:scale(.94)}
+.brg-q{font-family:CaveatBrush,var(--font-body);font-size:30px;display:inline-flex;align-items:center;gap:4px;color:#3a3230}
+.brg-gb{width:60px;height:60px;border:2.4px solid #3a3230;border-radius:14px 9px 16px 10px;background:#fffdf6;display:grid;place-items:center;padding:0}
+.brg-gb:nth-of-type(1){background:#dbe8c0}.brg-gb:nth-of-type(2){background:#f4d2c4}
+.brg-gb:active{transform:translateY(2px)}
+@media (max-width:600px){#game[data-g="bridge"] .lab-top{gap:5px;padding:6px}#game[data-g="bridge"] :is(.pbtn,.opt){padding:2px 6px;font-size:17px}#game[data-g="bridge"] .lvl{padding:4px 8px;font-size:17px}#game[data-g="bridge"] .stage{margin:6px 9px 10px}}

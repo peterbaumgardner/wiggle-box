@@ -10,10 +10,25 @@
 - Keyboard: Tab to a shape, Enter to pick it up, Tab to a home, Enter to drop.
 
 ## Code map
-- `shapes.js` (small): SVG shapes; dragging uses the shared `draggable()` from `js/input.js`.
-- Styles in the shared `css/app.css` (`.holes`, `.hole`, `.piece`, `.pile`) and `shapes.css` (`.sh-gap` keeps a placed shape's spot in the pile).
+- `shapes.js`: rounds, homes, pieces and scoring first, then "the wooden world" (one canvas, `.sh-cv`). The homes and the
+  shape people are see-through page elements over the painting (dragging uses `draggable()`; keyboard and tests use them).
+  `board()` places everything, `tickWorld()` moves it, `person()` / `wagon()` / `engine()` / `paintWorld()` paint it.
+- Falling and stacking: `matter.min.js`, loaded when the game opens; without it things stay where they are put.
+- Pictures: `art-src/shapes/` (`make.py`, `wood.py`, all our own drawings) packed into `art/` by
+  `python3 art-src/shapes/make.py && python3 tools/art/pack.py shapes`. Grey pictures are painted in any colour by `tint()`.
+- Styles in `shapes.css` (`sh-` prefix, or under `#game[data-g="shapes"]`).
+- Test hook `_debug` (mode, turn, look, gaps (always 0 now), place, blocks, items, poke, addBlock, M).
 
 ## Done (covered by tests)
+- **Dec 29 2026, "Wooden toy box" (looked at in tools/shots pictures and played by the Node smoke test; not in the Playwright
+  suite):** the homes are holes in the wagons of a painted wooden train; the shapes are people with peg legs, faces and hats who
+  look at the finger. A full train whistles and chugs off with everyone aboard, and the next one rolls in. Colours mode has
+  open wagons, Sizes has small-to-big holes. Upright screens get two tracks and a ledge.
+  - Free building on the table, always: people and blocks can be put anywhere, stacked and tipped. Two blocks that belong
+    together become a toy: triangle on square = house, circle on triangle = ice cream, triangle on triangle = tree, rectangle
+    and circle = car, triangle on rectangle = boat, triangle on circle = rocket, half circle and circle = snail. Tap a toy and
+    it does its thing; press it long and it comes apart.
+  - Pokeable: sun, two clouds (drop a new block), fir, oak, station (clock, mouse), windmill, signal, engine (whistle), dog.
 - **Dec 28 (checked in a jsdom run, not in the test suite):** a held shape never moves. A shape that goes home leaves a same-size invisible gap in the pile (`.sh-gap`), so the pile doesn't reflow under another child's finger; the gaps close once no shape is being dragged. Test hook `_debug.gaps`.
 - **Dec 28 (not yet in the test suite):** lookalike boards. From shapes level 2, about 45% of shape boards hold a square and a rectangle, or a circle and an oval, side by side; the game says "Look closely! A square has four sides the same. A rectangle has two long sides." (or the circle/oval line) and logs `math.spatial`.
 - Clue and outline rounds say what to do; tapping a clue home reads its clue aloud, Dec 26 2026.
@@ -41,7 +56,10 @@ Yes: each shape is its own draggable, so different children can drag different s
 - Test hook `_debug` (mode, turn, gaps, place); the Playwright tests still read the DOM.
 
 ## Keep it this way
-- The hole's dashed outline style must not reach a placed shape (`.hole>svg *` only).
+- `#pile` holds only the pieces of the round; building blocks live in the canvas. Each piece's svg keeps exactly one shape.
+- While a new train rolls in its holes carry `data-f="0"`, so nothing is dropped on a moving hole.
+- A shape dropped on a wrong hole goes back to its own spot; dropped anywhere else it stays where the child put it.
+- The page elements stay see-through (`.piece .rot`, `.hole>svg` opacity 0): the canvas is what the child sees.
 
 ## Learning plan
 See `docs/LEARNING_FRAMEWORK.md` for the research, the skill ids and the rules every game follows.
@@ -66,4 +84,4 @@ Upgrades, most learning first:
 - What would a house look like made only of triangles?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

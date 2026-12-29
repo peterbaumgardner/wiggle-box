@@ -29,7 +29,7 @@ const art=(()=>{
     else ctx.drawImage(a.img,r[0],r[1],r[2],r[3],x-w*ax,y-h*ay,w,h);
     return true}
   function el(key,name,px,cls=''){const s=document.createElement('span'),a=A.get(key),r=a&&a.map[name];s.className='spr '+cls;s.setAttribute('aria-hidden','true');
-    if(r){const k=px/r[2];s.style.cssText=`display:inline-block;flex:none;width:${px}px;height:${(r[3]*k).toFixed(1)}px;background:url("${a.url}") ${(-r[0]*k).toFixed(2)}px ${(-r[1]*k).toFixed(2)}px/${((a.map._[0])*k).toFixed(2)}px ${((a.map._[1])*k).toFixed(2)}px no-repeat`}
+    if(r){const k=px/r[2];s.style.cssText=`display:inline-block;flex:none;width:${px}px;height:${(r[3]*k).toFixed(1)}px;background-image:url(${a.url});background-position:${(-r[0]*k).toFixed(2)}px ${(-r[1]*k).toFixed(2)}px;background-size:${(a.map._[0]*k).toFixed(2)}px ${(a.map._[1]*k).toFixed(2)}px;background-repeat:no-repeat`}
     return s}
   /* the html of art.el, for template strings */
   const html=(key,name,px,cls)=>el(key,name,px,cls).outerHTML;

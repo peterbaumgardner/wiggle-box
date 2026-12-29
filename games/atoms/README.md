@@ -1,6 +1,7 @@
 # Atom Builder (`atoms`)
 
-**What it is:** the deepest science game. Build atoms from protons, neutrons and electrons (elements 1-20), snap atoms
+**World:** the Clay table. Plasticine atoms with fingerprints, arms and hands on a craft table; the big lab works on a plum clay
+slab. **What it is:** the deepest science game. Build atoms from protons, neutrons and electrons (elements 1-20), snap atoms
 into molecules that take their real 3-D shape, then send molecules to a reaction chamber and run experiments.
 **Home tile:** Science Lab · ages 8+ · "Build real atoms, snap them into molecules, then make them react."
 Children under 8 start in **😊 Picture atoms**, a simpler mode with big atoms that have faces and hands.
@@ -34,9 +35,15 @@ big kids" is on, guest age 7, which the Playwright suite uses, so tests start in
   Node by `tests/31-atoms-science.spec.mjs`. Sources and intentional simplifications: `docs/ATOM_BUILDER_SCIENCE.md`.
 - `atoms.js`: drawing and input only. `atoms.css`: keeps the "You built" note a steady height so the canvas never
   jumps under a finger.
+- Picture mode toys: `toyGeo` (places), `toyDown/Move/Up` (fingers), `meet` (what two things do), `toyStep`, `drawThing`, `drawToys`.
 - Test hook: `GAMES.atoms._debug` (set, mol, add, bond, atom, found, chamber, sci...).
 
 ## Done (covered by tests)
+- **Dec 29 2026, the Clay table (seen in tools/shots pictures; jsdom smoke run; not in the Playwright suite). No science changed: `atoms-sci.js` is untouched and the element colours are the same.**
+  - Art: 107 pictures of our own from `art-src/atoms/make.py` + `make_scene.py` (an SVG lighting filter turns any shape into clay), `art/bg-table|bg-slab|bg-shelf.webp`, `tile.webp`. Any element colour becomes a clay ball with `ball()`.
+  - Picture atoms: free arms wave and stretch for the atom they could join, hands clasp on the bond, both atoms squash. Tubs hold the four elements, the shelf shows what was made.
+  - Every molecule made stays on the table as a toy (`things`): water drop, hydrogen balloon, oxygen cloud, fizzy drink (CO₂), plant (ammonia), blue flame (methane), Earth (nitrogen), star (any other). Drag them together: water or fizz puts the fire out, oxygen makes it bigger, a balloon in the fire pops and leaves water, water grows the plant twice into a flower.
+  - Toys on the table: rolling pin (squashes atoms), star cutter (drag it to cut a clay star), beaker (burps back what is dropped in), jar of tools, mug, singing bird, a worm that walks and rolls up, a lump that turns into a duck, dino, fish, heart, rocket or star; a finger on the empty table leaves a fingerprint. A few start out at random each visit.
 - **Dec 28 (not yet in the Playwright suite; checked with the jsdom smoke run and a one-off jsdom script):** Picture
   atoms: starts for under-8s and little-kid guests, guest age 7 starts the full lab; two fingers dragging two hydrogens
   onto the seeded oxygen make water; a box tap and a box drag add atoms; tap lets go; drop in the boxes removes; all
@@ -78,6 +85,8 @@ can drag bonds at once. Reactions: any finger can spark the chamber.
   peroxide share one sticker (lab and picture atoms alike). Fixing it would change existing children's sticker ids.
 
 ## Keep it this way
+- What two things do together in `meet()` must be true of the real substances.
+- New pictures go in `make_scene.py`; pack with `python3 tools/art/pack.py atoms --quality 84`. Science text keeps its ✅/❌ (the suite reads them).
 - Science goes in `atoms-sci.js`, drawing in `atoms.js`. Never put a number a child reads into `atoms.js`.
 - Every value in `atoms-sci.js` has a source next to it; new values need one too, and `31-atoms-science` must pass.
 
@@ -103,4 +112,4 @@ Upgrades, most learning first:
 - What do you think happens to atoms when something burns?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

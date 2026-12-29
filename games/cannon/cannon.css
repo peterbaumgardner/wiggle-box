@@ -1,1 +1,42 @@
-/* cannon: the look of this game (docs/art-direction.md) */
+/* Cannon Launch: a pop-up pirate book. Red cloth cover, parchment pages, paper tags for buttons. */
+@font-face{font-family:Rancho;src:url(../../fonts/Rancho.woff2) format('woff2');font-display:swap}
+#game[data-g="cannon"]{
+  --world:#7d2923 url(art/bg-cloth.webp) 0 0/320px;
+  --title-font:Rancho,var(--font-display);--title-ink:#ffe2a0;--title-stroke:0;--title-shadow:0 2px 0 #4a120d,0 4px 10px rgba(0,0,0,.45);
+  --key:#f8e9c2;--key-ink:#7a2a18;--key-edge:0;--key-lift:inset 2px 2px 0 #fffaf0,inset -2px -2px 0 rgba(90,50,20,.3),3px 5px 8px rgba(20,0,0,.5);
+  --frame:0;--frame-r:10px;--frame-lift:0 0 0 5px #f3e2b8,0 0 0 7px #cfae72,6px 10px 0 5px #e8d2a0,8px 14px 22px 6px rgba(20,0,0,.55);--stage:#f3e2b8;
+  --panel:#f3e2b8 url(art/bg-page.webp) 0 0/320px;--panel-2:#fdf4da;--panel-ink:#3a2a1c;--panel-line:#cba86a;
+  --btn:#fff8e6;--btn-ink:#4a2a18;--btn-edge:0;--btn-lift:inset 1.5px 1.5px 0 #fff,inset -1.5px -2px 0 rgba(120,80,40,.28),2px 4px 5px rgba(80,40,10,.35);--btn-r:9px;
+  --btn-on:#f2b844;--btn-on-ink:#3a1d08;--btn-go:#c23a2b;--btn-go-ink:#fff6e0;--tab:#ecd6a2;--tab-ink:#4a2a18;
+  --say:#fff4d2;--say-ink:#4a1d10;--say-edge:0;--say-font:Rancho,var(--font-body);
+}
+#game[data-g="cannon"] .gtitle{font-size:clamp(30px,4.6vw,54px);letter-spacing:.02em}
+#game[data-g="cannon"] .stage{margin-top:4px}
+#game[data-g="cannon"] :is(#back,#snd2,.bgm-btn){font-size:0;background-size:58%;background-position:center;background-repeat:no-repeat}
+#game[data-g="cannon"] #back{background-image:url(art/bg-back.webp)}
+#game[data-g="cannon"] #snd2{background-image:url(art/bg-snd.webp)}
+#game[data-g="cannon"] #snd2[aria-pressed="false"]{background-image:url(art/bg-mut.webp)}
+#game[data-g="cannon"] .bgm-btn{background-image:url(art/bg-mus.webp)}
+#game[data-g="cannon"] .bgm-btn[aria-pressed="false"]{opacity:.55}
+#game[data-g="cannon"] .gbar .pill{border-radius:12px;font-family:Rancho,var(--font-body);font-size:28px}
+#game[data-g="cannon"] .lab-top{border-bottom:0;box-shadow:0 3px 6px rgba(60,30,10,.35);position:relative;z-index:3;gap:9px;padding:9px 12px}
+#game[data-g="cannon"] .lab-top .sep{background:#cba86a}
+#game[data-g="cannon"] :is(.pbtn,.opt,.lvl){box-shadow:var(--btn-lift);font-weight:900}
+#game[data-g="cannon"] .pbtn{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;white-space:nowrap}
+#game[data-g="cannon"] .pbtn.go{font-family:Rancho,var(--font-body);font-size:26px;font-weight:400;letter-spacing:.03em}
+#game[data-g="cannon"] .pbtn.on{background:#f2b844}
+#game[data-g="cannon"] .lvl{background:#1f5f78;color:#fff6e0;padding:9px 14px;font-family:Rancho,var(--font-body);font-size:21px;font-weight:400}
+#game[data-g="cannon"] .cannon-am{padding:2px 8px;min-width:54px;min-height:48px;justify-content:center}
+#game[data-g="cannon"] .simhint{border-radius:6px;font-size:clamp(20px,2.2vw,27px);font-weight:400;letter-spacing:.01em;padding:8px 22px;box-shadow:inset 2px 2px 0 #fffdf4,inset -2px -2px 0 rgba(120,80,40,.25),4px 7px 10px rgba(30,20,40,.4)}
+#game[data-g="cannon"] .idock,#game[data-g="cannon"] .itabs,#game[data-g="cannon"] .idock.closed .itabs{border-color:#cba86a}
+#game[data-g="cannon"] .idock{border-top:0;box-shadow:0 -3px 6px rgba(60,30,10,.3);position:relative;z-index:3}
+#game[data-g="cannon"] .itab{border:0;box-shadow:inset 1px 1px 0 #fffaf0,1px 3px 4px rgba(80,40,10,.3);border-radius:8px 8px 0 0}
+#game[data-g="cannon"] .idock.closed .itab{border-radius:8px}
+#game[data-g="cannon"] .itab.on{background:#fdf4da}
+#game[data-g="cannon"] .pop{border:0;border-radius:10px;box-shadow:inset 2px 2px 0 #fffdf4,6px 10px 18px rgba(30,10,0,.5)}
+#game[data-g="cannon"] .popitem{border-radius:9px;box-shadow:var(--btn-lift)}
+#game[data-g="cannon"] .popitem .spr{display:inline-block}
+#game[data-g="cannon"] .floaty{font-family:Rancho,var(--font-body);-webkit-text-stroke:0;color:#8c2a1e;text-shadow:0 0 6px #fff7e0,0 2px 0 #fff7e0,2px 0 0 #fff7e0,-2px 0 0 #fff7e0;background:#fff4d2;border:0;border-radius:6px;box-shadow:inset 2px 2px 0 #fffdf4,4px 7px 10px rgba(30,20,40,.4)}
+@media (max-width:600px){#game[data-g="cannon"] .gbar .pill{font-size:22px}#game[data-g="cannon"] .cannon-am{min-width:46px;padding:2px 4px}}
+#game[data-g="cannon"] :is(.cgh,[hidden]){display:none!important}
+@media (max-width:600px){#game[data-g="cannon"] .lab-top{gap:5px;padding:6px}#game[data-g="cannon"] :is(.pbtn,.opt){padding:2px 8px}#game[data-g="cannon"] .pbtn.go{font-size:22px}#game[data-g="cannon"] .lvl{padding:8px 9px;font-size:18px}}

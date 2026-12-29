@@ -1,23 +1,73 @@
-/* Physics Lab: the guess-then-see experiment bar */
-.phx-exp{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:8px 12px;border:3px solid #1D1842;border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 6px 18px rgba(0,0,0,.25);animation:phxIn .35s ease-out;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+/* Physics Lab: the cardboard workshop. The wall behind everything is art/bg-wall.webp; physics.js draws the same picture,
+   lined up, inside the play area, so header and play area are one room. */
+@font-face{font-family:'CabinSketch';src:url(../../fonts/CabinSketch.woff2) format('woff2');font-weight:400 900;font-display:swap}
+#game[data-g="physics"]{--world:#4a7a8e url(art/bg-wall.webp) 50% 0/cover no-repeat;--bar:transparent;--title-font:'CabinSketch','Baloo 2',sans-serif;--title-ink:#fff1d2;--title-stroke:1.2px #fff1d2;--title-shadow:0 2px 0 #7a4a20,0 4px 0 #5b3a1e,0 7px 8px rgba(10,25,35,.5);
+  
+  --key:#efd3a2;--key-ink:#3a2412;--key-edge:3px solid #a8743f;--key-lift:0 3px 0 #c2935b,0 6px 0 #5b3a1e;
+  --stage:transparent;--frame:0 solid transparent;--frame-r:0;--panel:#c0905a;--panel-2:#f7e6c4;--panel-ink:#33200f;--panel-line:#a8743f;
+  --btn:#f3dcae;--btn-ink:#33200f;--btn-edge:2.5px solid #a8743f;--btn-lift:0 3px 0 #c2935b,0 5px 0 #5b3a1e;--btn-on:#ffd257;--btn-on-ink:#33200f;--btn-go:#8fc06a;--btn-go-ink:#1d2b0e;--btn-r:12px;--tool-r:14px;
+  --tab:#e8cb98;--tab-ink:#33200f;--say:#fbf0d8;--say-ink:#33200f;--say-edge:2px dashed #b98650}
+#game[data-g="physics"] .gtitle{font-size:clamp(26px,3.4vw,42px);letter-spacing:.5px;font-weight:700}
+#game[data-g="physics"] .stage{overflow:hidden;margin:0}
+#game[data-g="physics"] .tool .ti::before,#game[data-g="physics"] .popitem .pe::before{content:'';display:inline-block;height:100%;vertical-align:middle}#game[data-g="physics"] .tool .spr,#game[data-g="physics"] .popitem .spr{vertical-align:middle}
+#game[data-g="physics"] .loading{color:#fff1d2}
+#game[data-g="physics"] .floaty{border:3px solid #a8743f;border-radius:10px;background:#fbeed2;color:#33200f;box-shadow:0 3px 0 #c2935b,0 6px 0 #5b3a1e;font-family:'CabinSketch','Baloo 2',sans-serif}
+@media (max-width:600px){#game[data-g="physics"] .gbar{gap:7px;padding-left:8px;padding-right:8px}#game[data-g="physics"] .back{width:52px;height:52px}#game[data-g="physics"] .gtitle{font-size:21px}#game[data-g="physics"] .gbar .pill{padding-left:10px;padding-right:10px}}
+/* the bench: its fluted front edge runs along under the play area */
+#game[data-g="physics"] .dock{border:0;background:#a8743f url(art/bg-front.webp) 50% 0/auto 300px repeat-x;padding-top:44px;box-shadow:0 -1px 0 #4d3118}
+/* tool buttons are card tags: a face, a fluted lower edge */
+#game[data-g="physics"] .tool{box-shadow:0 2px 0 #e3c190,0 3px 0 #60401f,0 7px 0 #c2935b,0 8px 0 #4d3118,0 12px 10px rgba(40,18,2,.35);padding:4px 8px 5px;margin-bottom:8px}
+#game[data-g="physics"] .tool.on{transform:translateY(-6px) rotate(-1.5deg);border-color:#c98a10}
+#game[data-g="physics"] .tool:active{transform:translateY(4px)}
+#game[data-g="physics"] .tool .ti{font-size:0;line-height:0;height:52px;display:block;text-align:center}
+#game[data-g="physics"] .tool.scene{border-style:solid;background:#bcd9e6}
+#game[data-g="physics"] .popitem .pe{font-size:0;line-height:0;min-height:64px;display:block;text-align:center}
+#game[data-g="physics"] .pbtn .spr{vertical-align:middle;margin:-6px 4px -6px -4px}
+#game[data-g="physics"] .drow .sep{background:#6b4522}
+#game[data-g="physics"] .pop{border:3px solid #a8743f;border-radius:16px;background:#e2bd86;box-shadow:0 3px 0 #60401f,0 9px 0 #c2935b,0 11px 0 #4d3118,0 26px 40px rgba(20,10,0,.5)}
+#game[data-g="physics"] .popitem{border-radius:12px;box-shadow:0 4px 0 #8b5e34}
+#game[data-g="physics"] .simhint{border-radius:6px;box-shadow:0 6px 12px rgba(20,30,40,.35);transform:translate(-50%,-8px) rotate(-1deg)}
+#game[data-g="physics"] .simhint.show{transform:translate(-50%,0) rotate(-1deg)}
+#game[data-g="physics"] .fxo .itab{background:#e8cb98;border:2px solid #a8743f;border-bottom:0;border-radius:10px 10px 0 0}
+#game[data-g="physics"] .fxo .itab.on,#game[data-g="physics"] .fxo-b{background:#f7e6c4;color:#33200f}
+#game[data-g="physics"] .fxo-b{border-top:3px solid #a8743f}
+#game[data-g="physics"] .itab.hot::before{background:#c93d24}
+#game[data-g="physics"] .fxo.closed{left:28px}
+#game[data-g="physics"] .plv{border-radius:10px}
+#game[data-g="physics"] .chal-card{left:36px;border:2.5px solid #a8743f;border-radius:10px;background:#fbeed2;font-size:0;gap:6px;padding:6px 12px;box-shadow:0 3px 0 #c2935b,0 5px 0 #5b3a1e,0 12px 14px rgba(10,20,30,.35);transform:rotate(-1.5deg)}
+#game[data-g="physics"] .chal-pic{display:flex;align-items:center;gap:6px}
+#game[data-g="physics"] .chal-tag{display:none}
+#game[data-g="physics"] .chal-card.chal-win{border-color:#4d8a2e;background:#dff0c4}
+/* the guess-then-see experiment bar */
+.phx-exp{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:8px 12px 10px;border:3px solid #a8743f;border-radius:16px;background:#f3dcae;box-shadow:0 3px 0 #60401f,0 8px 0 #c2935b,0 10px 0 #4d3118,0 18px 20px rgba(10,20,30,.4);animation:phxIn .35s ease-out;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 .phx-exp[hidden]{display:none}
-.phx-q{font-size:30px;letter-spacing:2px;white-space:nowrap}
+.phx-q{display:flex;gap:4px;align-items:center;white-space:nowrap}
 .phx-ch{display:flex;gap:8px}
-.phx-c,.phx-go,.phx-re{min-width:64px;min-height:64px;border:3px solid #9CC3FF;border-radius:18px;background:#EAF3FF;font-size:32px;line-height:1;cursor:pointer;touch-action:manipulation}
-.phx-c.on{border-color:#FFB020;background:#FFF1C9;transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,176,32,.35)}
-.phx-go{background:#3DDC84;border-color:#1D1842;color:#1D1842}
+.phx-c,.phx-go,.phx-re{display:flex;align-items:center;justify-content:center;min-width:66px;min-height:66px;border:3px solid #b98650;border-radius:12px;background:#fff6e2;line-height:0;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #8b5e34}
+.phx-c.on{border-color:#c9780a;background:#ffdf85;transform:scale(1.08)}
+.phx-go{background:#cfe6b4}
 .phx-go:disabled{opacity:.35}
-.phx-re{background:#FFE07A;border-color:#1D1842}
+.phx-re{background:#ffdfae}
 .phx-c:active,.phx-go:active,.phx-re:active{transform:scale(.93)}
-@media (max-height:520px){.phx-c,.phx-go,.phx-re{min-width:52px;min-height:52px;font-size:26px}.phx-q{font-size:24px}}
+@media (max-height:520px){.phx-c,.phx-go,.phx-re{min-width:52px;min-height:52px}}
 @keyframes phxIn{from{opacity:0;transform:translate(-50%,-16px)}}
 .phx-exping .chal-card{display:none}
-/* Physics Lab little mode (a child under 5): five big picture tools, centred, and a toy box of big pictures */
-.phx-little .drow{justify-content:center;gap:12px}
-.phx-little .tool{min-width:88px;min-height:84px;border-radius:24px;font-size:14px;padding:6px 10px 8px}
-.phx-little .tool .ti{font-size:44px;line-height:1.05}
-@media (max-width:600px){.phx-little .tool{min-width:70px;min-height:74px;font-size:12px}.phx-little .tool .ti{font-size:36px}}
-@media (max-height:520px){.phx-little .tool{min-height:64px}.phx-little .tool .ti{font-size:32px}}
-.phx-toys{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
-.phx-toys .popitem{min-height:96px}
-.phx-toys .popitem .pe{font-size:48px}
+/* little mode (a child under 5): five big picture tools, centred, and a toy box of big pictures */
+.phx-little .drow{justify-content:center;gap:16px}
+#game[data-g="physics"] .phx-little .tool{min-width:96px;min-height:88px;font-size:15px}
+#game[data-g="physics"] .phx-little .tool .ti{height:58px}
+@media (max-width:600px){#game[data-g="physics"] .dock{padding-top:40px}#game[data-g="physics"] .phx-little .drow{gap:5px;flex-wrap:nowrap}#game[data-g="physics"] .phx-little .tool{min-width:0;width:19%;flex:1 1 0;min-height:78px;font-size:12px;padding:4px 2px 5px}#game[data-g="physics"] .tool .ti{height:44px}#game[data-g="physics"] .tool .spr{zoom:.82}#game[data-g="physics"] .chal-card{left:34px;top:40px}#game[data-g="physics"] .chal-pic .spr{zoom:.8}}
+@media (max-height:520px){#game[data-g="physics"] .phx-little .tool{min-height:64px}}
+/* a phone on its side: the dock is a column at the right, so the bench edge steps away */
+@media (max-height:520px) and (orientation:landscape){#game[data-g="physics"] .dock{padding-top:8px;background-position:50% -46px;border-left:4px solid #5b3a1e}#game[data-g="physics"] .tool .ti{height:36px}#game[data-g="physics"] .tool .spr{zoom:.7}}
+/* little ones get the toys, not the formulas */
+.phx-lit .fxo{display:none!important}
+#game[data-g="physics"] .popgrid{grid-template-columns:repeat(3,1fr);min-width:min(560px,calc(100vw - 60px))}
+@media (min-width:601px){#game[data-g="physics"] .popgrid{grid-template-columns:repeat(5,1fr)}}
+#game[data-g="physics"] .pop{max-width:min(660px,calc(100% - 16px))}
+.phx-toys .popitem{min-height:112px}
+#game[data-g="physics"] .phx-toys .popitem .pe{min-height:78px}
+
+/* the ribs of the card show through on every button and tag */
+#game[data-g="physics"] .tool,#game[data-g="physics"] .popitem,#game[data-g="physics"] .pbtn,#game[data-g="physics"] .pop,#game[data-g="physics"] .back,#game[data-g="physics"] .pill,#game[data-g="physics"] .chal-card,#game[data-g="physics"] .phx-exp{background-image:repeating-linear-gradient(90deg,rgba(90,50,15,.09) 0,rgba(90,50,15,.09) 5px,rgba(255,255,255,.12) 5px,rgba(255,255,255,.12) 7px,transparent 7px,transparent 11px)}
+#game[data-g="physics"] .inav{border:2px solid #a8743f;background:#e8cb98;border-radius:10px}

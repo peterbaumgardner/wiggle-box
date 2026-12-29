@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="86" height="80" viewBox="-8 -8 86 80"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-8" dy="-10" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="b"/><feGaussianBlur in="b" stdDeviation="3.2" result="b2"/><feFlood flood-color="#3b0f5a" flood-opacity=".34"/><feComposite in2="b2" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="dark"/>
+<feOffset in="SourceAlpha" dx="6" dy="8" result="c"/><feComposite in="SourceAlpha" in2="c" operator="out" result="d"/><feGaussianBlur in="d" stdDeviation="2" result="d2"/><feFlood flood-color="#fff7d0" flood-opacity=".5"/><feComposite in2="d2" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="light"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge></filter>
+<filter id="cut" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/><feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="22" intercept="-1.0"/></feComponentTransfer>
+<feFlood flood-color="#fffdf7"/><feComposite in2="m" operator="in" result="white"/>
+<feOffset in="m" dx="1.5" dy="4" result="mo"/><feGaussianBlur in="mo" stdDeviation="2.2" result="mb"/><feFlood flood-color="#2a1440" flood-opacity=".38"/><feComposite in2="mb" operator="in" result="shd"/>
+<feMerge><feMergeNode in="shd"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g><path d="M35 58 C8 40 0 22 8 12 C18 0 32 6 35 18 C38 6 52 0 62 12 C70 22 62 40 35 58Z" fill="#ff5f8d" stroke="#ae4270" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" filter="url(#sh)" /><ellipse cx="20" cy="20" rx="5" ry="8" fill="#ffffff" transform="rotate(30 20 20)" opacity="0.75"/></g></svg>

@@ -4,6 +4,9 @@
 and make discoveries, all at the same time, with no turns, no rounds and no wrong answers.
 **Home tile:** Play & Learn · ages 3+ · "Feed Munch, mix silly snacks, and make discoveries together."
 
+**The world (Dec 29 2026): the monster diner.** The child is the cook. Munch, a big furry puppet, and friends who drop in
+(tall Noodle, tiny one-eyed Dot, five-eyed Blink, Mop with the hair over their eyes) sit across the counter.
+
 ## How it plays
 - Drag food from the shelf to Munch to feed him, or just tap a food and it flies into his mouth (every food is accepted,
   no waiting for a round). While carried, a food rides just above the fingertip with its name under it (first letter
@@ -32,7 +35,14 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
   `learn.tried` (so the level follows the children); 8 unrelated foods count as a miss and bring a new wish.
 - Test hook: fed, mixed, planted, pats, simultaneous, activePointers, looseFood, recipes, bowlItems, mood, wish,
   wishes, foodAt(), sampleWish(), setWish().
-- `feed.css`: all `.feed-v2` styles, including a reduced-motion rule.
+- **The diner** (one block in `feed.js`): `layout()` works out where everything stands and keeps the wall and the counter
+  in off-screen canvases; `frame()` draws the rest on `.feed-cv`; `drawMonster()` / `stepMonster()` move one monster (`KINDS`
+  holds the places of eyes, mouth and hat on each picture); `eatShow()` is a food flying in and being bitten; `toys` are the
+  things a finger can carry; `pokeScene()` is what the room does when touched. The buttons (`#mon`, `.feed-source`,
+  `.feed-plot`, `#feed-bowl`, `#feed-garden`) are see-through touch targets over the drawing.
+- Pictures: `art-src/feed/` (`make.py` draws them all with `kit.py`; `python3 tools/art/pack.py feed --quality 82`).
+- `feed.css`: all `.feed-v2` styles, including a reduced-motion rule. `layout()` sets `.feed-tall` (upright) and `.feed-low`
+  (a phone on its side) from the stage's size, in place of media queries.
 - Saved in `localStorage`: `wb-feed-recipes-v2` (discoveries). Munch's patch is per child in `learn.firsts('feed.garden')`
   as events `p<n>.<plot>.<food>.<minute>` and `h<n>` (picked), replayed by `readPatch()`; the first child playing's
   garden is shown, and planting or picking is written for every child playing.
@@ -41,6 +51,17 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
   every push to main that touches `games/feed/**`, then refreshes the offline cache version.
 
 ## Done (covered by tests, `12-play-and-learn` › 09 Hungry Monster)
+- **Dec 29 2026 (looked at in `tools/shots`, jsdom smoke; no Playwright run):** the monster diner. 98 own pictures and three
+  backgrounds; no emoji left on screen. Munch chews, his cheeks fill, he burps a rainbow every fifth food, turns the colour of
+  what he ate, waves when bored, looks at the finger. Two seats for visitors who want a food (a cloud over their head),
+  can be fed and tickled (each has its own trick), leave and make room for the next.
+  - To poke: window (day, dusk, night), neon sign, two lamps, clock, photo, pie case (a mouse lives in it), jukebox (everybody
+    dances), bell (calls the next visitor), napkins, mixer, window box, pots, plates, visitors, Munch.
+  - To carry: pepper pot (sneeze: food and napkins blow about), ketchup and mustard (on a monster or on a food), and two of four
+    things to wear (sunglasses, chef's hat, party hat, bow tie) that go on anybody and come off again.
+  - Combinations: two foods in the mixer make a milkshake, a sundae (cookie or cupcake) or a skewer (carrot or corn) showing both;
+    pepper + monster; sauce + food = rainbow burp; the burp cloud colours the visitor it reaches; hat + anybody.
+  - Different each visit: visitors, what they wear and want, time of day, the things to wear.
 - **Dec 28 2026 (jsdom smoke only, no Playwright test yet):** Munch's patch (cross-day goal from the plan's garden phase):
   seed packet flies from Munch to the plot ("A seed for our garden!"), soil mounds with ink outlines, swaying stem and
   leaves, a 🌼 bud, a glowing ripe food with a sparkle; coming back to a ripe plant: "Look! Our garden grew!"; picking makes
@@ -65,6 +86,7 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
 Yes, by design (the whole point of version 2): separate fingers move separate food at the same time.
 
 ## History
+- Dec 29, 2026: the sky-and-grass stage with emoji food became the monster diner; the bowl is now a milkshake mixer and the GROW box a window box (same ids and rules).
 - Dec 28, 2026: Munch's patch added (nothing to work toward across days was the Replay gap in the Dec 26 review).
 - Dec 28, 2026: in Together a seed could land in a plot where another child had a plant growing and replace it; seeds now go only into a plot that is empty for every child playing (no such plot, no seed that time). Plots and the patch are at least 48 px on every screen.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
@@ -91,7 +113,12 @@ The plan's phases 4-7 are only partly built. Not found in the code:
 - With two children together the patch shows the first child's garden only.
 - Ripe means a new calendar day on this device; a child who plays at 11 pm sees it ripe at midnight.
 
+- Feeding a visitor counts in the total but not for Munch's wish.
+- The mixer can take a mixed snack again; the picture then shows only its first food.
+
 ## Keep it this way
+- Everything in the room is drawn in stage coordinates on one canvas; no `shadowBlur`, `filter` or gradients per frame.
+- A toy or a visitor in front of Munch gets the touch first; shelf food, pots, mixer and window box keep their DOM buttons.
 - No global locks, no turns, no scolding: plan section 3's hard requirements.
 - Every finger owns what it holds; a feed must commit exactly once, even if two fingers drop at once.
 
@@ -122,4 +149,4 @@ Upgrades, most learning first:
 - How many things did Munch eat? Let's count.
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

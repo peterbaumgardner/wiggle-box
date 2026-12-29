@@ -25,6 +25,8 @@ for (const [f, fam] of Object.entries(FONTS)) { const t = join(RIG, f + '.ttf');
   if (!existsSync(t)) execFileSync('python3', ['-c', `from fontTools.ttLib import TTFont;f=TTFont('${ROOT}/fonts/${f}.woff2');f.flavor=None;f.save('${t}')`]);
   cvs.GlobalFonts.registerFromPath(t, fam) }
 for (const f of ['/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf']) if (existsSync(f)) cvs.GlobalFonts.registerFromPath(f, 'Noto Color Emoji');
+const DISPLAY = { AmaticSC: 'Amatic SC', Audiowide: 'Audiowide', Bangers: 'Bangers', Bungee: 'Bungee', CabinSketch: 'Cabin Sketch', CaesarDressing: 'Caesar Dressing', CaveatBrush: 'Caveat Brush', EmilysCandy: 'Emilys Candy', Gaegu: 'Gaegu', Galindo: 'Galindo', LifeSavers: 'Life Savers', LilitaOne: 'Lilita One', Limelight: 'Limelight', LuckiestGuy: 'Luckiest Guy', MedievalSharp: 'MedievalSharp', MysteryQuest: 'Mystery Quest', PixelifySans: 'Pixelify Sans', Rancho: 'Rancho', Righteous: 'Righteous', Rye: 'Rye', Shojumaru: 'Shojumaru', Sniglet: 'Sniglet', SpicyRice: 'Spicy Rice' };
+for (const [f, fam] of Object.entries(DISPLAY)) { const t = join(RIG, 'fonts', f + '.ttf'); if (existsSync(t)) for (const n of new Set([fam, f])) cvs.GlobalFonts.registerFromPath(t, n) }
 /* layout helper process, talked to synchronously over two fifos */
 const FI = join(TMP, 'in'), FO = join(TMP, 'out'); execFileSync('mkfifo', [FI, FO]);
 const py = spawn('python3', [join(HERE, 'layout.py'), FI, FO], { stdio: ['ignore', 'inherit', 'inherit'] });
@@ -137,7 +139,7 @@ const api = { win, doc, W, H, step, until, errors, get debug() { return win.Wigg
   async up(id = 1) { const h = api._h[id]; if (h) { ev(h[0], 'pointerup', h[1], h[2], id); h[0].dispatchEvent(new win.MouseEvent('click', { bubbles: true, clientX: h[1], clientY: h[2] })); delete api._h[id] } await step(2) },
   rect: s => { layout(true); const r = rectOf(typeof s === 'string' ? doc.querySelector(s) : s); return r },
   async shot(n = '') { const f = join(OUT, NAME + (n ? '-' + n : '') + '.jpg'); ask({ cmd: 'png', html: serialize(true), out: f, scale: +opt('scale', 1) }); files.push(f); return f } };
-if (age) { try { win.players && win.players.add && win.players.add({ name: 'Kid', age: +age }) } catch (e) {} }
+if (age) win.eval('players.setGuestAge(' + (+age) + ')');
 if (key !== 'home') { win.WiggleBox.ready = null; win.eval(`open(${JSON.stringify(key)})`); if (!await until(() => win.WiggleBox.ready === key || /Oops/.test(doc.querySelector('#stage').textContent))) errors.push('game never became ready') }
 await step(FR);
 try { if (opt('play')) await (await import(pathToFileURL(resolve(opt('play'))).href)).default(api); else await api.shot() } catch (e) { errors.push('play script: ' + e.stack) }

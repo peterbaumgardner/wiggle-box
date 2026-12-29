@@ -3,6 +3,9 @@
 **What it is:** eight big rainbow keys (C major, C4 to C5) to play freely, learn a song, or play "copy me".
 **Home tile:** Play & Learn · ages 2+ · "Play, copy me, and learn a song"
 
+**The world (Dec 29 2026): a rubber-hose jazz band.** 1930s cartoon ink and sepia, one bright colour per singer. Low notes are big
+animals and high notes small ones: bull C, lion D, giraffe E, frog F, elephant G, hound A, rabbit B, pig high C.
+
 ## How it plays
 - **Free play:** every key plays its note; slide a finger across the keys for a glissando.
 - **Learn a song:** pick one of nine songs and follow the glowing key; finishing earns a star.
@@ -12,9 +15,23 @@
 
 ## Code map
 - `music.js` (small): `N` (notes), `SONGS` (picture, title, notes, spoken title), `SONG` (the one picked); pointer handling by `pointerId` so every finger slides on its own.
-- Styles in the shared `css/app.css` (`.pads`, `.pad`). Test hook: `GAMES.music._debug` (N, SONG, SONGS, seq, pos, mode, locked, inst, tune, rec).
+- **The band** (one block in `music.js`): `layout()` places everything, `drawSinger()` / `stepSinger()` one singer (`WHO` holds the
+  places of eyes, mouth and hat on each head), `drawBand()` the cat, chicken, owls, gramophone and shelf, `pokeBand()` what they do
+  when touched, `land()` what a thrown thing does. All on `.mus-cv`, behind the see-through `.pad` buttons.
+- Pictures: `art-src/music/make.py`, then `python3 tools/art/pack.py music --quality 82`.
+- `music.css`: the theatre look. `layout()` sets `.mus-tall`, `.mus-mid`, `.mus-low`, `.mus-slim` and `--sw` (the width of a stand, which
+  places the letters on the medals). Grid basics in the shared `css/app.css` (`.pads`, `.pad`). Test hook: `GAMES.music._debug` (N, SONG, SONGS, seq, pos, mode, locked, inst, tune, rec, band, bpm, throwAt(name, i), scene(point)).
 
 ## Done (covered by tests, `12-play-and-learn` › 11 Rainbow Piano)
+- **Dec 29 2026 (looked at in `tools/shots`, jsdom smoke; no Playwright run):** the jazz band. 89 own pictures and a backdrop; no emoji
+  left on screen. A mouth stays open while a finger holds its key (the note goes on softly), the neck stretches, the lamps follow.
+  - The chicken conducts at the children's tempo: four even notes (or taps on the chicken) set the beat for the cat's drums too.
+  - To poke: every drum and cymbal, the cat, the chicken (lays eggs), the owls (throw things), the gramophone, lamps (light changes),
+    curtains, the moon, and an empty spot on the wall (a sandbag drops).
+  - To throw or drag from the shelf: tomato, cream pie, rose, two of six hats; a tap throws it at somebody.
+  - Combinations: three keys held together and everybody links arms; the whole ladder from low C to high C is a curtain call with roses;
+    beat + tempo; hats and faces stay as they are until changed.
+  - Different each visit: who wears which hat, which hats are on the shelf.
 - **Dec 28 2026 (jsdom check, not yet in the Playwright suite):** nine songs, all traditional public-domain children's tunes, notes only: Twinkle Twinkle, Mary Had a Little Lamb, Old MacDonald, Jingle Bells, Hot Cross Buns, and new Row Row Row Your Boat (⛵), Frère Jacques (😴; the low "ding dang dong" is played an octave up, C5 G4 C5), London Bridge (🌉) and This Old Man (👴). Picking a song says its title as a recorded line; the end says "Bravo! You played the whole song!".
 - **Dec 28 2026 (jsdom check):** my own tune: ⏺ glows red while recording ("Play a tune! Tap the red button when you are done."), ⏺ again stops, and the tune plays straight back with the keys lighting ("Listen to your tune!"). 💾 Keep / 📂 My makes (js/makes.js) keep up to 8 tunes per child, each shown as a little picture of its coloured notes; opening one plays it. Little mode (under 4) now keeps ⏺ and ▶ but hides Keep / My makes.
 - Copy me starts with 2 to 5 notes by learn.level('think.memory') and says how many were remembered; with a child under 4 playing, guitar, kitty and duet are hidden (Dec 26 2026; the recorder was hidden too until Dec 28).
@@ -34,6 +51,7 @@
 Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 
 ## History (audit)
+- Dec 29, 2026: the night sky, jelly keys and Pip the bird were replaced by the jazz band.
 - Dec 28, 2026: the song title and "Bravo" lines were built from the song's name (device voice); they are now recorded literals.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
@@ -46,6 +64,9 @@ Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 - Copy me's demo notes are recorded too if ⏺ is on while Copy me plays the tune.
 
 ## Keep it this way
+- The letter, its colour and its place stay on every stand; the whole column is the key.
+- `voiceNote` first plays the note, then the octave (tests read that order); the soft held note comes later and only while held.
+- No `shadowBlur`, `filter` or gradients per frame; textures are baked into the pictures.
 - Notes must stay in tune: the test checks every frequency.
 
 ## Learning plan
@@ -72,4 +93,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

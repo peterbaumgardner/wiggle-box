@@ -6,6 +6,8 @@ star).
 **Home tile:** Science Lab · ages 3+ · "50 elements: TNT, fuses, fireworks, circuits, black holes and more!"
 
 ## How it plays
+- **A pixel world (Dec 29 2026).** Opens on a volcano island with a village, a beach and the sea. Creatures live in the grains:
+  drag any of them, throw them, tap them. Friends (the dino button) drops in more. Drag the sun or moon to change the time of day.
 - **Little box (players under 6, and guests unless the grown-ups set guests to big kids):** the bar is eight big picture
   buttons (sand, water, fire, ice, plant, lava, stone, eraser) and a big 🌧️ Rain button, with no text panels (the
   chemistry cards and the 🔬 list are hidden). Each button says its name ("Sand!"). Rain drops the picked thing from the
@@ -24,11 +26,21 @@ star).
 - `sand.js`: one byte per cell for type `T`, life `L`, shade `Sh`, charge `Q`, fall speed `V`; updated bottom-up,
   alternating direction per row; 16×16 chunks that didn't change are skipped (settled piles cost nothing).
   Electricity follows wireworld rules (head → tail → rest).
+- `sand.js` › "The pixel world": sky and hills (`buildSky`, one look per world in `BIO`), time of day (`tod`), creatures
+  (`KIND`, `petStep`, `sense`, `surf`, `pokePet`), the digger (`digDrive`), sky visitors (`drawGuest`), and stamps made of
+  grains (`hut`, `palm`, `tree`, `grass`). `render()` shades each grain by its neighbours.
 - `sand.css`: the bar and menus (`eb-` classes).
 - Saves: `localStorage` keys `wb-sand-slot1..3` and `wb-sand-auto` (run-length coded types).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- Dec 29 2026 (seen in tools/shots pictures and the smoke test; not in a real browser): **new world**. 182 pixel pictures
+  (`art-src/sand/make.py`, `pix.py`): every element is a jar, every tool a pixel sign, dinos, four villagers, a digger,
+  fish, birds, crab, boat, whale, balloon, saucer. Dithered sky with day and night, six backgrounds (sea, meadow, snow,
+  desert, city, laboratory) and a reef. Water has a surface and depth, rock has cracks, wood is planks and roofs.
+- Dec 29 2026: creatures react: people throw water at fire and put umbrellas up in rain, dinos run from heat, eat plants
+  and fetch bones, everyone swims, flies when something explodes and sleeps at night; a warm egg hatches; the digger digs
+  and sometimes finds a bone, gem, chest or egg; flowers bring butterflies; a tapped cloud rains (snow in the snow).
 - **Dec 28 2026 (jsdom only, not in the Playwright suite):** little box for under-6s. Checked in a jsdom run: a guest
   (age 4) opens on 10 big buttons with the full bar and info cards hidden, grains 3 px, brush Big; picking water then
   🌧️ Rain fills about 1,200 cells of water; 🧰 (keyboard press) opens the full bar and ⭐ Little returns; a big-kid guest
@@ -67,6 +79,7 @@ undoes the last change by anyone.
 - Dec 26 2026 (re-score #2): The held-finger tool now also holds in the frame loop, so another child tapping Erase no longer turns a held finger into an eraser.
 
 ## Not done / known gaps
+- Creatures and house colours are not saved with a world. On a phone the volcano island is crowded.
 - The little box's new lines need clips (run tools/voice-lines.mjs and tools/make-voice.py); until then they use the
   device voice, and the info cards stay silent.
 - The little box has no Playwright test yet (Playwright guests are age 7, so the suite only sees the full box).
@@ -76,6 +89,10 @@ undoes the last change by anyone.
 - The registry blurb says 50 elements; if you add or remove elements, update the blurb in `games/registry.js`.
 
 ## Keep it this way
+- Creatures only read the grid; anything they change goes through `set()`. No creatures in "empty" and in the tests
+  (`EXPS`), so painting there is never caught by one. At most 16 creatures.
+- WOOD uses `L` for its look (1 straw roof, 2 red roof, 3 beam, 4 plank, 5 trunk, 6 door), GLASS 1 is a window, PLANT 1 / 2
+  light and dark leaves. Saves keep only the types, so a loaded house comes back as plain wood.
 - New elements need: an entry in the element table (name, swatch, what it does), density/family if it moves, and a
   place in a menu group. Keep chunk sleeping working (`awakeChunks` test).
 - Saves are versionless run-length codes: changing element numbers breaks old saves on children's devices. Add new
@@ -104,4 +121,4 @@ Upgrades, most learning first:
 - How could we stop the fire spreading?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._

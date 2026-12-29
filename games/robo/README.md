@@ -5,10 +5,14 @@ gems.
 **Home tile:** Think Lab · ages 6+ · "Snap code blocks together. Loops make it shorter!"
 
 ## How it plays
+- **Free play first (Dec 29 2026).** The game opens on a small toy-block island. Drag toys from the two shelves onto it (or tap one
+  and it drops from the sky), drag anything about, tap a tile and the robot drives there (it finds its own way, climbs
+  one block, wades through water, picks up gems), tap anything to poke it. The small island in the corner, Play, any
+  code block, Run, Next and Levels move between free play and the puzzles; the puzzle's state is kept underneath.
 - Nine hand-made levels (8 and 9 use the 🧱↪️ sensor), then endless made-up levels (level 10 on) whose winding paths grow longer with each level.
   Tap blocks to add them to the program, Run, and watch the running block light up step by step.
 - Walls bonk; leftover gems are reported; Reset stops a running robot; blocks can be deleted.
-- 🗺️ Levels opens a level map on the canvas: 12 bubbles a page on a winding path, each with the medal won there
+- 🗺️ Levels opens a level map on the canvas: 12 floating blocks a page on a winding path, each with the medal won there
   (🥇 the best block count, 🥈 within two blocks, 🥉 all gems). Tap a level you have reached; ◀ ▶ turn the page.
 - Solving within the level's best block count (par) earns a star; otherwise a hint says how many blocks it could take.
 - Keyboard: arrows add moves, R adds a repeat, Enter runs, Backspace removes the last block, M opens the level map.
@@ -17,11 +21,22 @@ gems.
 - `robo.js`: `LV` (levels; `sol`/`fsol` is each level's best program written short, e.g. `'3(3(F)R)'`; made-up levels
   build theirs with the par), `prog` (main program), `fnBody` ("My move"). Programs are capped at 2,000 moves and 30 blocks.
   `parse()` reads a short program, `simulate()` runs one on the map with the robot's rules, `parCheck()` checks the level's
-  `sol` collects every gem in exactly `par` blocks. `drawRobot`, `drawMedal`, `drawMap` are the canvas art.
-  Styles in the shared `css/app.css` (`.rkeep` keeps the code blocks on screen). Test hook: `GAMES.robo._debug`
+  `sol` collects every gem in exactly `par` blocks. The level grid, `prog` and `rob` are unchanged by
+  the look. Drawing starts at THE LOOK: `P(x,y,z)` is the isometric projection, `cellAt` its inverse, `AN` the anchor of
+  every picture; `levelBoard()` / `freeBoard()` build a board, `landed()` holds what toys do to each other, `poke()` what
+  a tap does, `botStep()` the free robot, `levelItems()` the puzzle robot, `drawMap()` the map. Styles: `robo.css` on top
+  of the shared `css/app.css`. Test hook: `GAMES.robo._debug`
   (setProg, go, load, gems, run, LV, li, prog, fnBody, rob, parse, simulate, parCheck, medal, mapOpen, mapHits, medalPop).
 
 ## Done (covered by tests, `14-think-lab` › 23 Robo Code)
+- Dec 29 2026 (seen in tools/shots pictures, smoke and logic tests; not in a real browser): **new world**. Isometric toy-block
+  dioramas in five countries (meadow, desert, snow, lava, moon), one per level group (`biomeOf`). 137 pictures rendered
+  from our own models: `art-src/robo/make.py` (models), `sdf.py` (a small ray marcher), `tile.py` (home tile). Robot with
+  four facings, turning views, faces, wave, cheer and dance.
+- Dec 29 2026: free-play surprises: water + lava = rock and steam; water by a plant makes it grow; lava by an egg (or
+  three pokes) hatches a chick; lava melts snowmen; a sheep that eats flowers changes colour; two sheep get a lamb;
+  three blocks get a flag; a snail brings a letter to a house; a block in water is a stepping stone; a tapped cloud
+  rains flowers; the balloon turns the island into another country.
 - Dec 28 2026 (not yet in the test suite; checked in jsdom): **pars checked**: every level's best program (`sol`) was run
   with `parCheck()` for levels 1-60 (nine hand-made, 51 made-up): all collect every gem in exactly par blocks.
 - Dec 28 2026 (not yet in the test suite): **the robot stands up and has faces**: idle (blinks, eyes look the way it
@@ -66,10 +81,14 @@ Tap-based on one shared program.
   was looked at on Dec 28 and left out: no level needs it yet, and every new level shifts the made-up levels' numbers.
 - The par check runs only from `_debug.parCheck()`; `tests/node/logic.mjs` still checks "solvable" only (add
   `check('robo', d.parCheck().ok && d.parCheck().used === d.parCheck().par, ...)` there).
+- The free board is not saved between visits; programs drive the robot only in the puzzles, not in free play.
 - Medals, the map and the new art have not been seen in a real browser yet.
 - No younger layer: a guest (age 4 by default) gets the same levels.
 
 ## Keep it this way
+- `prog`, `map`, `gems` and `rob` belong to the puzzle: free play has its own board and robot (`frB`, `fr`).
+- Tall things never stand in front of the path in a level (`hides` in `levelBoard`), and fade when the robot is behind them.
+- After changing a model: `make.py`, `tools/art/pack.py robo --quality 86`, then copy `anchors.json` into `AN`.
 - Keep the move cap and block limit: they stop runaway programs on a child's device.
 
 ## Learning plan
@@ -94,4 +113,4 @@ Upgrades, most learning first:
 - Give someone at home directions to the kitchen like a robot.
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-29._
