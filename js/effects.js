@@ -31,7 +31,7 @@ function flyStar(run=1){const pill=[...document.querySelectorAll('.starn')].map(
       if(run===3||run===6||run===10||run%10===0){const r=pill.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height,30,['#FFC83D','#fff','#FF8A2B'],7,'star');try{sparkle()}catch(e){}}}};
   if(!pill||!document.body.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){bump();return}
   const r=pill.getBoundingClientRect(),x1=r.left+22,y1=r.top+r.height/2;
-  const el=document.createElement('div');el.className='flystar';el.textContent='⭐';document.body.appendChild(el);
+  const el=document.createElement('div');el.className='flystar';el.innerHTML=wbIcon.star;document.body.appendChild(el);
   const mx=(x0+x1)/2+(Math.random()-.5)*120,my=Math.min(y0,y1)-120;
   const an=el.animate([{transform:`translate(${x0}px,${y0}px) scale(.4) rotate(0deg)`,opacity:.2},
     {transform:`translate(${x0}px,${y0-40}px) scale(1.6) rotate(-20deg)`,opacity:1,offset:.18},
@@ -77,7 +77,10 @@ function fxLoop(){
     else{fctx.beginPath();fctx.arc(0,0,p.s/2.4,0,7);fctx.fill()}fctx.restore()}
   if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;fctx.clearRect(0,0,innerWidth,innerHeight)}
 }
-function floaty(stage,x,y,html){const r=stage.getBoundingClientRect();const d=document.createElement('div');d.className='floaty';d.innerHTML=html;
+function floaty(stage,x,y,html){
+  /* never more than two labels at once: a pile of them hides the game */
+  {const old=stage.querySelectorAll(':scope>.floaty');for(let i=0;i<old.length-1;i++)old[i].remove()}
+  const r=stage.getBoundingClientRect();const d=document.createElement('div');d.className='floaty';d.innerHTML=html;
   d.style.maxWidth=(r.width-16)+'px';d.style.top=Math.max(y-r.top,70)+'px';d.style.left='0px';stage.appendChild(d);
   const hw=d.offsetWidth/2;d.style.left=Math.min(Math.max(x-r.left,hw+8),r.width-hw-8)+'px';setTimeout(()=>d.remove(),1650)}
 function shakeEl(el){if(calmMotion())return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}

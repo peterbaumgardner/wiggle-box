@@ -59,7 +59,7 @@ test.describe('04 Cannon Launch', () => {
   test('aiming by dragging: the cannon points at the finger, a longer pull is faster, letting go fires', async ({ page }) => {
     await home(page); await openGame(page, 'cannon');
     const box = await canvasBox(page);
-    const ox = box.x + 40, oy = box.y + box.height - 34;
+    const o = await dbg(page, 'cannon', d => d.origin()), ox = box.x + o[0], oy = box.y + o[1];
     await mouseDrag(page, [[ox + 200, oy - 200], [ox + 220, oy - 220], [ox + 260, oy - 260]], { steps: 6 });
     let s = await dbg(page, 'cannon', d => d.shot && { th: d.shot.th, v: d.shot.v });
     expect(s.th).toBe(45);

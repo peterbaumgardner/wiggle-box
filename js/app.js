@@ -1,7 +1,7 @@
 /* Wiggle Box app: home screen, game sessions (open/close), keyboard and the test hook. Loaded after the platform;
    js/kids.js (who's playing, each child's games, bedtime) comes after it and filters the tiles built here. */
 /* ---------- home screen: built from games/registry.js ---------- */
-const tileHTML=([k,v])=>`<button class="tile t-art" data-g="${k}" style="--c:${v.c}"><img class="tile-art" src="games/${k}/tile.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('t-art');this.remove()"><span class="age">Ages ${v.age}</span><span class="medals" aria-hidden="true"></span><span class="ico" aria-hidden="true">${v.icon}</span><h3>${v.title}</h3><p>${v.blurb}</p></button>`;
+const tileHTML=([k,v])=>`<button class="tile t-art" data-g="${k}" style="--c:${v.c}"><img class="tile-art" src="games/${k}/tile.webp" width="640" height="480" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('t-art');this.remove()"><span class="age">Ages ${v.age}</span><span class="medals" aria-hidden="true"></span><span class="ico" aria-hidden="true">${v.icon}</span><h3>${v.title}</h3><p>${v.blurb}</p></button>`;
 $('#jump').innerHTML=`<button class="jump" data-j="all">⭐ All</button>`+SECTIONS.map(s=>`<button class="jump" data-j="${s.key}">${s.icon} ${s.title}</button>`).join('');
 let homeTab='all';try{homeTab=localStorage.getItem('wb-tab')||'all'}catch(e){}
 function setTab(k,save){homeTab=k;document.querySelectorAll('#jump .jump').forEach(b=>b.classList.toggle('on',b.dataset.j===k));document.querySelectorAll('#sections .sec').forEach(s=>s.hidden=k!=='all'&&!s.classList.contains('sec-'+k));if(save){try{localStorage.setItem('wb-tab',k)}catch(e){}$('#home').scrollTop=0}}
@@ -26,7 +26,7 @@ paintMedals();document.addEventListener('wb-players',paintMedals);
 const againEl=document.createElement('button');againEl.className='keepgo';againEl.hidden=true;$('#sections').before(againEl);
 const lastKey=()=>'wb-last-'+(players.active.length?players.active.map(k=>k.id).sort().join('+'):'guest');
 function paintAgain(){let k=null;try{k=localStorage.getItem(lastKey())}catch(e){}const G=k&&GAMES[k],t=G&&document.querySelector(`#sections .tile[data-g="${k}"]`);
-  againEl.hidden=!G||!t||t.classList.contains('kid-off')||document.body.classList.contains('wb-picking');if(G){againEl.dataset.g=k;againEl.style.setProperty('--c',G.c);againEl.innerHTML=`<span class="keepgo-ico" aria-hidden="true">${G.icon}</span><span class="keepgo-t"><small>▶ Keep playing</small><b>${G.title}</b></span>`}}
+  againEl.hidden=!G||!t||t.classList.contains('kid-off')||document.body.classList.contains('wb-picking');if(G){againEl.dataset.g=k;againEl.style.setProperty('--c',G.c);againEl.innerHTML=`<span class="keepgo-ico" aria-hidden="true"><img src="games/${k}/tile.webp" alt=""></span><span class="keepgo-t"><small>▶ Keep playing</small><b>${G.title}</b></span>`}}
 againEl.addEventListener('click',()=>{if(againEl.dataset.g)open(againEl.dataset.g)});
 document.addEventListener('wb-players',()=>setTimeout(paintAgain,0));setTimeout(paintAgain,0);
 function animIn(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),900)}

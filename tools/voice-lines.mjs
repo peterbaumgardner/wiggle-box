@@ -21,7 +21,9 @@ const files = [
 
 const out = new Map();   // key -> text as it should be spoken
 /* words shown on screen but never spoken (a drawn icon replaced the emoji that used to mark them as labels) */
-const LABELS = new Set(['shortcut', 'going up', 'going down', 'taller', 'soap', 'tap the water to drop the soap']);
+const LABELS = new Set(['shortcut', 'going up', 'going down', 'taller', 'soap', 'tap the water to drop the soap', 'put anyone in a basket',
+  'when both sides weigh the same the bough is level', 'a key opens a lock', 'every mission done', 'build anything', 'only primes left', 'near or far',
+  'big or small', 'in time with the drum', 'what did you see', 'hold for a big one', 'drag for sparkles']);
 const add = t => { for (const s of sentences(t)) { const k = keyOf(s); if (k && !LABELS.has(k) && k.length <= 160 && !out.has(k)) out.set(k, s) } };
 
 /* (1) literals that read like something said to a child */

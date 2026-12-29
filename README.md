@@ -25,7 +25,8 @@ js/                        the platform every game shares (see js/README.md):
   app.js                   home screen, opening and closing games, keyboard, test hook (loaded last)
 css/app.css                shared styles (layout, home screen, game shell, lab shell, toolbars)
 sw.js                      offline cache (its file list is generated, see npm run stamp)
-tools/                     new-game, check, stamp
+art-src/                   the drawings (SVG) behind each game's pictures; tools/art/pack.py packs them (docs/art-direction.md)
+tools/                     new-game, check, stamp, art/ (pack pictures), shots/ (look at a game without a browser)
 tests/                     browser tests; tests/games/<key>.spec.mjs for games made from the template
 ```
 

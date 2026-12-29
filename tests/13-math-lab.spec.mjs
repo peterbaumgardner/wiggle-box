@@ -421,7 +421,7 @@ test.describe('18 Math Art', () => {
   });
 
   test('arrow keys change the art in every mode', async ({ page }) => {
-    await home(page); await openGame(page, 'art');
+    await home(page); await openGame(page, 'art'); await page.locator('[data-am="sun"]').click();
     const a = await dbg(page, 'art', d => d.S.sun.a);
     await page.keyboard.press('ArrowRight');
     expect(await dbg(page, 'art', d => d.S.sun.a)).toBeCloseTo(a + .1, 5);

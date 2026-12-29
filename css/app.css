@@ -840,3 +840,24 @@ button:not(:disabled):active{transition:transform .06s}
 :where(#game) .popitem{background:var(--btn,var(--cloud));color:var(--btn-ink,var(--ink));border:var(--btn-edge,3px solid var(--ink))}
 :where(#game) .popitem.on{background:var(--btn-on,var(--sun))}
 .spr{pointer-events:none;vertical-align:middle}
+.wbi{display:block;flex:none;width:1.05em;height:1.05em}.pill .wbi{display:inline-block;vertical-align:-.14em}.gbar .pill .wbi{width:1.25em;height:1.25em}
+/* ---------- home: the toy shelf ----------
+   A child's bedroom wall with a wooden shelf per section; every game is a picture box standing on it (games/<key>/tile.webp).
+   The home worlds from Extras still paint over the wall. */
+body:not(:has(.wb-deco)) #home{background:url(../icons/home/wall.webp) 0 0/600px 600px}
+#home .sec-lab,#home .sec-math,#home .sec-think,#home .sec-play{background:linear-gradient(rgba(48,20,4,.62),rgba(48,20,4,.38) 90px,rgba(60,28,8,.5)),url(../icons/home/wood.webp) 0 0/1200px 240px;border:16px solid #b9773c;border-image:url(../icons/home/wood.webp) 60 round;border-radius:10px;
+  padding:16px 20px 26px;box-shadow:0 14px 0 #7a4417,0 30px 40px rgba(20,16,70,.35),inset 0 14px 26px rgba(30,10,0,.55)}
+#home .sec .sec-h h2{color:#FFE9BE;-webkit-text-stroke:0;text-shadow:0 3px 0 rgba(40,14,0,.7)}
+#home .sec .sec-h p{color:#FFE3B4}
+#home .tile.t-art,#home .grid-lab .tile.t-art{border:5px solid #fff8ea;border-radius:20px;box-shadow:0 9px 0 rgba(38,14,2,.6),0 18px 22px rgba(20,6,0,.45);padding:0;gap:0;min-height:0;background:#fff8ea}
+#home .tile.t-art:active{transform:translateY(6px) scale(.98);box-shadow:0 2px 0 rgba(38,14,2,.6)}
+.tile-art{display:block;width:100%;height:auto;border-radius:15px 15px 0 0;transition:transform .35s cubic-bezier(.2,.9,.3,1.3);transform-origin:50% 80%}
+.tile.t-art:hover .tile-art,.tile.t-art:focus-visible .tile-art{transform:scale(1.05)}
+.tile.t-art::after{display:none}.tile.t-art .ico,.tile.t-art p{display:none}
+.tile.t-art h3{position:relative;z-index:1;margin:0;flex:1;display:grid;place-items:center;padding:7px 12px 8px;background:#fff8ea;color:#3a1f0c;text-align:center;font-size:clamp(17px,2.1vw,25px);line-height:1.05;border-radius:0 0 14px 14px}
+.tile.t-art .age{top:8px;right:8px;border:0;background:rgba(255,248,234,.94);color:#3a1f0c;font-size:13px;box-shadow:0 2px 6px rgba(20,6,0,.35)}
+.tile.t-art .medals{z-index:2}
+.tile.t-gold.t-art{border-color:#ffd154!important}
+.pill.btn{white-space:nowrap}
+@media (max-width:600px){#home .sec-lab,#home .sec-math,#home .sec-think,#home .sec-play{border-width:12px;padding:12px 12px 20px}.tile.t-art h3{font-size:16px;padding:6px 6px 7px}.tile.t-art .age{font-size:11px;padding:1px 7px}#home .tile.t-art{border-width:4px}}
+.keepgo-ico img,.goal img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}

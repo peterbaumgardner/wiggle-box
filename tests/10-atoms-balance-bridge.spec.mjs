@@ -177,7 +177,7 @@ test.describe('02 Balance Scale', () => {
   });
 
   test('unbalanced moves show ≠ and the scale tilts; Undo puts things back', async ({ page }) => {
-    await home(page); await openGame(page, 'balance');
+    await home(page); await openGame(page, 'balance'); await page.locator('[data-mode="alg"]').click();   // opens in Play
     await tapItem(page, 'L', 'u');                       // x + 1 ≠ 5
     await expect(page.locator('#eq')).toContainText('≠');
     await page.waitForTimeout(600);

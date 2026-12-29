@@ -46,7 +46,7 @@ const kids=(()=>{
 
   /* today's three picture goals (js/rewards.js goals): tap one to play it; a tick shows it is done */
   function goalsHTML(kid){const G=rewards.goals(kid);if(!G.list.length)return'';
-    return`<div class="goals" aria-label="Today's goals">${G.list.map(k=>`<button class="goal${G.done.includes(k)?' done':''}" data-goal="${k}" aria-label="${GAMES[k].title}${G.done.includes(k)?', done':''}" style="--c:${GAMES[k].c}"><span aria-hidden="true">${GAMES[k].icon}</span>${G.done.includes(k)?'<i aria-hidden="true">✓</i>':''}</button>`).join('')}${G.paid?'<span class="goal-all" aria-hidden="true">🌟</span>':''}</div>`}
+    return`<div class="goals" aria-label="Today's goals">${G.list.map(k=>`<button class="goal${G.done.includes(k)?' done':''}" data-goal="${k}" aria-label="${GAMES[k].title}${G.done.includes(k)?', done':''}" style="--c:${GAMES[k].c}"><img src="games/${k}/tile.webp" alt="">${G.done.includes(k)?'<i aria-hidden="true">✓</i>':''}</button>`).join('')}${G.paid?'<span class="goal-all" aria-hidden="true">🌟</span>':''}</div>`}
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;
     if(b.dataset.goal&&GAMES[b.dataset.goal]){tone(660,.08,'triangle');open(b.dataset.goal);return}
     if(b.dataset.isl){const k=players.find(b.dataset.isl);if(k&&typeof island==='object'){tone(700,.1,'triangle');island.open(k)}return}

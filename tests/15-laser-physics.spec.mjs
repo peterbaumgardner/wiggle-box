@@ -31,7 +31,7 @@ test.describe('19 Laser Lab', () => {
 
   test('all six puzzles can be solved by tapping, and every bounce obeys angle in = angle out', async ({ page }) => {
     test.setTimeout(120_000);
-    await home(page); await openGame(page, 'laser');
+    await home(page); await openGame(page, 'laser'); await page.locator('[data-lm="puz"]').click();   // opens in free play
     const G = await laserGrid(page);
     for (let lv = 0; lv < 6; lv++) {
       await expect(page.locator('#lv')).toHaveText(`Puzzle ${lv + 1}`);
@@ -123,7 +123,7 @@ test.describe('19 Laser Lab', () => {
   });
 
   test('pieces run out, come back when dragged off the board, and fixed pieces cannot be moved', async ({ page }) => {
-    await home(page); await openGame(page, 'laser');
+    await home(page); await openGame(page, 'laser'); await page.locator('[data-lm="puz"]').click();   // opens in free play
     const G = await laserGrid(page);
     await place(page, G, 'mirror', 3, 3);
     await tapCell(page, G, 4, 3);                              // no mirrors left

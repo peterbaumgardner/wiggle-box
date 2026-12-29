@@ -66,8 +66,11 @@ const soundHooks=new Set();
 /* A hidden tab or a sleeping tablet should not keep making noise; wake the audio again when the child comes back. */
 document.addEventListener('visibilitychange',()=>{if(!actx)return;try{document.hidden?actx.suspend():(soundOn&&actx.resume())}catch(e){}});
 const sndBtn=$('#snd'),sndBtn2=$('#snd2');
-function paintSnd(){sndBtn.textContent=soundOn?'🔊 Sound on':'🔇 Sound off';sndBtn.setAttribute('aria-pressed',soundOn);sndBtn2.textContent=soundOn?'🔊':'🔇';sndBtn2.setAttribute('aria-pressed',soundOn);sndBtn2.setAttribute('aria-label',soundOn?'Sound on':'Sound off')}
+function paintSnd(){sndBtn.innerHTML=(soundOn?wbIcon.sound:wbIcon.mute)+(soundOn?' Sound on':' Sound off');sndBtn.setAttribute('aria-pressed',soundOn);sndBtn2.innerHTML=soundOn?wbIcon.sound:wbIcon.mute;sndBtn2.setAttribute('aria-pressed',soundOn);sndBtn2.setAttribute('aria-label',soundOn?'Sound on':'Sound off')}
 paintSnd();
+document.querySelectorAll('.bgm-btn').forEach(b=>{b.innerHTML=wbIcon.note});
+/* the star in the counters */
+document.querySelectorAll('.starn').forEach(n=>{const t=n.previousSibling;if(t&&t.nodeType===3)t.replaceWith(document.createRange().createContextualFragment(wbIcon.star+' '))});
 sndBtn2.addEventListener('click',()=>sndBtn.click());
 sndBtn.addEventListener('click',()=>{soundOn=!soundOn;paintSnd();try{localStorage.setItem('wb-sound',soundOn?'on':'off')}catch(e){};if(soundOn){tone(660,.15,'triangle');say('Sound on!')}else if(typeof voice==='object')voice.stop()
   soundHooks.forEach(f=>{try{f(soundOn)}catch(e){}})});

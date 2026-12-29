@@ -99,7 +99,7 @@ test.describe('circuit lab', () => {
 
 test.describe('balance scale', () => {
   test('D09 tapping an empty side does not add a dead step to Undo', async ({ page }) => {
-    await home(page); await openGame(page, 'balance');
+    await home(page); await openGame(page, 'balance'); await page.locator('[data-mode="alg"]').click();   // opens in Play
     await dbg(page, 'balance', d => { d.take('L', 'u'); d.take('R', 'b'); return 1; }); // the right side has no boxes on level 1
     await page.locator('#undo').click();
     expect(await dbg(page, 'balance', d => d.L.u)).toBe(2);

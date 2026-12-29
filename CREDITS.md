@@ -10,4 +10,4 @@ Rye, Shojumaru, Sniglet, Spicy Rice.
 Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), same repository: Luckiest Guy, Rancho.
 
 ## Pictures
-All CC0 1.0 (public domain dedication).
+None from outside: every picture is our own drawing. If one is ever sourced, it must be CC0 and is listed here with its page.
