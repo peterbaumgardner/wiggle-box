@@ -52,5 +52,6 @@ async function loadGame(key){
   const css=G.files.filter(f=>f.endsWith('.css')).map(loadFile);
   for(const f of G.files)if(!f.endsWith('.css'))await loadFile(f);
   await Promise.all(css);
+  if(typeof art==='object')await art.ready(key);   /* the game's pictures, decoded, so the first frame is complete */
   if(typeof G.init!=='function')throw new Error(`games/${key}/${key}.js did not call defineGame('${key}', {init})`);
   return G}

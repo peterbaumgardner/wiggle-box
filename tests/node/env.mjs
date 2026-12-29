@@ -44,6 +44,7 @@ vc.on('error', (...a) => errors.push('console.error: ' + a.map(x => x && x.stack
 const dom = await JSDOM.fromFile(join(root, 'index.html'), {
   runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + join(root, 'index.html'), virtualConsole: vc,
   beforeParse(win) {
+    win.__noArt = true;   /* jsdom can't decode pictures: games start without waiting for them */
     win.HTMLCanvasElement.prototype.getContext = function () { return this._ctx || (this._ctx = fakeCtx(this)) };
     win.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,';
     win.HTMLCanvasElement.prototype.toBlob = cb => cb(new win.Blob([]));

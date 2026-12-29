@@ -812,3 +812,31 @@ button:not(:disabled):active{transition:transform .06s}
 .isl-goal{display:flex;align-items:center;gap:10px;margin:0 auto;padding:8px 16px;border:var(--edge);border-radius:999px;background:var(--paper);box-shadow:0 4px 0 var(--ink);font-weight:900;color:var(--ink)}
 .isl-goal span{font-size:30px}
 .isl-move{background:#FFF4D6}
+
+/* ---------- each game's own look ----------
+   A game themes the whole screen from its own css file by setting these on  #game[data-g="<key>"]{...}  (docs/art-direction.md).
+   :where() keeps these rules weak, so anything a game writes itself still wins. */
+#game{background:var(--world,transparent)}
+:where(#game) .gbar{background:var(--bar,transparent)}
+:where(#game) .gtitle{font-family:var(--title-font,var(--font-display));color:var(--title-ink,var(--paper));-webkit-text-stroke:var(--title-stroke,2px var(--ink));text-shadow:var(--title-shadow,0 4px 0 var(--ink))}
+:where(#game) .back,:where(#game .gbar) .pill{background:var(--key,var(--paper));color:var(--key-ink,var(--ink));border:var(--key-edge,var(--edge));box-shadow:var(--key-lift,0 5px 0 var(--ink))}
+:where(#game) .stage{border:var(--frame,var(--edge));border-radius:var(--frame-r,var(--r));background:var(--stage,var(--cloud));box-shadow:var(--frame-lift,none)}
+:where(#game) .lab,:where(#game) .stage:has(.simwrap){background:var(--stage,var(--paper))}
+:where(#game) .lab-top,:where(#game) .dock{background:var(--panel,var(--paper));color:var(--panel-ink,var(--ink));border-color:var(--panel-line,var(--ink))}
+:where(#game) .idock:not(.fxo){background:var(--panel-2,#FFFCF2);color:var(--panel-ink,var(--ink));border-color:var(--panel-line,var(--ink))}
+:where(#game) .idock:not(.fxo) .itabs{background:var(--panel,var(--cloud));border-color:var(--panel-line,var(--ink))}
+:where(#game) .pbtn,:where(#game) .opt,:where(#game) .chip,:where(#game) .tool,:where(#game) .plv{background:var(--btn,var(--paper));color:var(--btn-ink,var(--ink));border:var(--btn-edge,3px solid var(--ink));font-family:var(--btn-font,var(--font-body))}
+:where(#game) .pbtn,:where(#game) .chip{box-shadow:var(--btn-lift,0 4px 0 var(--ink))}
+:where(#game) .pbtn,:where(#game) .opt,:where(#game) .chip,:where(#game) .plv,:where(#game) .lvl{border-radius:var(--btn-r,999px)}
+:where(#game) .tool{border-radius:var(--tool-r,18px)}
+:where(#game) .opt.on,:where(#game) .chip.on,:where(#game) .tool.on,:where(#game) .tool.popon{background:var(--btn-on,var(--sun));color:var(--btn-on-ink,var(--ink))}
+:where(#game) .pbtn.go{background:var(--btn-go,var(--leaf));color:var(--btn-go-ink,var(--ink))}
+:where(#game) .lvl{background:var(--btn-on,var(--sun));color:var(--btn-on-ink,var(--ink));border:var(--btn-edge,3px solid var(--ink))}
+:where(#game) .itab{background:var(--tab,#DCE3FF);color:var(--tab-ink,var(--ink));border-color:var(--panel-line,var(--ink))}
+:where(#game) .itab.on{background:var(--panel-2,#FFFCF2)}
+:where(#game) .simhint,:where(#game) .floaty{color:var(--say-ink,var(--ink))}
+:where(#game) .simhint{font-family:var(--say-font,var(--font-body));background:var(--say,var(--paper));border:var(--say-edge,3px solid var(--ink))}
+:where(#game) .pop{background:var(--panel-2,var(--paper));color:var(--panel-ink,var(--ink));border:var(--frame,var(--edge))}
+:where(#game) .popitem{background:var(--btn,var(--cloud));color:var(--btn-ink,var(--ink));border:var(--btn-edge,3px solid var(--ink))}
+:where(#game) .popitem.on{background:var(--btn-on,var(--sun))}
+.spr{pointer-events:none;vertical-align:middle}
