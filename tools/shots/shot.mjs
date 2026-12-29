@@ -31,7 +31,9 @@ for (const [f, fam] of Object.entries(DISPLAY)) { const t = join(RIG, 'fonts', f
 const FI = join(TMP, 'in'), FO = join(TMP, 'out'); execFileSync('mkfifo', [FI, FO]);
 const py = spawn('python3', [join(HERE, 'layout.py'), FI, FO], { stdio: ['ignore', 'inherit', 'inherit'] });
 const fi = openSync(FI, 'w'), fo = openSync(FO, 'r'); let rest = '';
-function ask(o) { const hf = join(TMP, 'page.html'); writeFileSync(hf, o.html); o = { ...o, html: undefined, htmlFile: hf, base: ROOT, w: W, h: H }; writeSync(fi, JSON.stringify(o) + '\n');
+let askMs = 0;
+function ask(o) { const t0 = performance.now(); try { return ask1(o) } finally { askMs += performance.now() - t0 } }
+function ask1(o) { const hf = join(TMP, 'page.html'); writeFileSync(hf, o.html); o = { ...o, html: undefined, htmlFile: hf, base: ROOT, w: W, h: H }; writeSync(fi, JSON.stringify(o) + '\n');
   const b = Buffer.alloc(1 << 16); while (!rest.includes('\n')) { const n = readSync(fo, b); if (!n) throw new Error('layout helper died'); rest += b.toString('utf8', 0, n) }
   const i = rest.indexOf('\n'), a = JSON.parse(rest.slice(0, i)); rest = rest.slice(i + 1); if (a.error) console.error('layout:', a.error); return a }
 
@@ -137,6 +139,8 @@ const api = { win, doc, W, H, step, until, errors, get debug() { return win.Wigg
   /** drag along points [[x,y],...] over n frames; hold:true leaves the finger down (then api.up(id)) */
   async drag(pts, { frames = 24, id = 1, hold = false } = {}) { const el = target(...pts[0]); ev(el, 'pointerdown', ...pts[0], id); await step(2); const seg = pts.length - 1, per = Math.max(1, Math.round(frames / seg)); for (let s = 0; s < seg; s++) for (let i = 1; i <= per; i++) { const k = i / per; ev(el, 'pointermove', pts[s][0] + (pts[s + 1][0] - pts[s][0]) * k, pts[s][1] + (pts[s + 1][1] - pts[s][1]) * k, id); await step(1) } api._h = api._h || {}; api._h[id] = [el, ...pts.at(-1)]; if (!hold) await api.up(id) },
   async up(id = 1) { const h = api._h[id]; if (h) { ev(h[0], 'pointerup', h[1], h[2], id); h[0].dispatchEvent(new win.MouseEvent('click', { bubbles: true, clientX: h[1], clientY: h[2] })); delete api._h[id] } await step(2) },
+  /** drawing + game code per frame in ms, page layout left out (software drawing: compare games, not devices) */
+  async perf(n = 90) { const a0 = askMs, t = performance.now(); await step(n); for (const c of doc.querySelectorAll('#stage canvas')) if (c.width > 1) c.getContext('2d').getImageData(0, 0, 1, 1); return +((performance.now() - t - (askMs - a0)) / n).toFixed(1) },
   rect: s => { layout(true); const r = rectOf(typeof s === 'string' ? doc.querySelector(s) : s); return r },
   async shot(n = '') { const f = join(OUT, NAME + (n ? '-' + n : '') + '.jpg'); ask({ cmd: 'png', html: serialize(true), out: f, scale: +opt('scale', 1) }); files.push(f); return f } };
 if (age) win.eval('players.setGuestAge(' + (+age) + ')');

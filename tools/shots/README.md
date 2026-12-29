@@ -19,6 +19,7 @@ gradients, shadows, flex and grid all show.
 | `a.drag([[x,y],[x,y],...], {frames, id, hold})` | a finger drag; `hold:true` leaves it down until `a.up(id)` |
 | `a.step(n)` | let n frames pass |
 | `a.shot('name')` | write `<out>/<game>-name.jpg` |
+| `a.perf(n)` | milliseconds per frame of game code and drawing, for comparing games |
 | `a.rect('#sel')`, `a.doc`, `a.win`, `a.debug` | page boxes, the document, the window, the game's `_debug` |
 
 Setup (once per machine; nothing here ships with the app):
