@@ -54,6 +54,7 @@
 Tap-based with one selection: it's a take-turns game.
 
 ## History (audit)
+- **Dec 30 2026, voice:** the target is its own sentence ("Can you make this number? Nine!") and results are the number alone. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28, 2026: every solve counted as a success (the check `hist.length <= cards` was always true), so the record never saw a struggle; a round now counts as tidy only with at most one Undo, Start over, Hint or refused move.
 - 2026-12-28: medals counted Undo and Start over as wasted hits (silver or bronze, "Next time, try fewer hits!"),
   which punished trying things. Hits now follow the board (`moves = hist.length`), every solve is gold, and the
@@ -100,4 +101,4 @@ Upgrades, most learning first:
 - Make 10 with the fingers on your hands in two different ways.
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAKES = os.environ.get('VOICE_TAKES', os.path.join(ROOT, 'voice-takes'))
 SR, HOP = 16000, 160            # 10 ms steps
 SURE, ODD = .99, 3.2           # how certain a match must be, and how unusual a line's length may be
+AUTO = False                   # record-voice.py makes the retakes itself
 HEAD = '[warm, friendly preschool teacher, clear and unhurried, smiling]\n'
 
 
@@ -185,15 +186,18 @@ def retake(done, blocks):
     old = load('retakes.json', []); old = [b for b in old if b['file'] in seen]
     if not lost: save('retakes.json', old); return
     cur, n, new = [], len(HEAD), []
-    for l in lost:
+    by = sorted(lost, key=lambda l: len(l[1])); half = (len(by) + 1) // 2     # short, long, short, long: neighbours must differ to be told apart
+    for l in [x for two in zip(by[:half], by[half:] + [None]) for x in two if x]:
         if n + len(l[1]) + 9 > 2950: new.append(cur); cur, n = [], len(HEAD)
         cur.append(l); n += len(l[1]) + 9
     new.append(cur)
+    if old and len(lost) <= 30: new = [[l] for l in lost]      # the last stubborn few get a recording each, so nothing is left to match
     for ls in new:
         i = len(old) + 1; f = f'wb-retake-{i}'; old.append(dict(n=0, title='Retake', extra=False, retake=True, file=f, lines=ls))
         p = os.path.join(TAKES, f'retake-{i}.txt')
         with open(p, 'w', encoding='utf8') as h: h.write(HEAD + ' [pause]\n'.join(l[1] for l in ls) + '\n')
-        print(f'\n{len(ls)} line(s) need another take. Paste {os.path.relpath(p, ROOT)} and save the recording as {f}.mp3, then run this again.')
+        if not AUTO: print(f'\n{len(ls)} line(s) need another take. Paste {os.path.relpath(p, ROOT)} and save the recording as {f}.mp3, then run this again.')
+    if AUTO: print(f'{len(lost)} line(s) will need another take at the end.')
     save('retakes.json', old)
 
 
@@ -224,11 +228,13 @@ def main():
             else: print(f'{os.path.basename(f)}: there is no block called {k}')
     if files and not jobs: print('No recordings called wb-01, wb-02, ... found there.')
     for k, f in sorted(jobs.items(), key=lambda x: ('retake' in x[0], x[0])):
-        b = blocks[k]; segs, dur = pieces(f); lines = [s for _, s in b['lines']]; got, spare = match(segs, lines)
+        b = blocks[k]; segs, dur = pieces(f); lines = [s for _, s in b['lines']]; got, spare = match(segs, lines) if len(lines) > 1 else ([(0, len(segs) - 1, 1.0, 0.0)] if segs else [None], [])    # a recording of one line is that line
         good = keep(got)
         if len(good) < .6 * len(lines):          # nothing like this block: is it another one?
-            other = max((len(keep(match(segs, [s for _, s in o['lines']])[0])) / len(o['lines']), o['file']) for o in blocks.values() if abs(len(o['lines']) - len(segs)) < len(segs) * .5 + 5) if segs else (0, '')
-            print(f'{k}: does not fit its script ({len(good)} of {len(lines)} lines matched), so nothing was kept.' + (f' It looks like the recording of {other[1]}.' if other[0] > .85 and other[1] != k else ' Was the whole script pasted, and nothing else? Make that recording again.')); continue
+            other = max(((len(keep(match(segs, [s for _, s in o['lines']])[0])) / len(o['lines']), o['file']) for o in blocks.values() if abs(len(o['lines']) - len(segs)) < len(segs) * .5 + 5), default=(0, '')) if segs else (0, '')
+            print(f'{k}: does not fit its script ({len(good)} of {len(lines)} lines matched), so nothing was kept.' + (f' It looks like the recording of {other[1]}.' if other[0] > .85 and other[1] != k else ' Was the whole script pasted, and nothing else? Make that recording again.'))
+            if b.get('retake'): seen.add(k); save('seen.json', sorted(seen))      # its lines go on to the next retake
+            continue
         for j in good:
             key, say = b['lines'][j]; cid, d = cut(f, segs, got[j], dur); done[key] = dict(id=cid, say=say, file=k, sure=round(got[j][2], 4), odd=round(got[j][3], 2), dur=round(d, 2))
         seen.add(k); save('done.json', done); save('seen.json', sorted(seen)); bad = [lines[j] for j in range(len(lines)) if j not in good]

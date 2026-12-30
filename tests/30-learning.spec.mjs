@@ -42,19 +42,19 @@ test.describe('learning layer', () => {
     for (let i = 0; i < 5; i++) expect(await page.evaluate(() => learn.variant('hint', ['fast', 'slow']))).toBe(a);
   });
 
-  test('spoken words are on by default (recorded voice first, device voice for the rest); a grown-up can switch them off', async ({ page }) => {
+  test('spoken words are on by default, only ever in the recorded voice; a grown-up can switch them off', async ({ page }) => {
     await page.addInitScript(fakeSpeech);
     await home(page);
     expect(await page.evaluate(() => [learn.settings.voice, voice.count > 500, voice.has('Bravo!') && voice.has('A is for Apple!')])).toEqual([true, true, true]);
-    await page.evaluate(() => say('zebra quokka'));              // not recorded: the device voice says it
-    expect(await spoken(page)).toEqual(['zebra quokka']);
+    const talks = async t => page.evaluate(t => { voice.stop(); say(t); return voice.busy() }, t);
+    expect(await talks('Bravo!')).toBe(true);
+    expect(await talks('zebra quokka')).toBe(false);             // not recorded: silent, never the robot voice
     await page.evaluate(() => learn.set('voice', false));
-    await page.evaluate(() => say('hello'));
-    expect(await spoken(page)).toEqual(['zebra quokka']);
+    expect(await talks('Bravo!')).toBe(false);
     await page.evaluate(() => learn.set('voice', true));
     await page.locator('#snd').click();                          // sound off silences voice too
-    await page.evaluate(() => say('again'));
-    expect(await spoken(page)).toEqual(['zebra quokka']);
+    expect(await talks('Bravo!')).toBe(false);
+    expect(await spoken(page)).toEqual([]);
   });
 
   test('"Talk about it" shows one question at a time, at most every 90 s, never takes a touch, and can be switched off', async ({ page }) => {

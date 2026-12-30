@@ -93,6 +93,7 @@ Yes, by design: every finger paints with its own brush for its whole stroke, and
 different colour.
 
 ## History
+- **Dec 30 2026, voice:** mixes and dots are named from shared colour and number clips. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28, 2026: idea cards now count as play, not as a miss (they were pulling other games' design levels down).
 - Dec 28, 2026: colouring-page parts spoke a made-up sentence in the robot voice; they now say one recorded line per shape ("It's a triangle!").
 - Dec 28, 2026: "{colour} dot" was built from the colour name, so it never matched a recording and went to the device voice for every colour; now each colour has its own sentence and the count uses `learn.sayN`. Added the glitter brush, the trail and ring juice and the brush hook.
@@ -159,4 +160,4 @@ Upgrades, most learning first:
 - What is the same on both sides of your mirror picture?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

@@ -66,6 +66,7 @@ Yes: every finger launches its own rockets. With two or more children picked (De
 - Once five pictures are made (30 stars), the sky stops growing.
 
 ## History
+- **Dec 30 2026, voice:** shape bursts are named with one short line ("A smiley face!"). When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28 2026: two children shared one pick strip; now one strip per half when two children are picked.
 - Dec 28 2026: after a Together sky a child's star list could have gaps, so a new star could aim at a slot they already had and not be saved; the next star now takes the first slot empty in the sky shown (free for every child playing). Pick swatches are at least 48 px and the strip wraps to two rows on narrow phones.
 - Dec 28 2026: "No way to choose which colour or shape comes next" closed (pick strip); My sky added.
@@ -98,4 +99,4 @@ Upgrades, most learning first:
 - What shape would you like to see in the sky?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

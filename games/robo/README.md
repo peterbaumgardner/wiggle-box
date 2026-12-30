@@ -66,6 +66,7 @@ gems.
 Tap-based on one shared program.
 
 ## History (audit)
+- **Dec 30 2026, voice:** medal lines are shorter. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - 2026-12-28: a program that left gems made the robot cry (sad face, falling tear), which read as failing; it now looks
   puzzled instead (one brow up, a small o mouth, no tear). The dizzy face after a bonk is unchanged.
 - Dec 28 2026: "{n} gems are left" went through a ternary, so the voice tool never recorded it and only the second sentence
@@ -113,4 +114,4 @@ Upgrades, most learning first:
 - Give someone at home directions to the kitchen like a robot.
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

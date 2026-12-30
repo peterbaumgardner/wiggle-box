@@ -72,7 +72,7 @@ function open(k){
   stage.innerHTML=typeof G.init==='function'?'':'<div class="loading">Getting the game ready…</div>';
   tone(520,.12,'triangle');tone(780,.15,'triangle',.2,.08);
   /* say the game's name with the tap, so a child who can't read hears where they are; the game's first line follows it (recorded: tools/voice-lines.mjs) */
-  if(typeof voice==='object')voice.prime(k);if(typeof learn==='object')learn.say(G.title+'!');
+  if(typeof voice==='object')voice.prime(k);if(typeof learn==='object')learn.say(G.title+'!',{lead:true});
   /* each game gets its own history entry, so the Android Back button (and a browser's back) comes home instead of leaving the app */
   try{if(history.state&&history.state.wb==='game')history.replaceState({wb:'game'},'','#'+k);else history.pushState({wb:'game'},'','#'+k)}catch(e){}
   if(typeof rewards!=='undefined')rewards.enter(k);   /* the players' pets ride along in the top bar */

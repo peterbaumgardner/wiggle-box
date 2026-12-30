@@ -94,21 +94,33 @@ piano, element names under the finger, lower-case letters in Letter Trace).
 
 ## The voice
 
-Words the games say are played from recorded clips in `audio/voice/` (MP3, 32 kbps mono), made with the open
-**Kokoro-82M** text-to-speech model (voice `af_heart`, Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M) run
-through **kokoro-onnx** (MIT). Anything not recorded falls back to the device's own voice. The service worker keeps the
-clips in their own cache, and fetches them all in the background the first time the app is online and installed.
+Everything the games say is a recorded clip in `audio/voice/` (one MP3 per sentence, listed in `audio/voice/clips.js`).
+Today that is the open **Kokoro-82M** model (voice `af_heart`, Apache License 2.0,
+https://huggingface.co/hexgrad/Kokoro-82M) run through **kokoro-onnx** (MIT). A line with no clip stays silent; the
+device's robot voice is never mixed in. The service worker keeps the clips, so they work offline.
 
-To record new lines after changing what a game says (needs Python with `kokoro-onnx`, ffmpeg, and the model files
-`kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases in one folder):
+**What is said** comes from the code: `node tools/voice-script.mjs --json` lists every sentence the games can say, with real
+number ranges. `tools/voice-skip.txt` holds text that is only shown, `tools/voice-say.json` how to pronounce hard ones.
+**When it is said** is decided in one place, `js/voice.js` (rules at the top of the file). Measure changes with
+`tools/voice-timing` (simulated play on a virtual clock: chopped, late, overlapping and lost lines).
+
+**A new ElevenLabs voice.** The script is in 22 blocks of up to 3,000 characters (`voice-scripts/`, two more are optional).
 
 ```
-node tools/voice-lines.mjs > /tmp/lines.txt
-python3 tools/make-voice.py /tmp/lines.txt <model folder>
-npm run stamp
+# by hand: paste each block on the site, save the audio as wb-01.mp3, wb-02.mp3 ... then
+python3 tools/cut-voice.py ~/Downloads
+
+# or all in one go; the key is only read from your own terminal
+export ELEVENLABS_API_KEY=...
+python3 tools/record-voice.py --plan
+python3 tools/record-voice.py --voice VOICE_ID
+
+# listen in voice-takes/check.html, then swap the voice (refuses until every line is there)
+node tools/voice-install.mjs
 ```
 
-Only new or changed lines are recorded; clips for lines that are gone are deleted.
+**After changing what a game says:** `node tools/voice-blocks.mjs` adds a block with only the new lines, then record that
+block the same way. With the Kokoro voice: `python3 tools/make-voice.py --plan` and the steps at the top of that file.
 
 ## Everyday commands
 

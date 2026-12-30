@@ -102,7 +102,7 @@ dbg("scripts "+errors.map(e=>e.slice(0,300)).join("\n"));
 if (SCRIPT) { win.__clips = Object.fromEntries(SCRIPT.map((l, i) => [l.key, 'x' + i])); win.__sets = {}; SCRIPT.forEach((l, i) => l.games.forEach(g => (win.__sets[g] ??= []).push('x' + i)));
   run('for(const k in VOICE_CLIPS)delete VOICE_CLIPS[k];Object.assign(VOICE_CLIPS,__clips);if(typeof VOICE_SETS==="object"){for(const k in VOICE_SETS)delete VOICE_SETS[k];Object.assign(VOICE_SETS,__sets)}') }
 /* every request for a line, wherever it comes from */
-win.__asked = (t, o, r) => { const st = new Error().stack.split('\n').slice(3).find(l => !/js\/(learn|voice|sound|ui)\.js|evalmachine|play\.mjs/.test(l)) || ''; asked.push({ at: now, text: String(t).replace(/<[^>]+>/g, ''), from: (st.match(/((?:games|js)\/[\w/.-]+:\d+)/) || [])[1] || '', now: !!(o && o.now) }) };
+win.__asked = (t, o, r) => { const st = new Error().stack.split('\n').slice(3).find(l => !/js\/(learn|voice|sound|ui)\.js|evalmachine|play\.mjs/.test(l)) || ''; asked.push({ at: now, text: String(t).replace(/<[^>]+>/g, ''), from: (st.match(/((?:games|js)\/[\w/.-]+:\d+)/) || [])[1] || '', now: !!(o && o.now), goal: !!(o && o.goal) }) };
 run('{const s=voice.speak;voice.speak=(t,o)=>{if(t&&soundOn)__asked(t,o);return s(t,o)}}');
 const tick = () => new Promise(r => setImmediate(r));
 async function frame() { now += 1000 / 60; for (let n = 0; n < 400; n++) { let due = null, id; for (const [i, t] of timers) if (t.t <= now && (!due || t.t < due.t)) { due = t; id = i } if (!due) break; if (due.every) due.t += due.every; else timers.delete(id); try { due.f(...due.a) } catch (e) { errors.push('timer: ' + e.stack.slice(0, 500)) } for (let i = 0; i < 4; i++) await null }
@@ -111,7 +111,7 @@ const step = async n => { for (let i = 0; i < n; i++) await frame() };
 
 /* ---------- play ---------- */
 run('try{players.setGuestAge&&players.setGuestAge(' + AGE + ')}catch(e){}');
-await step(1);dbg("one frame");await step(19);dbg("20 frames"); asked.length = clips.length = robot.length = 0; run(`open(${JSON.stringify(key)})`); const opened = now;
+await step(1);dbg("one frame");await step(179);dbg("3 s at home"); asked.length = clips.length = robot.length = 0; run(`open(${JSON.stringify(key)})`); const opened = now;
 for (let i = 0; i < 600 && run('WiggleBox.ready') !== key; i++) await frame();
 if (run('WiggleBox.ready') !== key) { console.error(key, 'never became ready', errors.slice(0, 2)); process.exit(1) }
 dbg("ready");
@@ -133,14 +133,19 @@ for (const a of asked) { a.parts = S(a.text); a.ids = a.parts.map(s => C[K(s)]);
 for (const c of [...clips].sort((a, b) => a.at - b.at)) { const a = asked.filter(a => a.at <= c.at + 1 && a.ids.includes(c.id) && a.got.length < a.ids.filter(Boolean).length && !a.got.some(g => g.id === c.id && a.ids.filter(i => i === c.id).length <= a.got.filter(g => g.id === c.id).length)).pop(); if (a) { a.got.push(c); c.of = a } }
 for (const r of robot) { const a = asked.filter(a => a.at <= r.at + 1 && !a.got.length && !a.robot && a.parts.join(' ') === r.text).pop(); if (a) a.robot = r }
 const all = [...clips, ...robot].filter(c => c.end - c.at > 5).sort((a, b) => a.at - b.at);
-let overlap = 0; for (let i = 1; i < all.length; i++) for (let j = Math.max(0, i - 6); j < i; j++) if (all[j].end - all[i].at > 30) { overlap++; break }
+let overlap = 0; for (let i = 1; i < all.length; i++) for (let j = Math.max(0, i - 6); j < i; j++) if (all[j].end - all[i].at > 90) { overlap++; break }
 const heard = asked.filter(a => a.got.some(c => c.end - c.at > 5) || a.robot), first = a => a.robot ? a.robot.at : a.got[0].at, end = a => a.robot ? a.robot.end : Math.max(...a.got.map(c => c.end));
-const cut = heard.filter(a => a.robot ? a.robot.cut > 60 : a.got.some(c => c.cut > 60) || a.got.length < a.ids.filter(Boolean).length);
-const late = heard.map(a => first(a) - a.at), srt = [...late].sort((x, y) => x - y), pc = q => srt.length ? Math.round(srt[Math.min(srt.length - 1, Math.floor(q * srt.length))]) : 0;
+/* chopped: stopped in the middle of a word; tapped: the same, but because the child asked for another line; gave way: ended early, at the end of a sentence */
+const taps = asked.filter(a => a.now).map(a => a.at), midword = a => a.robot ? a.robot.cut > 60 : a.got.some(c => c.cut > 60 && c.end - c.at > 5), byTap = a => !a.robot && a.got.filter(c => c.cut > 60 && c.end - c.at > 5).every(c => taps.some(t => Math.abs(t - c.end) < 160));
+const tapped = heard.filter(a => midword(a) && byTap(a)), cut = heard.filter(a => midword(a) && !byTap(a)), gave = heard.filter(a => !a.robot && !midword(a) && a.got.filter(c => c.end - c.at > 5).length < a.ids.filter(Boolean).length);
+const DO = /^(let'?s|tap|drag|draw|make|find|use|hit|pop|knock|match|pick|put|give|pour|count|hang|try|catch|drop|build|turn|press|push|pull|hold|move|place|fill|mix|add|copy|choose|spell|help|now|next|get|go|join|rub|swipe|flick|set|start|split|paint|colou?r|play|can you) /i, isGoal = a => /\?\W*$/.test(a.text) || a.goal || DO.test(a.parts[a.parts.length - 1] || ''), react = heard.filter(a => !isGoal(a)), goals = heard.filter(isGoal);
+const wait = a => first(a) - a.at, late = react.map(wait), srt = [...late].sort((x, y) => x - y), pc = q => srt.length ? Math.round(srt[Math.min(srt.length - 1, Math.floor(q * srt.length))]) : 0;
 const ord = [...heard].sort((a, b) => first(a) - first(b)); let rushed = 0, repeats = 0; for (let i = 1; i < ord.length; i++) { const gap = first(ord[i]) - end(ord[i - 1]); if (gap < 250 && gap > -30) rushed++; if (ord.slice(0, i).some(o => o.text === ord[i].text && first(ord[i]) - first(o) < 8000)) repeats++ }
+/* lost: a goal nobody heard, with no newer goal soon after and the same words not heard around then */
+const lost = asked.filter(a => isGoal(a) && a.ids[0] && !heard.includes(a) && a.at < now - 4000 && !asked.some(b => b.at > a.at && b.at < a.at + 4000 && isGoal(b)) && !heard.some(b => b.text === a.text && Math.abs(b.at - a.at) < 9000));
 const talk = all.reduce((s, c) => s + c.end - c.at, 0) / (now - opened);
-const out = { game: key, asked: asked.length, heard: heard.length, cut: cut.length, overlap, late500: late.filter(l => l > 500).length, median: pc(.5), p95: pc(.95), rushed, repeats, partial: heard.filter(a => !a.robot && a.ids.some(i => !i)).length, robot: asked.filter(a => a.robot).length, talk: Math.round(talk * 100), errors: [...new Set(errors)].length };
-if (args.includes('--log')) for (const a of asked) { const h = heard.includes(a); console.log(`${((a.at - opened) / 1000).toFixed(2).padStart(6)}s ${h ? '+' + String(Math.round(first(a) - a.at)).padStart(5) + 'ms' : '  silent'} ${cut.includes(a) ? 'CUT ' : '    '}${a.robot ? 'ROBOT ' : ''}${h && !a.robot && a.ids.some(i => !i) ? 'PART ' : ''}${JSON.stringify(a.text.slice(0, 110))}  ${a.from}`) }
+const out = { game: key, asked: asked.length, heard: heard.length, chopped: cut.length, tapped: tapped.length, gave: gave.length, overlap, late700: late.filter(l => l > 700).length, goalLost: lost.length, goalLate: goals.filter(a => wait(a) > 3000).length, median: pc(.5), p95: pc(.95), rushed, repeats, partial: heard.filter(a => !a.robot && a.ids.some(i => !i)).length, robot: asked.filter(a => a.robot).length, talk: Math.round(talk * 100), errors: [...new Set(errors)].length };
+if (args.includes('--log')) for (const a of asked) { const h = heard.includes(a); console.log(`${((a.at - opened) / 1000).toFixed(2).padStart(6)}s ${h ? '+' + String(Math.round(first(a) - a.at)).padStart(5) + 'ms' : '  silent'} ${cut.includes(a) ? 'CUT ' : tapped.includes(a) ? 'TAP ' : lost.includes(a) ? 'LOST' : gave.includes(a) ? 'GAVE' : '    '}${a.robot ? 'ROBOT ' : ''}${h && !a.robot && a.ids.some(i => !i) ? 'PART ' : ''}${JSON.stringify(a.text.slice(0, 110))}  ${a.from}`) }
 if (args.includes('--errors') || args.includes('--log')) for (const e of [...new Set(errors)].slice(0, 5)) console.log('ERR', e.slice(0, 500));
 if (args.includes('--missing')) for (const t of new Set(asked.filter(a => a.ids.some(i => !i)).map(a => a.text + '   << ' + a.from))) console.log('MISSING', key, t);
 console.log(JSON.stringify(out));

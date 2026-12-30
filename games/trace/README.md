@@ -68,6 +68,7 @@ Yes with 👫 Two: two lanes, each with its own letter and its own tracing finge
 down on the current point takes the trace over. The tap activities accept any finger.
 
 ## History
+- **Dec 30 2026, voice:** letters are always asked for in a sentence ("Can you find the letter S?", "What letter does it start with?"), so a bare letter name is never mistaken for a word. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Expanded from tracing into interactive literacy activities; concrete early word prompts; toolbar targeting fixed.
 - Audit: finishing a letter and quickly the next one skipped a letter: fixed (stale auto-advance timers ignored).
 - Dec 28: "Let us trace a letter" and "Find X to finish {word}" (Dec 26 re-score) were built at run time, so the voice
@@ -109,4 +110,4 @@ Upgrades, most learning first:
 - Can you draw this letter in the air with your finger?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-30._

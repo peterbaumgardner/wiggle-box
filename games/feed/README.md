@@ -86,6 +86,7 @@ and make discoveries, all at the same time, with no turns, no rounds and no wron
 Yes, by design (the whole point of version 2): separate fingers move separate food at the same time.
 
 ## History
+- **Dec 30 2026, voice:** orders are two short sentences ("I want some bananas! Five!"). When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 29, 2026: the sky-and-grass stage with emoji food became the monster diner; the bowl is now a milkshake mixer and the GROW box a window box (same ids and rules).
 - Dec 28, 2026: Munch's patch added (nothing to work toward across days was the Replay gap in the Dec 26 review).
 - Dec 28, 2026: in Together a seed could land in a plot where another child had a plant growing and replace it; seeds now go only into a plot that is empty for every child playing (no such plot, no seed that time). Plots and the patch are at least 48 px on every screen.
@@ -149,4 +150,4 @@ Upgrades, most learning first:
 - How many things did Munch eat? Let's count.
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

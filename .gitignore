@@ -9,4 +9,6 @@ android/app/
 android/build/
 android/.gradle/
 voice-takes/
+voice-takes-old*/
+kokoro-takes/
 __pycache__/

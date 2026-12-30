@@ -67,6 +67,7 @@ Tap-based on a shared board. Each finger's press is tracked by `pointerId` and a
 same button; several wilting waves can run at the same time (the sieve no longer ignores a second child's tap).
 
 ## History (audit)
+- **Dec 30 2026, voice:** "Forty-eight! Not prime, so it wilts!" in place of a separate recording for every number. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28, 2026 (visual pass): pots were 34 px on phones (Dec 26 re-score); now at least 56 px. The sieve ignored taps
   while a wave of wilting ran (a second child's tap did nothing); waves now run side by side and the round check waits
   for the last one. Rectangles drew leftovers in the bed's grid, which could bend a row of one into two columns; they
@@ -113,4 +114,4 @@ Upgrades, most learning first:
 - Is 1 a prime? Why or why not?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

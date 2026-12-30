@@ -65,6 +65,7 @@ holds); when one child takes a thing, the others keep holding theirs. Undo, Spli
 holds.
 
 ## History (audit)
+- **Dec 30 2026, voice:** the scale is no longer read out after every change; it says what to do, and numbers in the balance beam game stand alone ("Six!"). When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28, 2026: every child got the same numbers; they now follow the staircase (above).
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Tapping an empty pan added a dead Undo step; Undo on the seesaw left the equation wrong; the seesaw block picker sat
@@ -110,4 +111,4 @@ Upgrades, most learning first:
 - What makes the seesaw tip?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

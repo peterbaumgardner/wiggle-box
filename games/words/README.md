@@ -58,6 +58,7 @@
 Tap-based on one shared word: it's a take-turns game.
 
 ## History
+- **Dec 30 2026, voice:** "Cat. Can you spell it?", "What else rhymes?", "They rhyme!". When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28: clips queued behind the 420 ms slot lighting (Dec 26 re-score, words.js:64), so sounds ran seconds behind the
   glow and the next word's prompt piled on: fixed (voice-paced `sayOut`, next round chained after it). The talk question
   is now said after the word, not over the sounds. The round picker could loop forever with a one-word pool: fixed.
@@ -98,4 +99,4 @@ Upgrades, most learning first:
 - Where have you seen this thing?
 
 ---
-_Checked against the code on 2026-12-28._
+_Checked against the code on 2026-12-30._

@@ -52,6 +52,7 @@
 One track: fingers act as one- and two-finger gestures on it, not as separate players.
 
 ## History (audit)
+- **Dec 30 2026, voice:** shorter opening line. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - 2026-12-28: the rider frowned after a ride that missed a star; it now looks puzzled (one brow up, a small o mouth).
 - Dec 28 2026: "{n} stars were missed" went through a ternary, so it was never recorded and only the second sentence
   played: now `learn.say` for one star and `learn.sayN` for more. A finger moving before the first frame threw (`P`
@@ -95,4 +96,4 @@ Upgrades, most learning first:
 - What does the number in front of x do?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

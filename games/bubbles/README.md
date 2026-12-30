@@ -63,6 +63,7 @@ was inside comes out alive and stays to play with. The simplest game in the box,
 Yes: any finger pops any bubble, and 👫 splits the screen into two zones with their own counts.
 
 ## History
+- **Dec 30 2026, voice:** finding rounds ask "Can you find ...?" from shared clips; counts are the number alone. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28 2026: Find's card no longer only works by reading: 👂 Listen added; Find's target line now goes through one
   `sayTarget()` (numbers in Listen use `learn.sayN`).
 - Bubbles flashed in the top-left corner for one frame when made: fixed (commit "Bubble Pop: place each bubble when it
@@ -107,4 +108,4 @@ Upgrades, most learning first:
 - Which animal would you like to be? Why?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

@@ -74,6 +74,7 @@ goal peg is on the right, so a per-half disk would stop a child on the left from
 take turns there, or each drag a disk with their own finger.
 
 ## History (audit)
+- **Dec 30 2026, voice:** targets are spoken as number clips; goals are the last sentence, so they are never dropped for a reaction. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28, 2026: two children shared one picked square in the Number grid; now one square and one pad per half.
 - Dec 28, 2026: the Tower end line was a sayN with a ternary first argument, so tools/voice-lines.mjs never recorded it and
   it always went to the device voice or silence: now four literal sayN templates. Two children picking at once took each
@@ -119,4 +120,4 @@ Upgrades, most learning first:
 - How would you explain Sudoku to a friend?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

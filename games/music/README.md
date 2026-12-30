@@ -52,6 +52,7 @@ animals and high notes small ones: bull C, lion D, giraffe E, frog F, elephant G
 Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 
 ## History (audit)
+- **Dec 30 2026, voice:** shorter mode lines. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 29, 2026: the night sky, jelly keys and Pip the bird were replaced by the jazz band.
 - Dec 28, 2026: the song title and "Bravo" lines were built from the song's name (device voice); they are now recorded literals.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
@@ -94,4 +95,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._
