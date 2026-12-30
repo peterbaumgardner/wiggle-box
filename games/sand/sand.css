@@ -94,3 +94,6 @@
 @media (prefers-reduced-motion:reduce){.eb-rain.go .eb-lsw,.eb-exp{animation:none}}
 #game[data-g="sand"] .floaty,.stage>.floaty{font-family:'EbPixel',monospace}
 #game[data-g="sand"] .floaty{font-size:26px;font-weight:600;border:0;border-radius:0;background:#fff6d6;color:#3a2348;padding:8px 16px;box-shadow:0 0 0 4px #1c1838}
+/* while a finger pours, the challenge card and the hint step back */
+#game[data-g="sand"] .chal-card{transition:opacity .25s}
+#game[data-g="sand"] .eb-busy .chal-card,#game[data-g="sand"] .eb-busy .simhint{opacity:.18}

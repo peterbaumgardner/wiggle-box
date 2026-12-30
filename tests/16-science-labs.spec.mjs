@@ -37,9 +37,10 @@ test.describe('24 Element Box', () => {
   test('every discovery can be made, each earns a star, and the list shows them', async ({ page }) => {
     test.setTimeout(240_000);
     await home(page); await openGame(page, 'sand');
-    await waitDbg(page, 'sand', d => d.found.has('stone'), { timeout: 20_000 });   // the volcano does the first one
     const T = (t, x0, y0, x1, y1, dn) => ['p', t, x0, y0, x1, y1, dn];
     const recipes = {
+      stone: [T(E.WATER, .5, .9, .9, 1), T(E.LAVA, .6, .7, .8, .8)],
+      icefloat: [T(E.WATER, .5, .5, .9, 1), T(E.ICE, .6, .8, .7, .95)],
       steam: [T(E.WATER, .5, .9, .9, 1), T(E.FIRE, .5, .8, .9, .9)],
       glass: [T(E.SAND, .5, .9, .9, 1), T(E.LAVA, .5, .8, .9, .9)],
       flower: [T(E.WATER, .5, .95, .9, 1), T(E.SEED, .5, .85, .9, .95, .05)],

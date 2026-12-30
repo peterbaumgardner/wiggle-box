@@ -6,13 +6,14 @@ star).
 **Home tile:** Science Lab · ages 3+ · "50 elements: TNT, fuses, fireworks, circuits, black holes and more!"
 
 ## How it plays
-- **A pixel world (Dec 29 2026).** Opens on a volcano island with a village, a beach and the sea. Creatures live in the grains:
-  drag any of them, throw them, tap them. Friends (the dino button) drops in more. Drag the sun or moon to change the time of day.
+- **A quiet valley to pour in (Dec 30 2026).** Opens on a grassy bank with a house, a pond in a sandy hollow, open sky over it and a
+  volcano with a still lake of lava. Nothing happens until a child does something. One villager, one boat and two fish live there
+  (one fish on a phone); drag, throw or tap them. Friends (the dino button) drops in more. Drag the sun or moon to change the time of day.
 - **Little box (players under 6, and guests unless the grown-ups set guests to big kids):** the bar is eight big picture
   buttons (sand, water, fire, ice, plant, lava, stone, eraser) and a big 🌧️ Rain button, with no text panels (the
   chemistry cards and the 🔬 list are hidden). Each button says its name ("Sand!"). Rain drops the picked thing from the
   sky for about a second (fire drops embers, ice snows, a plant rains seeds and water, stone drops gravel) and says so
-  ("It is raining sand!"). Bigger grains (3 px) and a big brush. Holding 🧰 for about a second opens the full box of 50
+  ("It is raining sand!"). Bigger grains (3 px) and a big brush. Rock, ice and leaves drawn here hang on the finger and drop in one lump when it lifts. Holding 🧰 for about a second opens the full box of 50
   for an older child; ⭐ Little on the full bar goes back.
 - One slim bar; elements, tools, sizes and worlds open as pop-up menus.
 - Tools: draw, erase, line, box, eyedropper ("copy what I tap"), wind (push and stir), heat and cool brushes.
@@ -33,7 +34,22 @@ star).
 - Saves: `localStorage` keys `wb-sand-slot1..3` and `wb-sand-auto` (run-length coded types).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
+- `sand.js` › moving: `fall` (V is speed in sixteenths of a cell per step), `follow` (a stream keeps together), `powder`, `slide`,
+  `liquid`, `gas` (a shared slow breeze), `level` (pools find their level, heaps roll down to 45 degrees; grains are moved, never made or lost), `looseRock`
+  and `blobStep` (lumps that fall in one piece).
+- `sand.js` › looks: `grain` (five tones by depth), `makeTex` (boulders), `flames` (a heat map), `puffs` (steam, smoke and gas as soft puffs).
+
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- **Dec 30 2026, calmed down** (Peter: the particles are chaos, the sand and lava look horrible, it feels like a mad house). Looked at frame by frame in
+  tools/shots, tablet and phone upright, before and after; not in a real browser, not on a tablet:
+  - Pouring is one steady stream from the finger and no longer a cloud of dots as wide as the brush.
+  - Pools lie flat within about a second and fall asleep; sand runs down its heap; lava is slow and thick, sinks glowing and sets into one solid lump;
+    a drop of rain on lava only hisses. Rock that sets from lava never hangs in the air.
+  - Sand, dirt, snow, stone, lava and water are smooth shapes with a bright rim, almost no speckle. Fire is one flame. Steam and smoke are soft puffs.
+  - 13 creatures became 4 (in every world far fewer), 4 clouds became 2, a sky visitor comes at most every 90 seconds, the hills are hazy and stand still.
+  - Discoveries show one card at a time at the top, never over the play; worlds that run by themselves show none until someone has touched them. The
+    challenge card and the hint fade while a finger pours.
+  - In a jsdom run all 34 discoveries can still be made, the four tests give the same answers, and oil, water, salt water and sand are conserved.
 - Dec 29 2026, speed (seeded before/after pictures, smoke test; rules of the grains untouched): sky and hills are one ready picture, repainted a layer a frame and only when the light changes (it used to stop the game every 1.5 s); only the part that glows is lit.
 - Dec 29 2026 (seen in tools/shots pictures and the smoke test; not in a real browser): **new world**. 182 pixel pictures
   (`art-src/sand/make.py`, `pix.py`): every element is a jar, every tool a pixel sign, dinos, four villagers, a digger,
@@ -80,7 +96,9 @@ undoes the last change by anyone.
 - Dec 26 2026 (re-score #2): The held-finger tool now also holds in the frame loop, so another child tapping Erase no longer turns a held finger into an eraser.
 
 ## Not done / known gaps
-- Creatures and house colours are not saved with a world. On a phone the volcano island is crowded.
+- Creatures and house colours are not saved with a world. On a phone the pond in the volcano world is small.
+- A fish that gets sand poured on it stays in the sand until it is dug out.
+- A steep heap poured very fast stands as a narrow cone for a second or two before it runs out.
 - The little box's new lines need clips (run tools/voice-lines.mjs and tools/make-voice.py); until then they use the
   device voice, and the info cards stay silent.
 - The little box has no Playwright test yet (Playwright guests are age 7, so the suite only sees the full box).
@@ -122,4 +140,4 @@ Upgrades, most learning first:
 - How could we stop the fire spreading?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-30._

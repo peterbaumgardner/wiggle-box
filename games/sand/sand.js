@@ -171,7 +171,7 @@ init(stage,g){
     gcv=document.createElement('canvas');gcv.width=cols;gcv.height=rows;gctx=gcv.getContext('2d');img=gctx.createImageData(cols,rows);buf=new Uint32Array(img.data.buffer);
     glowCv=document.createElement('canvas');glowCv.width=cols;glowCv.height=rows;glowCtx=glowCv.getContext('2d');glowImg=glowCtx.createImageData(cols,rows);glowBuf=new Uint32Array(glowImg.data.buffer)}
   /* bring an old picture into a new grid: 'bottom' keeps the floor where it was (resizing), 'scale' stretches it (zoom, loading) */
-  function regrid(mode){const old=T?{T,Sh,L,cols,rows}:null;cols=Math.ceil(dims.w/cs);rows=Math.ceil(dims.h/cs);alloc();if(!old)return;
+  function regrid(mode){if(typeof mode==='string')blobs=[];const old=T?{T,Sh,L,cols,rows}:null;cols=Math.ceil(dims.w/cs);rows=Math.ceil(dims.h/cs);alloc();if(!old)return;
     if(mode==='scale'){for(let y=0;y<rows;y++){const oy=Math.min(old.rows-1,(y*old.rows/rows)|0);for(let x=0;x<cols;x++){const a=oy*old.cols+Math.min(old.cols-1,(x*old.cols/cols)|0),b=y*cols+x;T[b]=old.T[a];Sh[b]=old.Sh[a];L[b]=old.L[a]}}}
     else for(let y=0;y<Math.min(rows,old.rows);y++)for(let x=0;x<Math.min(cols,old.cols);x++){const a=(old.rows-1-y)*old.cols+x,b=(rows-1-y)*cols+x;T[b]=old.T[a];Sh[b]=old.Sh[a];L[b]=old.L[a]}}
   regrid();
@@ -190,24 +190,72 @@ init(stage,g){
   const canSink=(t,d)=>t===EMPTY||GASF[t]===1||(LIQ[t]===1&&D[t]<d);
   function mv(i,j){const t=T[j],s=Sh[j],l=L[j],q=Q[j],v=V[j];T[j]=T[i];Sh[j]=Sh[i];L[j]=L[i];Q[j]=Q[i];V[j]=V[i];T[i]=t;Sh[i]=s;L[i]=l;Q[i]=q;V[i]=v;C[j]=tick;wake(i);wake(j);
     if(T[j]===WATER&&t===OIL)discover('float',j)}
-  /* falling: speed builds up with gravity while the path below is clear */
-  function fall(i,y,d){const b=i+cols;if(!canSink(T[b],d))return -1;
-    if(T[b]!==EMPTY){mv(i,b);V[b]=1;return b}
-    const v=Math.min(V[i]+1,8);let j=b;for(let k=1;k<v&&y+k<rows-1;k++){const n=j+cols;if(T[n]===EMPTY)j=n;else break}
+  /* falling: V is the speed in sixteenths of a cell per step. It builds up gently, so a stream reads as a stream; every
+     grain has its own top speed, so rows of grains stretch into streaks. Light things sink at half pace. */
+  /* something falls through flame or steam: the flame goes out, the steam steps aside (it used to be thrown up the stream) */
+  const aside=b=>{const x=b%cols;if(T[b]!==FIRE)for(const o of stepN&1?LR:RL)if(x+o>=0&&x+o<cols&&T[b+o]===EMPTY){mv(b,b+o);return}T[b]=EMPTY;L[b]=0};
+  const VTOP=()=>Math.min(90,Math.round(130/cs));
+  function fall(i,y,d,top){const b=i+cols;if(!canSink(T[b],d))return -1;
+    if(LIQ[T[b]]){V[i]=8;if(d<3&&stepN&1){C[i]=tick;wake(i);return i}mv(i,b);V[b]=8;return b}if(GASF[T[b]])aside(b);
+    const v=Math.min(Math.max(V[i]+1,8),top||VTOP()-(Sh[i]&7)),n=(v+(stepN*5&15))>>4;if(!n){V[i]=v;C[i]=tick;wake(i);return i}
+    let j=b;for(let k=1;k<n&&y+k<rows-1;k++){const q=j+cols;if(T[q]===EMPTY)j=q;else break}
     mv(i,j);V[j]=v;return j}
-  function powder(i,x,y,d){
-    if(y>=rows-1){V[i]=0;return false}if(fall(i,y,d)>=0)return true;
-    const b=i+cols,s=rnd()<.5?-1:1;for(const dx of [s,-s]){const nx=x+dx;if(nx<0||nx>=cols)continue;if(canSink(T[b+dx],d)&&canSink(T[i+dx],d)){mv(i,b+dx);V[b+dx]=1;return true}}
+  /* a grain that starts down a slope keeps running, so heaps spread out while you pour and don't grow into spikes */
+  function slide(i,x,y,dx,n){while(n-->0&&y<rows-1){const nx=x+dx;if(nx<0||nx>=cols||T[i+cols]===EMPTY)return;const j=i+cols+dx;if(T[j]!==EMPTY||T[i+dx]!==EMPTY)return;mv(i,j);V[j]=14;i=j;x=nx;y++}}
+  /* in mid-air behind a slower grain: queue up behind it, so a stream keeps together */
+  const follow=i=>{const b=i+cols;if(!V[b]||!MOV[T[b]]||GASF[T[b]])return false;if(V[i]>V[b])V[i]=V[b];wake(i);return true};
+  function powder(i,x,y,d,soft){
+    if(y>=rows-1){V[i]=0;return false}if(fall(i,y,d)>=0||follow(i))return true;
+    const b=i+cols,s=rnd()<.5?-1:1;for(const dx of [s,-s]){const nx=x+dx;if(nx<0||nx>=cols)continue;if(canSink(T[b+dx],d)&&canSink(T[i+dx],d)){if(LIQ[T[b+dx]]&&d<3&&stepN&1){wake(i);return true}mv(i,b+dx);V[b+dx]=14;slide(b+dx,nx,y+1,dx,5);return true}}
+    /* sand rolls on over a gentle step too, so it makes dunes and not spikes */
+    if(soft)for(const dx of [s,-s]){const nx=x+dx*2;if(nx<0||nx>=cols)continue;if(T[i+dx]===EMPTY&&T[i+dx*2]===EMPTY&&T[b+dx*2]===EMPTY){mv(i,b+dx*2);V[b+dx*2]=14;return true}}
     V[i]=0;return false}
-  function liquid(i,x,y,d,disp){
-    if(y<rows-1){if(fall(i,y,d)>=0)return true;const b=i+cols;
-      const s=rnd()<.5?-1:1;for(const dx of [s,-s]){const nx=x+dx;if(nx<0||nx>=cols)continue;if(canSink(T[b+dx],d)){mv(i,b+dx);return true}}}
-    V[i]=0;
-    const s=rnd()<.5?-1:1;for(const dx of [s,-s]){let j=i;for(let k=1;k<=disp;k++){const nx=x+dx*k;if(nx<0||nx>=cols)break;const q=i+dx*k;if(T[q]===EMPTY||GASF[T[q]])j=q;else break}if(j!==i){mv(i,j);return true}}
-    return false}
-  function gas(i,x,y){
-    if(y>0){const r=rnd(),dx=r<.3?-1:r<.6?1:0,nx=x+dx;if(nx>=0&&nx<cols){const j=i-cols+dx,t=T[j];if(t===EMPTY||(LIQ[t]&&t!==LAVA&&rnd()<.2)){mv(i,j);return true}}}
-    const dx=rnd()<.5?-1:1,nx=x+dx;if(nx>=0&&nx<cols&&T[i+dx]===EMPTY&&rnd()<.5){mv(i,i+dx);return true}return false}
+  /* liquids fall, slip down a side, or look along the surface for the nearest lower spot and run to it. With nothing lower in
+     reach they stay put, so a pool lies flat and still. */
+  function liquid(i,x,y,d,disp,reach=40,top=0){
+    if(y<rows-1){if(fall(i,y,d,top)>=0||follow(i))return true;const b=i+cols;
+      const s=rnd()<.5?-1:1;for(const dx of [s,-s]){const nx=x+dx;if(nx<0||nx>=cols)continue;if(canSink(T[b+dx],d)){if(LIQ[T[b+dx]]&&d<3&&stepN&1){wake(i);return true}mv(i,b+dx);V[b+dx]=10;if(disp>1)slide(b+dx,nx,y+1,dx,7);return true}}}
+    V[i]=0;if(y>=rows-1)return false;
+    let bk=reach+1,bd=0;for(const dx of (Sh[i]&1?RL:LR))for(let k=1;k<bk;k++){const nx=x+dx*k;if(nx<0||nx>=cols)break;const q=i+dx*k;if(T[q]!==EMPTY&&!GASF[T[q]])break;if(canSink(T[q+cols],d)){bk=k;bd=dx;break}}
+    if(!bd)return false;mv(i,i+bd*Math.min(bk,disp));return true}
+  const LR=[-1,1],RL=[1,-1];
+  /* does this lava rest on something, or is it part of a stream that is still coming down? */
+  const rests=i=>{for(let k=0,b=i;k<90;k++,b+=cols){if(b>=N)return true;if(V[b]>0)return false;const t=T[b];if(t!==LAVA)return !(t===EMPTY||GASF[t]||LIQ[t])}return true};
+  /* new rock closes the thin gaps beside it (water in them boils off), so it sets as one solid lump, not as crumbs */
+  const RK=t=>t===STONE||t===LAVA,knit=(i,x)=>{for(const o of[-cols,cols,x>0?-1:0,x<cols-1?1:0]){const j=i+o,t=T[j];if(!o||(t!==WATER&&t!==SALTW&&t!==EMPTY&&!GASF[t]))continue;const X=j%cols;if((X>0&&X<cols-1&&RK(T[j-1])&&RK(T[j+1]))||(j>=cols&&j+cols<N&&RK(T[j-cols])&&RK(T[j+cols])))set(j,STONE,1)}};
+  const pooled=j=>{let n=0;for(const o of[-cols,cols,-1,1]){const t=T[j+o];if(t===WATER||t===SALTW)n++}return n>1};
+  /* rock that set from lava (L is 1) and hangs on nothing comes down in one piece. Rock a child drew stays where it was drawn */
+  let born=false;
+  function looseRock(){if(!born||stepN%30)return;const seen=new Uint8Array(N);let any=false;
+    for(let i=0;i<N;i++){if(seen[i]||T[i]!==STONE||L[i]!==1)continue;any=true;const c=[i];seen[i]=1;let held=false;
+      for(let k=0;k<c.length;k++){const j=c[k],x=j%cols;if(L[j]!==1||j+cols>=N)held=true;else{const u=T[j+cols];if(u!==STONE&&u!==LAVA&&u!==EMPTY&&!GASF[u]&&!LIQ[u])held=true}
+        if(held&&L[j]!==1)continue;for(const o of[-cols,cols,x>0?-1:0,x<cols-1?1:0]){const n=j+o;if(o&&n>=0&&n<N&&!seen[n]&&T[n]===STONE){if(L[n]!==1){held=true;continue}seen[n]=1;c.push(n)}}}
+      if(!held&&!blobs.some(b=>b.c.includes(c[0]))){c.sort((p,q)=>q-p);blobs.push({t:STONE,c,v:8})}}
+    born=any}
+  /* water that boils down below sends its steam up from the surface of the pool, not from a hole in it */
+  const puffUp=x=>{const y=(sy?sy[x]:0)-1;if(y>0&&T[y*cols+x]===EMPTY)set(y*cols+x,STEAM,80+(rnd()*70|0))};
+  /* A pool finds its level: columns of the same liquid that touch share one surface, and the high ones hand grains to the low
+     ones, a little every step (lava slowly). No grain is made or lost; a flat pool costs nothing and falls asleep. */
+  let sy=null,st=null;const HEAP=new Uint8Array(64);for(const t of [SAND,SALT,DIRT,SNOW,ASH,RUST,IRON,SEED,LAVA])HEAP[t]=1;
+  /* do two neighbour columns of a pool touch? (grains on the move leave little holes, so look a few rows down) */
+  const joined=(b,t)=>{const y=Math.max(sy[b],sy[b-1]);for(let r=0;r<4&&y+r<rows;r++){const i=(y+r)*cols+b;if(T[i]===t&&T[i-1]===t)return true}return false};
+  function level(){if(!sy||sy.length!==cols){sy=new Int16Array(cols);st=new Uint8Array(cols)}
+    for(let x=0;x<cols;x++){let y=0,i=x;while(y<rows&&(T[i]===EMPTY||GASF[T[i]]||(MOV[T[i]]&&(V[i]>(T[i]===LAVA?0:18)||V[i]>0&&y<rows-1&&T[i+cols]===EMPTY)))){y++;i+=cols}sy[x]=y;st[x]=y<rows&&LIQ[T[i]]?T[i]:0}
+    /* heaps: a grain on a slope steeper than 45 degrees rolls to the next column, all the way down in one go */
+    for(let q=0;q<12;q++){const r=(stepN+q)&1;let any=q<1;for(let k=0;k<cols;k++){const x=r?k:cols-1-k,i=sy[x]*cols+x;if(sy[x]>=rows||!HEAP[T[i]])continue;const n=x+(r?1:-1);if(n<0||n>=cols||sy[n]-sy[x]<(T[i]===LAVA?3:2))continue;const j=(sy[n]-1)*cols+n;if(T[j]!==EMPTY)continue;
+        mv(i,j);V[j]=0;sy[n]--;sy[x]++;st[n]=0;const u=T[i+cols];st[x]=sy[x]<rows&&LIQ[u]?u:0;any=true}if(!any)break}
+    for(let a=0;a<cols;){const t=st[a];if(!t||t===HONEY||t===CONCRETE){a++;continue}let b=a+1,sum=sy[a];
+      while(b<cols&&st[b]===t&&joined(b,t))sum+=sy[b++];
+      if(b-a>2){const m=sum/(b-a),k=t===LAVA?.012:.05;let give=0,take=0;for(let x=a;x<b;x++){const e=m-sy[x];if(e>.7)give+=e;else if(e<-.7)take-=e}
+        if(give>2&&take>2){let n=Math.ceil(Math.min(give,take)*k),lo=a,g2=0;const from=[];
+          for(let x=a;x<b&&from.length<n;x++){const e=m-sy[x];if(e>.7){let q=Math.min(8,Math.floor(Math.max(e*k,.2)+rnd()));for(let r=0;r<q&&from.length<n;r++){const i=(sy[x]+r)*cols+x;if(T[i]!==t)break;from.push(i)}}}
+          for(let x=a;x<b&&g2<from.length;x++){const e=sy[x]-m;if(e>.7){let q=Math.min(8,Math.ceil(e*k));for(let r=1;r<=q&&g2<from.length;r++){const j=(sy[x]-r)*cols+x;if(j<0||(T[j]!==EMPTY&&!GASF[T[j]]))break;const i=from[g2++];mv(i,j);V[j]=0}}}}}
+      a=b}}
+  /* gases drift up together on a slow, winding breeze */
+  function gas(i,x,y){if(stepN&1){wake(i);return false}
+    const w=Math.sin(y*.05*cs/3+x*.013+frame*.011)*.8+(rnd()-.5)*1.7,dx=w<-.55?-1:w>.55?1:0,nx=x+dx;
+    if(y>0&&nx>=0&&nx<cols){const j=i-cols+dx,t=T[j];if(t===EMPTY||(LIQ[t]&&t!==LAVA&&rnd()<.4)){mv(i,j);return true}}
+    const ex=rnd()<.5?-1:1;if(x+ex>=0&&x+ex<cols&&T[i+ex]===EMPTY&&rnd()<.5){mv(i,i+ex);return true}return false}
   const NB=[0,0,0,0];
   function nbrs(i,x,y){NB[0]=y>0?i-cols:-1;NB[1]=y<rows-1?i+cols:-1;NB[2]=x>0?i-1:-1;NB[3]=x<cols-1?i+1:-1;return NB}
   const has=(i,x,y,t)=>{const n=nbrs(i,x,y);for(const j of n)if(j>=0&&T[j]===t)return j;return -1};
@@ -215,10 +263,13 @@ init(stage,g){
   /* ---------- discoveries ---------- */
   const DISC_IC={icefloat:'🧊',stone:'🪨',steam:'♨️',glass:'🔮',flower:'🌼',grow:'🌱',melt:'💧',freeze:'🧊',rain:'🌧️',burn:'🔥',oil:'🛢️',float:'🔵',dissolve:'🧂',saltice:'🧂',evap:'☀️',acid:'🧪',safe:'🧪',
     rust:'🔩',boom:'💥',circuit:'💡',conduct:'⚡',fulgurite:'⚡',mud:'🟫',meltrock:'🌋',condense:'💧',chain:'💥',fuse:'🧨',firework:'🎆',thermite:'🔥',ln2:'❄️',mercury:'🎉',nitro:'💣',gasboom:'💨',magnet:'🧲'};
-  function discover(k,i){if(found.has(k))return;found.add(k);chal.hit(k);eqLog.push(k);ovUpdate();const d=DISC.find(q=>q[0]===k);if(!d)return;rewards.discover('sand.'+k,DISC_IC[k]||'🔬',d[2]);
-    const r=cv.getBoundingClientRect(),x=(i%cols)*cs,y=((i/cols)|0)*cs;floaty(stage,r.left+x,r.top+y-30,d[1]);say(d[2]);addStar();
-    tone(660,.15,'triangle');tone(990,.25,'triangle',.18,.12);$('#dcount').textContent=found.size;drawDisc();
+  /* a discovery is something the child made: worlds that run by themselves show nothing until someone has touched them.
+     Cards come one at a time in one place at the top, never over the reaction; a third one in a row stays in the list only */
+  let touched=false,cardAt=-1e9;const cardQ=[];
+  function discover(k,i){if(found.has(k)||(!touched&&/^(volcano|garden|winter|tank)$/.test(sceneNow)))return;found.add(k);chal.hit(k);eqLog.push(k);ovUpdate();const d=DISC.find(q=>q[0]===k);if(!d)return;rewards.discover('sand.'+k,DISC_IC[k]||'🔬',d[2]);
+    addStar();$('#dcount').textContent=found.size;drawDisc();if(cardQ.length<2)cardQ.push(d);
     if(found.size===DISC.length)g.later(()=>{cheer();party();say('You found every discovery! You are a real scientist!')},2500)}
+  function nextCard(){if(!cardQ.length||frame-cardAt<200)return;cardAt=frame;const d=cardQ.shift(),r=cv.getBoundingClientRect();hintEl.classList.remove('show');floaty(stage,r.left+r.width/2,r.top+70,d[1]);say(d[2]);tone(660,.15,'triangle');tone(990,.25,'triangle',.18,.12)}
   function drawDisc(){discEl.innerHTML=`<h3>Discoveries</h3><ul>${DISC.map(d=>`<li class="${found.has(d[0])?'got':''}">${found.has(d[0])?pic('t-star',22)+' '+d[1]:pic('t-q',20)+' '+d[3]}</li>`).join('')}</ul><button class="pbtn" id="dclose">Close</button>`}
   /* Picture challenge cards: the easy discoveries first, shown as pictures. */
   const chal=challengeCards($('.simarea'),g,{game:'sand',cls:'chal-low',isDone:k=>found.has(k),cards:[
@@ -272,7 +323,7 @@ init(stage,g){
   /* ---------- one step ---------- */
   function cell(i,x,y){const t=T[i];
     switch(t){
-      case SAND:if(!powder(i,x,y,4)&&y<rows-1&&T[i+cols]===MERCURY&&rnd()<.02)discover('mercury',i);break;
+      case SAND:if(!powder(i,x,y,4,true)&&y<rows-1&&T[i+cols]===MERCURY&&rnd()<.02)discover('mercury',i);break;
       case SALT:{if(powder(i,x,y,3.8))break;const n=nbrs(i,x,y);let near=false;
         for(const j of n){if(j<0)continue;const q=T[j];
           if(q===WATER){near=true;if(rnd()<.03){set(j,SALTW);set(i,EMPTY);discover('dissolve',j);return}}
@@ -281,9 +332,11 @@ init(stage,g){
       case DIRT:{if(powder(i,x,y,4))break;const w=has(i,x,y,WATER);if(w>=0){wake(i);if(rnd()<.02){set(w,EMPTY);set(i,MUD);discover('mud',i)}}break}
       case MUD:if(rnd()<.3)powder(i,x,y,3);else wake(i);break;
       case RUST:powder(i,x,y,3.5);break;
+      /* rock stays where it is, but a crumb that hangs on nothing drops */
+      case STONE:{if(y>=rows-1||(T[i+cols]!==EMPTY&&!GASF[T[i+cols]]&&!LIQ[T[i+cols]]))break;let alone=true;for(const j of nbrs(i,x,y))if(j>=0&&j!==i+cols&&T[j]!==EMPTY&&!GASF[T[j]]&&!LIQ[T[j]])alone=false;if(alone)fall(i,y,5);break}
       case BOOM:{const n=nbrs(i,x,y);for(const j of n){if(j<0)continue;const q=T[j];if(q===FIRE||q===EMBER||q===LAVA||q===SPARK||(q===FUSE&&L[j]>1)){explode(x,y,4*G+2);return}}powder(i,x,y,3.5);break}
       case TNT:{if(L[i]>0){wake(i);if(--L[i]===0){explode(x,y,7*G+4);return}}break}
-      case NITRO:{const v=V[i];if(v>=5&&(y>=rows-1||!canSink(T[i+cols],2.3))){explode(x,y,6*G+3);discover('nitro',i);return}liquid(i,x,y,2.3,2+G);break}
+      case NITRO:{const v=V[i];if(v>=30&&(y>=rows-1||!canSink(T[i+cols],2.3))){explode(x,y,6*G+3);discover('nitro',i);return}liquid(i,x,y,2.3,2+G);break}
       case FUSE:{if(L[i]>1){wake(i);{L[i]--;if(L[i]===12){for(const j of nbrs(i,x,y)){if(j<0)continue;const q=T[j];if(q===FUSE&&!L[j]){L[j]=14;wake(j)}else if(IGN[q]&&q!==FUSE){ignite(j);discover('fuse',j)}else if(FLAM[q]&&rnd()<.3)set(j,FIRE,20)}}
           if(y>0&&T[i-cols]===EMPTY&&rnd()<.25)set(i-cols,FIRE,4+(rnd()*6|0))}}else if(L[i]===1)set(i,rnd()<.5?ASH:SMOKE,20);break}
       case FIREWORK:{if(L[i]>1){wake(i);L[i]--;let j=i,moved=0;for(let k=0;k<3;k++){const u=j-cols;if(u>=0&&(T[u]===EMPTY||GASF[T[u]])){mv(j,u);j=u;moved++}else break}
@@ -336,33 +389,39 @@ init(stage,g){
             if(rnd()<.04){set(j,rnd()<.4?SMOKE:EMPTY,25);discover('acid',j);if(++L[i]>7){set(i,rnd()<.5?WATER:SMOKE,25);return}}}}
         if(busy)wake(i);liquid(i,x,y,2.1,2+G);break}
       case METAL:{const w=has(i,x,y,WATER),sw=has(i,x,y,SALTW);if(w>=0||sw>=0){wake(i);if(rnd()<(sw>=0?.004:.0008)){set(i,RUST);discover('rust',i)}}break}
-      case LAVA:{const n=nbrs(i,x,y);let done=false;
+      /* lava is thick and slow. It sinks through water glowing, and hardens where it lies: rock grows up from the bottom of a
+         pond, and a crust forms on a lava lake when water is poured on it */
+      case LAVA:{const n=nbrs(i,x,y);let done=false,busy=false,rock=0;const u=y<rows-1?T[i+cols]:WALL,sinking=u===WATER||u===SALTW||u===EMPTY||GASF[u]===1||(u===LAVA&&V[i+cols]>0);   /* still on its way down: no rock forms in mid-air */
         for(const j of n){if(j<0)continue;const q=T[j];
-          if(q===WATER||q===SALTW){set(i,STONE);set(j,STEAM,60+(rnd()*60|0));discover('stone',i);done=true;break}
-          if(IGN[q]&&q!==BOOM){ignite(j);continue}
-          if(FLAM[q]){if(rnd()<.1){if(q===WOOD){set(j,EMBER,160+(rnd()*90|0));discover('burn',j)}else set(j,FIRE,30+(rnd()*30|0))}}
-          else if(q===SAND&&rnd()<.004){set(j,GLASS);discover('glass',j)}
-          else if(q===MUD&&rnd()<.05)set(j,DIRT);
-          else if((q===ICE||q===SNOW)&&rnd()<.08){set(j,WATER);discover('melt',j)}}
-        if(done)break;wake(i);if(y>0&&T[i-cols]===EMPTY&&rnd()<.0015)set(i-cols,SMOKE,40);
-        liquid(i,x,y,3,G);break}
-      case FIRE:{if(L[i]>0)L[i]--;if(L[i]===0){if(rnd()<.35)set(i,SMOKE,30+(rnd()*30|0));else set(i,EMPTY);break}
+          if(q===STONE)rock++;
+          if(q===WATER||q===SALTW){busy=true;if(rnd()<(sinking?.003:.03))puffUp(j%cols);if(sinking)continue;
+            if(!pooled(j)){/* a lone drop just hisses away */if(rnd()<.3)set(j,STEAM,60);continue}
+            if(rnd()<.12&&rests(i)){set(i,STONE,1);born=true;knit(i,x);discover('stone',i);done=true;break}continue}
+          if(IGN[q]&&q!==BOOM){busy=true;ignite(j);continue}
+          if(FLAM[q]){busy=true;if(rnd()<.03){if(q===WOOD){set(j,EMBER,190+(rnd()*60|0));discover('burn',j)}else set(j,FIRE,40+(rnd()*40|0))}}
+          else if(q===SAND){busy=true;if(rnd()<.004){set(j,GLASS);discover('glass',j)}}
+          else if(q===MUD){busy=true;if(rnd()<.05)set(j,DIRT)}
+          else if(q===ICE||q===SNOW){busy=true;if(rnd()<.05){set(j,WATER);discover('melt',j)}}}
+        /* a pocket of lava with rock round it cools down too */if(!done&&!sinking&&rock>2&&rnd()<.06&&rests(i)){set(i,STONE,1);born=true;knit(i,x);done=true}
+        if(done)break;if(busy)wake(i);
+        if(sinking||stepN%3===0)liquid(i,x,y,3,1,26,16+(Sh[i]&3));else wake(i);break}
+      case FIRE:{if(L[i]>0)L[i]--;if(L[i]===0){if(rnd()<.12)set(i,SMOKE,70+(rnd()*60|0));else set(i,EMPTY);break}
         wake(i);const n=nbrs(i,x,y);let out=false;
         for(const j of n){if(j<0)continue;const q=T[j];
           if(IGN[q]&&q!==BOOM){if(q!==COAL||rnd()<.3)ignite(j);continue}
-          if(q===WATER){set(i,STEAM,70);if(rnd()<.5)set(j,STEAM,70);discover('steam',i);out=true;break}
+          if(q===WATER){set(i,rnd()<.4?STEAM:EMPTY,90);if(rnd()<.12)set(j,STEAM,110);discover('steam',i);out=true;break}
           if(q===SALTW&&rnd()<.15){set(j,SALT);set(i,STEAM,70);discover('evap',j);out=true;break}
           if(q===WOOD&&rnd()<.05){set(j,EMBER,160+(rnd()*90|0));discover('burn',j)}
           else if((q===PLANT||q===STEM||q===FLOWER||q===SEED)&&rnd()<.1)set(j,FIRE,25+(rnd()*20|0));
           else if(q===OIL&&rnd()<.45){set(j,FIRE,25+(rnd()*25|0));discover('oil',j)}
           else if(q===MUD&&rnd()<.05)set(j,DIRT);
           else if((q===ICE||q===SNOW)&&rnd()<.15){set(j,WATER);discover('melt',j)}}
-        if(out)break;if(rnd()<.55)gas(i,x,y);break}
-      case EMBER:{if(L[i]>0)L[i]--;if(L[i]===0){const r=rnd();set(i,r<.3?ASH:r<.65?SMOKE:EMPTY,40);break}wake(i);
-        if(y>0&&T[i-cols]===EMPTY&&rnd()<.35)set(i-cols,FIRE,10+(rnd()*25|0));
+        if(out)break;if(rnd()<.2)gas(i,x,y);break}
+      case EMBER:{if(L[i]>0)L[i]--;if(L[i]===0){const r=rnd();set(i,r<.3?ASH:r<.5?SMOKE:EMPTY,110);break}if(stepN&1&&rnd()<.6)L[i]++;wake(i);
+        if(y>0&&T[i-cols]===EMPTY&&rnd()<.03)set(i-cols,FIRE,12+(rnd()*14|0));
         const n=nbrs(i,x,y);for(const j of n){if(j<0)continue;const q=T[j];
           if(IGN[q]&&q!==BOOM){ignite(j);continue}
-          if(q===WATER){set(i,STEAM,60);set(j,STEAM,60);discover('steam',i);break}
+          if(q===WATER){set(i,rnd()<.5?STEAM:ASH,100);if(rnd()<.2)set(j,STEAM,110);discover('steam',i);break}
           if(q===WOOD&&rnd()<.006)set(j,EMBER,160+(rnd()*90|0));
           else if((q===ICE||q===SNOW)&&rnd()<.08){set(j,WATER);discover('melt',j)}
           else if((q===PLANT||q===OIL||q===SEED)&&rnd()<.1)set(j,FIRE,30)}
@@ -374,8 +433,8 @@ init(stage,g){
           else if((q===WOOD||q===OIL||q===PLANT)&&rnd()<.04)set(j,FIRE,25)
           else if(q===LAMP){L[j]=14;wake(j)}}
         break}
-      case STEAM:{if(L[i]>0)L[i]--;if(L[i]===0||(y<2&&rnd()<.02)){if(rnd()<.5){set(i,WATER);if(y<rows*.5)discover('rain',i)}else set(i,EMPTY);break}wake(i);gas(i,x,y);break}
-      case SMOKE:{if(L[i]>0)L[i]--;if(L[i]===0){set(i,EMPTY);break}wake(i);if(rnd()<.8)gas(i,x,y);break}
+      case STEAM:{if(L[i]>0&&stepN&1)L[i]--;if(L[i]===0||(y<2&&rnd()<.01)){if(y<rows*.5&&rnd()<.3){set(i,WATER);V[i]=16;discover('rain',i)}else set(i,EMPTY);break}wake(i);gas(i,x,y);break}
+      case SMOKE:{if(L[i]>0&&stepN&1)L[i]--;if(L[i]===0){set(i,EMPTY);break}wake(i);gas(i,x,y);break}
       case PLANT:{const w=has(i,x,y,WATER);if(w<0)break;wake(i);if(rnd()<.03){const n=nbrs(i,x,y),j=n[(rnd()*4)|0];if(j>=0&&T[j]===WATER){const jx=j%cols;let pn=0;
           for(const o of [j-cols,j+cols,jx>0?j-1:-1,jx<cols-1?j+1:-1])if(o>=0&&o<N&&T[o]===PLANT)pn++;if(pn<=1){set(j,PLANT);discover('grow',j)}}}break}
       case STEM:{wake(i);if(rnd()<.25){const h=L[i],hue=Sh[i];
@@ -389,6 +448,7 @@ init(stage,g){
       /* ice is lighter than water (0.92 vs 1.0): with water above it, it rises, so ice floats; in water it slowly melts */
       case ICE:{const w=has(i,x,y,WATER);if(w<0)break;wake(i);
         if(y>0&&(T[i-cols]===WATER||T[i-cols]===SALTW)&&rnd()<.35){mv(i,i-cols);if(rnd()<.02)discover('icefloat',i-cols);break}
+        /* a big lump also freezes a little of the water it touches (less than melts, so ice still goes in the end) */if(rnd()<.0004&&has(i,x,y,ICE)>=0){set(w,ICE);discover('freeze',w)}
         if(rnd()<.0015){set(i,WATER);discover('melt',i)}break}
       case CLOUD:{wake(i);if(y<rows-1&&T[i+cols]===EMPTY&&rnd()<.012)set(i+cols,WATER);break}
       case LAMP:if(L[i]>0){L[i]--;wake(i)}break;
@@ -410,6 +470,7 @@ init(stage,g){
     for(let y=rows-1;y>=0;y--){const ltr=(y+frame)&1,row=(y>>4)*CC,base=y*cols;
       if(ltr){for(let c=0;c<CC;c++){if(!aw[row+c])continue;const x1=Math.min(cols,(c<<4)+16);for(let x=c<<4;x<x1;x++){const i=base+x;if(T[i]&&C[i]!==tick)cell(i,x,y)}}}
       else{for(let c=CC-1;c>=0;c--){if(!aw[row+c])continue;const x0=c<<4;for(let x=Math.min(cols,x0+16)-1;x>=x0;x--){const i=base+x;if(T[i]&&C[i]!==tick)cell(i,x,y)}}}}
+    looseRock();if(blobs.length)blobStep();level();
     if(elecOn)electric();
   }
   /* electricity: a battery pulses every 24 steps; heads become tails, tails rest, resting conductors next to a head light up */
@@ -445,21 +506,64 @@ init(stage,g){
   const pk=h=>pack(...hex(h)),WD=[null,['#fbe08c','#e8bc54','#c89434','#9a6a22'],['#ff8a6a','#ee5548','#c22f3a','#8a1f34'],['#8a5a38','#6e4228','#55301f','#3f2318'],['#fbe6b4','#efcf94','#dcb478','#b98a5c'],['#d2924e','#b0743e','#8c5830','#6a4026'],['#b8743c','#96582c','#7c4622','#5c3218']].map(a=>a&&a.map(pk));
   const WATC=['#5ab4f8','#3f98f0','#2f7fe0','#2669cc','#2056b0','#1b4796'].map(h=>pack(...hex(h),232)),SALTC=['#7cc8f4','#5cb0e8','#4898d8','#3c84c4','#3470ac','#2c5e94'].map(h=>pack(...hex(h),232));
   const FOAM=pack(222,244,255),LEAF=['#a6dc3c','#62c94b','#2f9a48','#1d6a40'].map(pk),GLASSN=pack(255,214,110),STONEC=['#4c4f6a','#62667f','#7b8099','#969bb2','#b2b7ca'].map(pk),ICEC=['#7ab8e8','#9ad0f4','#b4e4fc','#e4f8ff','#ffffff'].map(pk),CRUST=[pack(110,28,30),pack(168,44,28)];
-  let TX=null,dep=null;
-  /* a fixed texture for things that don't move: rock facets with cracks */
-  function makeTex(){TX=new Uint8Array(N);dep=new Uint16Array(cols);const u=cs/3;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const X=x*u,Y=y*u,a=vn(X*.13,Y*.17,1),b=vn(X*.3+9,Y*.34,2),e=Math.abs(vn(X*.075,Y*.1,3)-.5);TX[y*cols+x]=clamp((a*3+b*2.2-.5)|0,0,4)|(e<.022?8:0)}}
-  function render(){const cr=[];let elec=false;if(!TX||TX.length!==N)makeTex();dep.fill(0);const nightD=dark(),lampOn=nightD>.4;
+  let TX=null,TB=null,dep=null,dso=null;
+  /* textures that stay put. TX: soft facets (wood, leaves, ice). TB: rounded boulders packed together, each lit from the top
+     left with a dark seam around it: 0 seam, 1 shade, 2 body, 3 light */
+  function makeTex(){TX=new Uint8Array(N);TB=new Uint8Array(N);dep=new Uint16Array(cols);dso=new Uint16Array(cols);const u=cs/3,S=60/cs;
+    const px=(a,b)=>(a+.5+(h2(a,b,31)-.5)*.72+(b&1)*.5)*S,py=(a,b)=>(b+.5+(h2(a,b,32)-.5)*.6)*S*.78;
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const X=x*u,Y=y*u,a=vn(X*.13,Y*.17,1),b=vn(X*.3+9,Y*.34,2),e=Math.abs(vn(X*.075,Y*.1,3)-.5);TX[y*cols+x]=clamp((a*3+b*2.2-.5)|0,0,4)|(e<.022?8:0);
+      const gx=Math.floor(x/S),gy=Math.floor(y/S/.78),wx=x+(vn(X*.12,Y*.12,6)-.5)*7/u*.6;let d1=1e9,d2=1e9,lx=0,ly=0,id=0;for(let q=-1;q<=1;q++)for(let p=-2;p<=1;p++){const dx=wx-px(gx+p,gy+q),dy=(y-py(gx+p,gy+q))*1.2,d=Math.sqrt(dx*dx+dy*dy);if(d<d1){d2=d1;d1=d;lx=dx;ly=dy;id=h2(gx+p,gy+q,33)}else if(d<d2)d2=d}
+      const l=(lx+ly*1.3)/S,ed=d2-d1;TB[y*cols+x]=ed<3.4/cs?0:l>.34||ed<9/cs&&l>.05?1:l<-.36&&ed>9/cs?3:id>.82?1:2}}
+  /* five tones per loose material: rim light, light, body, shade, deep */
+  const tones=(a)=>a.map(pk),TONE={[SAND]:tones(['#fff3c4','#fbdf92','#f3cb6e','#e3b257','#cc9644']),[DIRT]:tones(['#b98256','#99663f','#805033','#6a4029','#553220']),[SNOW]:tones(['#ffffff','#f6fbff','#e8f2fc','#d3e2f4','#bcd0ea']),[STONE]:tones(['#b9bed0','#969cb4','#7d839d','#6c718b','#555972'])};
+  const toneOf=t=>TONE[t]||(TONE[t]=(c=>[46,20,0,-20,-40].map(k=>pack(c[0]+k,c[1]+k,c[2]+k)))(hex(BASE[t]||'#888888')));
+  const LAVC=['#fff6b8','#ffd24e','#ff9a2c','#f56a1e','#d8431c','#9c2a1c'].map(pk);
+  /* loose grains: a bright rim, then a body that gets a little darker further down. Hardly any speckle */
+  function grain(t,i,x,y,d,edge){const p=toneOf(t),q=Sh[i],k=d/G;let v=k<=1?0:k<=3?1:2+Math.min(1.7,Math.max(0,(k-14)/26));if(k>3){v+=(TX[i]&7)>3?-.3:0;if(q>248)v-=1;else if(q<7)v+=1}if(edge)v+=1;
+    return p[clamp(Math.floor(v+(vnT(x,y)-.5)*.9+.5),0,4)]}
+  const vnT=(x,y)=>((TX[y*cols+x]&7)+.5)/5;
+
+  /* ---------- flames: a little map of heat, one art pixel each. Burning grains are the hot spots, heat climbs and cools
+     as it goes, and the colour follows the heat: one living flame, not a cloud of flickering squares ---------- */
+  let FW=0,FH=0,heat=null,fCv=null,fCx,fImg,fBuf,fb=null,seedR=1;const hot=[];
+  const FLC=['#8a2a30','#c23a26','#ec5e24','#ff9628','#ffc840','#fff2ac'].map(pk);
+  function flames(){const w=Math.ceil(dims.w/AP),h=Math.ceil(dims.h/AP);if(w!==FW||h!==FH){FW=w;FH=h;heat=new Uint8Array(w*h);fCv=document.createElement('canvas');fCv.width=w;fCv.height=h;fCx=fCv.getContext('2d');fImg=fCx.createImageData(w,h);fBuf=new Uint32Array(fImg.data.buffer);fb=null}
+    if(!hot.length&&!fb)return;
+    if(frame%2===0||!fb){let x0=w,x1=-1,y0=h,y1=-1;const src=[];
+      for(const q of hot){const i=q<0?-q:q,x=((i%cols)*cs/AP)|0,y=((i/cols|0)*cs/AP)|0;if(x>=w||y>=h)continue;src.push(y*w+x,q<0?19:28);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+      if(fb){x0=Math.min(x0,fb[0]);x1=Math.max(x1,fb[1]);y0=Math.min(y0,fb[2]);y1=Math.max(y1,fb[3])}x0=Math.max(0,x0-1);x1=Math.min(w-1,x1+1);y0=Math.max(0,y0-1);
+      const lean=Math.sin(frame*.021)*.35;let X0=w,X1=-1,Y0=h,Y1=-1;
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){seedR=(seedR*1103515245+12345)&0x7fffffff;const r=(seedR>>12)&255,sx=clamp(x+(r<60-lean*60?-1:r>195-lean*60?1:0),0,w-1),v=y+1<h?heat[(y+1)*w+sx]-(1+((seedR>>21)&1)+(((seedR>>24)&3)===0?1:0)):0;heat[y*w+x]=v>0?v:0}
+      for(let k=0;k<src.length;k+=2)if(heat[src[k]]<src[k+1])heat[src[k]]=src[k+1]-((seedR>>(k&15))&3);
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const j=y*w+x,v0=heat[j],v=(v0*2+(x>0?heat[j-1]:0)+(x<w-1?heat[j+1]:0)+(y>0?heat[j-w]:0)+(y<h-1?heat[j+w]:v0))/6;fBuf[j]=v<4?0:FLC[v<6?0:v<8?1:v<12?2:v<16?3:v<21?4:5];if(v0>0){if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y}}
+      fCx.clearRect(0,0,w,h);fb=X1<0?null:[X0,X1,Y0,Y1];if(fb)fCx.putImageData(fImg,0,0,x0,y0,x1-x0+1,y1-y0+1)}
+    if(fb){ctx.imageSmoothingEnabled=false;ctx.drawImage(fCv,fb[0],fb[2],fb[1]-fb[0]+1,fb[3]-fb[2]+1,fb[0]*AP,fb[2]*AP,(fb[1]-fb[0]+1)*AP,(fb[3]-fb[2]+1)*AP)}}
+
+  /* ---------- steam, smoke and gas: the grains only say how thick the air is; what you see are soft round puffs ---------- */
+  const PUFF=6;let pw=0,ph=0,pf=null,pCv,pCx,pImg,pBuf,pTmp;const air=[[],[],[]];
+  const PUFC=[['#ffffff','#e6f1fb','#c3d6ec'],['#a7a3b4','#87839a','#68647e'],['#dff5a8','#c3e47c','#9cc65a']].map(a=>a.map(h=>pack(...hex(h),a[0]==='#ffffff'?225:200)));
+  function puffs(){const w=Math.ceil(dims.w/PUFF)+1,h=Math.ceil(dims.h/PUFF)+1;if(w!==pw||h!==ph){pw=w;ph=h;pf=[0,1,2].map(()=>({v:new Float32Array(w*h),n:0}));pTmp=new Float32Array(w*h);pCv=document.createElement('canvas');pCv.width=w*2;pCv.height=h*2;pCx=pCv.getContext('2d');pImg=pCx.createImageData(w*2,h*2);pBuf=new Uint32Array(pImg.data.buffer)}
+    const k0=cs*cs/(PUFF*PUFF)*.9;let any=false;
+    for(let g2=0;g2<3;g2++){const F=pf[g2],A=air[g2];if(!A.length&&!F.n)continue;if(!any){any=true;pBuf.fill(0)}const v=F.v;pTmp.fill(0);
+      for(const i of A){const x=((i%cols)*cs/PUFF)|0,y=((i/cols|0)*cs/PUFF)|0,j=y*w+x;pTmp[j]+=k0;if(x>0)pTmp[j-1]+=k0*.55;if(x<w-1)pTmp[j+1]+=k0*.55;if(y>0)pTmp[j-w]+=k0*.55;if(y<h-1)pTmp[j+w]+=k0*.55}
+      let most=0;for(let j=0;j<v.length;j++){const q=v[j]+((pTmp[j]>1?1:pTmp[j])-v[j])*.09;v[j]=q<.004?0:q;if(q>most)most=q}F.n=most>.02?1:0;if(!F.n){v.fill(0);continue}
+      const C=PUFC[g2],W2=w*2,at=(X,Y)=>{const x=X>>1,y=Y>>1,j=y*w+x,a=v[j],b=x<w-1?v[j+1]:a,c=y<h-1?v[j+w]:a,d=x<w-1&&y<h-1?v[j+w+1]:a;return X&1?(Y&1?(a+b+c+d)/4:(a+b)/2):Y&1?(a+c)/2:a};
+      for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const j=y*w+x;if(v[j]<.05&&v[j+1]<.05&&v[j+w]<.05)continue;for(let q=0;q<4;q++){const X=x*2+(q&1),Y=y*2+(q>>1),z=at(X,Y);if(z<.13)continue;const up=Y>1?at(X,Y-2):0,dn=Y<h*2-3?at(X,Y+2):0;pBuf[Y*W2+X]=C[up<.13?0:dn<.13?2:z>.42?0:1]}}}
+    if(!any)return;pCx.putImageData(pImg,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(pCv,0,0,pCv.width*PUFF/2,pCv.height*PUFF/2)}
+  function render(){const cr=[];let elec=false;if(!TX||TX.length!==N)makeTex();dep.fill(0);dso.fill(0);hot.length=0;for(const a of air)a.length=0;const nightD=dark(),lampOn=nightD>.4;
     let top=rows,gx0=cols,gx1=-1,gy0=rows,gy1=-1;   /* the first row with a grain in it, and the box that holds everything that glows */
-    for(let y=0,i=0;y<rows;y++)for(let x=0;x<cols;x++,i++){const t=T[i];if(!t){buf[i]=0;glowBuf[i]=0;dep[x]=0;continue}let c;glowBuf[i]=0;if(y<top)top=y;const u=y?T[i-cols]:1,open=u===EMPTY||GASF[u]===1;if(LIQ[t])dep[x]++;else if(t!==FISH&&t!==PLANT&&t!==STEM&&t!==FLOWER)dep[x]=0;
+    for(let y=0,i=0;y<rows;y++)for(let x=0;x<cols;x++,i++){const t=T[i];if(!t){buf[i]=0;glowBuf[i]=0;dep[x]=0;dso[x]=0;continue}let c;glowBuf[i]=0;if(y<top)top=y;const u=y?T[i-cols]:1,open=u===EMPTY||GASF[u]===1,fast=V[i]>19;if(LIQ[t]){dep[x]=fast?1:!dep[x]&&!open?4*G:dep[x]+1;dso[x]=0}else{if(t!==PLANT&&t!==STEM&&t!==FLOWER&&!GASF[t])dso[x]=open?1:u!==t?2*G+1:dso[x]+1}if(LIQ[t]);else if(t!==FISH&&t!==PLANT&&t!==STEM&&t!==FLOWER)dep[x]=0;
       switch(t){
-        case FIRE:c=FIREC[clamp((4-L[i]/16+rnd()*1.6)|0,0,4)];glowBuf[i]=c;break;
-        case LAVA:{const s=Sh[i],w=Math.sin(frame*.03+x*.16/G+Math.sin(y*.12/G+frame*.02)*2)+Math.sin(y*.3/G-frame*.025+s*.004);
-          if(open){c=pack(255,240,140)}else if(dep[x]<=2*G)c=pack(255,190+(s&31),60);else if(w>1.15)c=CRUST[s&1];else if(w>.8)c=pack(214,62,24);else c=w<-.9?pack(255,206,70):w<0?pack(255,150+(s&15),40):pack(248,104+(s&15),28);glowBuf[i]=pack(255,90,20);break}
-        case WATER:case SALTW:{const d=dep[x]/G,pal=t===WATER?WATC:SALTC;if(open){c=((x+(frame>>4))>>1)%7===0?pack(255,255,255):FOAM}else if(d<=2.2)c=pal[0];else{const q=d/9+BAY[(y&3)*4+(x&3)]*.9;c=pal[clamp(q|0,0,5)];if(((x*3+y*7+(frame>>3)*(y&1?1:-1))%89)===0&&(y&1))c=pal[0]}break}
-        case EMBER:{const w=Math.sin(frame*.15+i)*.5+.5;c=pack(200+w*55,60+w*70+(Sh[i]&15),20);glowBuf[i]=pack(255,80,20);break}
+        case FIRE:c=0;hot.push(i);glowBuf[i]=pack(255,150,50);break;
+        case STEAM:c=0;air[0].push(i);break;case SMOKE:c=0;air[1].push(i);break;case GAS:c=0;air[2].push(i);break;
+        /* lava: a bright skin, glowing orange under it, and dark plates of crust that drift by slowly */
+        case LAVA:{const d=dep[x]/G;if(fast)c=LAVC[Sh[i]>150?1:2];else{const w=Math.sin(frame*.007+x*.075/G+Math.sin(y*.09/G+frame*.005)*1.7)+Math.sin(y*.17/G-frame*.006+x*.03/G);
+          c=LAVC[open?0:d<=2.4?1:w>1.25?5:w>1?4:w<-.7?2:d<=5?2:3]}glowBuf[i]=pack(255,90,20);break}
+        case WATER:case SALTW:{const pal=t===WATER?WATC:SALTC;if(fast){c=Sh[i]>226?FOAM:Sh[i]>90?pal[0]:pal[1];if(open&&y&&!buf[i-cols])buf[i-cols]=c;break}const d=dep[x]/G;if(open)c=FOAM;else if(d<=2.4)c=pal[0];else{const q=d/11+BAY[(y&3)*4+(x&3)]*.55;c=pal[clamp(q|0,0,5)];if(((x+(frame>>4)+y*5)%(46*G|0))<4*G&&(y%(9*G|0))===3)c=pal[Math.max(0,(q|0)-1)]}break}
+        case EMBER:{const w=Math.sin(frame*.035+(TX[i]&7)*1.3+x*.09)*.5+.5;c=(TX[i]&7)>2||Sh[i]>210?pack(92+w*40,36+w*12,36):pack(214+w*41,72+w*70,24);if(open)hot.push(-i);glowBuf[i]=pack(255,80,20);break}
         case FLOWER:c=FLOWERC[Sh[i]>>2][L[i]===1?1:0];if(open&&L[i]!==1)c=lift(c,30);else if(L[i]===3)c=lift(c,-26);break;
         case FISH:case BUG:c=0;cr.push(i);break;
-        case STONE:{const q=TX[i];c=open?STONEC[4]:q&8?STONEC[0]:STONEC[q&7];if(!open&&x<cols-1&&T[i+1]===EMPTY)c=STONEC[0];else if(!open&&x>0&&T[i-1]===EMPTY)c=STONEC[4];break}
+        case STONE:{const p=TONE[STONE],k=dso[x]/G,q=TB[i];c=k<=1?p[0]:x<cols-1&&T[i+1]===EMPTY?p[4]:q===0?p[4]:q===3||k<=2.4?p[1]:q===1?p[3]:p[2];break}
         case WOOD:{const st=WD[L[i]]||WD[5];if(L[i]===1)c=st[open?0:(x+((y/(2*G)|0)&1)*2)%5===0?2:(y/G|0)%3===2?2:(Sh[i]>200?0:1)];
           else if(L[i]===2)c=st[open?0:(y/G|0)%4===3?3:(x+((y/(4*G)|0)&1)*(4*G|0))%(8*G|0)===0?2:1];else if(L[i]===4)c=st[(y/G|0)%5===4?3:Sh[i]>220?2:(y/G|0)%5===0?0:1];
           else if(L[i]===6)c=st[(x/G|0)%4===0?3:1];else if(L[i]===3)c=st[open?0:1+(Sh[i]>150?1:0)];else{const g2=(TX[i]&7)+((y/G|0)%4===3?2:0);c=st[open?0:x<cols-1&&T[i+1]===EMPTY?3:g2>4?2:g2>1?1:0]}break}
@@ -482,7 +586,7 @@ init(stage,g){
         case BHOLE:{const w=Math.sin(frame*.12+i*.003)*.5+.5;c=pack(20+w*40,0,40+w*60);glowBuf[i]=pack(110,40,200);break}
         case FAN:c=PAL[FAN][((Sh[i]>>4)+(frame>>1))&15];break;
         case ANT:c=PAL[ANT][0];cr.push(i);break;
-        case STEAM:case SMOKE:case GAS:c=PAL[t][Sh[i]>>4];break;
+        case SAND:case DIRT:case SNOW:case SALT:case GRAVEL:case ASH:case MUD:case RUST:case COAL:c=fast?toneOf(t)[Sh[i]>160?1:2]:grain(t,i,x,y,dso[x],x<cols-1&&T[i+1]===EMPTY);break;
         default:c=open?PALT[t][Sh[i]>>4]:x<cols-1&&T[i+1]===EMPTY?PALS[t][Sh[i]>>4]:PAL[t][Sh[i]>>4]}
       if(Q[i]){elec=true;c=Q[i]===1?HEAD:TAIL;glowBuf[i]=Q[i]===1?pack(255,240,120):0}
       if(glowBuf[i]){if(x<gx0)gx0=x;if(x>gx1)gx1=x;if(y<gy0)gy0=y;if(y>gy1)gy1=y}
@@ -494,9 +598,9 @@ init(stage,g){
     ctx.imageSmoothingEnabled=false;if(top<rows)ctx.drawImage(gcv,0,top,cols,rows-top,0,top*cs,cols*cs,(rows-top)*cs);
     for(const i of cr){const x=(i%cols+.5)*cs,y=((i/cols|0)+.5)*cs;if(T[i]===ANT){ctx.fillStyle='#1A1208';ctx.fillRect(x-cs*1.5,y-cs,cs*3,cs*2);ctx.fillStyle='#5A2A10';ctx.fillRect(x+(L[i]&1?cs:-cs*2),y-cs,cs,cs);continue}
       if(T[i]===FISH)put2('fish'+(Sh[i]&3)+((frame>>3)+(Sh[i]>>2)&1?'a':'b'),x,y,{ay:.5,fl:!(L[i]&1)});else put2('bug'+((frame>>3)+Sh[i]&1),x,y+cs,{fl:!(L[i]&1)})}
-    drawLife();
+    flames();puffs();drawLife();
     if(gx1>=0){glowCtx.putImageData(glowImg,0,0);const sm=glowSm,sw=Math.max(1,cols>>2),sh=Math.max(1,rows>>2);if(sm.width!==sw||sm.height!==sh){sm.width=sw;sm.height=sh}const sx=sm.getContext('2d');sx.clearRect(0,0,sw,sh);sx.imageSmoothingEnabled=true;sx.drawImage(glowCv,0,0,sw,sh);
-      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34+nightD*.3;ctx.imageSmoothingEnabled=true;
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.26+nightD*.3;ctx.imageSmoothingEnabled=true;
       const kx=cols/sw,ky=rows/sh,a=clamp(Math.floor(gx0/kx)-2,0,sw-1),b=clamp(Math.floor(gy0/ky)-2,0,sh-1),e=clamp(Math.ceil((gx1+1)/kx)+2,a+1,sw),f=clamp(Math.ceil((gy1+1)/ky)+2,b+1,sh);
       ctx.drawImage(sm,a,b,e-a,f-b,a*kx*cs,b*ky*cs,(e-a)*kx*cs,(f-b)*ky*cs);ctx.restore()}
     if(flash>0){ctx.fillStyle=`rgba(255,240,200,${flash*.06})`;ctx.fillRect(0,0,dims.w,dims.h);flash--}
@@ -529,7 +633,7 @@ init(stage,g){
     if(o.rot){ctx.save();ctx.translate(snap(x),snap(y));ctx.rotate(o.rot);ctx.drawImage(c,-w/2,-h*(o.ay==null?1:o.ay),w,h);ctx.restore()}else ctx.drawImage(c,snap(x-w/2),snap(y-h*(o.ay==null?1:o.ay)),w,h);return[w,h]}
 
   /* ---------- time of day ---------- */
-  let tod=[.2,.27,.33,.24,.3,.36,.47,.66][(rnd()*8)|0],biome='sea',shades=false;
+  let tod=.16+rnd()*.12,biome='sea',shades=false;
   const KEYT=[[0,'#5a4a9a','#f08a9a','#ffd8a0'],[.1,'#2f7fe4','#6cc0f6','#d4f2ff'],[.4,'#2f7fe4','#6cc0f6','#d4f2ff'],[.5,'#3a2a7a','#e8607e','#ffc070'],[.6,'#0e1240','#232f74','#5566b4'],[.92,'#0e1240','#232f74','#5566b4'],[1,'#5a4a9a','#f08a9a','#ffd8a0']];
   const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
   function skyCols(){let i=0;while(i<KEYT.length-2&&tod>=KEYT[i+1][0])i++;const a=KEYT[i],b=KEYT[i+1],t=(tod-a[0])/(b[0]-a[0]);return[1,2,3].map(k=>mix3(hex(a[k]),hex(b[k]),t))}
@@ -538,7 +642,7 @@ init(stage,g){
   const h2=(x,y=0,s=0)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177)|0;n=Math.imul(n^n>>>13,1103515245);return((n^n>>>16)>>>0)/4294967296};
   const vn=(x,y,s)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,f=t=>t*t*(3-2*t);return lerp(lerp(h2(a,b,s),h2(a+1,b,s),f(u)),lerp(h2(a,b+1,s),h2(a+1,b+1,s),f(u)),f(v))};
   let sky=null,layers=[],skyAt=-1e9,seed0=(rnd()*1e5)|0;
-  const BIO={volcano:'sea',garden:'meadow',winter:'snow',tank:'reef',circuit:'city',lab:'room',boom:'desert',xdis:'room',xoil:'room',xice:'room',xburn:'room'};
+  const BIO={volcano:'meadow',garden:'meadow',winter:'snow',tank:'reef',circuit:'city',lab:'room',boom:'desert',xdis:'room',xoil:'room',xice:'room',xburn:'room'};
   /* paint a low-resolution layer dot by dot */
   let later=false;   /* true: layer() hands back the painting as a job instead of doing it */
   const layer=(w,h,fn)=>later?()=>paintLayer(w,h,fn):paintLayer(w,h,fn);
@@ -584,7 +688,6 @@ init(stage,g){
     else if(biome==='desert')layers=[[mount(rp(4,.3,.13,3),['#8a3a5a','#b8506a','#dc7a6c','#f4a87c'],.35,hz,{flat:1,strata:1}),1],[mount(rp(3,.24,.1,4),['#7a2c34','#a8443a','#d86a42','#f89a5c'],.06,hz+4,{flat:1,strata:1}),2],[hills(hz+H*.08,.06,.022,['#c0703c','#dc9048','#f4b45c','#ffd884'],0,seed0%6),5]];
     else if(biome==='city')layers=[1,2].map(s=>[layer(LW,H,p=>{const C=ramp(s===1?['#3a3a7c','#4c4c94','#6464ac']:['#1c1c4a','#28285e','#383876'],s===1?.25:0);for(let i=0,x=-4;x<LW;i++){const w=(12+h2(i,s,21)*20)|0,h=(H*(s===1?.5:.32)*(.45+.6*h2(i,s,22)))|0,t=(s===1?hz:H)-h;for(let a=0;a<w-(s===1?0:2);a++)for(let y=t;y<H;y++){const win=a>1&&a<w-4&&a%4>1&&(y-t)%6>1&&(y-t)%6<5&&y>t+3,on=h2(i*31+(a>>2),(y-t)/6|0,s)>.5;p(x+a,y,win?(on?(h2(a>>2,y/6|0,i)>.8?[255,150,120]:[255,214,110]):C[0]):a<2?C[2]:a>w-6?C[0]:C[1])}if(h2(i,s,23)>.6)for(let k=0;k<9;k++)p(x+(w>>1),t-k,k===8?[255,90,90]:C[2]);x+=w+(s===2?(h2(i,s,24)*7)|0:0)}}),s*2]);
   }
-  let parX=0;
   /* The sky changes colour with the hour. Its pictures are painted again only when a colour (or, over the sea, the glitter
      under the sun) really changed, and then one picture a frame, because painting them all at once made the game stop for
      a moment every second and a half. A new scene or a dragged sun is painted at once. */
@@ -598,15 +701,18 @@ init(stage,g){
     jobs.push(()=>{sky=s1()});if(hue)l1.forEach((q,i)=>jobs.push(()=>{layers[i]=[q[0](),q[1]]}))}
   /* sky and hills together in one small picture (one art pixel = one pixel), and the hills alone, to hide the foot of the sun */
   const backC=document.createElement('canvas'),foreC=document.createElement('canvas');let backId=[];
-  function backdrop(){const w=sky.width,h=sky.height,id=[sky];for(const[c,k]of layers)id.push(c,Math.round(-12+(calm?0:parX*k)));if(id.length===backId.length&&id.every((v,i)=>v===backId[i]))return;backId=id;
-    for(const c of[backC,foreC]){const x=c.getContext('2d');if(c.width!==w||c.height!==h){c.width=w;c.height=h}else x.clearRect(0,0,w,h);if(c===backC)x.drawImage(sky,0,0);for(let i=1;i<id.length;i+=2)x.drawImage(id[i],id[i+1],0)}}
+  function backdrop(){const w=sky.width,h=sky.height,id=[sky];for(const[c,k]of layers)id.push(c,-12);if(id.length===backId.length&&id.every((v,i)=>v===backId[i]))return;backId=id;
+    const fx=foreC.getContext('2d'),bx=backC.getContext('2d');for(const c of[backC,foreC])if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    fx.clearRect(0,0,w,h);for(let i=1;i<id.length;i+=2)fx.drawImage(id[i],id[i+1],0);
+    /* a haze over the hills, so what the child pours is the strongest thing on the screen */
+    if(!indoors()&&layers.length){const[r,g2,b]=skyCols()[2];fx.globalCompositeOperation='source-atop';fx.fillStyle=`rgba(${r|0},${g2|0},${b|0},${(.34-dark()*.2).toFixed(2)})`;fx.fillRect(0,0,w,h);fx.globalCompositeOperation='source-over'}
+    bx.clearRect(0,0,w,h);bx.drawImage(sky,0,0);bx.drawImage(foreC,0,0)}
   function hillsOver(x,y,w,h){if(!layers.length)return;const a=Math.max(0,Math.floor(x/AP)-1),b=Math.max(0,Math.floor(y/AP)-1),e=Math.min(foreC.width,Math.ceil((x+w)/AP)+1),f=Math.min(foreC.height,Math.ceil((y+h)/AP)+1);if(e>a&&f>b)ctx.drawImage(foreC,a,b,e-a,f-b,a*AP,b*AP,(e-a)*AP,(f-b)*AP)}
   /* the sun (or moon) goes over in an arc; drag it to change the time */
   function sunPos(){const night=tod>.56&&tod<.98,t=night?(tod-.56)/.42:(tod<.5?tod+.04:tod-.98+.02)/.52;return[dims.w*(.05+.9*clamp(t,0,1)),dims.h*(.3-.2*Math.sin(Math.PI*clamp(t,0,1)))+20,night]}
   const indoors=()=>biome==='room'||biome==='reef';
-  const clouds=[...Array(4)].map((_,i)=>({x:rnd()*1.1,y:.04+rnd()*.2,v:(.00008+rnd()*.0001)*(rnd()<.8?1:-1),n:'cloud'+(i%3),rain:0,sq:art.spring()}));
-  function drawBack(){tod=(tod+(calm?0:1/11000))%1;keepSky();
-    if(layers.length){const f=[...fmap.values()][0];parX=lerp(parX,f?(f.x/dims.w-.5)*-2:Math.sin(frame*.002)*.5,.04)}
+  const clouds=[...Array(2)].map((_,i)=>({x:.12+i*.5+rnd()*.2,y:.04+rnd()*.2,v:(.00003+rnd()*.00004)*(rnd()<.8?1:-1),n:'cloud'+(i%3),rain:0,sq:art.spring()}));
+  function drawBack(){tod=(tod+(calm?0:1/40000))%1;keepSky();
     backdrop();ctx.imageSmoothingEnabled=false;ctx.drawImage(backC,0,0,backC.width*AP,backC.height*AP);const dk=Math.round(dark()*2);
     if(!indoors()){const[x,y,n]=sunPos();const z=put2(n?'moon':shades?'sun1':'sun0',x,y,{ay:.5,sq:sunSq.step()});if(z)hillsOver(x-z[0]/2-AP,y-z[1]/2-AP,z[0]+AP*2,z[1]+AP*2);
       if(!calm&&dark()>.6&&frame%7===0){/* a star that twinkles */const i=(frame/7|0)%40,sx=h2(i,1,seed0)*dims.w,sy=h2(i,2,seed0)**1.4*dims.h*.5;ctx.fillStyle='#fff';ctx.fillRect(snap(sx),snap(sy)-AP,AP,AP*3);ctx.fillRect(snap(sx)-AP,snap(sy),AP*3,AP);hillsOver(snap(sx)-AP,snap(sy)-AP,AP*3,AP*3)}}
@@ -645,8 +751,8 @@ init(stage,g){
     const cx=clamp(p.x/cs|0,0,cols-1),fy=Math.round(p.y/cs),night=dark()>.75;
     if(K.bird){birdStep(p);return}if(K.air){const f=p;f.x+=Math.sin(p.ph*.37)*1.1;f.y+=Math.cos(p.ph*.53)*.9+Math.sin(p.ph*1.9)*.8;f.x=clamp(f.x,20,dims.w-20);f.y=clamp(f.y,dims.h*.3,dims.h*.8);if(night&&frame%300===0&&rnd()<.3)p.gone=true;return}
     /* in water? */
-    let dep=0;for(let r=1;r<40/cs*2;r++)if(LIQ[tAt(cx,fy-r)])dep++;p.wet=dep*cs;const deep=p.k==='boat'?6:p.k==='dino'?54:26;
-    if(LIQ[tAt(cx,fy-1)]&&dep*cs>deep*.6&&!K.item&&p.k!=='crab'&&p.k!=='dig'||p.k==='boat'&&LIQ[tAt(cx,fy)]){const want=(dep*cs-deep);p.vy=lerp(p.vy,-want*.09,.2);p.y+=clamp(p.vy,-2.4,2.4);p.swim=true;p.vx*=.95;p.x=clamp(p.x+p.vx,20,dims.w-20);
+    let dep=0;const wetT=t=>LIQ[t]&&t!==LAVA;for(let r=1;r<40/cs*2;r++)if(wetT(tAt(cx,fy-r)))dep++;p.wet=dep*cs;const deep=p.k==='boat'?6:p.k==='dino'?54:26;
+    if(wetT(tAt(cx,fy-1))&&dep*cs>deep*.6&&!K.item&&p.k!=='crab'&&p.k!=='dig'||p.k==='boat'&&wetT(tAt(cx,fy))){const want=(dep*cs-deep);p.vy=lerp(p.vy,-want*.09,.2);p.y+=clamp(p.vy,-2.4,2.4);p.swim=true;p.vx*=.95;p.x=clamp(p.x+p.vx,20,dims.w-20);
       if(tAt(cx,fy-2)===LAVA||tAt(cx,fy-2)===ACID)ouch(p);
       if(p.k==='boat'){const b=Math.sin(p.ph*.3);if(p.go||frame%600<200){const nx=(p.x+p.dir*60)/cs|0;if(LIQ[tAt(nx,fy)]||LIQ[tAt(nx,fy-2)])p.x+=p.dir*.35;else p.dir*=-1}return}
       if(p.t--<0){p.t=60+rnd()*120|0;p.dir=p.x<dims.w/2?1:-1;if(rnd()<.3)p.dir*=-1}p.x+=p.dir*.5;if(p.x<24||p.x>dims.w-24)p.dir*=-1;if(frame%26===0)pixPuff(p.x,p.y-deep,['#bfe8ff','#fff'],2,1);
@@ -654,6 +760,7 @@ init(stage,g){
     p.swim=false;
     /* falling and landing */
     let g0=surf(cx,fy,p.vy>1?2:4,1);
+    /* rock set around it: climb out on top */if(g0<0&&HARDW(tAt(cx,fy-1))&&HARDW(tAt(cx,fy-3))){p.vy=0;p.y-=cs;return}
     if(g0<0){p.vy=Math.min(9,p.vy+.34);p.x=clamp(p.x+p.vx,16,dims.w-16);const y1=p.y+p.vy;for(let r=fy;r<=(y1/cs|0)+1;r++){const s=surf(cx,r,0,0);if(s>=0&&(s*cs>=p.y-2)){p.y=s*cs;land(p);break}}if(p.vy>0){p.y=Math.min(y1,dims.h);if(p.y>=dims.h)land(p)}else p.y=y1;
       if(HARDW(tAt(cx,(p.y-10)/cs|0))&&p.vy>=0){p.vy=0}return}
     if(Math.abs(g0*cs-p.y)>1){p.y=lerp(p.y,g0*cs,.5)}else p.y=g0*cs;if(p.vy>1)land(p);p.vy=0;p.vx*=.8;
@@ -715,13 +822,13 @@ init(stage,g){
     const c=clouds.find(c=>{const s=spr(c.n);return s&&Math.abs(x-c.x*dims.w)<s.width*AP*.45&&Math.abs(y-c.y*dims.h-46)<s.height*AP*.45});if(c)return{k:'cloud',c};
     if(guest){const s=spr(guest.k==='balloon'?'balloon':guest.k==='ufo'?'ufo':'whale0');if(s&&Math.abs(x-guest.x)<s.width*AP*.5&&Math.abs(y-guest.y)<s.height*AP*.5)return{k:'guest'}}return null}
   function pokeSky(h){if(h.k==='sun'){sunSq.kick(.25);if(h.n){tone(500,.3,'sine',.08,0,760);tod=.98}else{shades=!shades;tone(700,.15,'triangle',.1);tone(930,.2,'triangle',.1,.12)}}
-    else if(h.k==='cloud'){h.c.rain=90;h.c.sq.kick(.2);noise(.5,1400,.6,.08);if(biome==='sea'&&rnd()<.25){const X=h.c.x*cols|0;for(let y=(h.c.y*dims.h+80)/cs|0;y<rows;y++){const j=y*cols+clamp(X+Math.round(Math.sin(y*.5)*2),0,cols-1);if(T[j]!==EMPTY)break;set(j,SPARK,5)}noise(.4,3000,1,.15);flash=4}}
+    else if(h.k==='cloud'){h.c.rain=90;h.c.sq.kick(.2);noise(.5,1400,.6,.08);if(biome!=='snow'&&rnd()<.12){const X=h.c.x*cols|0;for(let y=(h.c.y*dims.h+80)/cs|0;y<rows;y++){const j=y*cols+clamp(X+Math.round(Math.sin(y*.5)*2),0,cols-1);if(T[j]!==EMPTY)break;set(j,SPARK,5)}noise(.4,3000,1,.15);flash=4}}
     else{const q=guest;q.sq.kick(.25);if(q.k==='whale'){q.spout=60;tone(180,.6,'sine',.12,0,320);tone(320,.7,'sine',.1,.4,170)}
       else if(q.k==='balloon'){const p=addPet(rnd()<.5?'chest':'egg',q.x/dims.w,q.y/dims.h+.1);p.vy=0;whoosh();mark(p,'bang')}
       else{q.beam=110;tone(400,.8,'sine',.08,0,1200)}}}
   /* visitors: a balloon by day, a saucer by night, a whale far out at sea */
   let guest=null;
-  function drawGuest(){if(!guest){if(!indoors()&&!ex&&sceneNow!=='empty'&&(frame%900===420||frame===2)){const k=dark()>.6?'ufo':biome==='sea'&&rnd()<.4?'whale':'balloon',l=rnd()<.5;guest={k,x:frame<9?dims.w*.42:l?-60:dims.w+60,y:k==='whale'?dims.h*.69:dims.h*(.16+rnd()*.16),v:l?.4:-.4,sq:art.spring(),t:0,spout:0,beam:0}}return}
+  function drawGuest(){if(!guest){if(!indoors()&&!ex&&sceneNow!=='empty'&&frame%5400===3000&&!fmap.size){const k=dark()>.6?'ufo':biome==='sea'&&rnd()<.4?'whale':'balloon',l=rnd()<.5;guest={k,x:l?-60:dims.w+60,y:k==='whale'?dims.h*.69:dims.h*(.16+rnd()*.16),v:l?.4:-.4,sq:art.spring(),t:0,spout:0,beam:0}}return}
     const q=guest;q.t++;q.x+=calm?q.v*.5:q.v;if(q.x<-90||q.x>dims.w+90||q.k==='whale'&&q.t>900){guest=null;return}const dk=Math.round(dark()*2);
     if(q.k==='whale'){const y=q.y+30-Math.sin(Math.min(1,q.t/60)*Math.PI/2)*30+Math.sin(q.t*.04)*4;put2('whale0',q.x,y,{fl:q.v<0,dk,k:.7,sq:q.sq.step()});ctx.fillStyle='#bfe8ff';ctx.fillRect(snap(q.x-50),snap(q.y+12),99,AP);if(q.spout>0||q.t%260<34){if(q.spout>0)q.spout--;for(let i=0;i<2;i++)bits.push({x:q.x+(q.v>0?10:-10),y:y-46,vx:(rnd()-.5)*2,vy:-3-rnd()*1.6,c:'#dff4ff',l:36,g:.14})}}
     else if(q.k==='balloon')put2('balloon',q.x,q.y+Math.sin(q.t*.03)*7,{ay:.5,dk,sq:q.sq.step()});
@@ -729,7 +836,7 @@ init(stage,g){
   function drawLife(){if(thQ>0)thQ--;for(const p of pets)petStep(p);if(pets.some(p=>p.gone))pets=pets.filter(p=>!p.gone);
     /* fingers holding a creature */for(const f of fmap.values())if(f.data.pet&&f.data.pet.held){const p=f.data.pet;if(p.k==='dig'){digDrive(p,f);const cx=clamp(p.x/cs|0,0,cols-1),fy=Math.round(p.y/cs),s=surf(cx,fy,8,3);if(s>=0)p.y=lerp(p.y,s*cs,.4);else{p.vy=Math.min(8,p.vy+.4);p.y=Math.min(dims.h,p.y+2+p.vy)}}else{p.x=lerp(p.x,f.x,.5);p.y=lerp(p.y,f.y+10,.5);if(Math.abs(f.vx)>1)p.dir=f.vx>0?1:-1}}
     dropStep();for(const p of pets)drawPet(p);
-    /* flowers bring butterflies */if(frame%240===17&&dark()<.4&&pets.filter(p=>KIND[p.k].air).length<4){let n=0,k=-1;for(let q=0;q<900;q++){const i=(rnd()*N)|0;if(T[i]===FLOWER){n++;k=i}}if(n>2)addPet(rnd()<.5?'bfly':'bflyb',(k%cols)/cols,((k/cols)|0)/rows-.05)}
+    /* flowers bring butterflies */if(frame%240===17&&dark()<.4&&pets.filter(p=>KIND[p.k].air).length<2){let n=0,k=-1;for(let q=0;q<900;q++){const i=(rnd()*N)|0;if(T[i]===FLOWER){n++;k=i}}if(n>2)addPet(rnd()<.5?'bfly':'bflyb',(k%cols)/cols,((k/cols)|0)/rows-.05)}
     ctx.fillStyle='#4a9aea';for(const d of drops)ctx.fillRect(snap(d.x),snap(d.y),AP,AP);
     for(let i=bits.length;i--;){const b=bits[i];b.x+=b.vx;b.y+=b.vy;b.vy+=b.g;if(--b.l<=0){bits.splice(i,1);continue}ctx.fillStyle=b.c;const s=b.l>12?AP*2:AP;ctx.fillRect(snap(b.x),snap(b.y),s,s)}
     for(let i=marks.length;i--;){const m=marks[i];if((m.t+=.016)>=1){marks.splice(i,1);continue}ctx.globalAlpha=Math.min(1,(1-m.t)*4);put2(m.n,m.x+Math.sin(m.t*8)*4,m.y-m.t*40);ctx.globalAlpha=1}}
@@ -764,13 +871,27 @@ init(stage,g){
     for(let y=Math.max(0,(cy-r)|0);y<=Math.min(rows-1,(cy+r)|0);y++)for(let x=Math.max(0,(cx-r)|0);x<=Math.min(cols-1,(cx+r)|0);x++){if((x+.5-cx)**2+(y+.5-cy)**2>r*r+.5)continue;fn(y*cols+x,x,y)}}
   const MAX_ANTS=300;
   const density=t=>t===SEED?.01:t===FIREWORK?.03:t===ANT?.02:t===GAS?.3:(t===SAND||t===SNOW||t===WATER||t===OIL||t===SALT||t===DIRT||t===SALTW||t===ACID||t===BOOM||t===MUD||t===NITRO||t===THERMITE||t===ASH||t===LN2||t===HONEY||t===MERCURY||t===CONCRETE||t===GRAVEL||t===IRON)?.45:t===SPARK?.25:1;
-  function paintAt(px,py){
+  function paintAt(px,py,f){
     if(cur===FISH||cur===BUG){if(critterTick>0)return;critterTick=8;const x=(px/cs)|0,y=(py/cs)|0;if(x<0||y<0||x>=cols||y>=rows)return;const i=y*cols+x;
       if(critters()>=40)return;if(T[i]===EMPTY||T[i]===WATER||T[i]===SALTW){set(i,cur,rnd()<.5?1:0);pop(1.3)}return}
     /* ants: at most MAX_ANTS on the screen. Count every ant this dab adds, so a big brush can't overshoot the cap */
     if(cur===ANT&&tool!=='erase'){let n=0;for(let k=0;k<N;k++)if(T[k]===ANT)n++;if(n>=MAX_ANTS)return;
       circle(px,py,i=>{if(n>=MAX_ANTS)return;const was=T[i];put(i,ANT,density(ANT));if(T[i]===ANT&&was!==ANT)n++});return}
-    const t=tool==='erase'?ERASE:cur,dn=density(t);circle(px,py,i=>put(i,t,dn))}
+    const t=tool==='erase'?ERASE:cur;
+    /* loose things come out of a spout under the finger in a steady stream (a bigger brush is a wider spout) */
+    if(MOV[t]&&t!==SPARK&&t!==EMBER&&t!==SEED&&t!==FIREWORK){const r=radius(),k=t===FIRE?.5:t===LAVA?.36:LIQ[t]?.3:.24,q=Math.max(1.2,r*k),X=px/cs,Y=py/cs,wide=t===GAS||t===STEAM?.25:t===FIRE?.4:1;
+      for(let y=Math.max(0,(Y-q)|0);y<=Math.min(rows-1,(Y+q)|0);y++)for(let x=Math.max(0,(X-q)|0);x<=Math.min(cols-1,(X+q)|0);x++){if((x+.5-X)**2+(y+.5-Y)**2>q*q+.5)continue;const i=y*cols+x,was=T[i];put(i,t,wide);if(T[i]===t&&was!==t)V[i]=22}return}
+    /* in the little box rock, ice and leaves are lumps: they hang on the finger while it draws and drop when it lifts */
+    if(littleOn&&f&&(t===STONE||t===ICE||t===PLANT)){const b=f.data.lump||(f.data.lump={t,c:[],v:8});circle(px,py,i=>{if(T[i]===EMPTY||GASF[T[i]]){set(i,t);b.c.push(i)}});return}
+    const dn=density(t);circle(px,py,i=>put(i,t,dn))}
+  /* a lump falls in one piece until something holds it up; a rock pushes through water, ice and leaves lie on top of it */
+  let blobs=[];
+  const letGo=f=>{const b=f.data.lump;if(!b)return;f.data.lump=null;b.c.sort((p,q)=>q-p);blobs.push(b)};
+  function blobStep(){for(let q=blobs.length;q--;){const b=blobs[q],d=b.t===STONE?5:.5;b.v=Math.min(b.v+1,b.wet?14:VTOP());const n=(b.v+(stepN*5&15))>>4;
+      for(let k=0;k<n;k++){b.c=b.c.filter(i=>T[i]===b.t);const own=new Set(b.c);let stop=!b.c.length,wet=false;
+        for(const i of b.c){const u=i+cols;if(own.has(u))continue;if(u>=N||!canSink(T[u],d)){stop=true;break}if(LIQ[T[u]])wet=true}
+        if(stop){if(b.c.length&&b.v>16){thudQ();const i=b.c[0];pixPuff((i%cols)*cs,((i/cols|0)+1)*cs,['#fff6d6','#d8c4a0'],4,1.2)}blobs.splice(q,1);break}
+        b.wet=wet;for(let m=0;m<b.c.length;m++){mv(b.c[m],b.c[m]+cols);b.c[m]+=cols}}}}
   function heatCool(px,py,hot){circle(px,py,(i,x,y)=>{if(rnd()>.12)return;const t=T[i];
     if(hot){if(t===ICE||t===SNOW){set(i,WATER);discover('melt',i)}else if(t===WATER){set(i,STEAM,80);discover('steam',i)}else if(t===SALTW){set(i,SALT);if(y>0&&T[i-cols]===EMPTY)set(i-cols,STEAM,80);discover('evap',i)}
       else if(t===WOOD){set(i,EMBER,160);discover('burn',i)}else if(FLAM[t])set(i,FIRE,30);else if(IGN[t])ignite(i);else if(t===MUD)set(i,DIRT);
@@ -793,31 +914,31 @@ init(stage,g){
   /* ---------- undo ---------- */
   const hist=[];
   function remember(){hist.push({T:T.slice(),L:L.slice(),Sh:Sh.slice(),cols,rows});if(hist.length>8)hist.shift();$('#undo').disabled=false}
-  function undo(){const s=hist.pop();if(!s){buzz();return}if(s.cols===cols&&s.rows===rows){T.set(s.T);L.set(s.L);Sh.set(s.Sh);Q.fill(0);V.fill(0);wakeAll();tone(500,.1,'triangle')}else buzz();$('#undo').disabled=!hist.length}
+  function undo(){blobs=[];const s=hist.pop();if(!s){buzz();return}if(s.cols===cols&&s.rows===rows){T.set(s.T);L.set(s.L);Sh.set(s.Sh);Q.fill(0);V.fill(0);wakeAll();tone(500,.1,'triangle')}else buzz();$('#undo').disabled=!hist.length}
 
   /* ---------- touch ---------- */
   let sndT=0;
   /* the element's name rides along under the painting finger, so its word is seen every time it's used */
   const nameTag=document.createElement('div');nameTag.className='eb-name';cv.parentNode.appendChild(nameTag);let tagId=null,tagT=0;
   const tagAt=e=>{const r=cv.parentNode.getBoundingClientRect();nameTag.style.transform=`translate(${e.clientX-r.left}px,${e.clientY-r.top-64}px) translate(-50%,-50%)`};
-  g.listen(cv,'pointerdown',e=>{if(tool!=='draw'||!EL[cur])return;const el=EL[cur],cr0=cv.getBoundingClientRect(),X0=e.clientX-cr0.left,Y0=e.clientY-cr0.top;if(!ex&&(petAt(X0,Y0)||skyAt2(X0,Y0)))return;nameTag.innerHTML=`${jar(cur,28)} ${el[0]}`;tagId=e.pointerId;tagAt(e);nameTag.classList.add('show');clearTimeout(tagT)});
+  g.listen(cv,'pointerdown',e=>{if(tool!=='draw'||!EL[cur])return;const el=EL[cur],cr0=cv.getBoundingClientRect(),X0=e.clientX-cr0.left,Y0=e.clientY-cr0.top;if(!ex&&(petAt(X0,Y0)||skyAt2(X0,Y0)))return;nameTag.innerHTML=`${jar(cur,28)} ${el[0]}`;tagId=e.pointerId;tagAt(e);nameTag.classList.add('show');clearTimeout(tagT);tagT=g.later(()=>nameTag.classList.remove('show'),1100)});
   g.listen(cv,'pointermove',e=>{if(e.pointerId===tagId)tagAt(e)});
   for(const t of ['pointerup','pointercancel'])g.listen(cv,t,e=>{if(e.pointerId!==tagId)return;tagId=null;clearTimeout(tagT);tagT=g.later(()=>nameTag.classList.remove('show'),500)});
   const fmap=fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
     keep:{get:()=>[tool,cur],set:v=>{[tool,cur]=v}},
-    down(f){f.data.lx=f.x;f.data.ly=f.y;
+    down(f){f.data.lx=f.x;f.data.ly=f.y;touched=true;
       /* a creature under the finger is picked up or poked; the sun, a cloud or a visitor in the sky waits for the lift */
       if(!ex){const p=petAt(f.x,f.y);if(p){f.data.pet=p;f.data.done=true;p.sq.kick(.1);return}const k=skyAt2(f.x,f.y);if(k&&T[clamp((f.y/cs|0)*cols+(f.x/cs|0),0,N-1)]===EMPTY){f.data.sky=k;f.data.done=true;return}}
       if(tool==='pick'){pickAt(f.x,f.y);f.data.done=true;return}
       remember();
       if(tool==='line'||tool==='box'){f.data.shape=tool;return}
-      if(tool==='draw'||tool==='erase')paintAt(f.x,f.y);elSound()},
+      if(tool==='draw'||tool==='erase')paintAt(f.x,f.y,f);elSound()},
     move(f){if(f.data.pet){const p=f.data.pet;if(!p.held&&Math.hypot(f.x-f.sx,f.y-f.sy)>9){p.held=true;p.fly=false;p.run=0;p.zz=p.nap=false;p.act='';tone(420,.1,'sine',.09,0,680)}return}
       if(f.data.sky){if(Math.hypot(f.x-f.sx,f.y-f.sy)<14&&!f.data.time)return;if(f.data.sky.k==='sun'){f.data.time=true;const t=clamp((f.x/dims.w-.05)/.9,0,1);tod=f.data.sky.n?.56+t*.415:t<.077?.98+t*.25:t*.52-.04;if(Math.abs(tod-(f.data.tb??-1))>.035){f.data.tb=tod;skyAt=-1e9}return}
         /* a drag that began on a cloud is painting after all */f.data.sky=null;f.data.done=false;remember()}
       if(f.data.done||f.data.shape)return;if(tool==='draw'||tool==='erase'){const dx=f.x-f.data.lx,dy=f.y-f.data.ly,d=Math.hypot(dx,dy),st=Math.max(1,Math.ceil(d/Math.max(2,radius()*cs*.6)));
-      for(let k=1;k<=st;k++)paintAt(f.data.lx+dx*k/st,f.data.ly+dy*k/st)}f.data.lx=f.x;f.data.ly=f.y},
-    up(f){if(f.data.pet){const p=f.data.pet;f.data.pet=null;if(p.held){p.held=false;p.vx=clamp(f.vx,-9,9);p.vy=clamp(f.vy,-9,6);if(p.k==='dig'){p.vx=0;p.vy=0}if(KIND[p.k].bird)perch(p)}else if(!f.cancelled)pokePet(p);return}
+      for(let k=1;k<=st;k++)paintAt(f.data.lx+dx*k/st,f.data.ly+dy*k/st,f)}f.data.lx=f.x;f.data.ly=f.y},
+    up(f){letGo(f);if(f.data.pet){const p=f.data.pet;f.data.pet=null;if(p.held){p.held=false;p.vx=clamp(f.vx,-9,9);p.vy=clamp(f.vy,-9,6);if(p.k==='dig'){p.vx=0;p.vy=0}if(KIND[p.k].bird)perch(p)}else if(!f.cancelled)pokePet(p);return}
       if(f.data.sky){const k=f.data.sky;f.data.sky=null;if(!f.data.time&&!f.cancelled)pokeSky(k);return}
       if(f.cancelled){f.data.shape=null;return}   /* a touch the system took away leaves no half-made line or box */
       if(f.data.shape==='line'){const t=cur,dn=t===SEED?.03:1;lineCells(f.sx,f.sy,f.x,f.y,(x,y)=>circle(x,y,i=>put(i,t,dn)));tone(700,.1,'triangle')}
@@ -877,14 +998,14 @@ init(stage,g){
   let littleOn=false,rainLeft=0,rainSaid=0;
   function syncLittle(){if(!lbar)return;const now=tool==='erase'?ERASE:cur;lbar.querySelectorAll('[data-le]').forEach(b=>b.classList.toggle('on',+b.dataset.le===now&&(tool==='draw'||tool==='erase')))}
   function pickLittle(t){const row=LITTLE.find(r=>r[0]===t);if(!row)return;learn.played('sand','talk.vocab');
-    if(t===ERASE)tool='erase';else{cur=t;tool='draw'}syncUI();syncLittle();say(row[2]);hintPic(jar(t,34),row[2],1800);tone(t===ERASE?420:520+LITTLE.indexOf(row)*60,.1,'triangle')}
+    if(t===ERASE)tool='erase';else{cur=t;tool='draw'}syncUI();syncLittle();say(row[2]);tone(t===ERASE?420:520+LITTLE.indexOf(row)*60,.1,'triangle')}
   /* Rain: whatever is picked falls from the sky for about a second (fire drops embers, ice snows, a plant rains seeds and water) */
-  function rainNow(){const row=LITTLE.find(r=>r[0]===(tool==='erase'?ERASE:cur))||LITTLE[1];rainLeft=Math.min(150,rainLeft+50);rainT=row[3];
+  function rainNow(){touched=true;const row=LITTLE.find(r=>r[0]===(tool==='erase'?ERASE:cur))||LITTLE[1];rainLeft=Math.min(200,rainLeft+75);rainT=row[3];
     learn.played('sand','think.cause');if(frame-rainSaid>90){rainSaid=frame;say(row[4])}noise(.6,1400,.6,.09);tone(880,.12,'sine',.08);tone(660,.16,'sine',.08,.1);
     const r=$('#rain');if(r){r.classList.remove('go');void r.offsetWidth;r.classList.add('go')}}
   let rainT=WATER;
-  function rainStep(){if(rainLeft<=0)return;rainLeft--;const n=Math.max(6,(cols/14)|0);
-    for(let k=0;k<n;k++){const x=(rnd()*cols)|0,y=(rnd()*3)|0,i=y*cols+x;if(T[i]!==EMPTY)continue;const t=rainT===SEED&&rnd()>.12?WATER:rainT;set(i,t,lifeOf(t))}}
+  function rainStep(){if(rainLeft<=0)return;rainLeft--;const n=rainT===EMBER?(frame%6?0:1):Math.max(4,(cols/36)|0);
+    for(let k=0;k<n;k++){const x=(rnd()*cols)|0,y=(rnd()*3)|0,i=y*cols+x;if(T[i]!==EMPTY)continue;const t=rainT===SEED&&rnd()>.03?WATER:rainT;set(i,t,lifeOf(t));V[i]=40}}
   function setLittle(on,quiet){if(!lbar)return;littleOn=on;lbar.hidden=!on;bar.hidden=on;ov.el.style.display=on?'none':'';$('#discbtn').style.display=on?'none':'';if(on)discEl.hidden=true;
     closePop();if(on){if(tool!=='erase')tool='draw';if(sizeI<3)sizeI=3;syncUI();syncLittle()}else if(!quiet){say('All the elements!');tone(880,.1,'triangle')}}
   /* the 🧰 button opens the full box of 50 only when a finger holds it (so a toddler's tap does nothing), for an older child playing too */
@@ -951,7 +1072,7 @@ init(stage,g){
         if(b.classList.contains('eb-xre')){remember();scene(ex.k)}})}
     expEl.hidden=false;expEl.innerHTML=`<span class="eb-xq">${em(X.q,38)}</span><span class="eb-xch">${X.ch.map(c=>`<button class="eb-xc" data-g="${c[0]}">${em(c[1],46)}</button>`).join('')}</span><button class="eb-xgo" aria-label="Go">${pic('t-play',38)}</button><button class="eb-xre" aria-label="Again">${pic('t-undo',38)}</button>`;
     hint(X.say,6000,true);say(X.say)}
-  function expTick(){if(!ex||!ex.on||ex.out||frame%10)return;const s=(stepN-ex.s0)/60;let o=null;if(!ex.layers){ex.fa=exCount(ex.a,true)/ex.na;ex.fb=exCount(ex.b,false)/ex.nb}if(s<4)return;
+  function expTick(){if(!ex||!ex.on||ex.out||(ex.tk=(ex.tk||0)+1)%5)return;const s=(stepN-ex.s0)/60;let o=null;if(!ex.layers){ex.fa=exCount(ex.a,true)/ex.na;ex.fb=exCount(ex.b,false)/ex.nb}if(s<4)return;
     if(ex.layers){if(exMeanY(ex.a)<exMeanY(ex.b)-rows*.06)o='a';else if(s>15)o='b'}
     else{o=ex.X.win(ex.fa,ex.fb);if(!o&&s>12)o=Math.abs(ex.fa-ex.fb)<(ex.X.tie??.1)?'same':ex.fa<ex.fb?'a':'b'}
     if(!o)return;ex.out=o;const right=ex.guess?ex.guess===o:null;learn.saw('sand','think.cause',ex.k);if(right!=null)learn.tried('sand','think.predict',right,ex.k);
@@ -960,46 +1081,44 @@ init(stage,g){
   function drawExp(){if(!ex||ex.layers)return;ctx.setTransform(dims.d,0,0,dims.d,0,0);ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
     const fa=ex.fa??1,fb=ex.fb??1;for(const [f,x] of [[fa,dims.w*.275],[fb,dims.w*.725]]){const t=`${Math.round(f*100)}%`,w=ctx.measureText(t).width+14;
       ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x-w/2,dims.h*.42-18,w,24);ctx.fillStyle='#1D1842';ctx.fillText(t,x,dims.h*.42)}}
-  var sceneId=0,sceneNow='',spits=0;
+  var sceneId=0,sceneNow='';
   function scene(k){
-    T.fill(0);L.fill(0);Q.fill(0);V.fill(0);wakeAll();const my=++sceneId;const asp=cols/rows;exStop();sceneNow=k;biome=k==='empty'?['sea','meadow','snow','desert'][(rnd()*4)|0]:BIO[k]||'sea';seed0=(rnd()*1e5)|0;skyAt=-1e9;pets=[];drops=[];bits=[];marks=[];guest=null;spits=0;
+    T.fill(0);L.fill(0);Q.fill(0);V.fill(0);wakeAll();const my=++sceneId;const asp=cols/rows;exStop();sceneNow=k;biome=k==='empty'?['sea','meadow','snow','desert'][(rnd()*4)|0]:BIO[k]||'sea';seed0=(rnd()*1e5)|0;skyAt=-1e9;pets=[];drops=[];bits=[];marks=[];guest=null;blobs=[];cardQ.length=0;touched=false;
     if(EXPS[k]){buildExp(k);tone(440,.1,'triangle');return}
     const cast=l=>{for(const[n,fx,fy]of l){const p=addPet(n,fx,0);p.y=fy!=null?fy*dims.h:topAt(fx)*cs;if(KIND[n].bird&&rnd()<.6)perch(p)}};
     const rowOf=f=>Math.round(f*rows),wide=dims.w>dims.h*1.2;
-    if(k==='volcano'){/* an island: sea and a boat, a beach, a village on the grass, the volcano, and the sea again on the far side */
-      const c0=fx=>.8-Math.max(0,1-Math.abs(fx-.7)/.23)**1.3*.62,H=fx=>{const n=(vn(fx*40,1,seed0)-.5)*.012,d=1-Math.abs(fx-.7)/.23,c=d>0?.8-Math.min(.5,d**1.3*.62)+(d<.16?(.16-d)*1.05:0)+n*3:1,g=fx<.16?.955:fx<.27?.955-(fx-.16)*1.5:fx<.52?.79:fx<.9?.81:.81+(fx-.9)*3;return[Math.min(g+n*.4,c,.965),c<g]};
-      for(let x=0;x<cols;x++){const fx=x/cols,[h,cone]=H(fx),t0=rowOf(h);for(let y=t0;y<rows;y++){const d=y-t0,f=y/rows;set(y*cols+x,cone&&(fx>.6||c0(fx)<.68)?STONE:fx<.27+d/rows*.45||fx>.88?SAND:d<10*G&&fx<.62?DIRT:f>.95?SAND:STONE)}
-        if(fx<.27||fx>.86)for(let y=rowOf(.815);y<t0;y++)if(T[y*cols+x]===EMPTY)set(y*cols+x,WATER)}
-      /* the crater: its right lip is lower, so the lava runs down the far side into the sea, away from the houses */
-      const X=.7;fillShape((x,y)=>Math.abs(x-X-.012*Math.sin(y*16))<.011+.005*vn(y*40,1,2)+Math.max(0,.4-y)*.16&&y>.3&&y<.7||((x-X)/.075)**2+((y-.69)/.055)**2<1+.25*vn(x*60,y*40,3)-.12,LAVA);for(let x=(X-.03)*cols|0;x<(X+.075)*cols;x++)for(let y=0;y<rowOf(.335+(x/cols-X)*.35);y++){const i=y*cols+x;if(T[i]===STONE)T[i]=EMPTY}
-      for(let x=(X-.056)*cols|0;x<(X-.03)*cols;x++){const h=.3-.055*Math.max(0,1-Math.abs(x/cols-X+.038)/.02)+.012*vn(x*.4,2,5);for(let y=rowOf(h);y<rowOf(.4);y++)if(T[y*cols+x]===EMPTY)set(y*cols+x,STONE)}
-      fillShape((x,y)=>Math.abs(x-X)<.03&&y>.3&&y<=.35,LAVA);
-      grass(.27,.62,2);grass(.84,.9,2);const by=rowOf(.79),n=clamp(Math.floor(dims.w*.23/108),1,2);for(let i=0;i<n;i++)hut((n===1?.41:.345+i*.1)*cols,by,n===1?78:88-i*12,44+i*6,i?2:1);
-      palm(.275*cols,topAt(.275),96,-1);if(wide){palm(.52*cols,topAt(.52),118,1)}else palm(.52*cols,topAt(.52),84,1);
-      for(let i=0;i<5;i++){const x=(.02+.15*rnd())*cols|0,y=rowOf(.85+rnd()*.07),j=y*cols+x;if(T[j]===WATER)set(j,FISH,i&1)}
-      if(!wide)cast([['boat',.09,.81],['ann',.31],['kid',.46],['parrot',.3]]);else cast([['boat',.09,.81],['ann',.395],['bo',.285],['dino',.52],['dig',.225],['crab',.17],['parrot',.3],['gull',.6],['egg',.485]]);
-      hint('Lava flows down to the water. Watch!');say('A volcano! What happens when lava touches water?')}
+    if(k==='volcano'){/* a quiet valley to pour in: a grassy bank with a house, a pond in a sandy hollow, open sky over it, and a volcano with a
+         still lake of lava on the far side */
+      const VX=wide?.86:.84,VW=wide?.19:.25,VT=.45,sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+      const land=fx=>.755+(.93-.755)*sm(.2,.36,fx)-(.93-.8)*sm(.52,.66,fx)+(vn(fx*30,1,seed0)-.5)*.008,cone=fx=>{const d=Math.abs(fx-VX)/VW;return d>=1?2:VT+(1-VT-.19)*(Math.max(0,d-.4)/.6)**.85+(vn(fx*46,3,seed0)-.5)*.016};
+      for(let x=0;x<cols;x++){const fx=x/cols,a=land(fx),c=cone(fx),t0=rowOf(Math.min(a,c)),ta=rowOf(a);for(let y=t0;y<rows;y++){const under=(y-ta)/rows;set(y*cols+x,y<ta||c<a||(!wide&&fx>=.15&&fx<.2)?STONE:under>.1+.03*vn(fx*12,5,seed0)?STONE:a<.8&&fx<(wide?.4:.15)&&fx<.2+under*1.2+.012*vn(y*.1,2,1)?DIRT:SAND)}
+        if(fx>.2&&fx<.66)for(let y=rowOf(.85);y<ta;y++)if(T[y*cols+x]===EMPTY)set(y*cols+x,WATER)}
+      fillShape((x,y)=>((x-VX)/(VW*.27))**2+((y-VT-.03)/.13)**2<1&&y>VT+.03,LAVA);fillShape((x,y)=>Math.abs(x-VX)<VW*.27&&y<=VT+.03,EMPTY);
+      grass(0,.215,2);hut((wide?.095:.12)*cols,topAt(wide?.095:.12)+1,wide?92:64,wide?46:36,2);if(wide)palm(.195*cols,topAt(.195)+1,104,1);
+      for(let i=0;i<(wide?2:1);i++){const j=rowOf(.89)*cols+((.4+i*.08)*cols|0);if(T[j]===WATER)set(j,FISH,i&1)}
+      cast(wide?[['ann',.155],['boat',.47,.85]]:[]);
+      hint('Pick something and draw with your finger!');say('A volcano! What happens when lava touches water?')}
     if(k==='garden'){for(let x=0;x<cols;x++){const f=x/cols,t0=rowOf(.8-.035*Math.sin(f*7+seed0%5)*(f<.5?1:.4)+(Math.abs(f-.72)<.1?.05*Math.cos((f-.72)*15.7):0));for(let y=t0;y<rows;y++)set(y*cols+x,y>t0+16*G?STONE:DIRT)}
       for(let x=(.63*cols)|0;x<.81*cols;x++)for(let y=rowOf(.812);y<rows&&T[y*cols+x]===EMPTY;y++)set(y*cols+x,WATER);
       hut(.24*cols,topAt(.24)+1,96,48,2);tree(.08*cols,topAt(.08),130);if(wide)tree(.92*cols,topAt(.92),150);tree(.45*cols,topAt(.45),96);grass(0,1,2);
       const lay=(x0,x1)=>{for(let q=0;q<cols*(x1-x0)*.07;q++){const x=(x0+rnd()*(x1-x0))*cols|0,y=topAt(x/cols)-3*G;if(y>0&&T[y*cols+x]===EMPTY)set(y*cols+x,SEED)}};lay(.3,.62);lay(.82,.98);
       const puff=(cx,cy,r)=>(x,y)=>((x-cx)*asp)**2+(y-cy)**2<r*r;for(const [cx0,w] of [[.34,.2],[.66,.2]])for(let k=0;k<6;k++){const cx=cx0+w*k/5,r=.03+.028*Math.sin(k*1.7+1)**2;fillShape(puff(cx,.12-(k%2)*.02,r),CLOUD)}
-      for(let i=0;i<4;i++){const x=(.33+i*.09)*cols|0;set(Math.max(1,topAt(x/cols)-5*G)*cols+x,BUG,i&1)}for(let i=0;i<3;i++){const j=rowOf(.84)*cols+((.68+i*.04)*cols|0);if(T[j]===WATER)set(j,FISH,i&1)}
-      cast([['oma',.35],['kim',.55],['kid',.5],['parrot',.45],['bfly',.4,.6],['bflyb',.6,.55]]);
+      for(let i=0;i<3;i++){const j=rowOf(.84)*cols+((.68+i*.04)*cols|0);if(T[j]===WATER)set(j,FISH,i&1)}
+      cast([['oma',.35],['bfly',.5,.6]]);
       hint('The clouds make rain. Watch the seeds grow!');say('A garden! Rain helps the seeds grow into flowers.')}
     if(k==='winter'){const pond=(x,y)=>x>.33&&x<.67&&y>.76&&y<.9;fillShape((x,y)=>y>.9,STONE);fillShape((x,y)=>pond(x,y)&&!(x>.35&&x<.65&&y<.88),STONE);
       fillShape((x,y)=>x>.35&&x<.65&&y>.8&&y<.88,WATER);fillShape((x,y)=>x>.35&&x<.65&&y>.77&&y<=.8,ICE);
       for(const[f,h]of[[.045,120],[.72,96],[.96,140]]){const b=rowOf(f>.4&&f<.8?.86:.8),n=h/cs|0;box2(f*cols-G,b-n*.2,Math.round(3*G),n*.2,WOOD,5);for(let r=0;r<n*.86;r++){const w=((r%(n*.2))*.32+r*.17+1)|0,y=b-n+r;box2(f*cols-w,y,w*2,1,PLANT,r%5===0?1:0);if(r%Math.round(n*.2)<2*G&&r>2)box2(f*cols-w*.8,y-1,w*1.6,1,ICE)}}
       fillShape((x,y)=>y>.8-.05*Math.sin(x*9+1)&&y<=.9&&!pond(x,y),SNOW);hut(.17*cols,topAt(.17)+3,100,48,1);
       fillShape((x,y)=>x>.78&&x<.88&&y>.74&&y<.79&&(y>.765||Math.abs(x-.83)<.03),WOOD);fillShape((x,y)=>x>.79&&x<.87&&y>.71&&y<.76,EMBER,.5,200);
-      fillShape((x,y)=>x>.08&&x<.2&&y>.86&&y<=.9,SALT);cast([['ann',.28],['bo',.7],['kid',.3],['gull',.5]]);
+      fillShape((x,y)=>x>.08&&x<.2&&y>.86&&y<=.9,SALT);cast([['bo',.7]]);
       let n=0;const snow=()=>{if(!g.alive||my!==sceneId||n++>200)return;for(let i=0;i<cols/14;i++){const x=(rnd()*cols)|0;if(T[x]===EMPTY)set(x,SNOW)}g.later(snow,60)};snow();
       hint('Snow is falling. Can fire or salt melt it?');say('Brr! Snow and ice. What melts ice?')}
     if(k==='tank'){fillShape((x,y)=>y>.2,WATER);fillShape((x,y)=>y>.88-.04*Math.sin(x*12),SAND);
       /* a sunken castle */const cx=(wide?.7:.68)*cols,by=rowOf(.9),u=3/cs;for(const[a,w,h]of[[-22,14,46],[0,30,30],[24,14,58]]){box2(cx+a*u-w*u/2,by-h*u,w*u,h*u,STONE);for(let q=0;q<w;q+=5)box2(cx+a*u-w*u/2+q*u,by-(h+3)*u,3*u,3*u,STONE)}box2(cx-5*u,by-14*u,10*u,14*u,WATER);box2(cx-24*u,by-34*u,4*u,7*u,WATER);box2(cx+22*u,by-46*u,4*u,7*u,WATER);
       for(const[f,h]of[[.08,.3],[.13,.2],[.34,.34],[.4,.22],[.5,.16],[.9,.36],[.95,.22]])for(let y=0;y<h*rows;y++)box2(f*cols+Math.sin(y*.13/G)*4*G,rowOf(.9)-y,Math.max(1,Math.round((3-y/(h*rows)*2)*G)),1,PLANT,y%7<2*G?1:0);
-      for(let i=0;i<9;i++){const x=(.06+i*.105)*cols|0,y=(.36+(i%4)*.11)*rows|0;set(y*cols+x,FISH,i&1)}
-      cast([['crab',.25],['chest',.46],['shell',.18],['boat',.22,.2]]);
+      for(let i=0;i<5;i++){const x=(.1+i*.19)*cols|0,y=(.36+(i%4)*.11)*rows|0;set(y*cols+x,FISH,i&1)}
+      cast([['crab',.25],['chest',.46]]);
       hint('Fish swim in water. Add oil and see where it goes!');say('A fish tank! Fish need water.')}
     if(k==='circuit'){const w=Math.max(2,G),hl=(y0)=>(x,y,X,Y)=>Y>=(y0*rows|0)&&Y<(y0*rows|0)+w;
       fillShape((x,y)=>y>.93,WALL);
@@ -1022,7 +1141,7 @@ init(stage,g){
       fillShape((x,y,X,Y)=>x>.06&&x<.47&&Y>=(.93*rows|0)-G&&Y<(.93*rows|0),FUSE);fillShape((x,y,X,Y)=>x>.45&&x<.89&&Y>=(.9*rows|0)&&Y<(.9*rows|0)+G,FUSE);fillShape((x,y,X,Y)=>X>=(.45*cols|0)&&X<(.45*cols|0)+G&&Y>=(.9*rows|0)&&Y<(.93*rows|0),FUSE);
       fillShape((x,y)=>x>.04&&x<.07&&y>.89&&y<.93,FIRE,1,250);fillShape((x,y)=>x>.08&&x<.3&&y>.86&&y<.92,FIREWORK,.05);
       hint('The fuse is lit! Watch the towers.');say('Demolition! The fuse is burning.')}
-    if(k==='circuit')cast([['bo',.62],['kim',.2]]);if(k==='lab')cast([['oma',.36],['bo',.69]]);if(k==='boom')cast([['bo',.2],['dig',.34],['gull',.3]]);
+    if(k==='circuit')cast([['bo',.62]]);if(k==='lab')cast([['oma',.36]]);if(k==='boom')cast([['dig',.34]]);
     if(k==='empty'){hint('Pick something and draw with your finger!');say('All clean!')}
     tone(440,.1,'triangle');tone(660,.14,'triangle',.18,.08);
   }
@@ -1036,24 +1155,23 @@ init(stage,g){
     if(l==='f'){barPress($('#pause'));return true}if(l==='s'||k==='.'){barPress($('#stepbtn'));return true}if(l==='z'&&!e.shiftKey){undo();return true}
     if(l==='e'){setTool(tool==='erase'?'draw':'erase');return true}if(l==='h'){setTool('heat');return true}if(l==='c'){setTool('cool');return true}if(l==='w'){setTool('wind');return true}if(l==='p'){setTool('pick');return true}
     if(k==='>'){barPress($('#speed'));return true}return false});
-  let half=0;
+  let half=0;const simA=$('.simarea');
   /* a slow tablet runs two steps for one picture: the second time everything lives on (sky, creatures) but is drawn nowhere */
   const NOWHERE={globalAlpha:1};for(const k of['save','restore','translate','rotate','scale','setTransform','drawImage','fillRect','beginPath','moveTo','lineTo','arc','fill','stroke','setLineDash','fillText','strokeText'])NOWHERE[k]=()=>{};
   let lastT=null;
   g.loop((dt,t)=>{if(critterTick>0)critterTick--;if(sndT>0)sndT--;if(boomSnd>0)boomSnd--;
     for(const f of fmap.values()){if(f.data.done||f.data.shape)continue;fmap.with(f,()=>{
-      if(tool==='draw'||tool==='erase')paintAt(f.x,f.y);else if(tool==='heat'||tool==='cool')heatCool(f.x,f.y,tool==='heat');else if(tool==='wind')windAt(f);
+      if(tool==='draw'||tool==='erase')paintAt(f.x,f.y,f);else if(tool==='heat'||tool==='cool')heatCool(f.x,f.y,tool==='heat');else if(tool==='wind')windAt(f);
       if(frame%6===0)elSound()})}
-    rainStep();
+    rainStep();nextCard();simA.classList.toggle('eb-busy',fmap.size>0||frame-cardAt<200);
     if(!paused){const s=SPEEDS[speedI][2];if(s<1){if(half^=1)step()}else for(let k=0;k<s;k++)step()}else frame++;
-    if(sceneNow==='volcano'&&!paused&&frame%700===690&&spits++<9){/* the mountain is not finished yet */for(let q=0;q<26*G;q++){const i=((rows*.26-rnd()*rows*.05)|0)*cols+((.7+(rnd()-.5)*.05)*cols|0);if(T[i]===EMPTY)set(i,LAVA)}noise(.7,120,.7,.14)}
     if(t==null||t!==lastT){lastT=t;render();expTick();drawExp()}else{ctx=NOWHERE;try{drawBack();drawGuest();drawLife()}finally{ctx=screen}if(flash>0)flash--;expTick()}});
   /* helping hand: drag a finger across the middle of the play area */
   g.hint=()=>{const c=stage.querySelector('canvas');if(!c)return null;const r=c.getBoundingClientRect();return{from:{x:r.left+r.width*.3,y:r.top+r.height*.45},to:{x:r.left+r.width*.7,y:r.top+r.height*.5}}};
   GAMES.sand._debug={get T(){return T},get L(){return L},get Q(){return Q},get found(){return found},scene,get cols(){return cols},get rows(){return rows},get cs(){return cs},get paused(){return paused},get exp(){return ex},expGo(gs){if(!ex||ex.on)return;ex.guess=gs||null;ex.on=true;ex.s0=stepN;setPause(false)},
     get pets(){return pets},addPet,get tod(){return tod},set tod(v){tod=v;skyAt=-1e9},get size(){return sizeI},get frame(){return frame},get tool(){return tool},get cur(){return cur},get speed(){return SPEEDS[speedI][1]},get little(){return littleOn},pickLittle,rain:rainNow,setLittle,get rainLeft(){return rainLeft},DISC,E:{EMPTY,SAND,WATER,STONE,WOOD,FIRE,LAVA,STEAM,PLANT,SEED,FLOWER,ICE,SNOW,OIL,SMOKE,CLOUD,GLASS,FISH,BUG,STEM,EMBER,SALT,SALTW,ACID,METAL,RUST,BOOM,SPARK,BATTERY,CLONE,DRAIN,WALL,DIRT,MUD,LAMP,FUSE,TNT,NITRO,FIREWORK,FWSPARK,THERMITE,GAS,COAL,ASH,LN2,HONEY,MERCURY,CONCRETE,GRAVEL,BHOLE,FAN,MAGNET,ANT,IRON},
     /* fill a box given as fractions of the world (test hook) */
-    place(t,x0,y0,x1,y1,dense=1){for(let y=Math.floor(y0*rows);y<Math.ceil(y1*rows);y++)for(let x=Math.floor(x0*cols);x<Math.ceil(x1*cols);x++)if(x>=0&&y>=0&&x<cols&&y<rows&&rnd()<dense)set(y*cols+x,t,lifeOf(t))},
-    applyTool(kind,fx,fy,n=20){const px=fx*dims.w,py=fy*dims.h;for(let k=0;k<n;k++)heatCool(px,py,kind==='heat')},
+    place(t,x0,y0,x1,y1,dense=1){touched=true;for(let y=Math.floor(y0*rows);y<Math.ceil(y1*rows);y++)for(let x=Math.floor(x0*cols);x<Math.ceil(x1*cols);x++)if(x>=0&&y>=0&&x<cols&&y<rows&&rnd()<dense)set(y*cols+x,t,lifeOf(t))},
+    applyTool(kind,fx,fy,n=20){touched=true;const px=fx*dims.w,py=fy*dims.h;for(let k=0;k<n;k++)heatCool(px,py,kind==='heat')},
     awakeChunks(){let n=0;for(const v of awake)n+=v;return{n,total:awake.length}},count(t){let n=0;for(const v of T)if(v===t)n++;return n}};
 }});
