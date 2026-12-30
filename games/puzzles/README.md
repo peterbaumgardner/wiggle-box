@@ -74,6 +74,7 @@ goal peg is on the right, so a per-half disk would stop a child on the left from
 take turns there, or each drag a disk with their own finger.
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: two children shared one picked square in the Number grid; now one square and one pad per half.
 - Dec 28, 2026: the Tower end line was a sayN with a ternary first argument, so tools/voice-lines.mjs never recorded it and
   it always went to the device voice or silence: now four literal sayN templates. Two children picking at once took each

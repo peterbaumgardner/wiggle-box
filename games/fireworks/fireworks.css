@@ -57,3 +57,5 @@
   #game[data-g="fireworks"] .back{width:50px;height:50px}#game[data-g="fireworks"] .snd2{width:46px;height:46px}
   .fw-pick{gap:0 4px;padding:5px 6px 3px;width:264px}.fw-sw{width:58px;height:54px}.fw-opt{width:62px;height:76px}.fw-pat{padding:4px 8px 10px}}
 @media(prefers-reduced-motion:reduce){.fw-sw.fw-boing,.fw-row i.fw-q{animation:none}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="fireworks"]{background:var(--world)}

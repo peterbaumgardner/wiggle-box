@@ -76,6 +76,7 @@ its own half, and only when it is within about two cells of it. Taps, drags and 
 finger. Keys, the wheel and the measure panel follow the piece touched last. On the map each finger taps on its own. Checked in jsdom with two players picked (scratch script, not in the suite).
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: the screen only splits into halves when two or more children play.
 - Dec 28 2026: two children shared one selection, so one child's second finger twisted the other child's mirror; now one selection per half of the screen and the twist remembers its own piece.
 - Glass blocks ignored their angle, so tapping one did nothing: fixed.

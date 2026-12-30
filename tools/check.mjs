@@ -35,6 +35,9 @@ for (const g of reg.games) {
   }
   if (!exists(`games/${g.key}/README.md`)) bad(at, `games/${g.key}/README.md is missing (what the game is, what's done, what isn't)`);
   if (!g.css && exists(`games/${g.key}/${g.key}.css`)) bad(at, `games/${g.key}/${g.key}.css exists but the entry has no css:true, so it never loads`);
+  /* browsers look up url() in a CSS variable from the stylesheet that uses the variable, so app.css alone would ask for css/art/... */
+  const css = `games/${g.key}/${g.key}.css`;
+  if (exists(css)) { const src = readFileSync(join(root, css), 'utf8'); for (const [, v] of src.matchAll(/--([a-z0-9-]+):[^;}]*?url\((?!["']?data:)/g)) if (!src.includes(`var(--${v})`)) bad(css, `--${v} holds a picture but is only used in app.css, so the picture never loads (use var(--${v}) in ${css} too)`); }
   for (const f of g.files) if (f.endsWith('.js') && f !== main && exists(f)) parses(f);
 }
 for (const d of readdirSync(join(root, 'games'))) {

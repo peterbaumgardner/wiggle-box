@@ -52,3 +52,7 @@
 @media (max-width:700px){#game[data-g="trace"] .gtitle{padding:4px 16px 6px}#game[data-g="trace"] .gbar .pill{padding:8px 12px}}
 @media (max-height:480px){#game[data-g="trace"] .gbar{padding-block:3px 14px}}
 @media (prefers-reduced-motion:reduce){.abc-choice.retry{animation:none}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+:where(#game[data-g="trace"]) .back{background:var(--key)}
+:where(#game[data-g="trace"]) :is(.pbtn,.opt,.chip,.tool,.plv,.popitem){background:var(--btn)}
+:where(#game[data-g="trace"]) :is(.opt.on,.chip.on,.tool.on,.tool.popon,.lvl,.popitem.on){background:var(--btn-on)}

@@ -127,3 +127,5 @@ img.pp-oi{width:clamp(48px,8.4vmin,66px);height:clamp(48px,8.4vmin,66px)}
 .pp-ideacard.show{transform:translate(-50%,0) rotate(-1deg);opacity:1}
 .pp-ie{display:flex;flex:none}.pp-ie img{width:clamp(52px,9vmin,84px);height:clamp(52px,9vmin,84px)}
 @media (prefers-reduced-motion:reduce){.pp-idea{animation:none}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="paint"]{background:var(--world)}

@@ -29,3 +29,5 @@
 #game[data-g="chance"] .inav{background:#f0d49a;color:#3b1512;border:3px solid #3b1512}
 /* the buttons of a mode stay together: if they don't fit beside the modes the whole group drops a line, and the toolbar folds */
 #game[data-g="chance"] .lab-top>.pbar{flex-wrap:nowrap}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="chance"]{background:var(--world)}

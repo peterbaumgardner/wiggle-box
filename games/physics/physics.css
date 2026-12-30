@@ -71,3 +71,5 @@
 /* the ribs of the card show through on every button and tag */
 #game[data-g="physics"] .tool,#game[data-g="physics"] .popitem,#game[data-g="physics"] .pbtn,#game[data-g="physics"] .pop,#game[data-g="physics"] .back,#game[data-g="physics"] .pill,#game[data-g="physics"] .chal-card,#game[data-g="physics"] .phx-exp{background-image:repeating-linear-gradient(90deg,rgba(90,50,15,.09) 0,rgba(90,50,15,.09) 5px,rgba(255,255,255,.12) 5px,rgba(255,255,255,.12) 7px,transparent 7px,transparent 11px)}
 #game[data-g="physics"] .inav{border:2px solid #a8743f;background:#e8cb98;border-radius:10px}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="physics"]{background:var(--world)}

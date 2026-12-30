@@ -45,6 +45,7 @@ height and flight time.
 One cannon: any finger aims it, the last one to let go fires. It's a take-turns game by nature.
 
 ## History
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: targets were the same size for everyone; they now grow after misses and shrink after a run of quick hits (above).
 - A fast ball could pass through the wall on a slow frame: fixed (4 ms collision checks).
 - Dec 26 2026 (critic panel fixes): Every target can be reached with the strongest shot on any planet (walls lowered to match). Distance labels rounded.

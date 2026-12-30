@@ -58,6 +58,7 @@ A toy already held by one finger can't be grabbed by another.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: the 12-item toy menu (small emoji over words) became the big-picture toy box; when a toy's float-or-sink question is going to show, the "tap the water" hint no longer talks over it.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - Fish and octopus used to wander above the water surface and jump out; they now swim to targets kept inside the water

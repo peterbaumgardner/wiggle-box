@@ -133,3 +133,6 @@
 @media (max-width:600px){#game[data-g="primes"] .gbar{gap:7px;padding-left:10px;padding-right:10px}#game[data-g="primes"] .gtitle{font-size:21px}#game[data-g="primes"] .back{width:50px;height:50px}#game[data-g="primes"] .stage{margin:6px 12px 12px}#game[data-g="primes"] .lab-top{gap:7px;padding:7px 8px 10px}#game[data-g="primes"] :is(.pbtn,.opt){font-size:15px;padding:2px 8px 2px 5px}
   .pr-rows>span:first-child{display:none}.pr-r{min-width:47px;height:50px;font-size:21px}.pr-rows{gap:6px}.pr-q{flex-direction:column;padding:7px 12px}.pg-meter{flex-direction:column;gap:2px}.pg-meter>div{flex-wrap:wrap;max-width:300px}.pg-meter i{width:16px}}
 @media (prefers-reduced-motion:reduce){.pg-pop .pg-plant,.pg-droop .pg-plant,.garden.pg .fn.pg-pop,.pg-bug .spr{animation:none}.pg-bug{transition:opacity .6s}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="primes"]{background:var(--world)}
+:where(#game[data-g="primes"]) :is(.lab-top,.dock,.idock:not(.fxo) .itabs){background:var(--panel)}

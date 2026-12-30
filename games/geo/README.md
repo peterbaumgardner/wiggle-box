@@ -77,6 +77,7 @@ pull about by its buttons. Then a shape quest (make the shape the game asks for,
 Each finger drags its own corner in polygon mode (per-finger handle), so two children can pull different corners.
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: name challenges were "wiggle until it says Rhombus" (the live name was drawn and spoken): now clues.
   Unrolling the circle paid a star for each of ten radii; now only the first unroll ever pays a star (each new radius still
   gets the party). Free corners were 11 px: now 14.

@@ -48,6 +48,7 @@
 Yes: each shape is its own draggable, so different children can drag different shapes at once.
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - A shape dropped in its hole turned into a grey dashed outline (looked like the hole was still empty): fixed.
 - Dec 28 2026: placing a shape reflowed the pile, so a shape another child was holding jumped (the drag is a transform from its own spot): fixed with gaps that wait until every finger lifts.
 - Dec 26 2026 (critic panel fixes): Word-clue rounds can happen now (the turn round no longer blocks them).

@@ -65,6 +65,7 @@ holds); when one child takes a thing, the others keep holding theirs. Undo, Spli
 holds.
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: every child got the same numbers; they now follow the staircase (above).
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Tapping an empty pan added a dead Undo step; Undo on the seesaw left the equation wrong; the seesaw block picker sat

@@ -203,7 +203,7 @@ init(stage,g){
   function skyLayer(){const W=L.W,H=L.H,im=skies.im,ok=!!(im.complete&&im.naturalWidth),key=[W,H,L.x0,L.x1,grid,ground,dims.d,ok].join();if(skyC&&key===skyKey)return skyC;skyKey=key;
     skyC=skyC||{a:document.createElement('canvas'),b:document.createElement('canvas')};for(const c of[skyC.a,skyC.b]){c.width=Math.max(1,Math.round(W*dims.d));c.height=Math.max(1,Math.round(H*dims.d))}
     const a=skyC.a.getContext('2d'),b=skyC.b.getContext('2d');if(!a||!b)return skyC;a.setTransform(dims.d,0,0,dims.d,0,0);b.setTransform(dims.d,0,0,dims.d,0,0);
-    a.fillStyle='#CFE2E2';a.fillRect(0,0,W,H);if(ok){const k=Math.max(W/1600,(ground+grid*.6)/640,(H-ground)/380),w=1600*k;a.drawImage(im,(L.x0+L.x1)/2-w*.513,ground+grid*.6-640*k,w,1000*k)}
+    a.fillStyle='#CFE2E2';a.fillRect(0,0,W,H);if(ok){const mx=(L.x0+L.x1)/2,k=Math.max(mx/821,(W-mx)/779,(ground+grid*.6)/640,(H-ground)/380),w=1600*k;a.drawImage(im,mx-w*.513,ground+grid*.6-640*k,w,1000*k)}
     const cw=940/64*grid;for(const s of[0,1]){const ex=s?L.x1:L.x0,o={ax:900/940,ay:100/800,flip:!!s},n=s?'cliff_r':'cliff_l';for(let j=2;j>=0;j--)if(!j||(s?ex+cw*.93*j<W+cw:ex-cw*.93*j>-cw*.1))art.draw(b,K,n,ex+(s?1:-1)*j*13*grid,ground,cw,o)}
     return skyC}
   /* what stands on the cliffs, picked again every visit. d: squares from the edge, w: squares wide */

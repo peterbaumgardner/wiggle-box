@@ -147,3 +147,5 @@
 #game[data-g="puzzles"] #snd2{font-size:0;background:url(art/bg-snd.webp) center/60% no-repeat,radial-gradient(circle at 34% 26%,#B8FFF2,#22ADA5 48%,#0D6B69)}
 #game[data-g="puzzles"] #snd2[aria-pressed="false"]{background:url(art/bg-mut.webp) center/60% no-repeat,radial-gradient(circle at 34% 26%,#B8FFF2,#22ADA5 48%,#0D6B69)}
 #game[data-g="puzzles"] .back.bgm-btn{font-size:0;background:url(art/bg-mus.webp) center/60% no-repeat,radial-gradient(circle at 34% 26%,#B8FFF2,#22ADA5 48%,#0D6B69)}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="puzzles"]{background:var(--world)}

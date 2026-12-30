@@ -57,6 +57,7 @@ Each finger keeps its own beam-in-progress (a set of drags), so two children can
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- Dec 30: on wide screens a strip at the right edge had no far canyon; the canyon now covers both sides of the gap. The wash and paper textures never loaded in a browser (asked for from `css/art/`); fixed in `bridge.css`.
 - Dec 28, 2026: bridges saved before the gap could change load at their own gap again, so no beams are lost.
 - Dec 28, 2026: the gap and truck were the same for every child; they now follow the staircase (above).
 - Dec 28, 2026: Visual scored 5 (flat rectangles for cliffs and river, thin beams, a box truck); redrawn as above.

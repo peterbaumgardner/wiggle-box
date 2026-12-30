@@ -66,6 +66,7 @@ Yes: every finger launches its own rockets. With two or more children picked (De
 - Once five pictures are made (30 stars), the sky stops growing.
 
 ## History
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28 2026: two children shared one pick strip; now one strip per half when two children are picked.
 - Dec 28 2026: after a Together sky a child's star list could have gaps, so a new star could aim at a slot they already had and not be saved; the next star now takes the first slot empty in the sky shown (free for every child playing). Pick swatches are at least 48 px and the strip wraps to two rows on narrow phones.
 - Dec 28 2026: "No way to choose which colour or shape comes next" closed (pick strip); My sky added.

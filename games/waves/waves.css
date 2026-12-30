@@ -41,3 +41,6 @@
 #game[data-g="waves"] :is(.pbtn,.opt) .spr{margin:0 3px 0 0}
 @media (max-width:600px){#game[data-g="waves"] .lab-top{gap:5px;padding:5px 6px}#game[data-g="waves"] :is(.pbtn,.opt){padding:1px 7px;min-height:44px;font-size:14px}#game[data-g="waves"] .simhint{font-size:13px;padding:5px 10px}#game[data-g="waves"] .waves-chal{bottom:8px;left:8px;font-size:18px;min-height:44px}}
 #game[data-g="waves"] :is(.cgh,[hidden]){display:none!important}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="waves"]{background:var(--world)}
+:where(#game[data-g="waves"]) :is(.lab-top,.dock,.idock:not(.fxo) .itabs){background:var(--panel)}

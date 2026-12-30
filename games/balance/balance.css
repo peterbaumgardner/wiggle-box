@@ -36,3 +36,6 @@
 #game[data-g="balance"] .chal-tag{font-size:0;width:14px;height:34px;border-radius:8px;background:#e76f51}
 @media (max-width:600px){#game[data-g="balance"] .stage{margin:6px 8px 10px}#game[data-g="balance"] .lab-top{gap:6px;padding:6px 7px 7px}#game[data-g="balance"] :is(.pbtn,.opt,.lvl){font-size:14px;min-height:44px}#game[data-g="balance"] :is(.pbtn,.opt){padding:2px 8px}#game[data-g="balance"] .lvl{padding:0 9px;line-height:44px}#game[data-g="balance"] .balance-chal{top:8px;right:8px;font-size:17px;min-height:42px;padding:2px 9px 2px 7px}}
 #game[data-g="balance"] :is(.cgh,[hidden]){display:none!important}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="balance"]{background:var(--world)}
+:where(#game[data-g="balance"]) :is(.lab-top,.dock,.idock:not(.fxo) .itabs){background:var(--panel)}

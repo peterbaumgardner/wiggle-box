@@ -41,3 +41,6 @@
 .brg-gb:nth-of-type(1){background:#dbe8c0}.brg-gb:nth-of-type(2){background:#f4d2c4}
 .brg-gb:active{transform:translateY(2px)}
 @media (max-width:600px){#game[data-g="bridge"] .lab-top{gap:5px;padding:6px}#game[data-g="bridge"] :is(.pbtn,.opt){padding:2px 6px;font-size:17px}#game[data-g="bridge"] .lvl{padding:4px 8px;font-size:17px}#game[data-g="bridge"] .stage{margin:6px 9px 10px}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="bridge"]{background:var(--world)}
+:where(#game[data-g="bridge"]) :is(.lab-top,.dock,.idock:not(.fxo) .itabs){background:var(--panel)}

@@ -50,6 +50,7 @@ Opens in free play on the tree, in a stained-glass window. The Quest waits as a 
 Fingers are tracked (two-finger pinch/twist), but each mode has one picture: fingers act on it together.
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28 2026: the helping hand on "One more level: how many tips?" pointed at the first button, and the buttons are shuffled, so it was often a wrong number; it now points at the right answer (double the tips now).
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
 - The leaf-tip count on the panel didn't match the tree; arrow keys did nothing in three modes: fixed.

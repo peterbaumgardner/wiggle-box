@@ -58,3 +58,5 @@
 #game[data-g="atoms"] .lab-top .pbtn.small{padding-left:11px;padding-right:11px}
 #game[data-g="atoms"] .lab-top,#game[data-g="atoms"] .lab-top .pbar{gap:5px}
 #game[data-g="atoms"] .lab-top .opt{padding-left:11px;padding-right:12px}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="atoms"]{background:var(--world)}

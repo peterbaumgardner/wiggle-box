@@ -76,3 +76,5 @@
 .sp-au-sun{position:absolute;left:-42px;bottom:-8px}
 @media (min-width:700px){.spc-exp{min-width:480px}}
 #game[data-g="space"] .tool .ti .spr{clip-path:inset(1px)}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="space"]{background:var(--world)}

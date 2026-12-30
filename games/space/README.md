@@ -54,6 +54,7 @@
 Several fingers can aim and throw planets at the same time (each finger is its own throw).
 
 ## History
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: Order always asked for all eight planets, even of a three-year-old; it now starts with four and grows (above).
 - Dec 28, 2026: the black hole, the Sun and flying off now say recorded lines ("Gulp! The black hole ate it!", "Too hot! It fell into the Sun.", "Bye bye! Off into deep space!") instead of lines with the planet's name built in, which went to the device voice; "Normal speed." now ends in a full stop so it can be recorded.
 - Rotating the screen used to fling planets out of orbit: fixed with the k / k³ rescale (audit D19).

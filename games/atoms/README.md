@@ -68,6 +68,7 @@ Atom mode moves one particle at a time (a single `grab`). Molecule mode keeps a 
 can drag bonds at once. Reactions: any finger can spark the chamber.
 
 ## History
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Science model, drag-to-build, connectivity-based molecules, reaction chamber: a dedicated rework.
 - Dragging an atom onto another used to push the target away: held atoms no longer repel (audit).

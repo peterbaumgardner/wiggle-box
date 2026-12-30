@@ -84,3 +84,5 @@
   #game[data-g="splash"] .back{width:46px;height:46px}#game[data-g="splash"] .snd2{width:42px;height:42px}#game[data-g="splash"] .pbtn.small{font-size:11px;padding:2px 7px 2px 4px;min-height:38px}#game[data-g="splash"] .pbtn.small .spr{zoom:.65}
   #game[data-g="splash"] .simhint{font-size:14px;padding:5px 14px}.spl-tray{bottom:16%}}
 #game[data-g="splash"] .fxo .inav{border:2px solid #D9A945;background:#FFF9EC;color:#17454F}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="splash"]{background:var(--world)}

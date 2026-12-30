@@ -41,6 +41,7 @@ sound string you can hear.
 Ripples: every finger can add or remove sources. Pendulum and string: one pendulum / one string, so fingers share it.
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28 2026: the on-screen "drum 2.0 s · swing 1.8 s" (and the panel's period) let a reader match numbers instead of listening; both are hidden during the match.
 - Turning sound off, or leaving the game, left the string humming: fixed (audit D18).
 - Dec 26 2026 (critic panel fixes): Ripples now spread out from each drip at the wave speed instead of appearing everywhere at once. One guess box at a time.

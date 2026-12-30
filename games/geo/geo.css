@@ -69,3 +69,6 @@
 @media (orientation:portrait){#game[data-g="geo"] .chal-card{left:50%;bottom:auto;top:max(52px,9%)}}
 @media (max-width:600px){#game[data-g="geo"] .chal-card{margin-left:-80px;padding:2px 7px;min-height:40px}#game[data-g="geo"] .gbar{gap:7px;padding-left:9px;padding-right:9px}#game[data-g="geo"] .gtitle{font-size:19px;padding:5px 10px 6px;border-width:2px;margin-left:5px;margin-right:5px}#game[data-g="geo"] .back{width:52px;height:52px}#game[data-g="geo"] .stage{margin:4px 9px 10px}
   #game[data-g="geo"] .lab-top{gap:9px;padding:9px 9px 12px}#game[data-g="geo"] .lab-top .pbar>*{margin-right:9px}#game[data-g="geo"] :is(.pbtn,.opt){font-size:14px;padding:1px 6px 1px 4px}#game[data-g="geo"] .geo-big{min-width:52px;padding:2px 4px}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="geo"]{background:var(--world)}
+:where(#game[data-g="geo"]) :is(.lab-top,.dock,.idock:not(.fxo) .itabs){background:var(--panel)}

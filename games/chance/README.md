@@ -54,6 +54,7 @@ and the panel says who picked what. Picks close at the first roll. Each pick cou
 smart only when every pick was a horse with the most ways. A third child shares the second child's half. Checked in jsdom with two players picked (scratch script, not in the suite).
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28 2026: two children shared one horse pick in the race; now each picked child has their own.
 - With one die the panel claimed 1 was the most likely roll: ties are now reported as ties.
 - Dec 28 2026: race level 0 paid nothing and could never be passed (no pick there is smart, so the level stayed at 0); now it ends in the all-the-same question above.

@@ -43,3 +43,5 @@
 .shapes.sh-sm .hint{display:none}.shapes.sh-sm .sh-modes{right:8px;top:8px;gap:7px;width:176px}.shapes.sh-sm .sh-modes .chip{width:54px;height:48px;border-radius:15px;overflow:hidden}.shapes.sh-sm .sh-modes .spr{transform:scale(.74)}
 @media (max-width:700px){#game[data-g="shapes"] .back{width:48px;height:48px}#game[data-g="shapes"] .snd2{width:42px;height:42px}}
 @media (orientation:landscape) and (max-height:540px){#game[data-g="shapes"] .gbar{box-shadow:inset -5px 0 0 #8A5527,6px 0 10px rgba(60,28,6,.4)}#game[data-g="shapes"]{--world:#C98A4E}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="shapes"]{background:var(--world)}

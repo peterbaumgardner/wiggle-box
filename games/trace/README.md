@@ -68,6 +68,7 @@ Yes with 👫 Two: two lanes, each with its own letter and its own tracing finge
 down on the current point takes the trace over. The tap activities accept any finger.
 
 ## History
+- Dec 30: on the live site the paper scraps behind the buttons, and the marked one, never loaded (the pictures were asked for from `css/art/`). Fixed in `trace.css`.
 - Expanded from tracing into interactive literacy activities; concrete early word prompts; toolbar targeting fixed.
 - Audit: finishing a letter and quickly the next one skipped a letter: fixed (stale auto-advance timers ignored).
 - Dec 28: "Let us trace a letter" and "Find X to finish {word}" (Dec 26 re-score) were built at run time, so the voice

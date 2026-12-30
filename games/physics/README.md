@@ -62,6 +62,7 @@ held becomes a twist handle for that body.
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (from `WIGGLE_BOX_AUDIT.md`)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026: little mode cut to five big picture tools and a ten-toy box; jelly, egg and chick added; squash and stretch on every bump; faces on bricks, ice and triangles; the slow-motion lines end in "!" so the voice tool records them.
 - Dec 28, 2026: emoji newer than Emoji 13 (Android 11) swapped for older ones, so old Android tablets show a picture instead of a box.
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.

@@ -44,3 +44,5 @@
 #game[data-g="laser"] .opt .spr{clip-path:inset(1px)}
 #game[data-g="laser"] .inav{background:#43308a;color:#efe8ff;border:2px solid #8f7be8;border-radius:12px}
 @media (max-width:600px){#game[data-g="laser"] .lvl{padding:2px 6px;font-size:11px}#game[data-g="laser"] .lvl .spr{zoom:.8}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="laser"]{background:var(--world)}

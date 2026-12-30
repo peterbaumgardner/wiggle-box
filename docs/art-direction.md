@@ -77,3 +77,7 @@ Set on `#game[data-g="<key>"]` in the game's own css (defaults and full list at 
 buttons and star counter), `--stage`, `--frame`, `--frame-r`, `--frame-lift`, `--panel`, `--panel-2`, `--panel-ink`,
 `--panel-line`, `--btn*`, `--btn-on`, `--btn-go`, `--tool-r`, `--tab`, `--say*` (hint bubble). Go past the variables
 wherever the world needs it (a wooden shelf for a toolbar, a torn paper edge), always under `#game[data-g="<key>"]`.
+
+A picture inside a variable (`--world:#fff url(art/bg-x.webp)`) is looked up from the stylesheet that uses the variable,
+so `css/app.css` alone would ask for `css/art/bg-x.webp`. Use the variable in the game's own CSS file as well (see the last
+lines of `games/trace/trace.css`); `npm run check` catches a missing one. `tools/shots` does not show this mistake.

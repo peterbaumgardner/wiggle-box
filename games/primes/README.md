@@ -67,6 +67,7 @@ Tap-based on a shared board. Each finger's press is tracked by `pointerId` and a
 same button; several wilting waves can run at the same time (the sieve no longer ignores a second child's tap).
 
 ## History (audit)
+- Dec 30: the texture behind the header and toolbars never loaded in a real browser (asked for from `css/art/`), only its plain color; fixed in the game's CSS.
 - Dec 28, 2026 (visual pass): pots were 34 px on phones (Dec 26 re-score); now at least 56 px. The sieve ignored taps
   while a wave of wilting ran (a second child's tap did nothing); waves now run side by side and the round check waits
   for the last one. Rectangles drew leftovers in the bed's grid, which could bend a row of one into two columns; they

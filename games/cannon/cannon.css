@@ -40,3 +40,6 @@
 @media (max-width:600px){#game[data-g="cannon"] .gbar .pill{font-size:22px}#game[data-g="cannon"] .cannon-am{min-width:46px;padding:2px 4px}}
 #game[data-g="cannon"] :is(.cgh,[hidden]){display:none!important}
 @media (max-width:600px){#game[data-g="cannon"] .lab-top{gap:5px;padding:6px}#game[data-g="cannon"] :is(.pbtn,.opt){padding:2px 8px}#game[data-g="cannon"] .pbtn.go{font-size:22px}#game[data-g="cannon"] .lvl{padding:8px 9px;font-size:18px}}
+/* a picture named in a variable is looked up from the stylesheet that uses it, so it is used here, not only in app.css */
+#game[data-g="cannon"]{background:var(--world)}
+:where(#game[data-g="cannon"]) :is(.lab-top,.dock,.idock:not(.fxo) .itabs){background:var(--panel)}
