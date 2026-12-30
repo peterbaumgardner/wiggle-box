@@ -78,7 +78,7 @@
       if(e.target===el){close();return}
       const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,id=b.dataset.id,kid=id&&players.find(id);
       if(b.dataset.set){const k=b.dataset.set,v=!learn.settings[k];learn.set(k,v);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.querySelector('em').textContent=v?'On':'Off';
-        if(k==='voice'&&v)learn.say('Spoken words are on');tone(v?660:440,.1,'triangle')}
+        if(k==='voice'&&v)learn.say('Spoken words are on!');tone(v?660:440,.1,'triangle')}
       else if(k==='guest'){players.setGuestAge(players.guestAge===7?4:7);again()}
       else if(k==='bed'){players.setBedtime({on:!players.bedtime.on});again()}
       else if(k==='add')kids.edit(null,kid=>{if(kid)seeing=kid.id;again()});

@@ -60,7 +60,7 @@ const squish=()=>{tone(300,.12,'sine',.12,0,180);noise(.1,900,2,.05)};
 /* Spoken words: every game's narration goes through learn.say (js/learn.js), which speaks only when a grown-up has
    left Spoken words on in the grown-ups view (hold the ⭐ counter on the home screen for two seconds). On by default;
    the voice itself is js/voice.js (recorded clips, the device's voice for anything not recorded). */
-function say(t){if(typeof learn==='object')learn.say(t)}
+function say(t,opts){if(typeof learn==='object')learn.say(t,opts)}
 /* Long sounds (like Wave Lab's string) register here so the sound button and a hidden tab can silence them. */
 const soundHooks=new Set();
 /* A hidden tab or a sleeping tablet should not keep making noise; wake the audio again when the child comes back. */

@@ -40,11 +40,11 @@ init(stage,g){
   let find=false,ear=false,target=null,found=0;
   const lvl=()=>learn.level(skillOf(),3);
   const EARCOL={red:'Can you find red?',orange:'Can you find orange?',yellow:'Can you find yellow?',green:'Can you find green?',blue:'Can you find blue?',purple:'Can you find purple?',pink:'Can you find pink?'};
-  function sayTarget(){if(!target)return;if(target.n!=null)learn.sayN('Can you find {n}?',target.n);else say(target.say)}
+  function sayTarget(){if(!target)return;if(target.n!=null)learn.sayN('Can you find {n}?',target.n,{goal:true});else say(target.say,{goal:true})}
   const glowNow=()=>bubs.forEach(b=>b.el.classList.toggle('glow',!!(target&&target.glow&&b.key===target.key)));
   const drawCardDots=()=>{cardD.innerHTML=Array.from({length:5},(_,k)=>`<i class="${k<found?'on':''}"></i>`).join('')};
   function newTarget(){const L=lvl();
-    if(mode==='abc'){const x=pick(LETTERS);target={key:x[0],show:x[0],say:ear?`Can you find ${x[0]}?`:`Find ${x[0]}.`,lower:L>=2}}
+    if(mode==='abc'){const x=pick(LETTERS);target={key:x[0],show:x[0],say:`Can you find the letter ${x[0]}?`,lower:L>=2}}
     else if(mode==='num'){const n=ear?rint(1,L>=1?9:5):rint(1,L>=1?6:4);target={key:String(n),show:L>=2&&!ear?minis(n,30):String(n),say:cap(NUMW[n])+'!',dots:L===1&&!ear,n:ear?n:null}}
     else if(mode==='col'){const c=pick(COLS);target={key:c[0],show:pic('cf-'+c[0],96),say:ear?EARCOL[c[0]]:cap(c[0])+'!'}}
     else{const a=pick(ANIMALS);target={key:a[0],show:pic(AP[a[0]],92),say:a[1]+'!'}}
@@ -177,7 +177,7 @@ init(stage,g){
   /* tap the jar: the marbles jiggle and clink, and it says how many are inside */
   jar.addEventListener('click',()=>{const n=drawJar();jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
     for(let i=0;i<Math.min(6,n+1);i++)tone(1400+Math.random()*900,.05,'sine',.04,i*.06);
-    if(!n)say('Pop a bubble to fill your jar!');else if(jar.classList.contains('full'))say('Your jar is full!');else if(n<=20)learn.sayN('{n} in your jar!',n);else say('Your jar is nearly full!')});
+    if(!n)say('Pop a bubble to fill your jar!');else if(jar.classList.contains('full'))say('Your jar is full!');else if(n<=20)say(learn.num(n));else say('Your jar is nearly full!')});
   drawJar();
 
   /* ================= the reef: one canvas behind the bubbles, over the whole screen (header too) =================

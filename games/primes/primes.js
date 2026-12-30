@@ -55,11 +55,11 @@ init(stage,g){
   const H={};
   H.sieve=t=>{const b=t.closest('.pot');if(!b)return;const n=+b.dataset.n;
     if(n===1){ui.hint('1 is special. It is not prime and not composite!');plink(.8);shakeEl(b);return}
-    if(dead.has(n)){buzz();ui.hint(`${n} already wilted. It is a multiple of something smaller.`);learn.sayN('{n} already wilted.',n);return}
+    if(dead.has(n)){buzz();ui.hint(`${n} already wilted. It is a multiple of something smaller.`);say('That one already wilted.');return}
     if(crowned.has(n)){visit(b);tone(880,.08,'sine',.06);return}
-    if(isP(n)){crowned.add(n);setPot(b,'crown',n);meter();chime(Math.min(10,crowned.size));tone(420,.09,'sine',.1,0,980);learn.sayN('{n} is prime!',n);visit(b);
+    if(isP(n)){crowned.add(n);setPot(b,'crown',n);meter();chime(Math.min(10,crowned.size));tone(420,.09,'sine',.1,0,980);say(learn.num(n)+' That is a prime number!');visit(b);
       const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.3,14,[PET[n%PET.length],'#f2cf6b','#fff'],4,'star')}
-    else{const f=pf(n);dead.add(n);setPot(b,'dead',n);ui.hint(`${n} = ${f[0]} × ${n/f[0]}, so it is not prime. It wilts too!`,4000);squish();learn.sayN('{n} is not prime. It wilts!',n)}
+    else{const f=pf(n);dead.add(n);setPot(b,'dead',n);ui.hint(`${n} = ${f[0]} × ${n/f[0]}, so it is not prime. It wilts too!`,4000);squish();say(learn.num(n)+' Not prime, so it wilts!')}
     waves++;let k=2;const my=rid;
     const step=()=>{if(!g.alive||my!==rid)return;if(k*n>100){waves=Math.max(0,waves-1);sievePanel(n);if(!waves)checkSieve();return}const m=k*n;
       if(!dead.has(m)&&!crowned.has(m)){dead.add(m);const el=gd.querySelector(`[data-n="${m}"]`);el&&setPot(el,'dead',m);tone(520-k*7,.05,'sine',.05);if(k%3===0)noise(.07,900-k*8,1.4,.035)}k++;g.later(step,n<5?45:80)};step()};
@@ -77,12 +77,12 @@ init(stage,g){
     panel.querySelector('#pn').innerHTML=`<div class="fx big hot"><span class="tag">${tree.v} is made of</span><div class="row">${allP?`${tree.v} = ${powStr(ls)}`:`${tree.v} = ${ls.sort((a,b)=>a-b).join(' × ')}`}</div></div>
       <div class="fx"><span class="tag">How to play</span><div class="row">Tap a number to split it into two numbers that multiply to make it.</div><div class="row note">Pink flowers are prime. They cannot split.</div></div>
       ${allP?`<div class="fx"><span class="tag">Secret</span><div class="row">Split it a different way. You will always end with the same primes!</div></div>`:''}`;
-    if(allP&&!done&&tree.kids){done=true;win(stage,null,null,`${tree.v} = ${ls.join(' × ')}`);if(tree.v<=100)g.later(()=>{if(mode==='tree')learn.sayN('All the leaves are prime! {n} is made of primes.',tree.v)},700)}}
+    if(allP&&!done&&tree.kids){done=true;win(stage,null,null,`${tree.v} = ${ls.join(' × ')}`);if(tree.v<=100)g.later(()=>{if(mode==='tree')say('All the leaves are prime!')},700)}}
   function nodeAt(path){let t=tree;for(const c of path.slice(1))t=t.kids[+c];return t}
   H.tree=e=>{const sp=e.closest('[data-split]');
     if(sp){const[path,a]=sp.dataset.split.split(':');const t=nodeAt(path),A=+a;if(t.kids)return;t.kids=[{v:A},{v:t.v/A}];popPath=path;pop();tone(780,.12,'triangle',.15,.06);treeHTML();t.kids.forEach((k,i)=>{if(isP(k.v))g.later(()=>{const el=gd.querySelector(`[data-p="${path+i}"]`);if(el&&mode==='tree'){visit(el);plink(1+i*.25)}},260+i*140)});return}
-    const b=e.closest('.fn');if(!b)return;const t=nodeAt(b.dataset.p);if(t.kids)return;if(isP(t.v)){ui.hint(`${t.v} is prime. It only splits into 1 × ${t.v}.`);plink();shakeEl(b);learn.sayN('{n} is prime. It cannot split.',t.v);return}
-    gd.querySelectorAll('.fn.pg-pick').forEach(x=>x.classList.remove('pg-pick'));b.classList.add('pg-pick');if(t.v<=100)learn.sayN('What two numbers make {n}?',t.v);
+    const b=e.closest('.fn');if(!b)return;const t=nodeAt(b.dataset.p);if(t.kids)return;if(isP(t.v)){ui.hint(`${t.v} is prime. It only splits into 1 × ${t.v}.`);plink();shakeEl(b);say(learn.num(t.v)+' That is prime, so it cannot split.');return}
+    gd.querySelectorAll('.fn.pg-pick').forEach(x=>x.classList.remove('pg-pick'));b.classList.add('pg-pick');if(t.v<=100)say(learn.num(t.v)+' Which two numbers make it?',{goal:true});
     const opts=[];for(let d=2;d*d<=t.v;d++)if(t.v%d===0)opts.push(d);
     gd.querySelector('#splits').innerHTML=`<span class="note">Split ${t.v} into:</span>`+opts.map(d=>`<button class="opt" data-split="${b.dataset.p}:${d}">${d} × ${t.v/d}</button>`).join('');tone(600,.07,'triangle')};
   /* ---------- GCD / LCM ---------- */
@@ -106,9 +106,9 @@ init(stage,g){
       <div class="fx"><span class="tag">Neat fact</span><div class="row">GCD × LCM = ${a} × ${b}</div><div class="row"><span class="num">${gcdv} × ${lcmv} = ${a*b}</span></div></div>`}
   H.venn=e=>{const b=e.closest('[data-d]');if(!b||vennAns)return;const d=+b.dataset.d,[a,c]=pair,gv=+gd.dataset.gcd;
     if(d===gv){vennAns=true;learn.tried('primes','math.multiply',vennMiss===0,'gcd '+a+' '+c);const key=a+','+c,first=vennMiss===0&&!vennStars.has(key);if(vennMiss===0)vennStars.add(key);vennHTML();
-      win(stage,null,null,`GCD = ${gv}`,first,{star:first});learn.sayN('Yes! {n} is the biggest number in both lists.',gv)}
-    else if(a%d===0&&c%d===0){vennMiss++;tone(520,.08,'triangle');learn.sayN('{n} is in both lists. Is there a bigger one?',d)}
-    else{vennMiss++;tone(260,.08,'triangle');shakeEl(b);learn.sayN('{n} is only in one list.',d)}};
+      win(stage,null,null,`GCD = ${gv}`,first,{star:first});say('Yes! That is the biggest number in both lists!')}
+    else if(a%d===0&&c%d===0){vennMiss++;tone(520,.08,'triangle');say('That one is in both lists. Is there a bigger one?')}
+    else{vennMiss++;tone(260,.08,'triangle');shakeEl(b);say('That one is only in one list.')}};
   /* ---------- rectangles: line the flowers up in equal rows; a prime only ever makes one row ---------- */
   /* rounds of five numbers; which numbers come follows learn.level('math.multiply') (up after three tidy rounds of
      tapping, down after two messy ones): 0 small even numbers, 1 a dozen and friends, 2 small primes mixed in, 3 up to
@@ -119,7 +119,7 @@ init(stage,g){
   const arrDeal=()=>{AR.lv=learn.level('math.multiply',POOLS.length-1);AR.round=shuffle(POOLS[AR.lv].slice()).slice(0,5);AR.ri=0;AR.wins=0;AR.n=AR.round[0]};
   function arrRound(){arrDeal();arrNew(true)}
   function arrNew(first){if(!AR.round.length||AR.ri>=AR.round.length){arrRound();return}const n=AR.round[AR.ri];AR.n=n;AR.rows=1;AR.found=new Set();AR.tried=new Set();AR.won=false;arrHTML();
-    g.later(()=>{if(mode==='array'&&AR.n===n&&!AR.won)learn.sayN('{n} flowers. How many ways can they make a rectangle?',n)},first?500:200)}
+    g.later(()=>{if(mode==='array'&&AR.n===n&&!AR.won)say(learn.num(n)+' How many ways can the flowers make a rectangle?',{goal:true})},first?500:200)}
   function arrHTML(){const n=AR.n,r=AR.rows,c=Math.floor(n/r),left=n-r*c,ok=left===0;
     gd.innerHTML=`<div class="pr-arr"><div class="pr-q"><span><b>${n}</b> flowers. How many ways can they make a rectangle?</span><div class="pr-dots">${AR.round.map((_,k)=>`<i class="${k<AR.ri||(k===AR.ri&&AR.won)?'on':''}">${art.html(K,'f'+k,20)}</i>`).join('')}</div></div>
       <div class="pr-bed ${ok?'ok':'bad'}" style="--c:${c}" aria-hidden="true"></div>
@@ -131,7 +131,7 @@ init(stage,g){
       <div class="fx"><span class="tag">Prime or not?</span><div class="row">${AR.won?(prime?`${n} is <b>prime</b>: it only makes one long row.`:`${n} is <b>not prime</b>: it makes ${all.length} different rectangles.`):'Find every rectangle to find out.'}</div><div class="row note">Rows × flowers in a row = all the flowers. That is multiplication.</div></div>`)}
   const pn=()=>panel.querySelector('#pn');
   H.array=e=>{const b=e.closest('[data-rows]');if(!b||AR.won)return;const r=+b.dataset.rows,n=AR.n;AR.rows=r;AR.tried.add(r);learn.played('primes','math.multiply');
-    if(n%r===0){const a=Math.min(r,n/r),fresh=!AR.found.has(a);AR.found.add(a);if(fresh){chime(Math.min(9,AR.found.size*2));learn.sayN('It fits! {n} in each row.',n/r)}else tone(600,.06,'sine',.06)}else{tone(260,.08,'triangle',.06);learn.sayN('{n} left over. It does not fit.',n%r)}
+    if(n%r===0){const a=Math.min(r,n/r),fresh=!AR.found.has(a);AR.found.add(a);if(fresh){chime(Math.min(9,AR.found.size*2));say('It fits!')}else tone(600,.06,'sine',.06)}else{tone(260,.08,'triangle',.06);say('Some are left over. It does not fit.')}
     arrHTML();const all=pairsOf(n);
     /* finding every rectangle isn't enough on its own: a child has to have tried each row count up to the square root, so
        a prime can't be "found" by tapping 1 row (the row counts that don't fit are the proof) */
@@ -139,7 +139,7 @@ init(stage,g){
     if(!checked&&all.every(a=>AR.found.has(a))&&!AR.won&&!AR.asked){AR.asked=true;ui.hint('Is that every one? Try the other row numbers to be sure.',2600);say('Is that every one? Try the other row numbers to be sure.')}
     if(checked&&all.every(a=>AR.found.has(a))&&!AR.won){AR.won=true;arrHTML();const prime=all.length===1,tidy=AR.tried.size<=Math.floor(Math.sqrt(n))+2;learn.tried('primes','math.multiply',tidy,String(n));if(tidy)AR.wins++;
       const r0=gd.getBoundingClientRect();burst(r0.left+r0.width/2,r0.top+r0.height/2,36,['#dd6f72','#f2cf6b','#8fb06e','#fff'],6,'star');chime(AR.ri+3);AR.dance=120;
-      g.later(()=>{if(mode!=='array')return;prime?learn.sayN('{n} is prime! It only makes one row.',n):learn.sayN('{n} is not prime. It makes more than one rectangle.',n);if(prime)rewards.discover('primes.rect','🟦','A prime number only makes one row: no rectangles.');
+      g.later(()=>{if(mode!=='array')return;say(learn.num(n)+(prime?' That is prime! It only makes one row.':' Not prime! It makes more than one rectangle.'));if(prime)rewards.discover('primes.rect','🟦','A prime number only makes one row: no rectangles.');
         g.later(()=>{if(mode!=='array'||!AR.won)return;AR.ri++;if(AR.ri<AR.round.length){arrNew();return}
           const key='lv'+AR.lv,good=AR.wins>=3,first=good&&!arRounds.has(key);if(good)arRounds.add(key);
           if(good)win(stage,null,null,AR.wins>=5?'Garden master!':'Round done!',true,{star:first});else{chime(4);say('Round done! Let us try some more.')}g.later(()=>{if(mode==='array')arrRound()},2600)},2400)},500)}};
@@ -177,7 +177,7 @@ init(stage,g){
   function check(quiet){const seen=new Set(),out=[];for(const p of plants){if(p.held||seen.has(p))continue;const Qe=[p],g0=[];seen.add(p);while(Qe.length){const q=Qe.pop();g0.push(q);for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]]){const o=at(q.r+a,q.c+b);if(o&&!seen.has(o)){seen.add(o);Qe.push(o)}}}
       const r0=Math.min(...g0.map(q=>q.r)),r1=Math.max(...g0.map(q=>q.r)),c0=Math.min(...g0.map(q=>q.c)),c1=Math.max(...g0.map(q=>q.c)),R=r1-r0+1,C=c1-c0+1;if(R*C===g0.length&&(R>1&&C>1||g0.length>2))out.push({R,C,n:g0.length,r0,r1,c0,c1,g:g0,key:[r0,c0,R,C].join()})}
     const old=new Set(rects.map(q=>q.key));rects=out;const now=new Set(out.map(q=>q.key));for(const k of signs.keys())if(!now.has(k))signs.delete(k);
-    for(const q of out)if(!signs.has(q.key)){signs.set(q.key,{q,sp:art.spring(.12,.8)});signs.get(q.key).sp.x=quiet?0:-.9;if(!quiet&&!old.has(q.key)){thud();if(q.R>1&&q.C>1){chime(Math.min(9,q.n));learn.played('primes','math.multiply');learn.sayN('It fits! {n} in each row.',q.C);q.g.forEach((p,i)=>g.later(()=>{p.sp.kick(.3);tone(PENTA[i%PENTA.length],.12,'sine',.07);for(let k=0;k<2;k++)petals(p)},i*60));flies.push({x:-30,y:SC.by*.5,t:0,q:cx((q.c0+q.c1)/2),c:flies.length%2});if(flies.length>5)flies.shift()}}}}
+    for(const q of out)if(!signs.has(q.key)){signs.set(q.key,{q,sp:art.spring(.12,.8)});signs.get(q.key).sp.x=quiet?0:-.9;if(!quiet&&!old.has(q.key)){thud();if(q.R>1&&q.C>1){chime(Math.min(9,q.n));learn.played('primes','math.multiply');say('It fits!');q.g.forEach((p,i)=>g.later(()=>{p.sp.kick(.3);tone(PENTA[i%PENTA.length],.12,'sine',.07);for(let k=0;k<2;k++)petals(p)},i*60));flies.push({x:-30,y:SC.by*.5,t:0,q:cx((q.c0+q.c1)/2),c:flies.length%2});if(flies.length>5)flies.shift()}}}}
   const petals=(p,n=1)=>{for(let i=0;i<n;i++)pups.add({x:p.x+(RN()-.5)*30,y:p.y-SC.fh*.7,vx:(RN()-.5)*4,vy:-1.5-RN()*2.5,g:.07,life:70,size:rint(12,20),rot:RN()*6,vr:(RN()-.5)*.2,key:K,name:'pt'+[0,3,1,2,1,0,0,1][p.k]})};
   function water(x,y){for(const p of plants){if(p.held)continue;const dx=Math.abs(p.x-x),dy=y-p.y;if(dx<SC.cw*.75&&dy<20&&dy>-SC.by){if(p.g<1)p.g=Math.min(1,p.g+.012);else p.big=Math.min(1.42,p.big+.004)}}}
   const gardenHint=()=>{const r=cv.getBoundingClientRect(),q=plants.find(p=>p.g>=1),e=empty()[0];if(!q)return{x:r.left+SC.pk[0].x,y:r.top+SC.pk[0].y+30};

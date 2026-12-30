@@ -8,3 +8,5 @@ android.keystore
 android/app/
 android/build/
 android/.gradle/
+voice-takes/
+__pycache__/

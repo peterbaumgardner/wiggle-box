@@ -22,7 +22,8 @@ let mseed = 99; const mrnd = () => (mseed = (mseed * 48271) % 2147483647) / 2147
 
 /* real clip lengths, measured once and kept beside the rig */
 const durs = (() => { const f = join(RIG, 'durations.json'), d = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; return d })();
-const durOf = id => { if (!(id in durs)) { const f = join(ROOT, 'audio/voice', id + '.mp3'); durs[id] = existsSync(f) ? +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }) : 0 } return durs[id] };
+const SCRIPT = args.includes('--script') ? (await import('../voice-script.mjs')).buildScript().lines : null;   /* pretend tools/voice-script.mjs has been recorded: lengths estimated from the text */
+const durOf = id => { if (SCRIPT && /^x\d+$/.test(id)) return .425 + .0515 * SCRIPT[+id.slice(1)].text.length;  if (!(id in durs)) { const f = join(ROOT, 'audio/voice', id + '.mp3'); durs[id] = existsSync(f) ? +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }) : 0 } return durs[id] };
 
 /* ---------- virtual clock ---------- */
 let now = 1000, tid = 1; const timers = new Map(); let rafs = new Map(); const errors = [];
@@ -44,7 +45,7 @@ Audio2.prototype.createPeriodicWave = () => ({});
 const kept = new Set(); let lines = 0; const waiting = [];
 const pump = () => { while (lines < 6 && waiting.length) { lines++; const w = waiting.shift(); later(() => { lines--; kept.add(w.id); w.ok(); pump() }, NET) } };
 const fetchClip = u => { const m = String(u).match(/audio\/voice\/(\w+)\.mp3/); if (!m) return Promise.reject(new Error('offline')); const id = m[1], res = { ok: true, status: 200, arrayBuffer: () => Promise.resolve({ __id: id }) };
-  return new Promise((ok, no) => { if (!existsSync(join(ROOT, 'audio/voice', id + '.mp3'))) return no(new Error('404')); if (!NET || kept.has(id)) later(() => ok(res), 5); else { waiting.push({ id, ok: () => ok(res) }); pump() } }) };
+  return new Promise((ok, no) => { if (!SCRIPT && !existsSync(join(ROOT, 'audio/voice', id + '.mp3'))) return no(new Error('404')); if (!NET || kept.has(id)) later(() => ok(res), 5); else { waiting.push({ id, ok: () => ok(res) }); pump() } }) };
 
 /* ---------- the page ---------- */
 const T00=Date.now(),dbg=m=>process.env.DBG&&console.error(m,Date.now()-T00);
@@ -98,6 +99,8 @@ try { win.localStorage.setItem('wb-guest-age', String(AGE)) } catch (e) {}
 for (const s of srcs) try { run(readFileSync(join(ROOT, s), 'utf8'), s) } catch (e) { errors.push(s + ': ' + e.stack.slice(0, 400)) }
 
 dbg("scripts "+errors.map(e=>e.slice(0,300)).join("\n"));
+if (SCRIPT) { win.__clips = Object.fromEntries(SCRIPT.map((l, i) => [l.key, 'x' + i])); win.__sets = {}; SCRIPT.forEach((l, i) => l.games.forEach(g => (win.__sets[g] ??= []).push('x' + i)));
+  run('for(const k in VOICE_CLIPS)delete VOICE_CLIPS[k];Object.assign(VOICE_CLIPS,__clips);if(typeof VOICE_SETS==="object"){for(const k in VOICE_SETS)delete VOICE_SETS[k];Object.assign(VOICE_SETS,__sets)}') }
 /* every request for a line, wherever it comes from */
 win.__asked = (t, o, r) => { const st = new Error().stack.split('\n').slice(3).find(l => !/js\/(learn|voice|sound|ui)\.js|evalmachine|play\.mjs/.test(l)) || ''; asked.push({ at: now, text: String(t).replace(/<[^>]+>/g, ''), from: (st.match(/((?:games|js)\/[\w/.-]+:\d+)/) || [])[1] || '', now: !!(o && o.now) }) };
 run('{const s=voice.speak;voice.speak=(t,o)=>{if(t&&soundOn)__asked(t,o);return s(t,o)}}');
@@ -139,6 +142,6 @@ const talk = all.reduce((s, c) => s + c.end - c.at, 0) / (now - opened);
 const out = { game: key, asked: asked.length, heard: heard.length, cut: cut.length, overlap, late500: late.filter(l => l > 500).length, median: pc(.5), p95: pc(.95), rushed, repeats, partial: heard.filter(a => !a.robot && a.ids.some(i => !i)).length, robot: asked.filter(a => a.robot).length, talk: Math.round(talk * 100), errors: [...new Set(errors)].length };
 if (args.includes('--log')) for (const a of asked) { const h = heard.includes(a); console.log(`${((a.at - opened) / 1000).toFixed(2).padStart(6)}s ${h ? '+' + String(Math.round(first(a) - a.at)).padStart(5) + 'ms' : '  silent'} ${cut.includes(a) ? 'CUT ' : '    '}${a.robot ? 'ROBOT ' : ''}${h && !a.robot && a.ids.some(i => !i) ? 'PART ' : ''}${JSON.stringify(a.text.slice(0, 110))}  ${a.from}`) }
 if (args.includes('--errors') || args.includes('--log')) for (const e of [...new Set(errors)].slice(0, 5)) console.log('ERR', e.slice(0, 500));
+if (args.includes('--missing')) for (const t of new Set(asked.filter(a => a.ids.some(i => !i)).map(a => a.text + '   << ' + a.from))) console.log('MISSING', key, t);
 console.log(JSON.stringify(out));
-if (args.includes('--asked')) writeFileSync(opt('asked'), JSON.stringify([...new Set(asked.map(a => a.text))]));
 process.exit(0);

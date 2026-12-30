@@ -8,7 +8,7 @@ init(stage,g){
   let fixedLv=false,tips=0,mode='play',li=learn.spot('balance'),x=0,L,R,tilt=0,tiltV=0,steps=[],hist=[],solved=false,frame=0,fly=[];
   /* look and feel state: when each thing on a pan dropped in (for the plop), fingers holding a thing, the glow after a
      good move, the = badge pop, which pan is being read out */
-  let born={},bornQ=0,gen=0,readL=0,readR=0,glowT=-1e4,badgeT=-1e4,lastBal=true,speakT=-1e4,solvedT=0;const holds=new Map();
+  let born={},bornQ=0,gen=0,glowT=-1e4,badgeT=-1e4,lastBal=true,solvedT=0;const holds=new Map();
   const calm=typeof calmMotion==='function'&&calmMotion();
   // torque mode
   let tq={left:[],right:[],pick:1,bank:[],ang:0,av:0,solved:false};let tqGlowT=-1e4;
@@ -24,24 +24,9 @@ init(stage,g){
   const sideStr=s=>{const p=[];if(s.b)p.push(s.b===1?V('x',xC):`<span class="num">${s.b}</span>${V('x',xC)}`);if(s.u||!s.b)p.push(`<span class="num">${s.u}</span>`);return p.join(' + ')};
   const weight=s=>s.b*x+s.u;
   const now=()=>performance.now();
-  /* ---------- the puzzle, said out loud ----------
-     Every sentence is a literal or a one-number template, so tools/voice-lines.mjs finds it and the warm voice records
-     it (its scan matches "sayN(" in eq.sayN too, for 0 to 20). eq.sayN only builds the text; the whole line is said once,
-     so the sentences play back to back. */
-  const eq={sayN:(t,n)=>String(t).replace('{n}',learn.numWord(n))};
-  function sideLine(s,first){const p=[];
-    if(s.b>1)p.push(first?eq.sayN('This side has {n} boxes.',s.b):eq.sayN('The other side has {n} boxes.',s.b));
-    else if(s.b===1)p.push(first?'This side has one box.':'The other side has one box.');
-    if(s.b){if(s.u>1)p.push(eq.sayN('And {n} coins.',s.u));else if(s.u===1)p.push('And one coin.')}
-    else if(s.u>1)p.push(first?eq.sayN('This side has {n} coins.',s.u):eq.sayN('The other side has {n} coins.',s.u));
-    else if(s.u===1)p.push(first?'This side has one coin.':'The other side has one coin.');
-    else p.push(first?'This side is empty.':'The other side is empty.');
-    return p.join(' ')}
-  /* read the scale: left pan, then right pan (each glows while it is read), then the question or how it stands */
-  function readScale(intro,end){const a=sideLine(L,true),b=sideLine(R,false),w=t=>t?t.split(' ').length*380+250:0;
-    speakT=now()+w(intro);readL=w(a);readR=readL+w(b);say([intro,a,b,end].filter(Boolean).join(' '))}
-  function readSeesaw(intro){const tl=tor(tq.left);readL=readR=0;
-    say([intro,tl<=20?eq.sayN('This side pushes {n}.',tl):'',tl<=20?'Hang blocks on the other side to match it!':'Make the seesaw level!'].filter(Boolean).join(' '))}
+  /* ---------- the puzzle, said out loud: what to do, never the whole scale (the children can see and count it) ---------- */
+  const readScale=(intro,end)=>say([intro,end].filter(Boolean).join(' '));
+  const readSeesaw=intro=>say([intro,'Hang blocks on the other side to match it!'].filter(Boolean).join(' '));
   /* ---------- algebra mode ---------- */
   function loadAlg(i){li=i;/* past the ten fixed levels the puzzles keep growing: bigger x, more boxes, boxes on both sides more often */
     /* capped so a pan never holds more than 20 coins: big piles made tiny coins too small to tap, and every number the
@@ -84,14 +69,14 @@ init(stage,g){
       /* tipping it is a miss to learn from: said once per tip, counted for the record */if(balBefore){tips++;say('It tips! Take the same thing from the other side.')}}sync()}
   function split(){const n=L.u===0?L.b:R.b;hist.push(JSON.stringify([L,R,steps.length]));gen++;holds.clear();
     if(L.u===0){L.b=1;R.u/=n}else{R.b=1;L.u/=n}steps.push(`<span class="note">÷ ${n} on both sides:</span> ${sideStr(L)} = ${sideStr(R)}`);
-    born={};tone(520,.1,'triangle');tone(780,.14,'triangle',.15,.08);glowT=now();say(eq.sayN('Split both sides into {n} groups.',n));sync()}
+    born={};tone(520,.1,'triangle');tone(780,.14,'triangle',.15,.08);glowT=now();learn.sayN('Split both sides into {n} groups.',n);sync()}
   /* a few soft sparks over the middle of the scale when it comes level (on the shared confetti layer) */
   function glowBurst(){try{const r=cv.getBoundingClientRect();burst(r.left+dims.w/2,r.top+dims.h*.25,calm?3:12,['#f6cd4e','#fdf6e4','#a3b85a'],4,'glow')}catch(e){}}
   stage.querySelector('#mix').addEventListener('click',()=>{stock(true);playSync();leaves(dims.w/2,40,20,9);whoosh(true)});
   stage.querySelector('#undo').addEventListener('click',()=>{if(mode==='torque'){if(tq.solved)return;tq.right.pop();tone(400,.08,'triangle');syncTq();return}const h=hist.pop();if(!h)return;const[l,r,n]=JSON.parse(h);L=l;R=r;steps.length=n;solved=false;gen++;holds.clear();sync();sfxSlide(false)});
   stage.querySelector('#split').addEventListener('click',split);
   stage.querySelector('#next').addEventListener('click',()=>{mode==='torque'?loadTq(tq.lvl+1):loadAlg(li+1)});
-  stage.querySelector('#hear').addEventListener('click',()=>{if(mode==='alg'){const bal=weight(L)===weight(R);readScale('',solved?'':bal?'They weigh the same.':'They do not weigh the same.')}else readSeesaw('')});
+  stage.querySelector('#hear').addEventListener('click',()=>{if(mode==='alg'){const bal=weight(L)===weight(R);readScale('Take the same thing from both sides, so it stays balanced!',solved?'':'How many coins hide in each box?')}else readSeesaw('')});
   /* layout of things on the pans (for drawing and tapping). Slots stay put while a thing plops in, so a tap always lands. */
   let items=[];
   function layoutAlg(cx,py,side){const s=side==='L'?L:R,out=[];const n=s.b+s.u,per=Math.max(3,Math.ceil(Math.sqrt(n*2))),G=geo(),sz=Math.min(98*G.U,G.pw*.88/per/1.05,G.hang*1.2/Math.max(1,Math.ceil(n/per)));
@@ -106,13 +91,13 @@ init(stage,g){
   const TQ=[{l:[[3,2]],bank:[3]},{l:[[4,3]],bank:[2,6]},{l:[[2,5],[1,2]],bank:[3,4]},{l:[[3,4]],bank:[2,2,2]},{l:[[5,2],[2,4]],bank:[3,6]},{l:[[4,5]],bank:[5,1,3]}];
   function loadTq(i){tq.lvl=i;const L0=TQ[i]||(()=>{const m=rint(1,5),d=rint(1,5),bm=pick([1,2,3,4,5].filter(v=>(m*d)%v===0&&(m*d)/v<=5));return{l:[[m,d]],bank:[bm,rint(1,5)]}})();
     tq.left=L0.l.map(([m,d])=>({m,d,t:now()}));tq.right=[];tq.bank=L0.bank.slice();tq.pick=tq.bank[0];tq.solved=false;stage.querySelector('#lv').textContent=`Level ${i+1}`;drawBank();syncTq();
-    g.later(()=>{if(mode==='torque'&&tq.lvl===i&&!tq.solved)readSeesaw(i===0?'A block far from the middle pushes harder. Weight times distance is the push.':'')},600)}
+    g.later(()=>{if(mode==='torque'&&tq.lvl===i&&!tq.solved)readSeesaw(i===0?'A block far from the middle pushes harder.':'')},600)}
   const tor=a=>a.reduce((s,o)=>s+o.m*o.d,0);
   function drawBank(){const el=panel.querySelector('#tqbank');el.innerHTML=`<p class="tagline">Your blocks: tap one, then tap a peg on the right</p><div class="pbar">${tq.bank.map((m,i)=>`<button class="opt ${tq.pick===m&&!tq.used?.includes(i)?'on':''}" data-blk="${i}">${ic(WHO[m]||'coco',34)} ${m}<span class="unit">&nbsp;kg</span></button>`).join('')}</div>`}
   panel.querySelector('#tqbank').addEventListener('click',e=>{const b=e.target.closest('[data-blk]');if(!b)return;tq.pick=tq.bank[+b.dataset.blk];tq.pi=+b.dataset.blk;
     panel.querySelectorAll('[data-blk]').forEach(o=>o.classList.toggle('on',o===b));tone(560,.07,'triangle')});
   function hang(d){tq.right.push({m:tq.pick,d,t:now()});tq.av+=(calm?.004:.018)*Math.min(tq.pick,4)/2;tone(300+d*80,.1,'triangle');thud();syncTq();
-    const tl=tor(tq.left),tr=tor(tq.right);if(tr!==tl&&tr<=20)say(eq.sayN('Now that side pushes {n}.',tr))}
+    const tl=tor(tq.left),tr=tor(tq.right);if(tr!==tl)say(learn.num(tr))}
   function syncTq(){const tl=tor(tq.left),tr=tor(tq.right),bal=tl===tr;
     panel.querySelector('#eq').innerHTML=`${tq.left.map(o=>`<span class="num" style="color:#b8462f">${o.m}</span>×<span class="num" style="color:#1f6b66">${o.d}</span>`).join(' + ')} = <span class="num">${tl}</span> <b style="color:${bal?'#2f6b4c':'#b8462f'}">${bal?'=':tl>tr?'>':'<'}</b> <span class="num">${tr}</span>${tq.right.length?' = '+tq.right.map(o=>`<span class="num" style="color:#b8462f">${o.m}</span>×<span class="num" style="color:#1f6b66">${o.d}</span>`).join(' + '):''}`;
     panel.querySelector('#steps').previousElementSibling.textContent='The rule';panel.querySelector('#steps').innerHTML=`<div class="row">${V('m','#b8462f')}<sub>1</sub>·${V('d','#1f6b66')}<sub>1</sub> = ${V('m','#b8462f')}<sub>2</sub>·${V('d','#1f6b66')}<sub>2</sub></div><div class="row note">weight × distance from the middle</div>`;
@@ -239,7 +224,7 @@ init(stage,g){
   function scale(fill,ang){const G=geo(),{cx,cy,arm,U,pw}=G,t=now(),stH=(G.ground-cy)+30*U,stW=Math.min(stH*.8,G.W*(wide()?.24:.42));
     sp('stump',cx,G.ground+8,stW,{h:stH,ay:1,look:null,rot:wob(poke.st,.3),keep:1});
     const ga=clamp(1-(t-glowT)/900,0,1);if(ga>0&&!calm){ctx.strokeStyle=`rgba(246,232,200,${ga*.8})`;ctx.lineWidth=12*ga+2;ctx.beginPath();ctx.arc(cx,cy,30+(1-ga)*arm*.9,0,7);ctx.stroke()}
-    const P2={};for(const s of['L','R']){const q=P2[s]=panAt(s),sg=s==='L'?-1:1,ex=cx+sg*arm*Math.cos(tilt),ey=cy+sg*arm*Math.sin(tilt),rt=t-speakT,reading=rt<0?'':rt<readL?'L':rt<readR?'R':'';
+    const P2={};for(const s of['L','R']){const q=P2[s]=panAt(s),sg=s==='L'?-1:1,ex=cx+sg*arm*Math.cos(tilt),ey=cy+sg*arm*Math.sin(tilt),reading='';
       ctx.fillStyle='rgba(18,48,44,.15)';ctx.beginPath();ctx.ellipse(q.x,G.ground+6,pw*.4,9*U,0,0,7);ctx.fill();
       if(reading===s){ctx.fillStyle=`rgba(246,205,78,${.35+.15*Math.sin(t/150)})`;ctx.beginPath();ctx.ellipse(q.x,q.y-30*U,pw*.62,100*U,0,0,7);ctx.fill()}
       const a=ang?tilt*.5:0,c=Math.cos(a)*pw*.47,z=Math.sin(a)*pw*.47;for(const m of[-1,0,1]){ctx.strokeStyle='#1d4a3f';ctx.lineWidth=(m?7:5)*U;ctx.beginPath();ctx.moveTo(ex,ey);ctx.quadraticCurveTo(ex+m*pw*.12,q.y-G.hang*.5,q.x+m*c,q.y+m*z);ctx.stroke()}

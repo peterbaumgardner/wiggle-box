@@ -45,10 +45,6 @@ init(stage,g){
       k.beginPath();k.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,rr,0,Math.PI*2);k.fill()}}}};
   try{for(const P of (Array.isArray(window.PAINT_PACKS)?window.PAINT_PACKS:[]))if(P&&typeof shop==='object'&&shop.owns(P.pack))for(const B of P.brushes||[])
     if(B&&B[0]&&!BRUSH_FX[B[0]]&&B[3]&&typeof B[3].dab==='function'){BRUSH_FX[B[0]]=B[3];BRUSHES.splice(BRUSHES.length-1,0,[B[0],B[1],B[2]])}}catch(e){}
-  /* what a single dot is called out loud: one whole recorded sentence per colour */
-  const DOT={Rainbow:'Rainbow dot!',Red:'Red dot!',Orange:'Orange dot!',Yellow:'Yellow dot!',Green:'Green dot!',Blue:'Blue dot!',Purple:'Purple dot!',Pink:'Pink dot!',
-    Brown:'Brown dot!',Black:'Black dot!',White:'White dot!',Gray:'Gray dot!',Teal:'Teal dot!','Light blue':'Light blue dot!','Light yellow':'Light yellow dot!',
-    'Dark red':'Dark red dot!','Dark blue':'Dark blue dot!','Olive green':'Olive green dot!'};
   const SIZES=[[8,'Small'],[18,'Medium'],[34,'Big'],[60,'Huge']];
   const SHAPES=[['circle','Circle','round, no corners'],['square','Square','4 sides the same'],['triangle','Triangle','3 sides'],['rectangle','Rectangle','4 sides'],
     ['star','Star','5 points'],['heart','Heart',''],['diamond','Diamond','4 sides'],['oval','Oval','like an egg'],['pentagon','Pentagon','5 sides'],['hexagon','Hexagon','6 sides']];
@@ -60,7 +56,7 @@ init(stage,g){
   const EMOJI='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif',FONT='"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif';
   const word=n=>n<=10?NUMW[n]:String(n);
   const plural=(n,s)=>n===1?s:/fish|sheep|deer/i.test(s)?s:/[^aeiou]y$/i.test(s)?s.slice(0,-1)+'ies':/(s|x|ch|sh)$/i.test(s)?s+'es':s+'s';
-  const lc=s=>s.toLowerCase();
+  const lc=s=>s.toLowerCase(),mixSay=(a,b,r)=>{[a,b]=[a,b].sort();return `${a} and ${lc(b)} make ${lc(r)}.`};
 
   /* the quick colour strip: the most-used colours first; whatever doesn't fit on a small screen is in the 🎨 menu */
   const QUICK=['rainbow','#FF4F5E','#FF8A2B','#FFC83D','#24C786','#3D7BFF','#9A5BFF','#FF7FC8','#9B6235','#1D1842','#FFFFFF','#18BFD6','#9A9AA8'];
@@ -272,7 +268,7 @@ init(stage,g){
     const n=streak.n;
     if(stamp[0]==='abc'){const l=inf.letter;tell(`<span class="pp-big">${l[0]}</span> ${l[0]} is for ${l[1]} ${letPic(l)}`,`${l[0]} is for ${l[1]}`,c)}
     else if(stamp[0]==='num'){tell(`<span class="pp-big">${v}</span> ${word(+v)}`,word(+v),c)}
-    else{const nm=plural(n,inf.name);tell(`<span class="pp-big">${n}</span> ${n===1?(stamp[0]==='shape'?cw(inf.name,c):inf.name):nm}${n===1&&inf.extra?` <small>${inf.extra}</small>`:''}`,n===1?inf.name:`${word(n)} ${lc(nm)}`,stamp[0]==='shape'?c:null)}}
+    else{const nm=plural(n,inf.name);tell(`<span class="pp-big">${n}</span> ${n===1?(stamp[0]==='shape'?cw(inf.name,c):inf.name):nm}${n===1&&inf.extra?` <small>${inf.extra}</small>`:''}`,n===1?inf.name:learn.num(n),stamp[0]==='shape'?c:null)}}
 
   /* ---------- fill bucket ---------- */
   function hexRGB(s){if(s.startsWith('hsl')){const [h,sa,l]=s.match(/[\d.]+/g).map(Number),S=sa/100,L=l/100,k=n=>(n+h/30)%12,a=S*Math.min(L,1-L),f=n=>L-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[f(0),f(8),f(4)].map(v=>Math.round(v*255))}
@@ -312,9 +308,9 @@ init(stage,g){
   /* ---------- art talk: describe the stroke the child just made ---------- */
   function describe(path,B=brushNow()){const now=performance.now(),name=B.color==='rainbow'?'Rainbow':B.name,C=B.color==='rainbow'?null:B.color,col=B.color==='rainbow'?'<b class="pp-rb">Rainbow</b>':cw(B.name,B.color);
     let L=0;for(let i=1;i<path.length;i++)L+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
-    if(L<10){dots.n=now-dots.t<5000?dots.n+1:1;dots.t=now;const n=dots.n;tell(sym(n===1?`${col} dot!`:`<span class="pp-big">${n}</span> ${word(n)} dots!`),n===1?DOT[name]||'A dot!':null,C);
+    if(L<10){dots.n=now-dots.t<5000?dots.n+1:1;dots.t=now;const n=dots.n;tell(sym(n===1?`${col} dot!`:`<span class="pp-big">${n}</span> ${word(n)} dots!`),n===1?name+'. A dot!':null,C);
       /* two dots and more: a whole recorded sentence with the number in it (learn.sayN records 0 to 20) */
-      if(n>1&&n<=20&&canSpeak()){if(learn.settings.voice)learn.sayN('{n} dots!',n);else voice.speak(learn.numWord(n).replace(/^./,m=>m.toUpperCase())+' dots!')}return}
+      if(n>1&&n<=20&&canSpeak()){voice.speak(learn.num(n))}return}
     dots.n=0;
     /* resample to even steps, then look at how the direction turns */
     const step=Math.max(6,L/60),R=[path[0]];let acc=0;
@@ -379,7 +375,7 @@ init(stage,g){
   /* put the picture on the paper into the book; returns its id, or null when there was nothing to keep */
   /* dirty: whether the picture changed since it came out of the book (an untouched one is already in there) */
   function archive(dirty=changed){if(!hasInk()||(openedFrom&&!dirty))return null;const id=newId();
-    book.add(pictureRec(id)).catch(()=>tell('The picture book is full','The picture book is full'));return id}
+    book.add(pictureRec(id)).catch(()=>tell('The picture book is full','The picture book is full.'));return id}
   /* the old picture shrinks away toward the 📄 button (where the book lives), leaving fresh paper */
   function zoomAway(){const c=composite(Math.min(cv.width,1600));c.className='pp-away';board.appendChild(c);
     const br=board.getBoundingClientRect(),bt=$s('[data-cat="paper"]').getBoundingClientRect(),
@@ -405,7 +401,7 @@ init(stage,g){
   function openPicture(id){if(pts.size)return;book.get(id).then(rec=>rec&&rec.ink?loadImage(rec.ink).then(img=>{if(!g.alive||pts.size)return;
       const dirty=changed;remember();const old=archive(dirty);if(old){hist[hist.length-1].archived=old;zoomAway()}
       applyRec(rec,img);openedFrom=id;changed=false;saveSoon();tone(660,.15,'triangle');tone(990,.2,'triangle',.12,.1);
-      tell(ic('i-book')+'\u2060 Here it is again! Keep drawing','Here it is again')}):null).catch(()=>buzz())}
+      tell(ic('i-book')+'\u2060 Here it is again! Keep drawing','Here it is again!')}):null).catch(()=>buzz())}
   /* the book in the 📄 menu: a strip of pictures, oldest on the left, scrolled to the newest */
   function renderBook(){const el=menu.querySelector('.pp-book');if(!el)return;
     book.list().then(list=>{if(openCat!=='paper'||!el.isConnected)return;bookURLs.forEach(u=>URL.revokeObjectURL(u));bookURLs=[];
@@ -428,10 +424,10 @@ init(stage,g){
       k==='abc'?`${v} is for ${inf.letter[1]}`:k==='num'?word(+v):inf.name,k==='shape'||k==='abc'||k==='num'?(color==='rainbow'?null:color):null);tone(880,.1,'triangle')}
   function setMirror(m){mirror=m;mirrorTold=false;drawGuide();syncBar();tone(m==='off'?500:990,.2,'triangle');
     tell(m==='off'?'Mirror off':m==='two'?ic('i-m-two')+'\u2060 Two sides match — draw on one side!':m==='four'?'🪞 Four corners match!':ic('s-snowflake')+'\u2060 Snowflake — six parts match!',
-      m==='off'?'Mirror off':m==='two'?'Two sides match':m==='four'?'Four corners match':'Snowflake. Six parts match.')}
+      m==='off'?'Mirror off.':m==='two'?'Two sides match!':m==='four'?'Four corners match!':'Snowflake. Six parts match.')}
   /* party mode: every new finger paints in the next colour, so a group of children can tell their lines apart */
   function setParty(on){partyPaint=on;syncBar();tone(on?990:500,.2,'triangle');
-    tell(on?ic('i-h-party')+'\u2060 Party paint — every finger gets its own colour!':'Party paint off',on?'Every finger gets its own colour':'Party paint off')}
+    tell(on?ic('i-h-party')+'\u2060 Party paint — every finger gets its own colour!':'Party paint off',on?'Every finger gets its own colour!':'Party paint off.')}
   function setPaper(c,n){if(pts.size)return;remember();paper=c;board.style.background=c;drawPage();drawGuide();tone(720,.12,'triangle');
     tell(c==='#1D1842'?ic('s-moon')+'\u2060 Night paper — try the glow pen!':`${n} paper`,`${n} paper`)}
   function setPage(id){if(pts.size)return;const dirty=changed;remember();
@@ -441,22 +437,22 @@ init(stage,g){
     page={id,arg:0};filled=new Set();doneTold=false;setStart(null);allOff();cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.restore();drawPage();
     if(tool!=='fill'&&id!=='blank'){lastBrush='fill';setTool('fill',true)}
     tone(1200,.3,'sine',.12,0,200);
-    const intro={blank:['Fresh paper!','Fresh paper!'],house:[ic('s-house')+'\u2060 A house made of a triangle, squares and rectangles. Tap a part with the bucket to color it!','A house made of shapes'],
-      snowman:[ic('s-snowman')+'\u2060 A snowman made of big, medium and small circles!','A snowman made of circles'],rocket:[ic('s-rocket')+'\u2060 A rocket: a rectangle, triangles and a circle!','A rocket made of shapes'],
-      fish:[ic('s-fish')+'\u2060 A fish: an oval and triangles!','A fish made of shapes'],flower:[ic('s-flower')+'\u2060 A flower: circles, ovals and a rectangle!','A flower made of shapes']};
+    const intro={blank:['Fresh paper!','Fresh paper!'],house:[ic('s-house')+'\u2060 A house made of a triangle, squares and rectangles. Tap a part with the bucket to color it!','A house made of shapes!'],
+      snowman:[ic('s-snowman')+'\u2060 A snowman made of big, medium and small circles!','A snowman made of circles!'],rocket:[ic('s-rocket')+'\u2060 A rocket: a rectangle, triangles and a circle!','A rocket made of shapes!'],
+      fish:[ic('s-fish')+'\u2060 A fish: an oval and triangles!','A fish made of shapes!'],flower:[ic('s-flower')+'\u2060 A flower: circles, ovals and a rectangle!','A flower made of shapes!']};
     if(id==='abc'){const l=LETTERS[letterI];tell(`<span class="pp-big">${l[0]}</span> ${l[0]} is for ${l[1]} ${letPic(l)} <small>tap it again for the next letter</small>`,`${l[0]} is for ${l[1]}`)}
-    else if(id==='num')tell(`<span class="pp-big">${numN}</span> Color ${word(numN)} ${numN===1?'dot':'dots'} and count! <small>tap it again for the next number</small>`,`Color ${word(numN)} dots and count`);
+    else if(id==='num')tell(`<span class="pp-big">${numN}</span> Color ${word(numN)} ${numN===1?'dot':'dots'} and count! <small>tap it again for the next number</small>`,'Color the dots and count!');
     else tell(...intro[id])}
   function clearPaper(){if(pts.size)return;const dirty=changed;remember();const old=archive(dirty);if(old){hist[hist.length-1].archived=old;zoomAway()}openedFrom=null;
     cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.restore();filled=new Set();doneTold=false;setStart(null);allOff();tone(1200,.3,'sine',.12,0,200);
-    tell(old?'Fresh paper! <small>Your picture is in the book</small>':'Fresh paper!',old?'Fresh paper! Your picture is in the book':'Fresh paper!');
+    tell(old?'Fresh paper! <small>Your picture is in the book</small>':'Fresh paper!',old?'Fresh paper! Your picture is in the book.':'Fresh paper!');
     if(old){learn.saw('paint','create.make');g.later(()=>learn.talk('paint','Tell someone about the picture you just made. What is happening in it?',{at:'top'}),2500)}}
   function save(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const k=c.getContext('2d');k.fillStyle=paper;k.fillRect(0,0,c.width,c.height);k.drawImage(zv,0,0);k.drawImage(cv,0,0);k.drawImage(lv,0,0);
     const a=document.createElement('a');a.download='wiggle-box-art-'+Date.now()+'.png';a.href=c.toDataURL('image/png');a.click();tone(920,.15,'triangle');tell(ic('i-save')+'\u2060 Saved your picture!','Saved!')}
   function mixPick(c,n){if(!mixA||mixB){mixA=[c,n];mixB=null}else mixB=[c,n];tone(440+MIXIN.findIndex(x=>x[1]===n)*80,.12,'triangle');
     if(mixB){const key=[mixA[1],mixB[1]].sort().join('+'),res=mixA[1]===mixB[1]?[mixA[0],mixA[1]]:MIX[key];
       setColor(res[0],res[1],true);
-      tell(`${cw(mixA[1],mixA[0])} + ${cw(mixB[1],mixB[0])} = ${cw(res[1],res[0])}`,mixA[1]===mixB[1]?`Still ${lc(res[1])}`:`${mixA[1]} and ${lc(mixB[1])} make ${lc(res[1])}`,res[0]);
+      tell(`${cw(mixA[1],mixA[0])} + ${cw(mixB[1],mixB[0])} = ${cw(res[1],res[0])}`,mixA[1]===mixB[1]?res[1]:mixSay(mixA[1],mixB[1],res[1]),res[0]);
       learn.saw('paint','create.remix',key+'='+res[1]);
       if(mixA[1]!==mixB[1]&&!mixFound.has(res[1])){mixFound.add(res[1]);rewards.discover('paint.'+res[1],'🎨',`${mixA[1]} and ${lc(mixB[1])} make ${lc(res[1])}!`);addStar();cheer();const r=menu.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,30,[res[0]])}
       renderMenu();g.later(()=>{if(openCat==='color'&&mixB)closeMenu()},1500)}
@@ -534,7 +530,7 @@ init(stage,g){
     else if('wake' in D_){setTool(tool==='wake'?lastBrush:'wake');sparkle();closeMenu()}
     else if(D_.mir){setMirror(D_.mir);closeMenu()}
     else if('words' in D_){words=!words;if(!words)sayEl.classList.remove('show');try{localStorage.setItem('wb-paint-words',words?'on':'off')}catch(e){}renderMenu();tone(700,.08,'triangle');if(words)tell(ic('i-h-words')+'\u2060 Words on')}
-    else if('talk' in D_){talk=!talk;try{localStorage.setItem('wb-paint-talk',talk?'on':'off')}catch(e){};if(!talk)voice.stop();renderMenu();tone(700,.08,'triangle');tell(talk?ic('i-h-talk')+'\u2060 Talking on':'Talking off',talk?'Talking on':null)}
+    else if('talk' in D_){talk=!talk;try{localStorage.setItem('wb-paint-talk',talk?'on':'off')}catch(e){};if(!talk)voice.stop();renderMenu();tone(700,.08,'triangle');tell(talk?ic('i-h-talk')+'\u2060 Talking on':'Talking off',talk?'Talking on!':null)}
     else if('party' in D_){setParty(!partyPaint);closeMenu()}
     else if(D_.page){setPage(D_.page);closeMenu()}
     else if(D_.paper){setPaper(D_.paper,D_.n);closeMenu()}
@@ -642,7 +638,7 @@ init(stage,g){
   function tuft(i,c){const k=i+c;if(hair.has(k))return hair.get(k);if(hair.size>24)hair.clear();const [w,h]=art.size('paint','tf'+i),o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');art.draw(q,'paint','tf'+i,w/2,h/2,w);q.globalCompositeOperation='multiply';q.fillStyle=c==='#1D1842'?'#4a4378':c;q.fillRect(0,0,w,h);q.globalCompositeOperation='destination-in';art.draw(q,'paint','tf'+i,w/2,h/2,w);hair.set(k,o);return o}
   const POK={
     jar(k){k.s.kick(.12);JAR.t=46;tone(150,.12,'square',.2,0,210);tone(140,.16,'square',.2,.16,230);
-      const c=color==='rainbow'?`hsl(${Math.round(hue/30)*30},85%,58%)`:color,n=colorName;if(color!=='rainbow'&&JAR.n&&JAR.n!==n){const res=MIX[[JAR.n,n].sort().join('+')];if(res){tell(`${cw(JAR.n,JAR.c)} + ${cw(n,c)} = ${cw(res[1],res[0])}`,`${JAR.n} and ${lc(n)} make ${lc(res[1])}`,res[0]);learn.saw('paint','create.remix',[JAR.n,n].sort().join('+')+'='+res[1]);JAR.c=res[0];JAR.n=res[1];chime(4);return}}
+      const c=color==='rainbow'?`hsl(${Math.round(hue/30)*30},85%,58%)`:color,n=colorName;if(color!=='rainbow'&&JAR.n&&JAR.n!==n){const res=MIX[[JAR.n,n].sort().join('+')];if(res){tell(`${cw(JAR.n,JAR.c)} + ${cw(n,c)} = ${cw(res[1],res[0])}`,mixSay(JAR.n,n,res[1]),res[0]);learn.saw('paint','create.remix',[JAR.n,n].sort().join('+')+'='+res[1]);JAR.c=res[0];JAR.n=res[1];chime(4);return}}
       JAR.c=c;JAR.n=color==='rainbow'?null:n},
     mouse(){mouseGo()},mug(k){k.r.kick(.12);for(let i=0;i<5;i++)DUST.push({x:k.x+(Math.random()-.5)*k.w*.4,y:k.y-k.h*.8,vx:(Math.random()-.5)*.6,vy:-1.4-Math.random(),l:1,d:.02,r:7+Math.random()*8,c:'rgba(255,255,255,.75)'});tone(620,.2,'sine',.14,0,820)},
     tape(k){k.r.kick(k.r.x>0?-.5:.5);noise(.3,2600,3,.12,0,1200)},pencil(k){k.r.kick(.35);tone(900,.05,'triangle',.1);tone(1100,.05,'triangle',.1,.08);tone(900,.05,'triangle',.1,.16)}};

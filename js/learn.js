@@ -75,7 +75,7 @@ const learn=(()=>{
     const el=document.createElement('div');el.className='talk-card'+(opts.at==='top'?' talk-top':'');el.setAttribute('role','status');
     el.innerHTML=`<span class="talk-i" aria-hidden="true">💬</span><span class="talk-q"><small>Talk about it</small>${question}</span>`;
     stage.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},10000);
-    say(question);for(const a of act)note(a,game,'talk.explain','talk',null,question);return true}
+    say(question,{goal:true});for(const a of act)note(a,game,'talk.explain','talk',null,question);return true}
 
   /* research: a stable choice for this device (each device keeps the option it got first) */
   function variant(name,options){if(!(name in base.variants)){base.variants[name]=options[Math.floor(Math.random()*options.length)];save()}return base.variants[name]}
@@ -108,6 +108,9 @@ const learn=(()=>{
   const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
   const numWord=n=>!Number.isInteger(n)||n<0||n>100?String(n):n<=20?W20[n]:n===100?'one hundred':TENS[Math.floor(n/10)]+(n%10?'-'+W20[n%10]:'');
   function sayN(t,n,opts){const s=String(t).replace('{n}',numWord(n)).replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());say(s,opts);return s}
-  return{saw,played,tried,level,spot,firsts,numWord,sayN,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
+  /* a number as a sentence of its own ("Twenty-three!"): one clip per number, 0 to 100, shared by every game. Put it beside a
+     fixed sentence (`Can you make this number? ${learn.num(23)}`) instead of recording that sentence for every number. */
+  const num=n=>numWord(n).replace(/^./,c=>c.toUpperCase())+'!';
+  return{num,saw,played,tried,level,spot,firsts,numWord,sayN,say,talk,variant,summary,export:exportFile,reset,set,flush,use,moveGuest,dataFor,AREAS,NAMES,
     get settings(){return{...base.settings}},get data(){return act[0].d},get key(){return act[0].key}};
 })();

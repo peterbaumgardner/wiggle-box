@@ -23,7 +23,7 @@
 const voice=(()=>{
   const DIR='audio/voice/',clips=typeof VOICE_CLIPS==='object'&&VOICE_CLIPS?VOICE_CLIPS:{},sets=typeof VOICE_SETS==='object'&&VOICE_SETS?VOICE_SETS:{};
   const sentences=t=>String(t).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+(?=\S)/).map(s=>s.trim()).filter(s=>/[a-z0-9]/i.test(s));
-  const keyOf=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+  const keyOf=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim().replace(/colour/g,'color').replace(/favourite/g,'favorite');
   const parts=t=>sentences(t).map(s=>({s,id:clips[keyOf(s)]}));
 
   /* ---------- clips: the small files wait in memory for the open game, and are decoded when used ---------- */

@@ -99,7 +99,7 @@ init(stage,g){
     slots.innerHTML=[...word].map(()=>'<div class="slot"></div>').join('');
     const extra=shuffle([...'abcdefghijklmnoprstuwy'].filter(l=>!word.includes(l))).slice(0,3+Math.max(0,lv-1));
     newTiles(shuffle([...word,...extra]));
-    say(`Can you spell ${word}?`);learn.saw('words','reading.words',word);
+    say(`${word}. Can you spell it?`);learn.saw('words','reading.words',word);
   }
   /* a letter tile flies into its slot */
   function fly(t,s){if(!document.body.animate)return;const a=t.getBoundingClientRect(),b=s.getBoundingClientRect();const c=t.cloneNode(true);c.classList.remove('used','glow');c.classList.add('wd-fly');c.style.setProperty('--c',`url("${art.css(A,'x-block'+[...tiles.children].indexOf(t)%7)}")`);c.style.cssText+=`;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.appendChild(c);
@@ -128,7 +128,7 @@ init(stage,g){
           /* the talk question (at most one every 90 s) is said after the word, not over the sounds; the room stays quiet then */
           const talked=learn.talk('words',`What else starts with the same sound as <b>${word}</b>?`,{at:'top'}),full=collect(word,picEl,talked);
           g.later(()=>{if(my===rid){picEl.classList.remove('wd-dance');round()}},full?3400:talked?2600:1300)})},450)}}
-    else{buzz();shakeEl(t);miss++;slips++;if(miss>=2){const h=[...tiles.children].find(x=>!x.classList.contains('used')&&x.dataset.l===word[posn]);h&&h.classList.add('glow');say(`Look for the letter ${word[posn].toUpperCase()}`)}}
+    else{buzz();shakeEl(t);miss++;slips++;if(miss>=2){const h=[...tiles.children].find(x=>!x.classList.contains('used')&&x.dataset.l===word[posn]);h&&h.classList.add('glow');say(`Can you find the letter ${word[posn].toUpperCase()}?`)}}
   }
 
   /* ---------- 🎵 Rhyme: swap the first letter, keep the ending ---------- */
@@ -139,12 +139,12 @@ init(stage,g){
     famEl.innerHTML=f[1].map(w=>`<span class="wd-famw${w[0]===base[0]?' on':''}" data-w="${w[0]}">${fit(w[0],58)}</span>`).join('');
     const onsets=f[1].map(w=>w[0][0]),decoys=shuffle([...'bcdfghjklmnprstvw'].filter(l=>!onsets.includes(l)&&!(REAL[f[0]]||'').includes(l)&&!FAM.find(x=>x[0]===f[0])[1].some(w=>w[0][0]===l))).slice(0,3);
     newTiles(shuffle([...onsets.filter(l=>l!==base[0][0]),...decoys]));
-    say(`${base[0]}. What else ends in ${f[0]}?`);learn.saw('words','reading.sounds',f[0])}
+    say(`${base[0]}. What else rhymes?`);learn.saw('words','reading.sounds',f[0])}
   function rhymeTap(t){const l=t.dataset.l,w=fam.words.find(x=>x[0][0]===l);const onset=slots.querySelector('.wd-onset');
     onset.textContent=l;onset.classList.remove('land');void onset.offsetWidth;onset.classList.add('land');
     if(w&&!fam.found.has(w[0])){fam.found.add(w[0]);famDone.add(w[0]);t.classList.add('used');picEl.innerHTML=fit(w[0],120);picEl.classList.remove('wd-dance');void picEl.offsetWidth;picEl.classList.add('wd-dance');
       famEl.querySelector(`[data-w="${w[0]}"]`).classList.add('on');
-      chime(fam.found.size);say(`${w[0]}! ${fam.base[0]}, ${w[0]}.`);learn.tried('words','reading.sounds',true,w[0]);collect(w[0],picEl);
+      chime(fam.found.size);say(`${w[0]}! ${fam.base[0]}. They rhyme!`);learn.tried('words','reading.sounds',true,w[0]);collect(w[0],picEl);
       const c=center(picEl);burst(c.x,c.y,24);
       if(fam.found.size===fam.words.length){busy=true;const my=rid;g.later(()=>{if(my!==rid)return;win(stage,c.x,c.y,`-${fam.end}`,true);say('They all rhyme!');rewards.discover('words.rhyme','🎵','Words that end the same way rhyme: cat, hat, bat.')},700);g.later(()=>{if(my===rid)round()},3600)}}
     else{/* not a word we know: hear the made-up word, no buzz, it's fine to play with sounds */

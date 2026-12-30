@@ -90,7 +90,7 @@ init(stage,g){
     if(h.classList.contains('sh-basket')){p.classList.add('sh-in-bk');h.querySelector('.sh-bk-in').appendChild(p);h.classList.remove('bk-pop');void h.offsetWidth;h.classList.add('bk-pop')}
     else{h.dataset.f=1;h.appendChild(p)}
     const cc=center(h);burst(cc.x,cc.y,26,[p._col,'#fff','#FFC83D'],6);burst(cc.x,cc.y,6,['#fff'],2,'glow');
-    thud();chime(done);floaty(stage,cc.x,cc.y-G.hs*.68,p._say);say(cap(p._say)+'!');
+    thud();chime(done);floaty(stage,cc.x,cc.y-G.hs*.68,p._say);say(mode==='shape'?`${/^[aeiou]/.test(p.dataset.k)?'An':'A'} ${p.dataset.k}!`:cap(p.dataset.k)+'!');
     if(++done===count){const pieces=[...holesEl.querySelectorAll('.piece')];pieces.forEach((q,i)=>{q._mood='laugh';q._mt=400;q._cheer=frame+i*7});
       g.later(()=>{const r=holesEl.getBoundingClientRect();win(stage,r.left+r.width/2,r.top+r.height/2,null,true);learn.saw('shapes','think.sort','board');if(turnRound)rewards.discover('shapes.turn','🔄','A shape turned around is still the same shape.');if(mode==='size')rewards.discover('shapes.size','📏','Put things in order: smallest, bigger, biggest.');if(mode==='color')rewards.discover('shapes.sort','🧺','Sorting means putting things that match together.')},700);
       g.later(()=>{if(rid===myRid())learn.talk('shapes',mode==='shape'?`Can you find something shaped like a <b>${pick(pieces).dataset.k}</b> in the room?`:mode==='color'?'What else could we sort by colour at home?':'Who is the biggest in your family? Who is the smallest?')},1500);

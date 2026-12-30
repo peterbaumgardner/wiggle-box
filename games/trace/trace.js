@@ -93,28 +93,22 @@ init(stage,g){
   let mode='trace',spoken=true,roundId=0,goal='',choices=[],successes=0,tries=0,wordRound=null,solved=false;
   
   const BASIC=['A','B','C','D','E','F','G','H','M','O','P','S','T','Y'];
-  /* each word with its two spoken prompts as whole sentences (so tools/voice-lines.mjs records them): the first letter,
-     then any missing letter once the child has found three */
-  const EASY_WORDS=[['CAT','🐱','cat','What letter starts cat?','Which letter is missing in cat?'],['DOG','🐶','dog','What letter starts dog?','Which letter is missing in dog?'],
-    ['SUN','☀️','sun','What letter starts sun?','Which letter is missing in sun?'],['BUS','🚌','bus','What letter starts bus?','Which letter is missing in bus?'],
-    ['PIG','🐷','pig','What letter starts pig?','Which letter is missing in pig?'],['HAT','🎩','hat','What letter starts hat?','Which letter is missing in hat?'],
-    ['COW','🐮','cow','What letter starts cow?','Which letter is missing in cow?'],['BEE','🐝','bee','What letter starts bee?','Which letter is missing in bee?'],
-    ['FOX','🦊','fox','What letter starts fox?','Which letter is missing in fox?'],['EGG','🥚','egg','What letter starts egg?','Which letter is missing in egg?']];
+  /* short words: first their first letter is missing, then any letter once the child has found three */
+  const EASY_WORDS=[['CAT','🐱','cat'],['DOG','🐶','dog'],
+    ['SUN','☀️','sun'],['BUS','🚌','bus'],
+    ['PIG','🐷','pig'],['HAT','🎩','hat'],
+    ['COW','🐮','cow'],['BEE','🐝','bee'],
+    ['FOX','🦊','fox'],['EGG','🥚','egg']];
   /* letter sounds (reading.sounds), said with the letter's name and picture word: Ah. A is for Apple! I is the long sound
      of Ice cream, Q and X the sounds that start Queen and X-ray */
   const SND={A:'Ah.',B:'Buh.',C:'Kuh.',D:'Duh.',E:'Eh.',F:'Fff.',G:'Guh.',H:'Huh.',I:'Eye.',J:'Juh.',K:'Kuh.',L:'Lll.',M:'Mmm.',N:'Nnn.',O:'Aw.',P:'Puh.',
     Q:'Kwuh.',R:'Rrr.',S:'Sss.',T:'Tuh.',U:'Uh.',V:'Vvv.',W:'Wuh.',X:'Eks.',Y:'Yuh.',Z:'Zzz.'};
   /* the picture alphabet parade: each letter traced for the first time comes alive as its picture and joins a parade
      that marches along the bottom of the board, kept for each child (learn.firsts) so it fills over days */
-  const JOIN={A:'Apple joins the parade!',B:'Bear joins the parade!',C:'Cat joins the parade!',D:'Dog joins the parade!',E:'Elephant joins the parade!',
-    F:'Fish joins the parade!',G:'Grapes join the parade!',H:'Horse joins the parade!',I:'Ice cream joins the parade!',J:'Juice joins the parade!',
-    K:'Key joins the parade!',L:'Lion joins the parade!',M:'Moon joins the parade!',N:'Nose joins the parade!',O:'Octopus joins the parade!',
-    P:'Pig joins the parade!',Q:'Queen joins the parade!',R:'Rainbow joins the parade!',S:'Sun joins the parade!',T:'Turtle joins the parade!',
-    U:'Umbrella joins the parade!',V:'Volcano joins the parade!',W:'Whale joins the parade!',X:'X-ray joins the parade!',Y:'Yarn joins the parade!',
-    Z:'Zebra joins the parade!'};
-  function speak(t){
+  const JOIN=Object.fromEntries(LETTERS.map(l=>[l[0],l[1]+'! Come and join the parade!'])),cap1=w=>w[0].toUpperCase()+w.slice(1);
+  function speak(t,o){
     if(!spoken||!soundOn||!learn.settings.voice)return;
-    voice.speak(t,{rate:.9})
+    voice.speak(t,o)
   }
   g.onEnd(()=>{voice.stop()});
   function choiceHtml(letter,i,sub=''){return '<button class="abc-choice" data-choice="'+letter+'" data-c="'+i%5+'" aria-label="'+letter+'">'+letter+(sub?'<small>'+sub+'</small>':'')+'</button>'}
@@ -132,22 +126,22 @@ init(stage,g){
       options=shuffleChoices(goal,alphabet,5);prompt='Tap any letter!';
     }else if(mode==='find'){
       heading='Find the letter '+goal+'!';hero=goal;subtitle='Look carefully. Tap the matching letter.';
-      options=shuffleChoices(goal,alphabet,successes<4?2:3);prompt='Find '+goal;
+      options=shuffleChoices(goal,alphabet,successes<4?2:3);prompt='Can you find the letter '+goal+'?';
     }else if(mode==='match'){
       heading='What starts '+info[1]+'?';hero=spr(PIC(info[1]),134);subtitle=info[1]+' begins with which letter?';
-      options=shuffleChoices(goal,alphabet,3);prompt='What letter starts '+info[1]+'?';
+      options=shuffleChoices(goal,alphabet,3);prompt=info[1]+'. What letter does it start with?';
     }else if(mode==='words'){
       const word=pick(EASY_WORDS);const index=successes<3?0:rint(0,word[0].length-1);
-      goal=word[0][index];wordRound={word:word[0],index,picture:word[1],meaning:word[2],ask:index?word[4]:word[3]};
+      goal=word[0][index];wordRound={word:word[0],index,picture:word[1],meaning:word[2],ask:cap1(word[2])+(index?'. Which letter is missing?':'. What letter does it start with?')};
       heading='Finish the word!';hero=spr(word[2],134);subtitle=[...word[0]].map((c,i)=>i===index?'＿':c).join('  ');
-      options=shuffleChoices(goal,alphabet,3);prompt=wordRound.ask+' Find '+goal+'.';
+      options=shuffleChoices(goal,alphabet,3);prompt=wordRound.ask;
     }
     choices=options;
     play.innerHTML='<div class="abc-card"><p class="abc-prompt">'+heading+'</p><div class="abc-hero" aria-hidden="true">'+hero+'</div><p class="abc-caption">'+subtitle+'</p>'+
       '<div class="abc-choices">'+options.map((l,i)=>choiceHtml(l,i)).join('')+'</div>'+
       '<div class="abc-feedback" id="abc-feedback" role="status"></div>'+
       '<div class="abc-foot"><button class="abc-action" id="abc-repeat">'+spr('ivoice',28)+' Hear it again</button><div class="abc-status">Stars earned: '+successes+' '+spr('star',26)+'</div></div></div>';
-    if(mode==='explore')speak('Can you find '+goal+'? '+prompt+'.');
+    if(mode==='explore')speak('Can you find the letter '+goal+'?');
     else speak(prompt);
   }
   function selectLetter(letter,button){
@@ -167,23 +161,23 @@ init(stage,g){
       let msg=goal+'! You found it!';
       if(mode==='match'){const info=LETTERS.find(l=>l[0]===goal);msg=info[1]+' starts with '+goal+'!'}
       if(mode==='words'){msg=wordRound.word.split('').join(', ')+'. '+wordRound.meaning+'!';play.querySelector('.abc-caption').textContent=wordRound.word}
-      play.querySelector('#abc-feedback').textContent=msg;speak(msg);
+      play.querySelector('#abc-feedback').textContent=msg;speak(mode==='match'?`${goal} is for ${LETTERS.find(l=>l[0]===goal)[1]}!`:mode==='words'?`${wordRound.word.split('').join('. ')}. ${wordRound.meaning}!`:msg);
       if(successes%4===0){addStar();cheer();party()}
       const id=roundId;g.later(()=>{if(mode!=='trace'&&id===roundId)nextRound()},2600);
     }else{
       tries++;button.classList.remove('retry');void button.offsetWidth;button.classList.add('retry');
       play.querySelector('#abc-feedback').textContent=tries===1?'Good try! Find '+goal+'.':'Look for '+goal+'. You can do it!';
       tone(330,.1,'sine',.08);if(tries>=2){const right=[...play.querySelectorAll('[data-choice]')].find(b=>b.dataset.choice===goal);if(right)right.classList.add('tr-here')}
-      speak('Try '+goal);
+      speak('Can you find the letter '+goal+'?');
     }
   }
   play.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.choice){selectLetter(b.dataset.choice,b);return}
-    if(b.id==='abc-repeat'){if(mode==='explore'){const info=LETTERS.find(l=>l[0]===goal);speak('Find '+goal+'. '+goal+' is for '+info[1])}
-      else if(mode==='match'){const info=LETTERS.find(l=>l[0]===goal);speak('What letter starts '+info[1])}
-      else if(mode==='words')speak(wordRound.ask+' Find '+goal+'.');
-      else speak('Find '+goal)}
+    if(b.id==='abc-repeat'){if(mode==='explore'){const info=LETTERS.find(l=>l[0]===goal);speak('Can you find the letter '+goal+'?',{now:true})}
+      else if(mode==='match'){const info=LETTERS.find(l=>l[0]===goal);speak(info[1]+'. What letter does it start with?',{now:true})}
+      else if(mode==='words')speak(wordRound.ask,{now:true});
+      else speak('Can you find the letter '+goal+'?',{now:true})}
   });
   function changeMode(next){
     if(mode===next)return;
@@ -194,7 +188,7 @@ init(stage,g){
     if(mode==='trace'){speak("Let's trace a letter!");load(lanes[0].idx)}else nextRound();
   }
   stage.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>changeMode(b.dataset.mode)));
-  stage.querySelector('#abc-voice').addEventListener('click',e=>{spoken=!spoken;e.currentTarget.setAttribute('aria-pressed',String(spoken));e.currentTarget.innerHTML=but(spoken?'ivoice':'ivoiceoff','Voice');if(!spoken)voice.stop();else if(mode!=='trace')speak('Find '+goal)});
+  stage.querySelector('#abc-voice').addEventListener('click',e=>{spoken=!spoken;e.currentTarget.setAttribute('aria-pressed',String(spoken));e.currentTarget.innerHTML=but(spoken?'ivoice':'ivoiceoff','Voice');if(!spoken)voice.stop();else if(mode!=='trace')speak('Can you find the letter '+goal+'?')});
   
   /* ---------- the tracing board: one lane, or two side by side (👫) so two children each trace their own letter ---------- */
   {const el=stage.firstElementChild,r=stage.getBoundingClientRect();el.classList.toggle('tr-nar',r.width<700);el.classList.toggle('tr-low',r.width>=700&&r.height<400)}
@@ -348,7 +342,7 @@ init(stage,g){
 
   function dens(poly){const o=[];for(let i=1;i<poly.length;i++){const a=poly[i-1],b=poly[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/2));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}o.push(poly[poly.length-1]);return o}
   function load(i,L=lanes[0],quiet){crowd=pick(COUNT);const n=SETS[set].length;L.idx=(i+n)%n;L.ch=SETS[set][L.idx];L.strokes=GL[L.ch].map(dens);L.si=0;L.p=0;L.done=false;L.celebrate=0;L.rid++;L.tracing=null;L.pop=0;L.cols=[];
-    layout();wipeRoad(L);bake();if(!quiet)say(set==='abc'?`Let's trace ${L.ch}.`:set==='low'?`Let's trace little ${L.ch.toUpperCase()}.`:`Let's trace the number ${NUMW[+L.ch]}`);}
+    layout();wipeRoad(L);bake();if(!quiet)say(set==='abc'?`Let's trace the letter ${L.ch}.`:set==='low'?`Let's trace the letter ${L.ch.toUpperCase()}. The little one!`:`Let's trace the number ${NUMW[+L.ch]}`);}
   const toPxL=(L,q)=>[L.ox+q[0]*L.k,L.oy+q[1]*L.k],tolL=L=>Math.max(16,L.k*(19-learn.level('motor.trace',4)*1.5));   /* wide path to start; narrows as tracing gets steady (levels 0 to 4) */
   const laneAt=x=>two&&x>=dims.w/2?lanes[1]:lanes[0];
   function startTrace(f){learn.played('trace','motor.trace');const L=laneAt(f.x);if(L.done)return false;const s=L.strokes[L.si],q=toPxL(L,s[L.p]);
@@ -364,7 +358,7 @@ init(stage,g){
     L.tracing=null;L.si++;L.p=0;chime(L.si+1);burst(r.left+e[0],r.top+e[1],18,[tint(L.cols[L.si-1],L.si-1),'#fff','#FFC83D'],5,'star');
     if(L.si>=L.strokes.length){L.done=true;finish(L)}else{hint(`Great! Now line ${L.si+1}.`,1600)}}
   function finish(L){L.celebrate=1;addStar();cheer();const r=cv.getBoundingClientRect();burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,70);burst(r.left+L.ox+50*L.k,r.top+L.oy+70*L.k,16,['#fff','#FFE27A'],3,'glow');
-    if(set!=='num'){const U=L.ch.toUpperCase(),X=LETTERS.find(l=>l[0]===U);say(`${U}! ${SND[U]} ${U} is for ${X[1]}!`);joinParade(L,U);if(set==='low'&&L.idx===25)rewards.discover('trace.low','🔡','Traced every little letter from a to z')}else {say(`${NUMW[+L.ch]}! You traced ${NUMW[+L.ch]}!`)}
+    if(set!=='num'){const U=L.ch.toUpperCase(),X=LETTERS.find(l=>l[0]===U);say(`${U}! ${SND[U]} ${U} is for ${X[1]}!`);joinParade(L,U);if(set==='low'&&L.idx===25)rewards.discover('trace.low','🔡','Traced every little letter from a to z')}else {say(learn.num(+L.ch)+' You traced it!')}
     friends.forEach((o,i)=>g.later(()=>o.vh=o.vh||rnd(5,9),i*60));
     learn.saw('trace',set!=='num'?'reading.letters':'math.count',L.ch);learn.tried('trace','motor.trace',(L.slips||0)<=1,L.ch);L.slips=0;
     const my=L.rid;g.later(()=>{if(g.alive&&L.done&&my===L.rid)load(L.idx+(two?2:1),L)},3800)}

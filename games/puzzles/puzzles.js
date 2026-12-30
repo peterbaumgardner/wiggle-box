@@ -53,7 +53,7 @@ init(stage,g){
       say({g:'Lights out! Gold medal! Every light is off.',s:'Lights out! Silver medal! Can you do it with fewer taps?',b:'Lights out! Bronze medal! Can you do it with fewer taps?'}[m]);g.later(()=>{if(mode==='lights'&&LO.done)lightsNew()},2400)}}
   /* ---------- Binary ---------- */
   const BI={bits:Array(8).fill(0),target:0,lvl:0,done:false,last:-1};
-  function binNew(){const mx=BI.lvl<3?15:BI.lvl<6?63:255;BI.target=rint(1,mx);BI.bits.fill(0);BI.done=false;binary();learn.sayN('Light the bulbs that add up to {n}!',BI.target)}
+  function binNew(){const mx=BI.lvl<3?15:BI.lvl<6?63:255;BI.target=rint(1,mx);BI.bits.fill(0);BI.done=false;binary();say('Light the bulbs that add up to this number! '+learn.num(BI.target),{goal:true})}
   function binary(){const v=BI.bits.reduce((s,b,i)=>s+(b<<(7-i)),0),used=BI.lvl<3?4:BI.lvl<6?6:8;fireLight=BI.bits.filter(Boolean).length;theme('binary');ex.innerHTML=`<button class="pbtn small" id="bnew">${pic('i-dice')} New number</button>`;
     pz.innerHTML=`<div class="bintarget pz-goal">Make <b>${BI.target}</b></div><div class="bins" style="--u:${used}">${BI.bits.map((b,i)=>{const w=2**(7-i);return i<8-used?'':`<button class="bit ${b?'on':''} ${BI.last===i?'pz-pop':''}" data-bit="${i}"><span class="bv">${w}</span><span class="pz-fire"></span><span class="bb">${b}</span></button>`}).join('')}</div>
       <div class="bintarget sm ${v===BI.target?'pz-yes':''}">Now: <b>${v}</b></div>`;BI.last=-1;
@@ -61,7 +61,7 @@ init(stage,g){
       <div class="fx"><span class="tag">Add up the lit bulbs</span><div class="row">${BI.bits.map((b,i)=>b?2**(7-i):null).filter(Boolean).join(' + ')||'0'} = <span class="num">${v}</span></div></div>
       <div class="fx"><span class="tag">Each bulb is double</span><div class="row">2<sup>0</sup>=1, 2<sup>1</sup>=2, 2<sup>2</sup>=4 … 2<sup>7</sup>=128</div><div class="row note">Computers store every number, picture and song with only 0s and 1s.</div></div>
       <div class="fx"><span class="tag">Biggest number</span><div class="row">${used} bulbs: 2<sup>${used}</sup> − 1 = <span class="num">${2**used-1}</span></div></div>`);
-    if(v===BI.target&&!BI.done){BI.done=true;BI.lvl++;learn.tried('puzzles','math.place',true,String(BI.target));party2();win(stage,null,null,`${BI.target} = ${BI.bits.slice(8-used).join('')}`);learn.sayN('Yes! The bulbs add up to {n}.',BI.target);g.later(()=>{if(mode==='binary'&&BI.done)binNew()},2200)}}
+    if(v===BI.target&&!BI.done){BI.done=true;BI.lvl++;learn.tried('puzzles','math.place',true,String(BI.target));party2();win(stage,null,null,`${BI.target} = ${BI.bits.slice(8-used).join('')}`);say('Yes! '+learn.num(BI.target));g.later(()=>{if(mode==='binary'&&BI.done)binNew()},2200)}}
   /* ---------- Sudoku 4×4 and 6×6 ---------- */
   const PIC=['dog','cat','rabbit','frog','monkey','fox'];
   /* Number grid with two or more children: the grid is split down the middle and each half has its own number pad, so each
@@ -114,11 +114,10 @@ init(stage,g){
     if(best&&H.n>=4)rewards.discover('puzzles.hanoi','🗼','Moved a '+H.n+'-disk tower in the fewest moves');learn.tried('puzzles','think.plan',best,H.n+' disks');
     const first=!H.stars.has(H.n+(best?'b':''));H.stars.add(H.n+(best?'b':''));
     g.later(()=>{win(stage,null,null,null,best,{star:first});award('h'+H.n,m,`${pic('i-tower',34)} <b>${H.moves}</b> moves`);
-      /* each line is its own sayN template so tools/voice-lines.mjs records it (0 to 100 moves) */
-      if(m==='g')learn.sayN('Gold medal! You did it in {n} moves. That is the fewest!',H.moves);
-      else if(best)learn.sayN('Silver medal! {n} moves is the fewest. Now try it with no hints!',H.moves);
-      else if(m==='s')learn.sayN('Silver medal! You moved the tower in {n} moves. Can you do it in fewer?',H.moves);
-      else learn.sayN('Bronze medal! You moved the tower in {n} moves. Can you do it in fewer?',H.moves);
+      if(m==='g')say('Gold medal! That is the fewest moves!');
+      else if(best)say('Silver medal! Now try it with no hints!');
+      else if(m==='s')say('Silver medal! Can you do it in fewer moves?');
+      else say('Bronze medal! Can you do it in fewer moves?');
       if(mode==='hanoi')hanoi()},250)}
   function place(r,c,v){if(SU.fixed[r][c]||SU.done)return;SU.grid[r][c]=v;SU.tip=null;SU.last=[r,c];tone(v?400+v*60:250,.08,'triangle');
     if(v){SU.grid[r][c]=0;const bad=!ok(SU.grid,r,c,v);SU.grid[r][c]=v;if(bad)SU.slips++}sudoku();if(v)cheerUnits(r,c)}

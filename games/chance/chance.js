@@ -34,18 +34,18 @@ init(stage,g){
   /* sd: the half of the screen the child tapped on. Picks close once the dice are rolled, so nobody picks a horse that is
      already ahead */
   function racePick(h,sd=0){if(RC.done||RC.rolled)return;sd=split?sd:0;if(RC.picks[sd]!=null)return;RC.picks[sd]=h;if(RC.pick==null)RC.pick=h;
-    tone(700,.1,'triangle');learn.sayN('You picked horse {n}! Now roll the dice.',h);info()}
+    tone(700,.1,'triangle');learn.sayN('Horse {n}! Now roll the dice.',h);info()}
   const pickList=()=>RC.picks.filter(h=>h!=null);
   function raceRoll(){if(mode!=='race')return;if(RC.pick==null){say('Which horse will win? Tap a horse!');return}if(RC.done)return;RC.rolled=true;
     const f=[...Array(RC.cfg.d)].map(()=>rint(1,6)),sum=f.reduce((a,b)=>a+b,0);showDice=f;RC.spin=14;RC.last=sum;tumble(f);noise(.25,2400,.8,.1);
-    g.later(()=>{if(mode!=='race'||RC.done)return;if(sum in RC.pos){RC.pos[sum]++;rear[RC.cfg.h.indexOf(sum)].kick(-.06);tone(400+RC.pos[sum]*90,.08,'triangle');learn.sayN('{n}! That horse moves.',sum)}else learn.sayN('{n}! No horse has that number.',sum);
+    g.later(()=>{if(mode!=='race'||RC.done)return;if(sum in RC.pos){RC.pos[sum]++;rear[RC.cfg.h.indexOf(sum)].kick(-.06);tone(400+RC.pos[sum]*90,.08,'triangle');say(learn.num(sum)+' That horse moves.')}else say(learn.num(sum)+' No horse has that number.');
       if(RC.pos[sum]>=RC.cfg.to)raceEnd(sum);info()},500)}
   function raceEnd(w){RC.done=true;const c=RC.cfg,ways=c.h.map(h=>waysOf(c.d,h)),best=Math.max(...ways),even=!ways.some(w=>w<best),ps=pickList(),smart=!even&&ps.every(h=>waysOf(c.d,h)===best);   /* when every horse has the same ways, no pick is smart or silly: nothing is recorded */RC.round++;if(smart)RC.smart++;
     /* each child's pick is one try; the race counts as smart only when every pick was a horse with the most ways */
     if(!even)for(const h of ps)learn.tried('chance','think.predict',waysOf(c.d,h)===best,'race '+h);const won=ps.includes(w);
     joyT=120;if(won)laugh();if(won){const r=cv.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.4,40,['#FFC83D','#FF4F7B','#24C786','#fff'],7,'star');cheer()}else chime(3);
     g.later(()=>{learn.sayN('Horse {n} wins!',w);
-      g.later(()=>{if(mode!=='race')return;if(even){if(!won)say('Not this time. Try again!')}else if(smart&&!won)say('Good pick! Luck went the other way this time.');else{const top=c.h.filter((h,i)=>ways[i]===best);learn.sayN('{n} has the most ways to be rolled.',top[0])}
+      g.later(()=>{if(mode!=='race')return;if(even){if(!won)say('Not this time. Try again!')}else if(smart&&!won)say('Good pick! Luck went the other way this time.');else{const top=c.h.filter((h,i)=>ways[i]===best);say(`${learn.num(top[0])} That number has the most ways to be rolled.`)}
         if(RC.round>=perRound()&&even){g.later(()=>{if(mode!=='race')return;RC.ask=true;RC.miss=false;info();say('Did one horse have a better chance, or were they all the same?')},2200);return}
         if(RC.round>=perRound()){const key='lv'+RC.lv,good=RC.smart>=3,first=good&&!raceRounds.has(key);if(good)raceRounds.add(key);
           g.later(()=>{if(mode!=='race')return;if(good){win(stage,null,null,'Smart picks!',true,{star:first});rewards.discover('chance.race','🏇','Sums with more ways to be made come up more often.')}else say('Good try! Look at the ways, then pick again.');raceNew()},2200)}

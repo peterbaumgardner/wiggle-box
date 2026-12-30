@@ -226,12 +226,12 @@ init(stage,g){
   function explode(r){
     const s=Math.min(W,H)*(H>W?.25:.19+Math.random()*.06)*r.power;
     if(r.path){pathBurst(r.x,r.y,s,r.path,r.cols);boom(1);cheerAll();showAdd(2,COLS.findIndex(c=>c[1]===r.cols[0]));lastBurst=[r.x,r.y];return}
-    if(r.own){mixBurst(r.x,r.y,s,r.mix,r.shape);boom(1.3);const q=cv.getBoundingClientRect();floaty(stage,q.left+r.x,q.top+r.y-s-20,r.names.map(n=>pic('pot-'+n,44)).join('')+(r.shape?pic('sh-'+r.shape,50):''));say(r.shape?'A '+r.shape+'!':r.names[0]);cheerAll();showAdd(2,COLS.findIndex(c=>c[0]===r.names[0]),true);lastBurst=[r.x,r.y];return}
+    if(r.own){mixBurst(r.x,r.y,s,r.mix,r.shape);boom(1.3);const q=cv.getBoundingClientRect();floaty(stage,q.left+r.x,q.top+r.y-s-20,r.names.map(n=>pic('pot-'+n,44)).join('')+(r.shape?pic('sh-'+r.shape,50):''));say(r.shape?(r.shape==='smiley'?'A smiley face!':'A '+r.shape+'!'):r.names[0]);cheerAll();showAdd(2,COLS.findIndex(c=>c[0]===r.names[0]),true);lastBurst=[r.x,r.y];return}
     let label='',speakT='',pixd=false;
     let ci=0;
     if(mode==='colors'){const c=r.col||COLS[colorI++%COLS.length];ci=COLS.indexOf(c);if(pixNext--<=0){pixNext=rint(2,4);pixd=true;const k=pick(Object.keys(PIX));pixBurst(r.x,r.y,s*1.3,k,[c[1],pick(COLS)[1],'#FFF6D0'])}else kindBurst(r.x,r.y,s,c[1],r.power);label=c[0];speakT=c[0]}
     if(mode==='pattern'){const c=r.col||pick(COLS);ci=COLS.indexOf(c);kindBurst(r.x,r.y,s,c[1],r.power,'peony');label=c[0];speakT=c[0]}
-    if(mode==='shapes'){const sh=r.shape||SHAPES[shapeI++%SHAPES.length],c=pick(COLS);ci=COLS.indexOf(c);{r.x=clamp(r.x,s,W-s);r.y=clamp(r.y,s+34*S,base*.72);open(r.x,r.y,s*.8);ring(r.x,r.y,s,c[1],sh,130)};label=sh;speakT='A '+sh+'!'}
+    if(mode==='shapes'){const sh=r.shape||SHAPES[shapeI++%SHAPES.length],c=pick(COLS);ci=COLS.indexOf(c);{r.x=clamp(r.x,s,W-s);r.y=clamp(r.y,s+34*S,base*.72);open(r.x,r.y,s*.8);ring(r.x,r.y,s,c[1],sh,130)};label=sh;speakT=sh==='smiley'?'A smiley face!':'A '+sh+'!'}
     if(mode==='count'){if(quizOn)return;count=count%10+1;const n=count,cs=COLS.slice();for(const q of sparks)if(q.front){q.form=0;q.fade=.05}r.x=clamp(r.x,s*1.15,W-s*1.15);r.y=clamp(r.y,s*1.1+34*S,Math.max(s*1.1+34*S,base*.72-s*1.1));open(r.x,r.y,s*.9);for(let k=0;k<n;k++){const a=-Math.PI/2+k/n*6.283,d=n===1?0:s*.75;
         const ex=r.x+Math.cos(a)*d,ey=r.y+Math.sin(a)*d;g.later(()=>{ring(ex,ey,s*.32,cs[k%cs.length][1],'circle',36);tone(500+k*60,.12,'triangle',.12)},k*170)}
       ci=(n-1)%COLS.length;label=String(n);speakT=NUMW[n];if(n===10){g.later(()=>{addStar();say('Ten! You counted to ten!');showAdd(3)},n*170+900)}}
@@ -289,7 +289,7 @@ init(stage,g){
   /* sd: which half's strip was pressed; with one strip the pick is for the whole sky */
   function choose(v,sd=0){const sides=split?[sd]:[0,1];let on_=false;
     if(mode==='colors'){const c=COLS.find(x=>x[0]===v)||null,nc=pickCs[sd]===c?null:c;for(const s_ of sides)pickCs[s_]=nc;on_=!!nc;if(nc){pour(nc[0]);say(cap(nc[0])+'!');learn.saw('fireworks','talk.vocab',nc[0])}}
-    else if(mode==='shapes'){const sh=SHAPES.includes(v)?v:null,ns=pickSs[sd]===sh?null:sh;for(const s_ of sides)pickSs[s_]=ns;on_=!!ns;mixS=ns;if(ns){rk.sp.kick(.3);say('A '+ns+'!');learn.saw('fireworks','math.shapes',ns)}}
+    else if(mode==='shapes'){const sh=SHAPES.includes(v)?v:null,ns=pickSs[sd]===sh?null:sh;for(const s_ of sides)pickSs[s_]=ns;on_=!!ns;mixS=ns;if(ns){rk.sp.kick(.3);say(ns==='smiley'?'A smiley face!':'A '+ns+'!');learn.saw('fireworks','math.shapes',ns)}}
     drawPick();const on=pickEls[split?sd:0].querySelector('.fw-sw.on');if(on){on.classList.remove('fw-boing');void on.offsetWidth;on.classList.add('fw-boing')}
     tone(on_?760:520,.1,'triangle',.1);if(on_)tone(1140,.12,'sine',.05,.06)}
   pickEls.forEach((el,sd)=>el.addEventListener('click',e=>{const b=e.target.closest('.fw-sw');if(b)choose(b.dataset.v,sd)}));

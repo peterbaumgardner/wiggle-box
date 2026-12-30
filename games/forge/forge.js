@@ -61,7 +61,7 @@ init(stage,g){
         let arr=n.map(v=>({v,leaf:true}));while(arr.length>1){const i=rint(0,arr.length-1);let j=rint(0,arr.length-2);if(j>=i)j++;const o=pick(ops),v=OPS[o](arr[i].v,arr[j].v);if(v===null||v<0||v>200)continue;
           const c={v,op:o,a:arr[i],b:arr[j]};arr=arr.filter((_,x)=>x!==i&&x!==j);arr.push(c)}t=arr[0].v;ok=t>0&&t<=100&&!n.includes(t)}while(!ok);start=n;target=t}
     moves=0;slips=0;par=start.length-1;fast=mode==='24'?par:minSteps(start,target,opsFor());reset();stage.querySelector('#lv').textContent=mode==='24'?'Make 24':`Level ${lvl+1}`;panel.querySelector('#tg').textContent=target;
-    {const t=target;g.later(()=>{if(target===t&&!done)mode==='24'?say('Use all four cards to make twenty four!'):learn.sayN('Can you make {n}?',t)},500)}}
+    {const t=target;g.later(()=>{if(target===t&&!done)mode==='24'?say('Use all four cards to make twenty four!'):say('Can you make this number? '+learn.num(t),{goal:true})},500)}}
   function reset(){heatEl&&(heatEl.querySelector('b').style.width='8%',heatEl.classList.remove('hot'));cards=start.map((v,i)=>({v,leaf:true,id:i}));steps=[];hist=[];moves=0;sel=null;op=null;done=false;rid++;render()}
   const TIERS=[[2,['+','−'],9],[3,['+','−'],9],[3,['+','−','×'],9],[4,['+','−','×'],9],[4,['+','−','×','÷'],12],[4,['+','−','×','÷','^'],12]];
   function opsFor(){if(mode==='24')return['+','−','×','÷'];const o=TIERS[tier][1];return o.includes('^')&&youngest()<8?TIERS[tier-1][1]:o}
@@ -81,7 +81,7 @@ init(stage,g){
     if(v===null){slips++;buzz();ui.hint(op==='÷'?'That does not split evenly. Try another pair!':'That number gets too big!',3200,true);shakeEl(cardsEl.children[j]);sel=null;op=null;render();return}
     if(v<0){slips++;buzz();ui.hint('No negative numbers here. Try the other order!',3200,true);sel=null;op=null;render();return}
     clang(i,j);hist.push(JSON.stringify(cards));const nc={v,op,a,b,fresh:true};cards=cards.filter((_,k)=>k!==i&&k!==j);cards.push(nc);moves=hist.length;steps.push(`<span class="num">${a.v} ${op==='^'?'^':op} ${b.v} = ${v}</span>`);
-    sel=null;op=null;tone(300+Math.min(v,60)*12,.14,'triangle',.18);noise(.15,1800,1,.1);if(v!==target&&v<=100)learn.sayN('You made {n}!',v);
+    sel=null;op=null;tone(300+Math.min(v,60)*12,.14,'triangle',.18);noise(.15,1800,1,.1);if(v!==target&&v<=100)say(learn.num(v));
     /* Make 24 means all four cards: a 24 with cards left over is close, not a win */
     if(v===target&&!done&&mode==='24'&&cards.length>1){ui.hint('That makes 24! Now use every card.',3000,true);learn.played('forge','math.add')}
     else if(v===target&&!done){done=true;cheerAll();learn.tried('forge',mode==='24'?'think.plan':'math.add',slips<=1,String(target));const all=cards.length===1,my=rid,mineC=cards.find(c=>c.v===target&&!c.leaf),alt=mineC?otherWay(mineC):null;g.later(()=>{if(my!==rid||!done)return;win(stage,null,null,all?'Used every number!':String(target),all,{star:all||mode==='24'});if(alt){ui.hint(`Another way to make ${target}: ${alt}`,2300);learn.saw('forge','create.remix','another way')}lvl++;g.later(()=>{if(my===rid)gen()},2400)},350);
@@ -148,7 +148,7 @@ init(stage,g){
   /* something is let go (or lands) at x,y. True when the place did something with it. */
   function dropAt(o,x,y){idle=0;
     if(o.kind==='bar'){const b=items.find(q=>q!==o&&!q.gone&&q.kind==='bar'&&Math.abs(q.x-x)<(wOf(q)+wOf(o))*.44&&Math.abs(q.y-hOf(q)*.5-y)<L.u*.75);
-      if(b&&b.n+o.n<=300){b.gone=1;const n=b.n+o.n;strike(b.x,b.y-hOf(b)*.6);const nw=add(n,{x:b.x,y:b.y,gy:b.gy,hot:420,vy:-6});nw.sq.kick(.35);tone(300+Math.min(n,60)*12,.16,'triangle',.16,.2);learn.played('forge','math.add');if(n<=100)learn.sayN('You made {n}!',n);return true}}
+      if(b&&b.n+o.n<=300){b.gone=1;const n=b.n+o.n;strike(b.x,b.y-hOf(b)*.6);const nw=add(n,{x:b.x,y:b.y,gy:b.gy,hot:420,vy:-6});nw.sq.kick(.35);tone(300+Math.min(n,60)*12,.16,'triangle',.16,.2);learn.played('forge','math.add');if(n<=100)say(learn.num(n));return true}}
     if(inTub(x,y)){wet.push({o,t:0});noise(1.1,3200,.6,.2,0,900,'highpass');cloud(L.tub.x,L.tub.y-L.tub.w*.62,12,L.tub.w*.8);sparks(L.tub.x,L.tub.y-L.tub.w*.6,12,8,'drop',22);tub.kick(.25);return true}
     if(inFire(x,y)){cook.push({o,t:0});boost=Math.max(boost,60);noise(.6,300,.7,.18,0,1300);sparks(L.fc.x,L.fc.y,16,8);imps.forEach(i=>i.t=160);return true}
     const i=over(x,y);
@@ -176,7 +176,7 @@ init(stage,g){
     if(near(x,y,L.bat.x,L.bat.w*.4,L.bat.w*.5)&&!bat.t){bat.t=1;[2200,2600,2300].forEach((f,k)=>tone(f,.06,'triangle',.1,k*.08));return}
     if(L.gear.some(q=>near(x,y,q.x,q.y,q.w*.55))){gearV=.22;for(let k=0;k<6;k++)noise(.04,1800,3,.1,k*.06);return}
     if(L.chain&&Math.abs(x-L.chain.x)<26&&y<L.chain.h){chain.kick(.2);gearV=.3;tone(1100,.5,'sine',.12,0,1500);cloud(L.gear[0].x,L.gear[0].y,7,L.gear[0].w);return}
-    if(Math.abs(x-L.sign.x)<L.sign.w*.5&&y<L.sign.h){sign.kick(.06);clink(700);if(!done)mode==='24'?say('Use all four cards to make twenty four!'):learn.sayN('Can you make {n}?',target);return}
+    if(Math.abs(x-L.sign.x)<L.sign.w*.5&&y<L.sign.h){sign.kick(.06);clink(700);if(!done)mode==='24'?say('Use all four cards to make twenty four!'):say('Can you make this number? '+learn.num(target),{goal:true});return}
     if(Math.abs(x-L.an.x)<L.an.w*.5&&y>L.top&&y<L.an.y){strike(x,L.top);return}
     sparks(x,y,5,5);tone(200,.06,'sine',.1)}
   fingers(cv,{down(f){idle=0;look=f;lookT=200;if(!L)return;const x=f.x,y=f.y;let h=null;

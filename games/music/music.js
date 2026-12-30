@@ -80,7 +80,7 @@ init(stage,g){
       if(pos===SONG.length){pos=0;locked=true;msg.textContent='You played the whole song!';ml(()=>{const r=p.getBoundingClientRect();win(stage,r.left,r.top,null,true);say('Bravo! You played the whole song!');learn.saw('music','think.memory',songKey)},500);ml(()=>{locked=false;msg.textContent='Play it again!';setNext()},3000)}
       else if(pos===7||pos===14||pos===28)msg.textContent='Great! Keep going…';setNext()}
     if(mode==='copy'){if(i===seq[ui]){ui++;if(ui===seq.length){locked=true;wins++;msg.textContent=`Yes! ${seq.length} notes!`;tone(1047,.2,'sine',.1,.3);learn.sayN('Yes! {n} notes!',seq.length);learn.tried('music','think.memory',true,seq.length);
-        if(wins%3===0){ml(()=>{cheer();addStar();party();say(`Wow! You remembered ${seq.length} notes!`)},400)}
+        if(wins%3===0){ml(()=>{cheer();addStar();party();say('Wow! You remembered them all!')},400)}
         seq.push(rint(0,7));ml(playSeq,1500)}}
       else{locked=true;buzz();shakeEl(msg);msg.textContent='Oops! Listen again.';say('Oops! Listen again.');learn.tried('music','think.memory',false,seq.length);ml(playSeq,1500)}}}
 

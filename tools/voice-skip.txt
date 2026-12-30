@@ -1,0 +1,414 @@
+# Sentences in the code that are never read out loud: labels, small print and explanations that stay on the screen.
+# One per line (upper case, punctuation and spelling of colour do not matter). tools/voice-script.mjs leaves these out.
+# art
+Pinch, scroll or drag to explore.
+Stays close forever, so it is inside (dark).
+A spirograph star has R ÷ gcd(R, r) points.
+One more level: how many tips?
+Finished a pattern quest.
+Or press Golden angle!
+Drag to look around.
+Pinch or scroll to zoom.
+Real sunflowers have 34 and 55 spirals!
+How many points?
+Count them!
+One more level?
+Tap to zoom in.
+# atoms
+Neutral atom: protons and electrons balance.
+A hydrogen ion, H⁺, is just a bare proton.
+Acids are full of them (stuck to water molecules).
+It has the same electron arrangement as a noble gas, which is why it is so common.
+It has the same electron arrangement as a noble gas.
+Has 1 electron and shares it to make one bond (H₂, H₂O, CH₄).
+Has 1 outer electron that it gives away very easily.
+Has 2 outer electrons that it gives away.
+Has 4 outer electrons and shares them to make 4 bonds.
+Has 5 outer electrons and usually makes 3 bonds.
+Has 6 outer electrons and usually makes 2 bonds, or takes 2 electrons.
+Has 7 outer electrons and grabs 1 more very eagerly.
+Reactive.
+Its outer shell is already full, so it almost never reacts with anything.
+A very reactive metal: it reacts with water.
+A reactive metal, calmer than the ones in column 1.
+Sits between metals and non-metals and usually shares electrons.
+That is why carbon builds so many different molecules.
+Very reactive non-metal.
+Very reactive: it is what makes things burn and rust.
+A metal with 3 outer electrons that it gives away.
+Nitrogen gas (N₂) is very unreactive because of its strong triple bond.
+Hydrogen and oxygen can sit together forever until a spark or flame starts them.
+Then they burn very fast.
+This is a gas stove flame.
+It needs a spark to start, then its own heat keeps it going.
+Methanol burns with an almost invisible flame.
+Ethylene burns like other fuels once it is lit.
+Peroxide slowly breaks down by itself.
+A catalyst (like manganese dioxide, or the catalase in a potato) makes it fizz out oxygen fast.
+Factories make ammonia for fertiliser this way, with an iron catalyst, at high temperature and pressure.
+This only goes with a metal catalyst like nickel or platinum.
+The two gases react the moment they meet, making a white smoke of tiny salt crystals.
+In the dark nothing happens.
+Light breaks chlorine molecules apart and the mixture reacts (it can even explode).
+Hydrogen and oxygen are mixed.
+Will they react?
+Wait, then tap the chamber to make a spark.
+Gas-stove fuel and oxygen.
+Spark it and watch the temperature.
+The same fuel with too little oxygen.
+Spark it: what is left over?
+Hydrogen peroxide.
+Watch for a while, then switch the catalyst on and compare.
+Ammonia on the left, hydrogen chloride on the right.
+No spark needed: watch where they meet.
+Hydrogen and chlorine in the dark.
+Then turn the light on.
+Nitrogen and hydrogen with a hot iron catalyst.
+Then try it with the catalyst switched off.
+It may keep going if you wait.
+A spark or more heat would give some bumps enough energy.
+More heat would help.
+A catalyst lowers the energy they need.
+Give it time.
+Light breaks chlorine apart so they can react.
+That only happens somewhere as hot as the inside of a star.
+It grabs electrons back as soon as it can.
+Some of each reactant is still there.
+No reaction.
+This lab goes up to calcium (20 protons).
+That many neutrons would never stay together.
+No atom here could hold that many electrons.
+The outermost electron is the easiest one to pull off.
+Simplified shell picture, not to scale.
+Electron clouds (orbitals), simplified.
+Real electrons don't circle on tracks: they spread out in clouds.
+Real nucleus: about 100,000× smaller than the atom.
+This nucleus is too unbalanced to hold together.
+It would fall apart almost instantly, if it could form at all.
+Finish the molecule first: every atom needs all its bonds.
+Atom Builder only sends molecules it knows.
+This one isn't in its list.
+Drag empty space to turn a molecule.
+Every atom has its usual number of bonds, but this exact structure isn't one Atom Builder knows, so it can't say it's a real, stable molecule.
+Finish a molecule Atom Builder knows, then send it to the reaction chamber.
+The molecules you sent from the builder.
+Nothing here yet.
+Build molecules in Molecules and send them here.
+Every atom has hands.
+Each hand is one bond: two atoms share a pair of electrons.
+The big lab builds atoms from protons, neutrons and electrons, for ages 8 and up.
+Scientists know this one too.
+Neutrons only change the nucleus: how heavy it is and whether it holds together.
+They don't change how the atom reacts.
+Which element?
+A full outer shell (like a noble gas) is very stable.
+Lengths are typical measured values.
+A real molecule (not on the list, but a nice find).
+The molecules are just bouncing around.
+None are made or destroyed.
+Empty chamber.
+The chamber is paused.
+Press Play to see what happens.
+# balance
+When both sides weigh the same, the bough is level.
+Tap a box or a coin (or drag it off) to take it off the scale.
+Make one side just a single box.
+Each purple box weighs the same.
+Weight × distance must match on both sides.
+# bridge
+The truck drives on Road pieces only.
+Too much and it snaps!
+# bubbles
+A key opens a lock.
+# cannon
+Fire to see it fly.
+Use the formula to aim.
+# chance
+Sums with more ways to be made come up more often.
+With one die, every number has the same chance.
+Tap the horse you think will win.
+Every face is equally likely: 1 out of 6.
+With 3 dice, 10 and 11 are the favorites.
+More flips give better evidence.
+Close calls happen.
+Most balls land in the middle because there are the most paths there.
+What did you see?
+Bars show what did happen.
+# circuit
+Finished every circuit mission.
+Resistors slow the current down.
+The battery is pushing current with nothing to slow it down.
+A burned-out bulb breaks the loop, so nothing in it lights.
+Every mission done!
+Build anything.
+The + end is where you finish.
+# feed
+Stir the bowl!
+HELLO, MUNCH!
+BLESS YOU, MUNCH!
+ACHOO!
+You made it again!
+Seeds grow into food!
+# fireworks
+A pattern repeats: red, blue, red, blue...
+Your stars made a picture in the sky!
+Sparkly!
+Finale!
+Hold for a big one.
+Drag for sparkles.
+# forge
+Shortcut!
+Hmm, try Start over.
+Gold!
+# geo
+Finished a shape quest.
+Made every shape in the shape book.
+Tick marks show which sides match!
+Tangled!
+Area is how many squares fit inside.
+Shapes get their names from their sides and corners.
+Some corners are not square yet.
+Make them like the corner of a book!
+Make two sides the same length.
+Untangle the shape first!
+Drag the red dot to change the radius.
+Drag the red and blue corners.
+Press Unroll!
+The wave draws itself!
+The angles and area stay the same!
+# graph
+Drag the pink dot: up and down makes taller waves, sideways makes them wider.
+Two pink dots: the one on the y-axis sets the start (a), the other one sets how fast it grows (r).
+The red lines show how far off the track was.
+Your track The rule draws the yellow track.
+Drag the track or the pink dot to change it.
+Stars on the track Every star has to sit on the yellow track.
+Then press Ride!
+Steepness right here — Steepness tells how fast the track goes up or down.
+Area under the ride — Area is the space between the track and the x-axis.
+Below the x-axis, it counts as minus.
+# laser
+Going into glass, light slows and bends toward the normal.
+Leaving glass, light speeds up and bends away.
+Silver!
+Bronze!
+Medals Use as few pieces as you can for a gold medal.
+Play a puzzle again from the map to win a better medal.
+Tap a piece to turn it.
+Drag it off the board to take it back.
+Each color has its own n, so a prism fans them out.
+Trapped light!
+Fiber optic cables work this way.
+# music
+Your turn!
+Play a tune, then echo it back.
+Going up!
+Going down!
+Tap the color with the dashed ring.
+Play it again!
+You made up your own tune and played it back.
+# physics
+Pick a scene to play freely.
+Measure it Grab anything to see its numbers.
+Heavier things need a bigger push.
+Height energy turns into moving energy.
+Taller!
+# potion
+Read the number, then pour exactly that much.
+Tap a bottle to pour it in.
+Hit the line exactly!
+The line is hidden: read the number!
+# primes
+Only primes left!
+A prime number only makes one row: no rectangles.
+A number you can only make as 1 × itself.
+It is a multiple of something smaller.
+It wilts too!
+How many ways can they make a rectangle?
+Find every rectangle to find out.
+# puzzles
+Each row, column and box needs every number once.
+Never put a big disk on a small one.
+Only which buttons you press an odd number of times.
+Think like a detective Find a square where only one number can fit.
+Rule out, then fill in.
+# robo
+Turn with ↩️ and ↪️.
+Six steps is a lot of blocks.
+Try 🔁 Repeat to say it once!
+Try 🔁 [🧱↪️ ⬆️].
+Go around the edge.
+Move three, turn.
+Again and again!
+A staircase!
+What pattern repeats?
+A square path!
+Put a repeat inside a repeat.
+Teach the robot a new move with ⭐ My move, then use it!
+New block!
+🧱↪️ looks ahead: if there is a wall, turn right.
+A big spiral.
+Let the robot look and decide.
+Repeat inside repeat!
+A new path!
+Count the steps, and use 🔁 for long straight bits.
+A sensor lets a program decide: IF a wall is ahead, THEN turn.
+A sensor lets a robot look and decide what to do.
+The same few blocks work on any path.
+A function is a name for a group of steps.
+Write it once, use it many times.
+A loop repeats steps.
+A program is a list of steps the computer follows in order.
+That is 30 blocks, the most the robot can hold.
+My move cannot use itself.
+Put ⭐ in Your program instead.
+The robot will do the first 2,000 moves.
+Tap ⬆️ three times, then press Run.
+# sand
+Does ice sink or float?
+How do you make a seed grow?
+What do plants need?
+What melts ice?
+What does ice do to water?
+Where does steam go?
+What burns?
+Try fire on oil.
+What floats on water?
+Where does salt go in water?
+What does salt do to ice?
+Can you get the salt back out of salt water?
+What can acid eat?
+Is anything safe from acid?
+What happens to metal in water?
+What happens to boom powder near fire?
+Can you make a lamp light up?
+Does electricity go through water?
+What does lightning do to sand?
+What does water do to dirt?
+Can you melt stone?
+What does cold do to steam?
+What happens when TNT sits next to TNT?
+Can a fuse light something far away?
+What do fireworks do?
+What can melt metal?
+What does liquid nitrogen do to water?
+What floats on mercury?
+What happens if you drop nitro?
+What does fire do to fire gas?
+What does a magnet pull?
+Melted rock is 1,200 °C.
+Water cools it so fast it turns solid.
+Water boils at 100 °C.
+Sand melts at about 1,700 °C.
+Plants make sugar from air, water and sunlight, and give us oxygen.
+Water travels up the stem to every leaf.
+Ice melts at 0 °C.
+Below 0 °C water freezes.
+Ice takes up more room than water.
+Steam cools high up and falls back down as rain.
+Burning needs fuel, heat and oxygen.
+Take one away and the fire goes out.
+Oil holds lots of stored energy, so it burns fast and hot.
+The lighter liquid always ends up on top.
+Water pulls salt apart into tiny pieces too small to see.
+Salt makes it harder for water to freeze, so the ice melts.
+Only the water boils off.
+The salt stays behind.
+That is how sea salt is made.
+Acid breaks the bonds that hold stone and metal together.
+Glass is so stable that most acids cannot break it.
+Iron joins with oxygen when it is wet.
+Salt water makes it rust faster.
+An explosion is burning that happens all at once.
+Electricity flows along metal from the battery to the lamp.
+The tiny salt pieces carry the electricity.
+Pure water has almost none.
+Real lightning makes glass tubes in sand called fulgurites.
+Water fills the gaps between the bits of dirt.
+Deep underground it is hot enough to melt rock.
+That is magma.
+Cold steam turns back into drops.
+That is how clouds form.
+Each explosion gives the next one the energy it needs to start.
+Fuses burn at a steady speed, so you know when the boom comes.
+Strontium makes red, copper makes blue, sodium makes yellow.
+It reaches 2,500 °C and brings its own oxygen, so water cannot put it out.
+The air we breathe is mostly nitrogen.
+Cooled enough, it turns into a liquid.
+Anything lighter than a liquid floats on it, even sand on a metal.
+Some chemicals are so unstable that a bump gives them enough energy to explode.
+Gas mixed with air burns all at once.
+That is why gas leaks are dangerous.
+Iron is full of tiny magnets that line up and get pulled.
+Salt or sand?
+Oil or water?
+Will it burn?
+Mix things and watch for a reaction.
+Its equation shows up here.
+First what you start with, then an arrow, then what you get.
+In real chemistry, atoms never disappear.
+They just swap partners.
+In this game, fire, acid and the eraser do make things vanish, to keep the screen tidy.
+Lots of room!
+Bigger grains, easier to see.
+# shapes
+A shape turned around is still the same shape.
+Put things in order: smallest, bigger, biggest.
+Sorting means putting things that match together.
+# space
+Near or far?
+Big or small?
+Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune: the planets in order from the Sun.
+Farther out?
+Closer in?
+Too fast to stay in orbit.
+# splash
+Floaters are light for their size.
+Sinkers are heavy for their size.
+Swims!
+Floats!
+Sinks!
+Empty!
+# trace
+Look carefully.
+Tap the matching letter.
+Finish the word!
+Wonderful!
+Great!
+Tap any letter!
+# waves
+A longer string swings slower, so you can tune a pendulum to a beat.
+A longer string swings slower.
+A shorter string swings faster.
+Sound is off.
+Tap 🔇 at the top to hear the string.
+Each one is a little longer, so it swings a little slower.
+Watch the patterns!
+Listen to the drum!
+Listen to the swing's ticks.
+Tap the water to make a drip.
+Tap the water to make it drip!
+Do they keep time with the drum?
+Make it shorter.
+Big swings take a little longer.
+Big swing or small swing, it takes about the same time.
+Galileo noticed this in 1602.
+The speed stays the same.
+Tap two spots and look for the calm stripes.
+Tap a drip to remove it.
+That is how guitars make harmonics.
+# words
+Words that end the same way rhyme: cat, hat, bat.
+# home
+A new hat for your pet!
+A new colour for your pet!
+Who is playing together?
+You can change them any time: hold the ⭐ for two seconds.
+Tap ← and try again.
+The pet falls asleep and the games wind down gently.
+Games say letters, numbers and names out loud.
+Now and then a game shows one open question to talk about together.
+For grown-ups Everything is kept only on this device: no accounts, no photos, no voices, nothing sent anywhere.
+Keep it private: it has their name and age.
+Tap to show or hide.
+🔁×6 ⬆️ is 2 blocks instead of 6!

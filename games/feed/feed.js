@@ -421,12 +421,14 @@ init(stage, g) {
       return `I want something that starts with <b class="feed-letter">${w.letter}</b>`;
     }
     const wishPlain = w => wishSpoken(w);
+    /* 'I want some bananas! Five!': the number stands on its own, so one clip per number serves every food */
+    const wantN = (f, n) => n===1 ? `I want one ${f.name.toLowerCase()}!` : `I want some ${f.many}! ${learn.num(n)}`;
     function wishSpoken(w) {
-      if (w.kind==='count') return `I want ${word(w.need)} ${nameOf(w.food,w.need)}!`;
-      if (w.kind==='add') return `I want ${word(w.a)} ${nameOf(w.food,w.a)} plus ${word(w.b)} more!`;
+      if (w.kind==='count') return wantN(w.food, w.need);
+      if (w.kind==='add') return `${wantN(w.food, w.a)} Plus ${word(w.b)} more!`;
       if (w.kind==='colour') return `I want something ${w.colour}!`;
       if (w.kind==='two') return `I want something ${w.colour} and ${w.feel}!`;
-      return `I want something that starts with ${w.letter}!`;
+      return `I want something that starts with the letter ${w.letter}!`;
     }
     function drawWish() {
       if (!wish) { wishEl.hidden = true; return; }
@@ -444,7 +446,7 @@ init(stage, g) {
       wishT = pause(() => {
         wish = { ...pickWish(), got:0, misses:0 };
         drawWish(); wishEl.classList.remove('feed-pop'); void wishEl.offsetWidth; wishEl.classList.add('feed-pop');
-        say(wishSpoken(wish)); learn.saw('feed', wish.skill, wishPlain(wish));
+        say(wishSpoken(wish), {goal:true}); learn.saw('feed', wish.skill, wishPlain(wish));
         tone(660,.12,'sine',.1); tone(880,.14,'sine',.08,.1);
       }, delay);
     }
@@ -464,16 +466,16 @@ init(stage, g) {
       learn.saw('feed', w.kind==='colour' ? 'talk.vocab' : w.kind==='letter' ? 'reading.letters' : w.kind==='two' ? 'think.sort' : 'math.count', f.name);
       if (w.got>=w.need) { wish = null; pause(() => wishDone(w), 450); }
       if (w.kind==='two') return `${pic(f)} <b>${f.name}</b>!`;
-      if (w.kind==='count'||w.kind==='add') { say(`${(t=>t[0].toUpperCase()+t.slice(1))(word(n))} ${nameOf(f,n)}!`);   /* 'Three apples!' is recorded; a bare number word was not */ return `<span class="feed-big">${n}</span> ${nameOf(f,n)}!`; }
-      if (w.kind==='colour') { say(`${f.name} is ${w.colour}!`); return `${pic(f)} <b>${f.name}</b> is <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour}</b>!${w.got<w.need?` <b>${w.need-w.got}</b> more!`:''}`; }
+      if (w.kind==='count'||w.kind==='add') { say(learn.num(n)); return `<span class="feed-big">${n}</span> ${nameOf(f,n)}!`; }
+      if (w.kind==='colour') { say(`${f.name} ${/s$/.test(f.name) ? 'are' : 'is'} ${w.colour}!`); return `${pic(f)} <b>${f.name}</b> is <b class="feed-colour" style="--c:${COLOURS[w.colour]}">${w.colour}</b>!${w.got<w.need?` <b>${w.need-w.got}</b> more!`:''}`; }
       say(`${f.name[0]} is for ${f.name}!`); return `<b class="feed-letter">${f.name[0]}</b> is for ${f.name}!`;
     }
     function wishDone(w) {
       stats.wishes++;
       learn.tried('feed', w.skill, w.misses<=Math.max(2,w.need), wishPlain(w));
-      const said = w.kind==='count' ? `${(t=>t[0].toUpperCase()+t.slice(1))(word(w.need))} ${nameOf(w.food,w.need)}! Yum yum!`
+      const said = w.kind==='count' ? `${learn.num(w.need)} Yum yum!`
         : w.kind==='add' ? `${w.a} + ${w.b} = ${w.need}! Yum yum!`
-        : w.kind==='colour' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)}! Thank you!` : w.kind==='two' ? `${w.colour[0].toUpperCase()+w.colour.slice(1)} and ${w.feel}! Thank you!` : `${w.letter} is for… yum!`;
+        : w.kind==='colour' ? 'Yum yum! Thank you!' : w.kind==='two' ? 'Yum yum! Thank you!' : 'Yum yum! Thank you!';
       setCaption(w.kind==='add' ? `<b>${w.a} + ${w.b} = ${w.need}</b> ${pic(w.food,38)} Yum yum!` : said);
       say(w.kind==='add' ? `${word(w.a)} plus ${word(w.b)} is ${word(w.need)}! Yum yum!` : said);
       wishEl.hidden = true;
