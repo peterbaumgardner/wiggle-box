@@ -9,7 +9,7 @@ function challengeCards(host,g,{game,cards,isDone=()=>false,cls=''}){
   const left=()=>cards.filter(c=>!got.has(c.id)&&!isDone(c.id));
   function next(){busy=false;el.classList.remove('chal-win');cur=left()[0]||null;if(!cur){el.hidden=true;return}
     el.hidden=false;el.innerHTML=`<span class="chal-tag">🎯</span><span class="chal-pic">${cur.pic}</span>`;el.classList.remove('chal-in');void el.offsetWidth;el.classList.add('chal-in')}
-  el.addEventListener('click',e=>{e.stopPropagation();if(cur){learn.say(cur.say);tone(700,.06,'triangle')}});
+  el.addEventListener('click',e=>{e.stopPropagation();if(cur){learn.say(cur.say,{now:true});tone(700,.06,'triangle')}});
   ['pointerdown','touchstart'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
   function hit(id){if(!cards.some(c=>c.id===id)||got.has(id))return;got.add(id);
     if(!cur||cur.id!==id||busy){if(cur&&isDone(cur.id))next();return}

@@ -63,7 +63,8 @@ const kids=(()=>{
   document.addEventListener('wb-players',render);
   /* the first touch on the home screen speaks the screen's one question, so a child who can't read knows what to do */
   let told=false;document.getElementById('home').addEventListener('pointerdown',()=>{if(told)return;told=true;
-    setTimeout(()=>{if(!players.kids.length&&!players.skipped)learn.say('Hi! A grown-up can add each child here. Or tap Just play to start.');
+    setTimeout(()=>{if($('#home').hidden)return;   /* the first touch opened a game */
+      if(!players.kids.length&&!players.skipped)learn.say('Hi! A grown-up can add each child here. Or tap Just play to start.');
       else if(picking&&players.kids.length)learn.say("Who's playing? Tap your face.");else learn.say('Pick a game to play!')},250)},{capture:true});
 
   /* ---------- the add / edit form: name, age, face, colour. Quick: two taps and a name. ---------- */

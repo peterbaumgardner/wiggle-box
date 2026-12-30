@@ -133,6 +133,6 @@ function makeHint(el){const seen=new Map();let shownAt=0;
   const hide=()=>{el.classList.remove('show')};
   /* listen on the game's own root (not the shared #stage), so the listener goes away with the game */
   const root=el.closest('.stage')?.firstElementChild||el.parentElement||document;root.addEventListener('pointerdown',()=>{if(performance.now()-shownAt>700)hide()},true);
-  const hint=(t,ms=3200,force)=>{const n=seen.get(t)||0;if(n>=2&&!force)return;seen.set(t,n+1);el.textContent=t;el.classList.add('show');shownAt=performance.now();if(n===0&&typeof voice==='object'&&voice.has(t)&&typeof learn==='object')learn.say(t);clearTimeout(hint.t);hint.t=setTimeout(hide,ms)};
+  const hint=(t,ms=3200,force)=>{const n=seen.get(t)||0;if(n>=2&&!force)return;seen.set(t,n+1);el.textContent=t;el.classList.add('show');shownAt=performance.now();if(n===0&&typeof voice==='object'&&voice.has(t)&&typeof learn==='object')learn.say(t,{soft:true});clearTimeout(hint.t);hint.t=setTimeout(hide,ms)};
   hint.hide=hide;return hint}
 
