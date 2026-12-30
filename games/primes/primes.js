@@ -144,7 +144,10 @@ init(stage,g){
           const key='lv'+AR.lv,good=AR.wins>=3,first=good&&!arRounds.has(key);if(good)arRounds.add(key);
           if(good)win(stage,null,null,AR.wins>=5?'Garden master!':'Round done!',true,{star:first});else{chime(4);say('Round done! Let us try some more.')}g.later(()=>{if(mode==='array')arrRound()},2600)},2400)},500)}};
   /* ---------- the glasshouse: one engraved scene behind every mode, and a free garden to plant in ---------- */
-  const ctx=cv.getContext('2d'),pups=art.puffs(170),A=(n,x,y,w,o)=>art.draw(ctx,K,n,x,y,w,o),asp=n=>{const z=art.size(K,n);return z[1]/z[0]},PI=Math.PI,RN=Math.random;
+  const real=cv.getContext('2d');let ctx=real;
+  /* a slow tablet runs the loop twice for one picture: the second time everything moves on, but nothing is painted (BLANK) */
+  const BLANK=new Proxy({globalAlpha:1},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:1}):()=>{},set:(t,k,v)=>(t[k]=v,true)});
+  const pups=art.puffs(170),A=(n,x,y,w,o)=>art.draw(ctx,K,n,x,y,w,o),asp=n=>{const z=art.size(K,n);return z[1]/z[0]},PI=Math.PI,RN=Math.random;
   let dims=fitCanvas(cv),frame=0,bedY=0,look={x:0,y:0,t:-9e3},SC={},props=[],plants=[],rects=[],sel=rint(0,6),signs=new Map(),flies=[];
   const PIC={};for(const n of['house','bed']){const im=new Image();im.onload=()=>{PIC[n].ok=true};im.src=`games/primes/art/bg-${n}.webp`;PIC[n]={im,ok:false}}
   const BED={garden:.5,array:.36,tree:.82,sieve:.1,venn:.9},BEDP={garden:.40,array:.34,tree:.80,sieve:.07,venn:.92};
@@ -223,15 +226,25 @@ init(stage,g){
   function who(n,x,y,w,eyes,src,o={}){const ax=o.ax??.5,ay=o.ay??1,h=w*asp(n),fl=o.flip?-1:1;ctx.save();ctx.translate(x,y);if(o.rot)ctx.rotate(o.rot);ctx.scale(fl*(o.sx??1),o.sy??1);const ok=art.draw(ctx,K,n,0,0,w,{ax,ay}),k=w/src,bl=((frame+(o.ph||0)*41)%230)<9;
     if(ok)for(const[ex,ey,er]of eyes){const lx=ex*k-w*ax,ly=ey*k-h*ay,dx=(look.x-x-lx*fl)*fl,dy=look.y-y-ly,d=Math.hypot(dx,dy)||1,m=er*k*.42*Math.min(1,d/50);if(bl){ctx.fillStyle=o.lid;ctx.strokeStyle='#3b2a20';ctx.lineWidth=Math.max(1.4,er*k*.2);ctx.beginPath();ctx.arc(lx,ly,er*k*1.04,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(lx-er*k,ly+er*k*.25);ctx.lineTo(lx+er*k,ly+er*k*.25);ctx.stroke()}else art.draw(ctx,K,'pupil',lx+dx/d*m,ly+dy/d*m,er*k*1.25)}ctx.restore()}
   /* ---------- drawing ---------- */
+  /* the glasshouse and the soil, painted once and kept (pixel for pixel, so putting them down is cheap) */
+  const backC=document.createElement('canvas'),bedC=document.createElement('canvas');backC.key='';
+  const blit=(c,y)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,0,y);ctx.setTransform(dims.d,0,0,dims.d,0,0)};
+  function backdrop(){const d=dims.d,key=[mode,SC.cols,SC.rows,dims.w,dims.h,d,bedY,SC.by,PIC.house.ok,PIC.bed.ok].join();if(backC.key===key)return;backC.key=key;backC.width=cv.width;backC.height=cv.height;let c=backC.getContext('2d');c.setTransform(d,0,0,d,0,0);drawHouse(c);
+    const y=backC.y=Math.max(0,Math.floor((bedY-34*Math.max(dims.w/1400,.62))*d));bedC.width=cv.width;bedC.height=Math.max(1,cv.height-y);c=bedC.getContext('2d');c.setTransform(d,0,0,d,0,-y);drawBed(c);if(mode==='garden')holes(c)}
+  /* planting holes: part of the kept soil in the garden */
+  function holes(x){for(let r=0;r<SC.rows;r++)for(let c=0;c<SC.cols;c++)art.draw(x,K,'hole',cx(c),cy(r)+1,SC.cw*.42,{alpha:.75})}
+  function drawHouse(c){const W=dims.w,H=dims.h,ly=ledge(),sc=Math.max(W/1400,SC.by*1.0/330),hw=1400*sc,x0=(W-hw)/2,y0=ly-326*sc;c.fillStyle='#d5e4da';c.fillRect(0,0,W,H);
+    if(y0>0){/* taller than the picture: the glass roof goes on up */for(let x=x0;x<=W+4;x+=100*sc){const fat=Math.round((x-x0)/(100*sc))%2===0;for(const[k,w]of[['#3b2a20',(fat?13:4)*sc],['#8fa69b',(fat?8:0)*sc]])if(w){c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(x,0);c.lineTo(x,y0+20*sc);c.stroke()}}for(let y=y0-90*sc;y>0;y-=110*sc){c.strokeStyle='#3b2a20';c.lineWidth=3.4*sc;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}}
+    if(PIC.house.ok)c.drawImage(PIC.house.im,x0,y0,hw,560*sc);c.fillStyle='rgba(255,247,226,.34)';c.fillRect(0,0,W,ly-8*sc);}
+  function drawBed(c){const W=dims.w,H=dims.h;const bs=Math.max(W/1400,.62);if(PIC.bed.ok){const im=PIC.bed.im,x=(W-1400*bs)/2;c.drawImage(im,x,bedY-34*bs,1400*bs,520*bs);/* more soil below, from the lower part of the same picture */for(let y=bedY+484*bs;y<H;y+=388*bs)c.drawImage(im,0,im.height*.24,im.width,im.height*.74,x,y,1400*bs,390*bs)}else{c.fillStyle='#b3835a';c.fillRect(0,bedY,W,H)}}
   function draw(){const W=dims.w,H=dims.h;if(W<4||H<4)return;if(!SC.W||SC.W!==W||SC.H!==H)place();ctx.setTransform(dims.d,0,0,dims.d,0,0);bedY+=(bedGoal()-bedY)*(calm?1:.09);if(Math.abs(bedGoal()-bedY)<.3)bedY=bedGoal();
     if(performance.now()-look.t>2600&&!fm.size){const b=bees[0];look.x+=(b.x-look.x)*.05;look.y+=(b.y-look.y)*.05}
-    const ly=ledge(),sc=Math.max(W/1400,SC.by*1.0/330),hw=1400*sc,x0=(W-hw)/2,y0=ly-326*sc;ctx.fillStyle='#d5e4da';ctx.fillRect(0,0,W,H);
-    if(y0>0){/* taller than the picture: the glass roof goes on up */for(let x=x0;x<=W+4;x+=100*sc){const fat=Math.round((x-x0)/(100*sc))%2===0;for(const[c,w]of[['#3b2a20',(fat?13:4)*sc],['#8fa69b',(fat?8:0)*sc]])if(w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,y0+20*sc);ctx.stroke()}}for(let y=y0-90*sc;y>0;y-=110*sc){ctx.strokeStyle='#3b2a20';ctx.lineWidth=3.4*sc;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
-    if(PIC.house.ok)ctx.drawImage(PIC.house.im,x0,y0,hw,560*sc);ctx.fillStyle='rgba(255,247,226,.34)';ctx.fillRect(0,0,W,ly-8*sc);
+    /* house and bed stand still except while the bed moves to its place for another mode */
+    if(bedY===bedGoal())backdrop();else backC.key='';if(backC.key)blit(backC,0);else drawHouse(ctx);
     for(const q of props)if(q.hang)drawProp(q);
     if(mode==='garden'||bedY>SC.by*.8&&mode!=='tree'&&mode!=='venn'){/* the seed packets on their string */}
     for(const q of props)if(!q.hang)drawProp(q);
-    const bs=Math.max(W/1400,.62);if(PIC.bed.ok){const im=PIC.bed.im,x=(W-1400*bs)/2;ctx.drawImage(im,x,bedY-34*bs,1400*bs,520*bs);/* more soil below, from the lower part of the same picture */for(let y=bedY+484*bs;y<H;y+=388*bs)ctx.drawImage(im,0,im.height*.24,im.width,im.height*.74,x,y,1400*bs,390*bs)}else{ctx.fillStyle='#b3835a';ctx.fillRect(0,bedY,W,H)}
+    if(backC.key)blit(bedC,backC.y);else drawBed(ctx);
     if(mode==='garden')drawGarden();else if(mode==='array')drawArray();else if(mode==='tree')drawTree();
     stepBees();
     for(const b of flies){b.t++;const a=b.t*.02,tx=b.q+Math.sin(a)*SC.W*.1,ty=SC.by*.75+Math.sin(a*2.3)*SC.by*.3;b.x+=(tx-b.x)*.03;b.y+=(ty-b.y)*.03;A('fly'+b.c,b.x,b.y,clamp(SC.u*.1,40,70),{sx:calm?1:.35+.65*Math.abs(Math.sin(b.t*.17)),rot:Math.sin(a)*.3})}
@@ -249,7 +262,7 @@ init(stage,g){
   function drawGarden(){const W=SC.W;
     /* string and packets */ctx.lineCap='round';const ry=x=>SC.pk[0].y+Math.sin((x-SC.rope[0])/(SC.rope[1]-SC.rope[0])*PI)*SC.u*.022-6;for(const[c,w]of[['#3b2a20',4.4],['#d9b98a',2.4]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(let i=0;i<=20;i++){const x=SC.rope[0]+(SC.rope[1]-SC.rope[0])*i/20;i?ctx.lineTo(x,ry(x)):ctx.moveTo(x,ry(x))}ctx.stroke()}
     for(const s of SC.pk){s.sp.step();if(s.held)continue;const on=s.i===sel,w=s.w*(on?1.14:1);A('pk'+s.i,s.x,ry(s.x)-3,w,{ay:.04,rot:s.sp.x+(calm?0:Math.sin(frame*.028+s.i*1.3)*.025)});if(on){ctx.fillStyle='#dd6f72';ctx.strokeStyle='#3b2a20';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(s.x,ry(s.x)-1,6.5,0,7);ctx.fill();ctx.stroke()}else{ctx.fillStyle='#3b2a20';ctx.beginPath();ctx.arc(s.x,ry(s.x),3.4,0,7);ctx.fill()}}
-    /* planting holes */ctx.strokeStyle='rgba(43,28,18,.55)';ctx.lineWidth=2;for(let r=0;r<SC.rows;r++)for(let c=0;c<SC.cols;c++)A('hole',cx(c),cy(r)+1,SC.cw*.42,{alpha:.75});
+    if(!backC.key)holes(ctx);
     if(!trow.held){trow.x+=(trow.hx-trow.x)*.14;trow.y+=(trow.hy-trow.y)*.14;A('trowel',trow.x,trow.y,trow.w,{rot:.16})}
     /* mole */if(mole.go===0&&--mole.t<0){const E=empty().filter(([r,c])=>r>0);if(E.length){const e=pick(E);mole.r=e[0];mole.c=e[1];mole.x=cx(e[1]);mole.y=cy(e[0]);mole.go=1;mole.stay=520;mole.up=.01;thud()}else mole.t=200}
     if(mole.go===1){mole.up=Math.min(1,mole.up+.05);if(--mole.stay<0){mole.go=2}}if(mole.go===2){mole.up-=.05;if(mole.up<=0){mole.up=0;mole.go=0;mole.t=420+rint(0,400);mole.flower=null}}if(mole.joy>0)mole.joy--;
@@ -298,7 +311,7 @@ init(stage,g){
      in a tree the first number that can still split */
   g.hint=()=>mode==='garden'?gardenHint():mode==='array'?(AR.won?null:gd.querySelector(`.pr-r:not(.on)`)):mode==='sieve'?gd.querySelector('.pot:not(.dead):not(.crown):not(.one)'):mode==='tree'?gd.querySelector('.fn:not(.prime):not(.split)'):null;
   function resize(){dims=fitCanvas(cv);place();if(mode==='sieve')sieveFit();if(mode==='tree')treeFit()}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
-  g.onEnd(()=>delete stage.dataset.pg);place();arrDeal();setMode('garden');g.loop(()=>{frame++;draw()});
+  g.onEnd(()=>delete stage.dataset.pg);place();arrDeal();setMode('garden');let lastT=-1;g.loop((dt,t)=>{ctx=t===lastT?BLANK:real;lastT=t;frame++;draw();ctx=real});
   let typed='';
   g.key(e=>{const k=e.key;if(/^[1-3]$/.test(k)&&e.altKey)return false;
     if(mode==='sieve'&&/^[0-9]$/.test(k)){typed=(typed+k).slice(-3);const n=+typed;gd.querySelectorAll('.pot.typing').forEach(x=>x.classList.remove('typing'));const el=gd.querySelector(`[data-n="${n}"]`);if(el){el.classList.add('typing');el.focus({preventScroll:false})}return true}

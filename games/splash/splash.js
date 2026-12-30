@@ -95,11 +95,11 @@ class FluidSim{
   }
   /* Archimedes: measure how much of each body is under water, push up by the weight of that water */
   /* water level right beside a body (ignores a couple of stray splash drops) */
-  levelNear(b){const r=b.r,BW=.5,G0=.9,NB=Math.ceil((3.4-G0)/BW),tops=new Array(NB*2).fill(1e9);let vx=0,vy=0,n=0;
+  levelNear(b){const floor=Math.floor,abs=Math.abs,min=Math.min,r=b.r,BW=.5,G0=.9,NB=Math.ceil((3.4-G0)/BW),tops=new Array(NB*2).fill(1e9);let vx=0,vy=0,n=0;
     const x0=b.x-r-3.4,x1=b.x+r+3.4,y0=b.y-r-6,y1=b.y+r+1;
-    for(let cy=Math.floor(y0);cy<=Math.floor(y1);cy++)for(let cx=Math.floor(x0);cx<=Math.floor(x1);cx++){const c=this.cellOf(cx+.5,cy+.5);
-      for(let s=this.cellStart[c],e=this.cellStart[c+1];s<e;s++){const j=this.sorted[s],dx=this.x[j]-b.x,ad=Math.abs(dx);
-        if(ad<=r+G0||ad>=r+3.4||this.y[j]<y0||this.y[j]>y1)continue;const bin=(dx<0?0:NB)+Math.min(NB-1,Math.floor((ad-r-G0)/BW));
+    for(let cy=floor(y0);cy<=floor(y1);cy++)for(let cx=floor(x0);cx<=floor(x1);cx++){const c=this.cellOf(cx+.5,cy+.5);
+      for(let s=this.cellStart[c],e=this.cellStart[c+1];s<e;s++){const j=this.sorted[s],dx=this.x[j]-b.x,ad=abs(dx);
+        if(ad<=r+G0||ad>=r+3.4||this.y[j]<y0||this.y[j]>y1)continue;const bin=(dx<0?0:NB)+min(NB-1,floor((ad-r-G0)/BW));
         if(this.y[j]<tops[bin])tops[bin]=this.y[j];vx+=this.vx[j];vy+=this.vy[j];n++}}
     const t=tops.filter(v=>v<1e9);if(t.length<3||n<26)return null;   /* a few drops in the air are not water to float on */t.sort((a,b2)=>a-b2);return{level:t[t.length>>1]-this.pr*.5,vx:vx/n,vy:vy/n-this.g}}   /* particle vy already includes this step's gravity */
   buoyancy(){const g=this.g;for(const b of this.bodies){if(b.d==null)continue;const L=this.levelNear(b);let f=0;
@@ -112,16 +112,17 @@ class FluidSim{
   relax(){
     const n=this.n,x=this.x,y=this.y,vx=this.vx,vy=this.vy,gw=this.gw,cs=this.cellStart,so=this.sorted,pc=this.pcell;
     const J=this.nbJ,Q=this.nbQ,NX=this.nbX,NY=this.nbY,k=this.k,kn=this.kn,r0=this.rho0,sg=this.sigma,bt=this.beta,mix=this.mix;
-    const cr=this.cr,cy=this.cyl,cb=this.cb,rhoA=this.rho;
+    const cr=this.cr,cy=this.cyl,cb=this.cb,rhoA=this.rho,sqrt=Math.sqrt,last=cs.length-1;
     for(let i=0;i<n;i++){
       const xi=x[i],yi=y[i],c=pc[i];let cnt=0,rho=0,rhon=0,sr=0,sy=0,sb=0,sw=0;
-      for(let oy=-gw;oy<=gw;oy+=gw)for(let ox=-1;ox<=1;ox++){
-        const cell=c+oy+ox;if(cell<0||cell>=cs.length-1)continue;
-        for(let s=cs[cell],e=cs[cell+1];s<e;s++){
-          const j=so[s];if(j===i)continue;
-          const dx=x[j]-xi,dy=y[j]-yi,d2=dx*dx+dy*dy;
-          if(d2<1&&cnt<256){
-            let r=Math.sqrt(d2),ux,uy;
+      /* three cells side by side lie next to each other in the sorted list, so each row is one run */
+      for(let oy=-gw;oy<=gw;oy+=gw){
+        const a=c+oy-1,b=a+3;if(b<=0||a>=last)continue;
+        for(let s=cs[a<0?0:a],e=cs[b>last?last:b];s<e;s++){
+          const j=so[s],dx=x[j]-xi;if(dx>=1||dx<=-1)continue;
+          const dy=y[j]-yi,d2=dx*dx+dy*dy;
+          if(d2<1&&cnt<256&&j!==i){
+            let r=sqrt(d2),ux,uy;
             if(r<1e-5){r=1e-5;const a=Math.random()*6.283;ux=Math.cos(a);uy=Math.sin(a)}else{ux=dx/r;uy=dy/r}
             const om=1-r;rho+=om*om;rhon+=om*om*om;J[cnt]=j;Q[cnt]=r;NX[cnt]=ux;NY[cnt]=uy;cnt++;
             const w=om;sr+=cr[j]*w;sy+=cy[j]*w;sb+=cb[j]*w;sw+=w;
@@ -140,21 +141,21 @@ class FluidSim{
         x[j]+=D*ux;y[j]+=D*uy;ddx-=D*ux;ddy-=D*uy;
       }
       x[i]+=ddx;y[i]+=ddy;
-      if(sw>0&&mix>0){const t=mix*Math.min(sw,3);cr[i]+=(sr/sw-cr[i])*t;cy[i]+=(sy/sw-cy[i])*t;cb[i]+=(sb/sw-cb[i])*t}
+      if(sw>0&&mix>0){const t=mix*(sw<3?sw:3);cr[i]+=(sr/sw-cr[i])*t;cy[i]+=(sy/sw-cy[i])*t;cb[i]+=(sb/sw-cb[i])*t}
     }
   }
   collide(){
-    const n=this.n,x=this.x,y=this.y,px=this.px,py=this.py,pr=this.pr,W=this.W,H=this.H,wg=this.wgrid,walls=this.walls,bodies=this.bodies,push=this.pushers;
+    const n=this.n,x=this.x,y=this.y,px=this.px,py=this.py,pr=this.pr,W=this.W,H=this.H,wg=this.wgrid,walls=this.walls,bodies=this.bodies,push=this.pushers,sqrt=Math.sqrt;
     for(let i=0;i<n;i++){
       let xi=x[i],yi=y[i];
       // finger pushers
       for(let p=0;p<push.length;p++){const f=push[p];const dx=xi-f.x,dy=yi-f.y,d2=dx*dx+dy*dy,R=f.r+pr;
-        if(d2<R*R){const d=Math.sqrt(d2)||1e-4,o=R-d;xi+=dx/d*o;yi+=dy/d*o;
+        if(d2<R*R){const d=sqrt(d2)||1e-4,o=R-d;xi+=dx/d*o;yi+=dy/d*o;
           // drag the water along with the finger
           xi+=f.vx*0.55;yi+=f.vy*0.55;}}
       // bodies
       for(let b=0;b<bodies.length;b++){const B=bodies[b];const dx=xi-B.x,dy=yi-B.y,R=B.r+pr,d2=dx*dx+dy*dy;
-        if(d2<R*R){const d=Math.sqrt(d2)||1e-4,o=R-d,nx=dx/d,ny=dy/d;
+        if(d2<R*R){const d=sqrt(d2)||1e-4,o=R-d,nx=dx/d,ny=dy/d;
           const wb=B.held||B.d!=null?0:1/(1+B.m),wp=1-wb;
           xi+=nx*o*wp;yi+=ny*o*wp;B.x-=nx*o*wb;B.y-=ny*o*wb;B.wet++;
           // friction along the surface so toys drift with currents
@@ -257,18 +258,23 @@ init(stage,g){
   /* ---------- color: RYB paint mixing -> RGB ---------- */
   const C={w:[1,1,1],r:[.94,.2,.27],y:[1,.8,.05],b:[.03,.64,.9],o:[1,.5,.08],p:[.55,.22,.84],gr:[.1,.72,.32],k:[.46,.28,.16]};
   const prR=new Uint8ClampedArray(cap),prG=new Uint8ClampedArray(cap),prB=new Uint8ClampedArray(cap);
-  function ryb(r,y,b,o,i){const m=Math.max(r,y,b,1e-4);r/=m;y/=m;b/=m;const ir=1-r,iy=1-y,ib=1-b;
-    for(let c=0;c<3;c++){const v=C.w[c]*ir*iy*ib+C.r[c]*r*iy*ib+C.y[c]*ir*y*ib+C.b[c]*ir*iy*b+C.o[c]*r*y*ib+C.p[c]*r*iy*b+C.gr[c]*ir*y*b+C.k[c]*r*y*b;o[c][i]=v*255}}
-  const outs=[prR,prG,prB];
+  const CO=[C.w,C.r,C.y,C.b,C.o,C.p,C.gr,C.k],CM=c=>Float64Array.from(CO,q=>q[c]*255),MR=CM(0),MG=CM(1),MB=CM(2);
+  function ryb(r,y,b,i){let m=r>y?r:y;if(b>m)m=b;if(m<1e-4)m=1e-4;r/=m;y/=m;b/=m;const ir=1-r,iy=1-y,ib=1-b,a0=ir*iy*ib,a1=r*iy*ib,a2=ir*y*ib,a3=ir*iy*b,a4=r*y*ib,a5=r*iy*b,a6=ir*y*b,a7=r*y*b;
+    prR[i]=MR[0]*a0+MR[1]*a1+MR[2]*a2+MR[3]*a3+MR[4]*a4+MR[5]*a5+MR[6]*a6+MR[7]*a7;prG[i]=MG[0]*a0+MG[1]*a1+MG[2]*a2+MG[3]*a3+MG[4]*a4+MG[5]*a5+MG[6]*a6+MG[7]*a7;
+    prB[i]=MB[0]*a0+MB[1]*a1+MB[2]*a2+MB[3]*a3+MB[4]*a4+MB[5]*a5+MB[6]*a6+MB[7]*a7}
 
-  /* ---------- metaball field ---------- */
-  let fs,fw,fh,FD,FR,FG,FB,FF,img,fcv,fctx,K,KR,SURF;
+  /* ---------- metaball field ----------
+     HF: every second pixel, 5 numbers each (density, foam, red, green, blue), all drops. FD: density at every pixel, but
+     only from drops near an edge of the water: deep inside, the coarse field is enough (the water is solid there). */
+  let fs,fw,fh,hw,hh,FD,HF,LOW,img,fcv,fctx,K,KR,KW,SURF,RUN,NT,TA,TB,ROW,NEAR,y0Was=0;const SOLID=1.2;
   function setupField(){
-    fs=clamp(Math.round(Math.sqrt(dims.w*dims.h/70000)),3,6);fw=Math.ceil(dims.w/fs)+1;fh=Math.ceil(dims.h/fs)+1;
-    FD=new Float32Array(fw*fh);FR=new Float32Array(fw*fh);FG=new Float32Array(fw*fh);FB=new Float32Array(fw*fh);FF=new Float32Array(fw*fh);
-    SURF=new Int16Array(fw);fcv=document.createElement('canvas');fcv.width=fw;fcv.height=fh;fctx=fcv.getContext('2d');img=fctx.createImageData(fw,fh);
-    KR=Math.max(2,Math.round(0.85*S/fs));const n=2*KR+1;K=new Float32Array(n*n);
-    for(let y=-KR;y<=KR;y++)for(let x=-KR;x<=KR;x++){const q=(x*x+y*y)/(KR*KR);K[(y+KR)*n+x+KR]=q<1?(1-q)*(1-q):0}
+    fs=clamp(Math.round(Math.sqrt(dims.w*dims.h/70000)),3,6);fw=Math.ceil(dims.w/fs)+1;fh=Math.ceil(dims.h/fs)+1;hw=(fw>>1)+2;hh=(fh>>1)+2;
+    FD=new Float32Array(fw*fh);HF=new Float32Array(hw*hh*5);LOW=new Int32Array((hw+1)*(hh+1));ROW=new Float32Array(hw*5);
+    SURF=new Int16Array(fw);RUN=new Uint8Array(fw);NT=new Float32Array(fw);TA=new Float32Array(fw);TB=new Float32Array(fw);
+    fcv=document.createElement('canvas');fcv.width=fw;fcv.height=fh;fctx=fcv.getContext('2d');img=fctx.createImageData(fw,fh);y0Was=0;
+    KR=Math.max(2,Math.round(0.85*S/fs));const n=2*KR+1;K=new Float32Array(n*n);KW=new Int16Array(n);
+    for(let y=-KR;y<=KR;y++)for(let x=-KR;x<=KR;x++){const q=(x*x+y*y)/(KR*KR);K[(y+KR)*n+x+KR]=q<1?(1-q)*(1-q):0;if(q<1)KW[y+KR]=Math.max(KW[y+KR],x)}
+    NEAR=new Float32Array(fh*8+9);for(let i=0;i<NEAR.length;i++)NEAR[i]=Math.exp(-i/8*fs/S*.55);
   }
   let CAU=null,RAY=null,TOP=new Float32Array(1),DEP=new Float32Array(1);
   function setupLight(){TOP=new Float32Array(fw).fill(-1);DEP=new Float32Array(fw).fill(-1);
@@ -276,42 +282,55 @@ init(stage,g){
     RAY=document.createElement('canvas');RAY.width=fw;RAY.height=fh;const q=RAY.getContext('2d');for(let i=0;i<9;i++){const x=fw*(.02+i*.125)+((i*37)%11-5)*fw*.008,w=fw*(.02+((i*53)%7)*.008),gr=q.createLinearGradient(x,0,x+fh*.5,fh);gr.addColorStop(0,'rgba(255,255,240,.5)');gr.addColorStop(1,'rgba(255,255,240,0)');q.fillStyle=gr;q.beginPath();q.moveTo(x,0);q.lineTo(x+w,0);q.lineTo(x+w*2.6+fh*.55,fh);q.lineTo(x+fh*.55,fh);q.closePath();q.fill()}}
   setupField();setupLight();
   /* under the water line a toy fills its whole ball with water colour, so no empty ring shows round a picture that isn't round */
-  function wetBodies(){const sc=S/fs;for(const b of sim.bodies){if(b.lv==null||b.y+b.r<b.lv)continue;let r=0,gg=0,bb=0,w=0;const R0=(b.r+1)*sc,cx=b.x*sc,cy=b.y*sc;
-      for(let a=0;a<12;a++){const X=Math.round(cx+Math.cos(a*.5236)*R0),Y=Math.round(cy+Math.sin(a*.5236)*R0);if(X<0||Y<0||X>=fw||Y>=fh)continue;const p=Y*fw+X,d=FD[p];if(d>.5){r+=FR[p]/d;gg+=FG[p]/d;bb+=FB[p]/d;w++}}
-      if(w<5)continue;r/=w;gg/=w;bb/=w;const R1=(b.r+.75)*sc,x0=Math.max(0,Math.floor(cx-R1)),x1=Math.min(fw-1,Math.ceil(cx+R1)),y0=Math.max(0,Math.floor(b.lv*sc-1)),y1=Math.min(fh-1,Math.ceil(cy+R1));
-      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy>R1*R1)continue;const p=y*fw+x,q=(1.5-FD[p])*clamp(y-b.lv*sc+.8,0,1);if(q>0){FD[p]+=q;FR[p]+=r*q;FG[p]+=gg*q;FB[p]+=bb*q}}}}
+  const WET=[];
+  function wetBodies(){const sc=S/fs;WET.length=0;for(const b of sim.bodies){if(b.lv==null||b.y+b.r<b.lv)continue;let r=0,gg=0,bb=0,w=0;const R0=(b.r+1)*sc,cx=b.x*sc,cy=b.y*sc;
+      for(let a=0;a<12;a++){const X=Math.round(cx+Math.cos(a*.5236)*R0),Y=Math.round(cy+Math.sin(a*.5236)*R0);if(X<0||Y<0||X>=fw||Y>=fh)continue;const p=((Y>>1)*hw+(X>>1))*5,d=HF[p];if(d>.5){r+=HF[p+2]/d;gg+=HF[p+3]/d;bb+=HF[p+4]/d;w++}}
+      if(w<5)continue;r/=w;gg/=w;bb/=w;const R1=(b.r+.75)*sc,lv=b.lv*sc,W={cx,cy,R2:R1*R1,lv,x0:Math.max(0,Math.floor(cx-R1)),x1:Math.min(fw-1,Math.ceil(cx+R1)),y0:Math.max(0,Math.floor(lv-1),Math.floor(cy-R1)),y1:Math.min(fh-1,Math.ceil(cy+R1))};WET.push(W);
+      for(let Y=W.y0>>1,Y1=Math.min(hh-1,(W.y1+1)>>1);Y<=Y1;Y++)for(let X=W.x0>>1,X1=Math.min(hw-1,(W.x1+1)>>1);X<=X1;X++){const dx=X*2-cx,dy=Y*2-cy;if(dx*dx+dy*dy>W.R2)continue;const p=(Y*hw+X)*5,q=(1.5-HF[p])*clamp(Y*2-lv+.8,0,1);if(q>0){HF[p]+=q;HF[p+2]+=r*q;HF[p+3]+=gg*q;HF[p+4]+=bb*q}}}}
   function renderWater(){
-    FD.fill(0);FR.fill(0);FG.fill(0);FB.fill(0);FF.fill(0);
-    const n=sim.n,x=sim.x,y=sim.y,vx=sim.vx,vy=sim.vy,kn=2*KR+1,sc=S/fs;
-    for(let i=0;i<n;i++)ryb(sim.cr[i],sim.cyl[i],sim.cb[i],outs,i);
-    for(let i=0;i<n;i++){
-      const cx=Math.round(x[i]*sc),cy=Math.round(y[i]*sc),r=prR[i],gg=prG[i],b=prB[i];
-      const sp=Math.min(1,(Math.abs(vx[i])+Math.abs(vy[i]))*4);
-      const y0=Math.max(-KR,-cy),y1=Math.min(KR,fh-1-cy),x0=Math.max(-KR,-cx),x1=Math.min(KR,fw-1-cx);
-      for(let ky=y0;ky<=y1;ky++){let p=(cy+ky)*fw+cx+x0,k=(ky+KR)*kn+x0+KR;
-        for(let kx=x0;kx<=x1;kx++,p++,k++){const w=K[k];if(w>0){FD[p]+=w;FR[p]+=r*w;FG[p]+=gg*w;FB[p]+=b*w;FF[p]+=sp*w}}}
+    const max=Math.max,min=Math.min,round=Math.round,abs=Math.abs,clp=(v,a,b)=>v<a?a:v>b?b:v;   /* kept close: this runs thousands of times a frame */
+    HF.fill(0);FD.fill(0);
+    const n=sim.n,x=sim.x,y=sim.y,vx=sim.vx,vy=sim.vy,cr=sim.cr,cyl=sim.cyl,cb=sim.cb,kn=2*KR+1,sc=S/fs;let top=fh;
+    for(let i=0;i<n;i++){ryb(cr[i],cyl[i],cb[i],i);
+      const cx=round(x[i]*sc),cy=round(y[i]*sc),r=prR[i],gg=prG[i],b=prB[i],sp=min(1,(abs(vx[i])+abs(vy[i]))*4);
+      let ky=max(-KR,-cy);if(ky<=KR&&cy+ky<top)top=cy+ky;if((cy+ky)&1)ky++;
+      for(const y1=min(KR,fh-cy);ky<=y1;ky+=2){const h=KW[ky+KR];let kx=max(-h,-cx);if((cx+kx)&1)kx++;const x1=min(h,fw-cx);let p=(((cy+ky)>>1)*hw+((cx+kx)>>1))*5;const k0=(ky+KR)*kn+KR;
+        for(;kx<=x1;kx+=2,p+=5){const w=K[k0+kx];HF[p]+=w;HF[p+1]+=sp*w;HF[p+2]+=r*w;HF[p+3]+=gg*w;HF[p+4]+=b*w}}
     }
-    wetBodies();
-    const D=img.data,T=0.38,surf=SURF,dpx=fs/S,run=new Uint8Array(fw),need=Math.max(2,Math.round(1/dpx)),NT=new Float32Array(fw).fill(-1);
-    surf.fill(-1);
-    for(let yy=0,p=0;yy<fh;yy++){for(let xx=0;xx<fw;xx++,p++){const d=FD[p],o=p*4;
-      if(d<T){D[o+3]=0;surf[xx]=-1;run[xx]=0;continue}
-      if(surf[xx]<0)surf[xx]=yy;if(run[xx]<250&&++run[xx]===need&&NT[xx]<0){const q=surf[xx],a=q?FD[(q-1)*fw+xx]:0,b=FD[q*fw+xx];NT[xx]=q-(b-T)/Math.max(.05,b-a)}
-      const below=Math.max(0,yy-(DEP[xx]>=0?DEP[xx]:surf[xx]))*dpx,inv=1/d;let r=FR[p]*inv,gg=FG[p]*inv,b=FB[p]*inv;
-      const foam=Math.min(1,FF[p]*inv*1.3),near=Math.exp(-below*.55),lift=Math.min(.75,near*.34+foam*.3),deep=Math.min(.4,below*.026);
-      r=(r+(255-r)*lift)*(1-deep);gg=(gg+(255-gg)*lift)*(1-deep*.85);b=(b+(255-b)*lift)*(1-deep*.42);
-      D[o]=r;D[o+1]=gg;D[o+2]=b;D[o+3]=Math.min(1,(d-T)*3.2)*Math.min(225,96+70*foam+40*near+215*deep)}}
-    fctx.putImageData(img,0,0);
-    if(CAU){const t=frame*.12,Q=CAU.T;fctx.globalCompositeOperation='source-atop';fctx.globalAlpha=.27;fctx.drawImage(CAU,-((t)%Q),-((t*.45)%Q));fctx.globalAlpha=.13;fctx.drawImage(CAU,-(Q-(t*.7)%Q),-((t*.6+Q*.4)%Q));
+    wetBodies();for(const W of WET)if(W.y0<top)top=W.y0;top=clp(top,0,fh);
+    /* where is the water not solid? running totals, so "any thin spot under this drop?" is one look-up */
+    const lw=hw+1;for(let Y=0,p=0;Y<hh;Y++){let run=0,o=(Y+1)*lw+1;for(let X=0;X<hw;X++,p+=5,o++){if(HF[p]<SOLID)run++;LOW[o]=LOW[o-lw]+run}}
+    const HX=fw>>1,HY=fh>>1;
+    for(let i=0;i<n;i++){const cx=round(x[i]*sc),cy=round(y[i]*sc),X0=clp((cx-KR)>>1,0,HX),X1=clp((cx+KR+1)>>1,0,HX)+1,Y0=clp((cy-KR)>>1,0,HY),Y1=clp((cy+KR+1)>>1,0,HY)+1;
+      if(LOW[Y1*lw+X1]-LOW[Y0*lw+X1]-LOW[Y1*lw+X0]+LOW[Y0*lw+X0]===0)continue;
+      for(let ky=max(-KR,-cy),y1=min(KR,fh-1-cy);ky<=y1;ky++){const h=KW[ky+KR];let kx=max(-h,-cx),p=(cy+ky)*fw+cx+kx,k=(ky+KR)*kn+KR+kx;for(const x1=min(h,fw-1-cx);kx<=x1;kx++,p++,k++)FD[p]+=K[k]}}
+    for(const W of WET)for(let yy=W.y0;yy<=W.y1;yy++)for(let xx=W.x0,p=yy*fw+xx;xx<=W.x1;xx++,p++){if(FD[p]>=1.5)continue;const dx=xx-W.cx,dy=yy-W.cy;if(dx*dx+dy*dy<=W.R2)FD[p]+=(1.5-FD[p])*clp(yy-W.lv+.8,0,1)}
+    const D=img.data,T=0.38,surf=SURF,run=RUN,dpx=fs/S,need=max(2,round(1/dpx)),nNear=NEAR.length-1;
+    surf.fill(-1);run.fill(0);NT.fill(-1);TA.fill(0);
+    if(y0Was<top)D.fill(0,y0Was*fw*4,top*fw*4);
+    for(let yy=top,p=top*fw;yy<fh;yy++){
+      /* this row of the coarse field, then every pixel from its two neighbours in it */
+      let a=(yy>>1)*hw*5;if(yy&1)for(let j=0,m=hw*5;j<m;j++,a++)ROW[j]=(HF[a]+HF[a+hw*5])*.5;else for(let j=0,m=hw*5;j<m;j++,a++)ROW[j]=HF[a];
+      for(let xx=0;xx<fw;xx++,p++){const o=p*4,j=(xx>>1)*5;let hd=ROW[j],hf=ROW[j+1],r=ROW[j+2],gg=ROW[j+3],b=ROW[j+4];
+        if(xx&1){hd=(hd+ROW[j+5])*.5;hf=(hf+ROW[j+6])*.5;r=(r+ROW[j+7])*.5;gg=(gg+ROW[j+8])*.5;b=(b+ROW[j+9])*.5}
+        const d=hd>=SOLID?hd:FD[p];
+        if(d<T||hd<.01){D[o+3]=0;surf[xx]=-1;run[xx]=0;TA[xx]=d;continue}
+        if(surf[xx]<0){surf[xx]=yy;TB[xx]=d}if(run[xx]<250&&++run[xx]===need&&NT[xx]<0){const a2=surf[xx]?TA[xx]:0;NT[xx]=surf[xx]-(TB[xx]-T)/max(.05,TB[xx]-a2)}
+        let bl=yy-(DEP[xx]>=0?DEP[xx]:surf[xx]);if(bl<0)bl=0;const inv=1/hd,below=bl*dpx;r*=inv;gg*=inv;b*=inv;
+        let foam=hf*inv*1.3;if(foam>1)foam=1;const ni=(bl*8+.5)|0,near=NEAR[ni>nNear?nNear:ni];let lift=near*.34+foam*.3,deep=below*.026,al=(d-T)*3.2;if(lift>.75)lift=.75;if(deep>.4)deep=.4;if(al>1)al=1;let am=96+70*foam+40*near+215*deep;if(am>225)am=225;
+        D[o]=(r+(255-r)*lift)*(1-deep);D[o+1]=(gg+(255-gg)*lift)*(1-deep*.85);D[o+2]=(b+(255-b)*lift)*(1-deep*.42);D[o+3]=al*am}}
+    const yT=min(top,y0Was);y0Was=top;
+    if(yT<fh)fctx.putImageData(img,0,0,0,yT,fw,fh-yT);
+    if(CAU&&top<fh){const t=frame*.12,Q=CAU.T;fctx.globalCompositeOperation='source-atop';fctx.globalAlpha=.27;fctx.drawImage(CAU,-((t)%Q),-((t*.45)%Q));fctx.globalAlpha=.13;fctx.drawImage(CAU,-(Q-(t*.7)%Q),-((t*.6+Q*.4)%Q));
       fctx.globalAlpha=.62+.12*Math.sin(frame*.02);fctx.drawImage(RAY,Math.sin(frame*.008)*fw*.02,0);fctx.globalAlpha=1;fctx.globalCompositeOperation='source-over'}
-    ctx.imageSmoothingEnabled=true;ctx.drawImage(fcv,0,0,fw*fs,fh*fs);
-    ctx.globalAlpha=.5;for(const b of sim.bodies)drawBody(ctx,b);ctx.globalAlpha=1;   /* the toys again, half strong, so their colours stay bright under water */
+    ctx.imageSmoothingEnabled=true;if(top<fh){const yb=max(0,top-1);ctx.drawImage(fcv,0,yb,fw,fh-yb,0,yb*fs,fw*fs,(fh-yb)*fs)}
+    faint=true;for(const b of sim.bodies)if(b.wet>0||b.lv!=null||b.held)drawBody(ctx,b);faint=false;   /* the toys again, half strong, so their colours stay bright under water */
     /* the water line, smoothed over space and time: foam sits on it and the wet highlight is drawn along it */
-    for(let x=0;x<fw;x++){let a=0,n2=0;for(let k=-3;k<=3;k++){const v=NT[x+k];if(v>=0&&(NT[x]<0||Math.abs(v-NT[x])<8)){a+=v;n2++}}const v=NT[x]<0?-1:a/n2;TOP[x]=v<0?-1:TOP[x]<0||Math.abs(TOP[x]-v)>10?v:lerp(TOP[x],v,.45)}
+    for(let x=0;x<fw;x++){let a=0,n2=0;for(let k=-3;k<=3;k++){const v=NT[x+k];if(v>=0&&(NT[x]<0||abs(v-NT[x])<8)){a+=v;n2++}}const v=NT[x]<0?-1:a/n2;TOP[x]=v<0?-1:TOP[x]<0||abs(TOP[x]-v)>10?v:lerp(TOP[x],v,.45)}
     /* depth for the shading comes from a wide average, so one wave doesn't darken a whole column under it */
-    const hw=Math.max(4,Math.round(fw*.05));let sm=0,ct=0;for(let x=-hw;x<fw;x++){const a=x+hw,b2=x-hw-1;if(a<fw&&TOP[a]>=0){sm+=TOP[a];ct++}if(b2>=0&&TOP[b2]>=0){sm-=TOP[b2];ct--}if(x>=0)DEP[x]=ct?sm/ct:-1}
-    for(const[w,al,off]of[[S*.5,.3,S*.26],[Math.max(2,S*.13),.9,S*.04]]){ctx.strokeStyle=`rgba(255,255,255,${al})`;ctx.lineWidth=w;ctx.lineCap='butt';ctx.lineJoin='round';ctx.beginPath();let on=false;
-      for(let x=0;x<fw;x+=2){const v=TOP[x];if(v<0){on=false;continue}const X=(x+.5)*fs,Y=(v+.5)*fs+off;if(!on||Math.abs(v-TOP[Math.max(0,x-2)])>5)ctx.moveTo(X,Y);else ctx.lineTo(X,Y);on=true}ctx.stroke()}
+    const wd=max(4,round(fw*.05));let sm=0,ct=0;for(let x=-wd;x<fw;x++){const a=x+wd,b2=x-wd-1;if(a<fw&&TOP[a]>=0){sm+=TOP[a];ct++}if(b2>=0&&TOP[b2]>=0){sm-=TOP[b2];ct--}if(x>=0)DEP[x]=ct?sm/ct:-1}
+    for(const[w,al,off]of[[S*.5,.3,S*.26],[max(2,S*.13),.9,S*.04]]){ctx.strokeStyle=`rgba(255,255,255,${al})`;ctx.lineWidth=w;ctx.lineCap='butt';ctx.lineJoin='bevel';ctx.beginPath();let on=false;
+      for(let x=0;x<fw;x+=2){const v=TOP[x];if(v<0){on=false;continue}const X=(x+.5)*fs,Y=(v+.5)*fs+off;if(!on||abs(v-TOP[max(0,x-2)])>5)ctx.moveTo(X,Y);else ctx.lineTo(X,Y);on=true}ctx.stroke()}
   }
   const topAt=x=>{const v=TOP[clamp(Math.round(x*S/fs),0,fw-1)];return v==null||v<0?null:(v+.5)*fs/S};   /* water line in tank units */
 
@@ -514,17 +533,28 @@ init(stage,g){
   }
   /* ---------- toys with faces ---------- */
   /* paints one toy: r is the radius of its ball in px. o: rot, sx, sy, flip, mood, look [x,y] -1..1, name (another picture), cap, foamy, t (frame) */
-  function paintToy(c,t,x,y,r,o={}){const L=LOOK[t.n],n=o.name||L.p,sz=art.size(AK,L.p),base=sz[0]>1?sz:[300,300],w=r*L.k,k=w/base[0],f=L.f,m=o.mood||'calm';
+  function toyBase(t){const sz=art.size(AK,LOOK[t.n].p);return sz[0]>1?sz:[300,300]}
+  function paintToy(c,t,x,y,r,o={}){const L=LOOK[t.n],base=toyBase(t),k=r*L.k/base[0],e=L.f[2];
     c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);c.scale((o.flip?-1:1)*(o.sx||1)*k,(o.sy||1)*k);c.translate(-base[0]*L.ax,-base[1]*L.ay);
+    toyFace(c,t,base,o,(o.look?o.look[0]:0)*(o.flip?-1:1)*9*e,(o.look?o.look[1]:0)*10*e);c.restore()}
+  /* the same, but the toy with its face is kept as one ready picture (in holder h) at the size it is shown, and only
+     painted again when the face changes; a frame then places one picture instead of eight. faint: the see-through copy laid
+     over the water, each layer half strong */
+  let faint=false;
+  function placeToy(c,h,t,x,y,r,o={}){if(faint)h=h.pale||(h.pale={});const L=LOOK[t.n],base=toyBase(t),k=r*L.k/base[0],e=L.f[2],q=Math.min(1,k*dims.d),fl=o.flip?-1:1,lx=o.look?Math.round(o.look[0]*fl*18*e*q):0,ly=o.look?Math.round(o.look[1]*20*e*q):0;
+    const id=(o.name||L.p)+'|'+(o.mood||'calm')+'|'+lx+'|'+ly+'|'+(o.cap||o.capt?1:0)+(o.foamy?1:0)+'|'+q.toFixed(3),mx=base[0]*(o.name==='egg2'?.08:.03),mt=base[0]*(o.foamy||o.cap||o.capt?.45:o.name==='egg2'?.2:.03),W=base[0]+mx*2,H=base[1]+mt+base[0]*(o.name?.1:.03);
+    if(h.toyId!==id){h.toyId=id;const p=h.toyCv||(h.toyCv=document.createElement('canvas')),w=Math.ceil(W*q),v=Math.ceil(H*q),x2=p.getContext('2d');if(p.width!==w||p.height!==v){p.width=w;p.height=v}
+      x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,v);x2.setTransform(q,0,0,q,mx*q,mt*q);x2.globalAlpha=faint?.5:1;toyFace(x2,t,base,o,lx/2/q,ly/2/q)}
+    c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);c.scale(fl*(o.sx||1)*k,(o.sy||1)*k);c.drawImage(h.toyCv,-base[0]*L.ax-mx,-base[1]*L.ay-mt,h.toyCv.width/q,h.toyCv.height/q);c.restore()}
+  function toyFace(c,t,base,o,lx,ly){const L=LOOK[t.n],n=o.name||L.p,f=L.f,m=o.mood||'calm';
     const ns=art.size(AK,n);art.draw(c,AK,n,base[0]/2,base[1]/2+(n==='egg2'?4:0),n==='egg2'?base[0]*1.12:base[0]*(ns[0]/base[0]||1));
     let[fx,fy,e,gap,my]=f;if(n==='egg2'){fx=131;fy=118;e=.5;gap=24;my=0}
-    const wide=m==='oh'?1.14:1,lx=(o.look?o.look[0]:0)*(o.flip?-1:1)*9*e,ly=(o.look?o.look[1]:0)*10*e;
+    const wide=m==='oh'?1.14:1;
     for(const s of gap?[-1,1]:[0]){const X=fx+s*gap;if(m==='blink'||m==='happy'||m==='dizzy')art.draw(c,AK,m,X,fy,(m==='dizzy'?64:76)*e);else{art.draw(c,AK,'eye',X,fy,78*e*wide);art.draw(c,AK,'pupil',X+lx,fy+ly,50*e/(m==='oh'?1.25:1))}}
     if(t.n==='octopus'&&(m==='calm'||m==='blink')&&!o.foamy)art.draw(c,AK,'brows',fx,fy-40,128);
     if(t.n==='duck'&&(o.cap||o.capt)&&!o.foamy)art.draw(c,AK,'cap',L.hat[0]*base[0],L.hat[1]*base[1]+10,176,{ay:.8,rot:-.06});
     if(my){const ms=m==='happy'?'m-open':m==='oh'?'m-oh':m==='dizzy'?'m-wob':t.n==='octopus'&&!o.foamy?'m-grump':'m-smile';art.draw(c,AK,ms,t.fish&&t.n==='fish'?fx-34:fx,my,(ms==='m-oh'?34:t.n==='fish'?36:62)*(gap?e*1.25:1))}
-    if(o.foamy)art.draw(c,AK,'foamhat',L.hat[0]*base[0],L.hat[1]*base[1]+26,base[0]*L.hat[2],{ay:.8});
-    c.restore()}
+    if(o.foamy)art.draw(c,AK,'foamhat',L.hat[0]*base[0],L.hat[1]*base[1]+26,base[0]*L.hat[2],{ay:.8})}
   /* a toy as a still picture for buttons (its face included) */
   function toyPic(t,px){const id=t.n;let u=TPC.get(id);if(u==null){u='';if(art.has(AK,LOOK[t.n].p)&&art._A.get(AK).ok)try{const L=LOOK[t.n],s=art.size(AK,L.p),q=132/Math.max(...s),c=document.createElement('canvas');c.width=c.height=140;
       paintToy(c.getContext('2d'),t,70+(L.ax-.5)*s[0]*q,70+(L.ay-.5)*s[1]*q,s[0]*q/L.k,{look:[-.2,.2]});u=c.toDataURL()}catch(e){}TPC.set(id,u)}
@@ -550,7 +580,7 @@ init(stage,g){
   /* ---------- what the toys do by themselves and to each other ---------- */
   function play(){
     const W=sim.W,calm=calmMotion();
-    for(const b of sim.bodies){b.sq.step();if(b.mt>0&&--b.mt===0)b.mood=null;
+    for(const b of sim.bodies){b.sq.step();if(b.rider)b.rider.sq.step();if(b.mt>0&&--b.mt===0)b.mood=null;
       const dv=Math.hypot(b.vx-(b.ovx||0),b.vy-(b.ovy||0));b.ovx=b.vx;b.ovy=b.vy;
       if(!b.held&&b.wet>3&&dv>.13&&frame-b.free>20&&!b.mt){mood(b,'dizzy',46);b.sq.kick(.12)}
       if(!b.held&&b.wetF===0&&b.vy>.13&&!b.mt)mood(b,'oh',14);
@@ -601,7 +631,7 @@ init(stage,g){
     [0,1,2].forEach(i=>ITEMS.push(m('b'+i,sh.x-sh.w*.5+bw*(.62+i*.94),by-bh*.5,bw*.9,bh,{ci:[0,1,2][i],h0:bh,by})));
     ITEMS.push(m('cup',sh.x+sh.w*.5-bh*(wide?1.0:.42),by-bh*.42,bh*.62,bh*.84,{h0:bh*.92,by}));if(wide)ITEMS.push(m('plant',sh.x+sh.w*.5-bh*.32,by-bh*.42,bh*.7,bh*.86,{h0:bh*.98,by,grow:(old.find(i=>i.id==='plant')||{}).grow||0}));
     ITEMS.push(m('plug',tl+sim.W*S*.93,RH-tb-S*1.4,S*3.6,S*4.4));
-    statics()}
+    statics();roomAll=true}
   function newCv(){const c=document.createElement('canvas');c.width=rcv.width;c.height=rcv.height;const x=c.getContext('2d');x.setTransform(rd,0,0,rd,0,0);return[c,x]}
   function shadow(c,x,y,rx,ry,a){const g3=c.createRadialGradient(0,0,0,0,0,1);g3.addColorStop(0,`rgba(20,80,80,${a})`);g3.addColorStop(1,'rgba(20,80,80,0)');c.save();c.translate(x,y);c.scale(rx,ry);c.fillStyle=g3;c.fillRect(-1,-1,2,2);c.restore()}
   const rr=(c,x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y)};
@@ -632,7 +662,8 @@ init(stage,g){
     pane=document.createElement('canvas');pane.width=pane.height=240;if(!mist){mist=document.createElement('canvas');mist.width=mist.height=240;const k=mist.getContext('2d'),mg=k.createLinearGradient(0,0,0,240);mg.addColorStop(0,'rgba(255,255,255,.25)');mg.addColorStop(1,'rgba(255,255,255,1)');k.fillStyle=mg;k.fillRect(0,0,240,240);
       /* somebody drew a smile on the glass */k.globalCompositeOperation='destination-out';k.lineWidth=11;k.lineCap='round';k.beginPath();k.arc(170,170,26,.4,2.7);k.stroke();for(const e of[158,182]){k.beginPath();k.moveTo(e,144);k.lineTo(e,152);k.stroke()}}}
   function itemAt(x,y){let best=null,bd=1e9;for(const i of ITEMS){const w=Math.max(i.w,50)/2,h=Math.max(i.h,50)/2,dx=Math.abs(x-i.x)/w,dy=Math.abs(y-i.y)/h;if(dx<=1&&dy<=1&&Math.max(dx,dy)<bd){bd=Math.max(dx,dy);best=i}}return best}
-  function wipe(x,y){const{win}=G2,k=mist.getContext('2d'),u=240/(win.w*.86);k.globalCompositeOperation='destination-out';const X=(x-win.x)*u+120,Y=(y-win.y)*u+120;k.lineCap='round';k.lineWidth=34;k.beginPath();k.moveTo(wipe.x!=null&&frame-wipe.t<8?wipe.x:X,wipe.x!=null&&frame-wipe.t<8?wipe.y:Y);k.lineTo(X+.1,Y);k.stroke();k.globalCompositeOperation='source-over';if(frame-(wipe.s||0)>9){wipe.s=frame;tone(900+Math.random()*500,.05,'sine',.05,0,1500)}wipe.x=X;wipe.y=Y;wipe.t=frame}
+  let mistN=0,roomAll=true;const SEEN={};
+  function wipe(x,y){mistN++;const{win}=G2,k=mist.getContext('2d'),u=240/(win.w*.86);k.globalCompositeOperation='destination-out';const X=(x-win.x)*u+120,Y=(y-win.y)*u+120;k.lineCap='round';k.lineWidth=34;k.beginPath();k.moveTo(wipe.x!=null&&frame-wipe.t<8?wipe.x:X,wipe.x!=null&&frame-wipe.t<8?wipe.y:Y);k.lineTo(X+.1,Y);k.stroke();k.globalCompositeOperation='source-over';if(frame-(wipe.s||0)>9){wipe.s=frame;tone(900+Math.random()*500,.05,'sine',.05,0,1500)}wipe.x=X;wipe.y=Y;wipe.t=frame}
   const wall=(n,x,y,o)=>PF.add(Object.assign({key:AK,name:n,x:x-tl,y,size:S*1.1,life:60,vy:-1.8},o));
   function poke(i,x,y){i.sp.kick(.12);i.t=frame;learn.played('splash','think.cause');
     if(i.id==='window'){wipe(x,y);if(!VIS.n){VIS.n=VIS.q[0];VIS.q.reverse();VIS.t=0;if(VIS.n==='cat'){tone(700,.35,'triangle',.1,.1,480)}else{plink(2);plink(2.4)}}else sparkle()}
@@ -656,31 +687,48 @@ init(stage,g){
     if(danceT>0&&--danceT%22===0){const t=at('towel');tone([523,659,784,659][danceT/22%4|0],.12,'triangle',.07);if(danceT%44===0)wall('fx-note',t.x+(Math.random()-.5)*t.w,t.y-t.h*.4)}
     if(slosh){for(let i=0;i<sim.n;i++)sim.vx[i]+=slosh*.0008;slosh=Math.abs(slosh)<.5?0:slosh*.9}
     if(VIS.n){VIS.t++;if(VIS.t>360)VIS.n=null}else if(frame%1100===500){VIS.n=VIS.q[0];VIS.q.reverse();VIS.t=0}
-    if(frame%30===0&&mist){const k=mist.getContext('2d');k.fillStyle='rgba(255,255,255,.022)';k.fillRect(0,0,240,240)}}
+    if(frame%30===0&&mist){mistN++;const k=mist.getContext('2d');k.fillStyle='rgba(255,255,255,.022)';k.fillRect(0,0,240,240)}}
   /* fingers on the outside of the tub: a knock on the wall of the tub makes the water slosh, a foot tickles */
   fingers(rcv,{down(f){lastF={x:f.x-tl,y:f.y,t:frame};const i=f.y<G2.rim?itemAt(f.x,f.y):null;if(i){poke(i,f.x,f.y);return}if(f.y>G2.rim-10){slosh=f.x<RW/2?9:-9;thud();for(const b of sim.bodies)mood(b,'oh',40)}}});
 
   const gaze=(x,y,ph)=>{if(lastF&&frame-lastF.t<200){const dx=lastF.x-x,dy=lastF.y-y,l=Math.hypot(dx,dy)||1,k=Math.min(1,l/60);return[dx/l*k,dy/l*k]}const a=Math.floor((frame+ph)/130)*2.4+ph;return[Math.cos(a)*.75,Math.sin(a*1.7)*.5]};
   const eyesOn=(c,x,y,e,gap,ph,m,wx=x,wy=y)=>{const l=gaze(wx-tl,wy,ph),bl=(frame+ph)%210<7||m;for(const s of[-1,1])if(bl)art.draw(c,AK,m||'blink',x+s*gap,y,76*e);else{art.draw(c,AK,'eye',x+s*gap,y,74*e);art.draw(c,AK,'pupil',x+s*gap+l[0]*9*e,y+l[1]*10*e,48*e)}};
-  function drawRoom(){if(!ST1)return;const c=rctx,{win,sh,tw,tp,shw}=G2;c.setTransform(rd,0,0,rd,0,0);c.clearRect(0,0,RW,RH);c.drawImage(ST1,0,0,RW,RH);
-    /* window: view, visitor, mist, frame */
+  /* The room is painted once and then only touched where something moved: each thing on the wall has a box and a short
+     text of how it looks now; when the text changes, that box alone is wiped and painted again. */
+  function drawRoom(){if(!ST1)return;const c=rctx,{win,sh,tw,tp,shw}=G2,wi=at('window'),t=at('towel'),si=at('shower'),ti=at('tap'),px=v=>Math.round(v*rd/.6);
+    const d=danceT>0&&!calmMotion(),beat=Math.floor(frame/22)%2,sw=d?Math.sin(frame*.285)*.16:Math.sin(frame*.02)*.03+t.sp.x*.5,tk=tw.h/370,tl2=gaze(tw.x-tl,tw.y+118*tk,90),hh2=(n,w)=>{const z=art.size(AK,n);return w*z[1]/z[0]};
+    const B=[['window',[px(wi.sp.x*win.w*.25),mistN,VIS.n?VIS.t:0,VIEW==='v-rain'?frame:0].join(),win.x-win.w*.6,win.y-hh2('window',win.w)*.6,win.x+win.w*.6,win.y+hh2('window',win.w)*.6],
+      ['towel',d?'d'+frame:[px(sw*tw.h),px(t.sp.x*tw.h*.2),Math.round(tl2[0]*6),Math.round(tl2[1]*6),(frame+90)%210<7].join(),tw.x-tw.h*.75,tw.y-tw.h*.2-10,tw.x+tw.h*.75,tw.y+tw.h*1.15]];
+    for(const i of ITEMS){const s=i.sp.x;if(i.ci!=null){const k=i.sq>0?1:0,r=i.h0*(k||Math.abs(s)>.03?1.25:.5),y=i.by+3-(k?i.h0*.17:0);B.push([i.id,[px(s*i.h0),i.sq>0?i.sq:0,paint===i.ci].join(),i.x-r,y-i.h0*1.35,i.x+r,k?y+i.h0*1.2:y+12])}
+      else if(i.id==='cup'){const h=hh2('cup',i.h0*.667);B.push([i.id,''+px(s*i.h0),i.x-h*.75,i.by-h*1.25,i.x+h*.75,i.by+16])}
+      else if(i.id==='plant'){const h=hh2('plant',i.h0*.816*(1+(i.grow||0)*.07));B.push([i.id,[px((Math.sin(frame*.017)*.02+s*.6)*h),px(s*h*.6),i.grow].join(),i.x-h*.85,i.by-h*1.25,i.x+h*.85,i.by+16])}}
+    {const h=hh2('shower',shw.w);B.push(['shower',''+px(si.sp.x*.5*h),shw.x-shw.w*.72,0,shw.x+shw.w*.72,shw.w*.3+h*1.15],['tap',[px((tapA*3.1+ti.sp.x)*tp.w*.2),px(ti.sp.x*tp.w*.3)].join(),tp.x-tp.w*1.1,tp.y-tp.h*1.45,RW,tp.y+16])}
+    let boxes=[];for(const b of B){const o=SEEN[b[0]];if(!roomAll&&o&&o[1]===b[1])continue;
+      if(b[0]==='window')paintPane();
+      if(!roomAll)boxes.push(o?[Math.min(o[2],b[2]),Math.min(o[3],b[3]),Math.max(o[4],b[4]),Math.max(o[5],b[5])]:b.slice(2));SEEN[b[0]]=b}
+    if(roomAll){roomAll=false;boxes=[[0,0,RW,RH]]}
+    for(const q of boxes){const X=clamp(Math.floor(q[0]*rd),0,rcv.width),Y=clamp(Math.floor(q[1]*rd),0,rcv.height),W=clamp(Math.ceil(q[2]*rd),0,rcv.width)-X,H=clamp(Math.ceil(q[3]*rd),0,rcv.height)-Y;if(W<1||H<1)continue;
+      const x0=X/rd,y0=Y/rd,x1=(X+W)/rd,y1=(Y+H)/rd,hit=id=>{const b=SEEN[id];return b&&b[2]<x1&&b[4]>x0&&b[3]<y1&&b[5]>y0};
+      c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(X,Y,W,H);c.clip();c.clearRect(X,Y,W,H);c.drawImage(ST1,X,Y,W,H,X,Y,W,H);c.setTransform(rd,0,0,rd,0,0);
+      if(hit('window')){const ws=1+wi.sp.x*.25;c.save();c.translate(win.x,win.y);c.scale(ws,1/ws);c.drawImage(pane,-win.w*.43,-win.w*.45,win.w*.86,win.w*.86);art.draw(c,AK,'window',0,0,win.w);c.restore();}
+      /* the towel hangs behind the tub and dances */
+      if(hit('towel')){art.draw(c,AK,'hook',tw.x,tw.y,tw.h*.13);c.save();c.translate(tw.x,tw.y+(d?-Math.abs(Math.sin(frame*.143))*8:0));c.rotate(sw);if(d&&beat)c.scale(-1,1);c.scale(1+t.sp.x*.2,1-t.sp.x*.2);const tk=tw.h/370;art.draw(c,AK,d?'towel2':'towel',(d?13:0)*tk,-28*tk,(d?290:260)*tk,{ay:0});
+    eyesOn(c,0,118*tk,.62*tk,29*tk,90,d?'happy':null,tw.x,tw.y+118*tk);art.draw(c,AK,d?'m-open':'m-smile',0,162*tk,46*tk);c.restore();}
+      c.setTransform(1,0,0,1,0,0);c.drawImage(ST2,X,Y,W,H,X,Y,W,H);c.setTransform(rd,0,0,rd,0,0);
+      /* on the shelf */
+      for(const i of ITEMS){if(!hit(i.id))continue;const s=i.sp.x;if(i.ci!=null){const n='bottle-'+PAINT[i.ci][0],k=i.sq>0?Math.min(1,(52-i.sq)/8,i.sq/8):0,sel=paint===i.ci?1.06:1;art.draw(c,AK,n,i.x+k*i.h0*.08,i.by+3-k*i.h0*.34,i.h0*.667*sel,{ay:.99-k*.45,rot:k*1.95+s*.6,sx:1+s*.5,sy:1-s*.7})}
+      else if(i.id==='cup')art.draw(c,AK,'cup',i.x,i.by+4,i.h0*.667,{ay:1,rot:s*.9,sx:1-s*.4,sy:1+s*.5});
+      else if(i.id==='plant'){const q=1+(i.grow||0)*.07;art.draw(c,AK,'plant',i.x,i.by+4,i.h0*.816*q,{ay:1,rot:Math.sin(frame*.017)*.02+s*.6,sx:1-s*.3,sy:1+s*.6})}}
+      /* brass */
+      if(hit('shower'))art.draw(c,AK,'shower',shw.x,shw.w*.16,shw.w,{ay:0,rot:si.sp.x*.5});
+      if(hit('tap')){art.draw(c,AK,'tap',tp.x,tp.y+6,tp.w,{ax:.774,ay:1,sx:1+ti.sp.x*.2,sy:1-ti.sp.x*.3});art.draw(c,AK,'knob',tp.x-tp.w*.155,tp.y-tp.h*.96,tp.w*.42,{rot:tapA*3.1+ti.sp.x})}
+      c.restore()}}
+  /* window: view, visitor, mist, frame */
+  function paintPane(){const{win}=G2;
     const p=pane.getContext('2d');p.globalCompositeOperation='source-over';p.clearRect(0,0,240,240);art.draw(p,AK,VIEW,120,120,240);p.globalCompositeOperation='source-atop';
     if(VIS.n){const k=Math.min(1,VIS.t/16)*Math.min(1,(360-VIS.t)/16);if(VIS.n==='cat'){const Y=250-k*62;art.draw(p,AK,'cat',150,Y,112);eyesOn(p,150,Y-2,.3,20,40,null,win.x,win.y)}else art.draw(p,AK,'bird',84+(1-k)*170,196-Math.abs(Math.sin(VIS.t*.09))*8-(1-k)*60,66,{flip:true})}
     if(VIEW==='v-rain'){p.strokeStyle='rgba(235,248,255,.7)';p.lineWidth=2;p.beginPath();for(let i=0;i<16;i++){const X=(i*53+frame*.6)%250,Y=(i*89+frame*5)%260;p.moveTo(X,Y);p.lineTo(X-5,Y+15)}p.stroke()}
-    p.globalAlpha=.5;p.drawImage(mist,0,0);p.globalAlpha=1;
-    const wi=at('window'),ws=1+wi.sp.x*.25;c.save();c.translate(win.x,win.y);c.scale(ws,1/ws);c.drawImage(pane,-win.w*.43,-win.w*.45,win.w*.86,win.w*.86);art.draw(c,AK,'window',0,0,win.w);c.restore();
-    /* the towel hangs behind the tub and dances */
-    const t=at('towel'),d=danceT>0&&!calmMotion(),beat=Math.floor(frame/22)%2,sw=d?Math.sin(frame*.285)*.16:Math.sin(frame*.02)*.03+t.sp.x*.5;
-    art.draw(c,AK,'hook',tw.x,tw.y,tw.h*.13);c.save();c.translate(tw.x,tw.y+(d?-Math.abs(Math.sin(frame*.143))*8:0));c.rotate(sw);if(d&&beat)c.scale(-1,1);c.scale(1+t.sp.x*.2,1-t.sp.x*.2);const tk=tw.h/370;art.draw(c,AK,d?'towel2':'towel',(d?13:0)*tk,-28*tk,(d?290:260)*tk,{ay:0});
-    eyesOn(c,0,118*tk,.62*tk,29*tk,90,d?'happy':null,tw.x,tw.y+118*tk);art.draw(c,AK,d?'m-open':'m-smile',0,162*tk,46*tk);c.restore();
-    c.drawImage(ST2,0,0,RW,RH);
-    /* on the shelf */
-    for(const i of ITEMS){const s=i.sp.x;if(i.ci!=null){const n='bottle-'+PAINT[i.ci][0],k=i.sq>0?Math.min(1,(52-i.sq)/8,i.sq/8):0,sel=paint===i.ci?1.06:1;art.draw(c,AK,n,i.x+k*i.h0*.08,i.by+3-k*i.h0*.34,i.h0*.667*sel,{ay:.99-k*.45,rot:k*1.95+s*.6,sx:1+s*.5,sy:1-s*.7})}
-      else if(i.id==='cup')art.draw(c,AK,'cup',i.x,i.by+4,i.h0*.667,{ay:1,rot:s*.9,sx:1-s*.4,sy:1+s*.5});
-      else if(i.id==='plant'){const q=1+(i.grow||0)*.07;art.draw(c,AK,'plant',i.x,i.by+4,i.h0*.816*q,{ay:1,rot:Math.sin(frame*.017)*.02+s*.6,sx:1-s*.3,sy:1+s*.6})}}
-    /* brass */
-    const si=at('shower'),ti=at('tap');art.draw(c,AK,'shower',shw.x,shw.w*.16,shw.w,{ay:0,rot:si.sp.x*.5});
-    art.draw(c,AK,'tap',tp.x,tp.y+6,tp.w,{ax:.774,ay:1,sx:1+ti.sp.x*.2,sy:1-ti.sp.x*.3});art.draw(c,AK,'knob',tp.x-tp.w*.155,tp.y-tp.h*.96,tp.w*.42,{rot:tapA*3.1+ti.sp.x})}
+    p.globalAlpha=.5;p.drawImage(mist,0,0);p.globalAlpha=1;}
 
   function draw(){const c=ctx;c.setTransform(dims.d,0,0,dims.d,0,0);c.clearRect(0,0,dims.w,dims.h);
     /* plug and drains lie under the water */
@@ -706,10 +754,10 @@ init(stage,g){
   function drawBody(c,b){const x=b.x*S,y=b.y*S,q=b.sq.x,l=gaze(x,y,b.ph),oct=b.t.n==='octopus',nm=b.hatched?'egg2':b.bitten?'apple2':oct?(Math.floor((frame+b.ph)/24)%2?'octopus2':'octopus'):b.t.n==='fish'?(b.alt?'fish2':'fish'):null;
     const m=b.mood||((frame+b.ph)%190<7?'blink':'calm'),br=1+Math.sin((frame+b.ph)*.05)*.012;
     const o={rot:(b.ang||0)+(b.t.n==='boat'?Math.sin(frame*.04+b.ph)*.05:0)+(b.t.n==='fish'?Math.sin(frame*.18)*.05:0),sx:(1+q)*br,sy:(1-q)/br,flip:b.face===-1||b.rider&&b.dir>0,mood:m,look:l,foamy:b.foamy,capt:b.capt,name:nm};
-    paintToy(c,b.t,x,y,b.r*S,o);
-    if(b.rider){const r=b.rider;r.sq.step();paintToy(c,r.t,x+b.dir*b.r*S*.3,y-b.r*S*.42+Math.sin(frame*.08)*2,r.r*S*.72,{mood:(frame+r.ph)%170<7?'blink':'calm',look:l,capt:1,flip:b.dir>0,rot:Math.sin(frame*.04)*.06});
-      c.save();c.beginPath();c.rect(x-b.r*S*2,y+b.r*S*.02,b.r*S*4,b.r*S*2);c.clip();paintToy(c,b.t,x,y,b.r*S,o);c.restore()}
-    if(b.hug){const r=b.hug;paintToy(c,r.t,x,y+b.r*S*.95,r.r*S*.8,{mood:'oh',look:l,rot:Math.sin(frame*.06)*.12,capt:r.capt,foamy:r.foamy,name:r.bitten?'apple2':null})}}
+    placeToy(c,b,b.t,x,y,b.r*S,o);
+    if(b.rider){const r=b.rider;placeToy(c,r,r.t,x+b.dir*b.r*S*.3,y-b.r*S*.42+Math.sin(frame*.08)*2,r.r*S*.72,{mood:(frame+r.ph)%170<7?'blink':'calm',look:l,capt:1,flip:b.dir>0,rot:Math.sin(frame*.04)*.06});
+      c.save();c.beginPath();c.rect(x-b.r*S*2,y+b.r*S*.02,b.r*S*4,b.r*S*2);c.clip();placeToy(c,b,b.t,x,y,b.r*S,o);c.restore()}
+    if(b.hug){const r=b.hug;placeToy(c,r,r.t,x,y+b.r*S*.95,r.r*S*.8,{mood:'oh',look:l,rot:Math.sin(frame*.06)*.12,capt:r.capt,foamy:r.foamy,name:r.bitten?'apple2':null})}}
   /* walls are copper pipe */
   function drawWalls(c){if(!sim.walls.length)return;c.lineCap='round';c.lineJoin='round';const line=(w,col,ox,oy,f)=>{c.beginPath();for(const q of sim.walls){if(f&&!f(q))continue;c.moveTo(q.x1*S+ox,q.y1*S+oy);c.lineTo(q.x2*S+ox,q.y2*S+oy)}c.lineWidth=w;c.strokeStyle=col;c.stroke()};
     for(const big of[0,1]){const f=q=>(q.r>.5)===!!big,w0=sim.walls.find(f);if(!w0)continue;const R=w0.r*S;line(R*2+3,'#5E2A10',0,1,f);line(R*2-1,'#A65A2A',0,0,f);line(R*1.35,'#CC7A40',-R*.14,-R*.18,f);line(R*.7,'#EBA268',-R*.26,-R*.32,f);line(Math.max(1.5,R*.22),'#FFE3C4',-R*.34,-R*.44,f)}}
@@ -728,7 +776,15 @@ init(stage,g){
   const TK=TOOLS.map(t=>t[0]);
   g.key(e=>{if(/^[1-7]$/.test(e.key)){tool=TK[+e.key-1];syncTools();tone(520,.08,'triangle');return true}
     const sc={p:'pool',d:'dam',w:'falls',m:'mix',x:'empty'}[e.key.toLowerCase()];if(sc){scene(sc);return true}return false});
-  g.loop(()=>{const t0=performance.now();update();draw();if(frame%2)drawRoom();if(frame%12===0)ovUpdate();perf=lerp(perf,performance.now()-t0,.05);if(perf>30&&sim.cap>900&&frame>240&&frame%90===0){sim.cap=Math.max(900,Math.floor(sim.n*.9))}});
+  /* a slow tablet runs two steps for one picture: draw once, let the little pictures (PF) fly on for the other step */
+  const NOWHERE={globalAlpha:1};for(const k of['save','restore','translate','rotate','scale','drawImage','beginPath','arc','fill'])NOWHERE[k]=()=>{};
+  let lastT=null,roomF=-9,ovKey=null,half=false;
+  /* quiet water (no finger, nothing pouring, nothing fast): the picture is redrawn every second step, which nobody can see */
+  function lively(){if(fingersMap.size||springs.length||sim.drains.length||tapT>0||rainT>0||PF.n>6||slosh||see)return true;for(const i of ITEMS)if(i.sq>0)return true;for(const b of sim.bodies)if(Math.abs(b.vx)+Math.abs(b.vy)>.1||Math.abs(b.sq.x)>.02)return true;
+    const n=sim.n,x=sim.vx,y=sim.vy;let v=0;for(let i=0;i<n;i++)v+=(x[i]<0?-x[i]:x[i])+(y[i]<0?-y[i]:y[i]);return v>n*.045}
+  g.loop((dt,t)=>{const t0=performance.now();update();if((t==null||t!==lastT)&&!(half=!half&&!lively())){lastT=t;draw();if(frame-roomF>1){roomF=frame;drawRoom()}}else PF.draw(NOWHERE);
+    /* the numbers in the info card only matter while it is open; closed, it changes with the toy */
+    if(frame%12===0){const k=focus&&sim.bodies.includes(focus)?focus.t.n:'';if(k!==ovKey||!ov.el.classList.contains('closed')){ovKey=k;ovUpdate()}}perf=lerp(perf,performance.now()-t0,.05);if(perf>30&&sim.cap>900&&frame>240&&frame%90===0){sim.cap=Math.max(900,Math.floor(sim.n*.9))}});
   /* helping hand: tap the water */
   g.hint=()=>{const c=stage.querySelector('canvas');if(!c)return null;const r=c.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*.35}};
   GAMES.splash._debug={tankGet,tankPut,sim,get perf(){return perf},announced,scene,TOYS,get tool(){return tool},get springs(){return springs},get S(){return S},addToy,get items(){return ITEMS},poke,SOAP,FOAM};

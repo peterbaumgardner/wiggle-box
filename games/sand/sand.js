@@ -145,7 +145,7 @@ init(stage,g){
       <button class="eb-b" id="scenes" aria-haspopup="menu" title="Worlds"><span class="ti">${pic('t-worlds',30)}</span><span class="eb-l">Worlds</span></button>
       <button class="eb-b" data-pal="1" aria-haspopup="menu" title="Friends"><span class="ti">${pic('t-pal',30)}</span><span class="eb-l">Friends</span></button>
     </div></div></div>`;
-  const $=q=>stage.querySelector(q),cv=$('canvas'),ctx=cv.getContext('2d'),hintEl=$('#hint'),discEl=$('#disc');
+  const $=q=>stage.querySelector(q),cv=$('canvas'),screen=cv.getContext('2d'),hintEl=$('#hint'),discEl=$('#disc');
   const eqLog=[];
   /* the two standing info cards: every line is a whole sentence, so it can be recorded and read aloud when the card opens */
   const CARD_HI=['Mix things and watch for a reaction.','Its equation shows up here.'],
@@ -162,6 +162,7 @@ init(stage,g){
   const hintPic=(p,t,ms)=>{hint('\u200b'+t,ms);if(hintEl.textContent==='\u200b'+t)hintEl.innerHTML=p+' '+t};
 
   /* ---------- the grid ---------- */
+  let ctx=screen;   /* where the drawing functions draw: the screen, or nowhere (see NOWHERE) */
   let dims=fitCanvas(cv),cs=little?3:2,grainI=little?1:0,cols,rows,N,T,Sh,L,C,Q,Qp,V,img,buf,gcv,gctx,glowImg,glowBuf,glowCv,glowCtx,CC,CR,awake,awakeN,G=3;
   let cur=SAND,tool='draw',sizeI=little?3:2,paused=false,speedI=1,tick=1,frame=0,stepN=0,elecOn=false,flash=0;
   const found=new Set();
@@ -448,7 +449,8 @@ init(stage,g){
   /* a fixed texture for things that don't move: rock facets with cracks */
   function makeTex(){TX=new Uint8Array(N);dep=new Uint16Array(cols);const u=cs/3;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const X=x*u,Y=y*u,a=vn(X*.13,Y*.17,1),b=vn(X*.3+9,Y*.34,2),e=Math.abs(vn(X*.075,Y*.1,3)-.5);TX[y*cols+x]=clamp((a*3+b*2.2-.5)|0,0,4)|(e<.022?8:0)}}
   function render(){const cr=[];let elec=false;if(!TX||TX.length!==N)makeTex();dep.fill(0);const nightD=dark(),lampOn=nightD>.4;
-    for(let y=0,i=0;y<rows;y++)for(let x=0;x<cols;x++,i++){const t=T[i];if(!t){buf[i]=0;glowBuf[i]=0;dep[x]=0;continue}let c;glowBuf[i]=0;const u=y?T[i-cols]:1,open=u===EMPTY||GASF[u]===1;if(LIQ[t])dep[x]++;else if(t!==FISH&&t!==PLANT&&t!==STEM&&t!==FLOWER)dep[x]=0;
+    let top=rows,gx0=cols,gx1=-1,gy0=rows,gy1=-1;   /* the first row with a grain in it, and the box that holds everything that glows */
+    for(let y=0,i=0;y<rows;y++)for(let x=0;x<cols;x++,i++){const t=T[i];if(!t){buf[i]=0;glowBuf[i]=0;dep[x]=0;continue}let c;glowBuf[i]=0;if(y<top)top=y;const u=y?T[i-cols]:1,open=u===EMPTY||GASF[u]===1;if(LIQ[t])dep[x]++;else if(t!==FISH&&t!==PLANT&&t!==STEM&&t!==FLOWER)dep[x]=0;
       switch(t){
         case FIRE:c=FIREC[clamp((4-L[i]/16+rnd()*1.6)|0,0,4)];glowBuf[i]=c;break;
         case LAVA:{const s=Sh[i],w=Math.sin(frame*.03+x*.16/G+Math.sin(y*.12/G+frame*.02)*2)+Math.sin(y*.3/G-frame*.025+s*.004);
@@ -483,17 +485,20 @@ init(stage,g){
         case STEAM:case SMOKE:case GAS:c=PAL[t][Sh[i]>>4];break;
         default:c=open?PALT[t][Sh[i]>>4]:x<cols-1&&T[i+1]===EMPTY?PALS[t][Sh[i]>>4]:PAL[t][Sh[i]>>4]}
       if(Q[i]){elec=true;c=Q[i]===1?HEAD:TAIL;glowBuf[i]=Q[i]===1?pack(255,240,120):0}
+      if(glowBuf[i]){if(x<gx0)gx0=x;if(x>gx1)gx1=x;if(y<gy0)gy0=y;if(y>gy1)gy1=y}
       buf[i]=c}
     elecOn=elec;
-    gctx.putImageData(img,0,0);glowCtx.putImageData(glowImg,0,0);
+    gctx.putImageData(img,0,0);
     if(nightD>.05){gctx.save();gctx.globalCompositeOperation='source-atop';gctx.fillStyle=`rgba(18,22,80,${(nightD*.46).toFixed(2)})`;gctx.fillRect(0,0,cols,rows);gctx.restore()}
     ctx.setTransform(dims.d,0,0,dims.d,0,0);drawBack();drawGuest();
-    ctx.imageSmoothingEnabled=false;ctx.drawImage(gcv,0,0,cols*cs,rows*cs);
+    ctx.imageSmoothingEnabled=false;if(top<rows)ctx.drawImage(gcv,0,top,cols,rows-top,0,top*cs,cols*cs,(rows-top)*cs);
     for(const i of cr){const x=(i%cols+.5)*cs,y=((i/cols|0)+.5)*cs;if(T[i]===ANT){ctx.fillStyle='#1A1208';ctx.fillRect(x-cs*1.5,y-cs,cs*3,cs*2);ctx.fillStyle='#5A2A10';ctx.fillRect(x+(L[i]&1?cs:-cs*2),y-cs,cs,cs);continue}
       if(T[i]===FISH)put2('fish'+(Sh[i]&3)+((frame>>3)+(Sh[i]>>2)&1?'a':'b'),x,y,{ay:.5,fl:!(L[i]&1)});else put2('bug'+((frame>>3)+Sh[i]&1),x,y+cs,{fl:!(L[i]&1)})}
     drawLife();
-    {const sm=glowSm,sw=Math.max(1,cols>>2),sh=Math.max(1,rows>>2);if(sm.width!==sw||sm.height!==sh){sm.width=sw;sm.height=sh}const sx=sm.getContext('2d');sx.clearRect(0,0,sw,sh);sx.imageSmoothingEnabled=true;sx.drawImage(glowCv,0,0,sw,sh);
-      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34+nightD*.3;ctx.imageSmoothingEnabled=true;ctx.drawImage(sm,0,0,cols*cs,rows*cs);ctx.restore()}
+    if(gx1>=0){glowCtx.putImageData(glowImg,0,0);const sm=glowSm,sw=Math.max(1,cols>>2),sh=Math.max(1,rows>>2);if(sm.width!==sw||sm.height!==sh){sm.width=sw;sm.height=sh}const sx=sm.getContext('2d');sx.clearRect(0,0,sw,sh);sx.imageSmoothingEnabled=true;sx.drawImage(glowCv,0,0,sw,sh);
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34+nightD*.3;ctx.imageSmoothingEnabled=true;
+      const kx=cols/sw,ky=rows/sh,a=clamp(Math.floor(gx0/kx)-2,0,sw-1),b=clamp(Math.floor(gy0/ky)-2,0,sh-1),e=clamp(Math.ceil((gx1+1)/kx)+2,a+1,sw),f=clamp(Math.ceil((gy1+1)/ky)+2,b+1,sh);
+      ctx.drawImage(sm,a,b,e-a,f-b,a*kx*cs,b*ky*cs,(e-a)*kx*cs,(f-b)*ky*cs);ctx.restore()}
     if(flash>0){ctx.fillStyle=`rgba(255,240,200,${flash*.06})`;ctx.fillRect(0,0,dims.w,dims.h);flash--}
     /* brush outlines, tool rings and line/box previews */
     for(const f of fmap.values()){if(f.data.pet||f.data.sky)continue;const r=radius()*cs;ctx.lineWidth=AP;ctx.setLineDash([AP*2,AP*2]);
@@ -535,7 +540,9 @@ init(stage,g){
   let sky=null,layers=[],skyAt=-1e9,seed0=(rnd()*1e5)|0;
   const BIO={volcano:'sea',garden:'meadow',winter:'snow',tank:'reef',circuit:'city',lab:'room',boom:'desert',xdis:'room',xoil:'room',xice:'room',xburn:'room'};
   /* paint a low-resolution layer dot by dot */
-  function layer(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer);fn((X,Y,col)=>{if(X>=0&&Y>=0&&X<w&&Y<h&&col)d[Y*w+X]=(255<<24)|(clamp(col[2]|0,0,255)<<16)|(clamp(col[1]|0,0,255)<<8)|clamp(col[0]|0,0,255)},d);x.putImageData(im,0,0);return c}
+  let later=false;   /* true: layer() hands back the painting as a job instead of doing it */
+  const layer=(w,h,fn)=>later?()=>paintLayer(w,h,fn):paintLayer(w,h,fn);
+  function paintLayer(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer);fn((X,Y,col)=>{if(X>=0&&Y>=0&&X<w&&Y<h&&col)d[Y*w+X]=(255<<24)|(clamp(col[2]|0,0,255)<<16)|(clamp(col[1]|0,0,255)<<8)|clamp(col[0]|0,0,255)},d);x.putImageData(im,0,0);return c}
   function buildSky(){const W=Math.ceil(dims.w/AP),H=Math.ceil(dims.h/AP),[c0,c1,c2]=skyCols(),dk=dark(),PADX=12,hz=Math.round(H*(biome==='sea'?.66:.74)),N0=[20,24,78];
     const shade=(c,far)=>mix3(mix3(c,c2,far),N0,dk*.62);   /* haze with distance, blue at night */
     const ramp=(a,far)=>a.map(h=>shade(hex(h),far));
@@ -578,15 +585,31 @@ init(stage,g){
     else if(biome==='city')layers=[1,2].map(s=>[layer(LW,H,p=>{const C=ramp(s===1?['#3a3a7c','#4c4c94','#6464ac']:['#1c1c4a','#28285e','#383876'],s===1?.25:0);for(let i=0,x=-4;x<LW;i++){const w=(12+h2(i,s,21)*20)|0,h=(H*(s===1?.5:.32)*(.45+.6*h2(i,s,22)))|0,t=(s===1?hz:H)-h;for(let a=0;a<w-(s===1?0:2);a++)for(let y=t;y<H;y++){const win=a>1&&a<w-4&&a%4>1&&(y-t)%6>1&&(y-t)%6<5&&y>t+3,on=h2(i*31+(a>>2),(y-t)/6|0,s)>.5;p(x+a,y,win?(on?(h2(a>>2,y/6|0,i)>.8?[255,150,120]:[255,214,110]):C[0]):a<2?C[2]:a>w-6?C[0]:C[1])}if(h2(i,s,23)>.6)for(let k=0;k<9;k++)p(x+(w>>1),t-k,k===8?[255,90,90]:C[2]);x+=w+(s===2?(h2(i,s,24)*7)|0:0)}}),s*2]);
   }
   let parX=0;
+  /* The sky changes colour with the hour. Its pictures are painted again only when a colour (or, over the sea, the glitter
+     under the sun) really changed, and then one picture a frame, because painting them all at once made the game stop for
+     a moment every second and a half. A new scene or a dragged sun is painted at once. */
+  let jobs=[],hueKey='',sunKey=0;
+  const hues=()=>skyCols().flat().map(v=>Math.round(v)).join()+'|'+dark().toFixed(2);
+  function keepSky(){
+    if(!sky||frame<skyAt||skyAt<0){skyAt=frame;jobs=[];later=false;buildSky();hueKey=hues();sunKey=sunPos()[0];return}
+    if(jobs.length){jobs.shift()();return}
+    if(frame-skyAt<=90)return;skyAt=frame;const h=hues(),sx=sunPos()[0],hue=h!==hueKey,sun=biome==='sea'&&Math.abs(sx-sunKey)>=AP*8;if(!hue&&!sun)return;
+    const s0=sky,l0=layers;later=true;try{buildSky()}finally{later=false}const s1=sky,l1=layers;sky=s0;layers=l0;hueKey=h;sunKey=sx;
+    jobs.push(()=>{sky=s1()});if(hue)l1.forEach((q,i)=>jobs.push(()=>{layers[i]=[q[0](),q[1]]}))}
+  /* sky and hills together in one small picture (one art pixel = one pixel), and the hills alone, to hide the foot of the sun */
+  const backC=document.createElement('canvas'),foreC=document.createElement('canvas');let backId=[];
+  function backdrop(){const w=sky.width,h=sky.height,id=[sky];for(const[c,k]of layers)id.push(c,Math.round(-12+(calm?0:parX*k)));if(id.length===backId.length&&id.every((v,i)=>v===backId[i]))return;backId=id;
+    for(const c of[backC,foreC]){const x=c.getContext('2d');if(c.width!==w||c.height!==h){c.width=w;c.height=h}else x.clearRect(0,0,w,h);if(c===backC)x.drawImage(sky,0,0);for(let i=1;i<id.length;i+=2)x.drawImage(id[i],id[i+1],0)}}
+  function hillsOver(x,y,w,h){if(!layers.length)return;const a=Math.max(0,Math.floor(x/AP)-1),b=Math.max(0,Math.floor(y/AP)-1),e=Math.min(foreC.width,Math.ceil((x+w)/AP)+1),f=Math.min(foreC.height,Math.ceil((y+h)/AP)+1);if(e>a&&f>b)ctx.drawImage(foreC,a,b,e-a,f-b,a*AP,b*AP,(e-a)*AP,(f-b)*AP)}
   /* the sun (or moon) goes over in an arc; drag it to change the time */
   function sunPos(){const night=tod>.56&&tod<.98,t=night?(tod-.56)/.42:(tod<.5?tod+.04:tod-.98+.02)/.52;return[dims.w*(.05+.9*clamp(t,0,1)),dims.h*(.3-.2*Math.sin(Math.PI*clamp(t,0,1)))+20,night]}
   const indoors=()=>biome==='room'||biome==='reef';
   const clouds=[...Array(4)].map((_,i)=>({x:rnd()*1.1,y:.04+rnd()*.2,v:(.00008+rnd()*.0001)*(rnd()<.8?1:-1),n:'cloud'+(i%3),rain:0,sq:art.spring()}));
-  function drawBack(){tod=(tod+(calm?0:1/11000))%1;if(!sky||frame-skyAt>90||frame<skyAt){skyAt=frame;buildSky()}
-    ctx.imageSmoothingEnabled=false;ctx.drawImage(sky,0,0,sky.width*AP,sky.height*AP);const dk=Math.round(dark()*2);
-    if(!indoors()){const[x,y,n]=sunPos();put2(n?'moon':shades?'sun1':'sun0',x,y,{ay:.5,sq:sunSq.step()});
-      if(!calm&&dark()>.6&&frame%7===0){/* a star that twinkles */const i=(frame/7|0)%40,sx=h2(i,1,seed0)*dims.w,sy=h2(i,2,seed0)**1.4*dims.h*.5;ctx.fillStyle='#fff';ctx.fillRect(snap(sx),snap(sy)-AP,AP,AP*3);ctx.fillRect(snap(sx)-AP,snap(sy),AP*3,AP)}}
-    if(layers.length){const f=[...fmap.values()][0];parX=lerp(parX,f?(f.x/dims.w-.5)*-2:Math.sin(frame*.002)*.5,.04);for(const[c,k]of layers)ctx.drawImage(c,snap(-12*AP+(calm?0:parX*k*AP)),0,c.width*AP,c.height*AP)}
+  function drawBack(){tod=(tod+(calm?0:1/11000))%1;keepSky();
+    if(layers.length){const f=[...fmap.values()][0];parX=lerp(parX,f?(f.x/dims.w-.5)*-2:Math.sin(frame*.002)*.5,.04)}
+    backdrop();ctx.imageSmoothingEnabled=false;ctx.drawImage(backC,0,0,backC.width*AP,backC.height*AP);const dk=Math.round(dark()*2);
+    if(!indoors()){const[x,y,n]=sunPos();const z=put2(n?'moon':shades?'sun1':'sun0',x,y,{ay:.5,sq:sunSq.step()});if(z)hillsOver(x-z[0]/2-AP,y-z[1]/2-AP,z[0]+AP*2,z[1]+AP*2);
+      if(!calm&&dark()>.6&&frame%7===0){/* a star that twinkles */const i=(frame/7|0)%40,sx=h2(i,1,seed0)*dims.w,sy=h2(i,2,seed0)**1.4*dims.h*.5;ctx.fillStyle='#fff';ctx.fillRect(snap(sx),snap(sy)-AP,AP,AP*3);ctx.fillRect(snap(sx)-AP,snap(sy),AP*3,AP);hillsOver(snap(sx)-AP,snap(sy)-AP,AP*3,AP*3)}}
     if(!indoors())for(const c of clouds){c.x+=calm?0:c.v;if(c.x>1.15)c.x=-.15;if(c.x<-.15)c.x=1.15;put2(c.n,c.x*dims.w,c.y*dims.h+46,{ay:.5,dk,sq:c.sq.step()});
       if(c.rain>0){c.rain--;const w=spr(c.n);if(w)for(let k=0;k<2;k++){const X=(c.x*dims.w+(rnd()-.5)*w.width*AP*.7)/cs|0,Y=(c.y*dims.h+46+w.height*AP*.4)/cs|0,i=Y*cols+X;if(X>=0&&X<cols&&Y>=0&&Y<rows&&T[i]===EMPTY)set(i,biome==='snow'?SNOW:WATER)}}}}
   const sunSq=art.spring();
@@ -1014,14 +1037,17 @@ init(stage,g){
     if(l==='e'){setTool(tool==='erase'?'draw':'erase');return true}if(l==='h'){setTool('heat');return true}if(l==='c'){setTool('cool');return true}if(l==='w'){setTool('wind');return true}if(l==='p'){setTool('pick');return true}
     if(k==='>'){barPress($('#speed'));return true}return false});
   let half=0;
-  g.loop(()=>{if(critterTick>0)critterTick--;if(sndT>0)sndT--;if(boomSnd>0)boomSnd--;
+  /* a slow tablet runs two steps for one picture: the second time everything lives on (sky, creatures) but is drawn nowhere */
+  const NOWHERE={globalAlpha:1};for(const k of['save','restore','translate','rotate','scale','setTransform','drawImage','fillRect','beginPath','moveTo','lineTo','arc','fill','stroke','setLineDash','fillText','strokeText'])NOWHERE[k]=()=>{};
+  let lastT=null;
+  g.loop((dt,t)=>{if(critterTick>0)critterTick--;if(sndT>0)sndT--;if(boomSnd>0)boomSnd--;
     for(const f of fmap.values()){if(f.data.done||f.data.shape)continue;fmap.with(f,()=>{
       if(tool==='draw'||tool==='erase')paintAt(f.x,f.y);else if(tool==='heat'||tool==='cool')heatCool(f.x,f.y,tool==='heat');else if(tool==='wind')windAt(f);
       if(frame%6===0)elSound()})}
     rainStep();
     if(!paused){const s=SPEEDS[speedI][2];if(s<1){if(half^=1)step()}else for(let k=0;k<s;k++)step()}else frame++;
     if(sceneNow==='volcano'&&!paused&&frame%700===690&&spits++<9){/* the mountain is not finished yet */for(let q=0;q<26*G;q++){const i=((rows*.26-rnd()*rows*.05)|0)*cols+((.7+(rnd()-.5)*.05)*cols|0);if(T[i]===EMPTY)set(i,LAVA)}noise(.7,120,.7,.14)}
-    render();expTick();drawExp()});
+    if(t==null||t!==lastT){lastT=t;render();expTick();drawExp()}else{ctx=NOWHERE;try{drawBack();drawGuest();drawLife()}finally{ctx=screen}if(flash>0)flash--;expTick()}});
   /* helping hand: drag a finger across the middle of the play area */
   g.hint=()=>{const c=stage.querySelector('canvas');if(!c)return null;const r=c.getBoundingClientRect();return{from:{x:r.left+r.width*.3,y:r.top+r.height*.45},to:{x:r.left+r.width*.7,y:r.top+r.height*.5}}};
   GAMES.sand._debug={get T(){return T},get L(){return L},get Q(){return Q},get found(){return found},scene,get cols(){return cols},get rows(){return rows},get cs(){return cs},get paused(){return paused},get exp(){return ex},expGo(gs){if(!ex||ex.on)return;ex.guess=gs||null;ex.on=true;ex.s0=stepN;setPause(false)},

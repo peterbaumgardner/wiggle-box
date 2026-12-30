@@ -26,6 +26,7 @@ Opens in free play on the tree, in a stained-glass window. The Quest waits as a 
   `dragToy`, `dropToy`, `meets`), the four pictures, and the frame loop. Styles in `art.css`. Pictures: `art-src/art/make.py` (all our own). Test hook: `GAMES.art._debug` (S, setMode, orbit, mode).
 
 ## Done
+- **Dec 29 2026, speed (software canvas rig, not a real tablet):** drawing went from about 25 to 14 ms a frame. Upright pictures are scaled once and copied; the stone wall sits in front of the glass instead of a window-shaped clip, and the peacock tail, sunflower head and floor light have their own sheets. When a slow tablet runs two steps in one frame, only one is drawn.
 - **Dec 29 2026, stained glass (seen in tools/shots pictures, not on a real tablet):** the whole screen is three leaded windows in a stone hall;
   the picture throws its own colours on the floor. Tree with leaded branches, leaves, blossoms, fruit, lanterns and nests; spirograph as a rose
   window that fills with panes; sunflower of cut jewels; Mandelbrot in jewel bands with lead lines. Day or night at random.

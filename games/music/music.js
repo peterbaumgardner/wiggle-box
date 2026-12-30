@@ -89,8 +89,23 @@ init(stage,g){
      follow the finger, a mouth that is open as long as its key is held. Behind them: a drumming cat, a chicken who
      conducts at the children's own tempo, two owls in a box, a gramophone, lamps, curtains and a shelf of things to
      throw or wear. */
-  const cv=stage.querySelector('.mus-cv'),ctx=cv.getContext&&cv.getContext('2d'),root=stage.querySelector('.mus-stage'),puffs=art.puffs(160),calm=calmMotion();
-  const D=(n,x,y,w,o)=>art.draw(ctx,'music',n,x,y,w,o),INK='#1b1210',ratio=n=>{const[w,h]=art.size('music',n);return h/w};
+  const cv=stage.querySelector('.mus-cv'),real=cv.getContext&&cv.getContext('2d'),nul=document.createElement('canvas').getContext('2d'),root=stage.querySelector('.mus-stage'),puffs=art.puffs(160),calm=calmMotion();
+  let ctx=real,lastT=-1;
+  /* ---------- speed ---------- a picture drawn upright at a size that holds still is scaled once and then copied dot for dot on
+     whole screen dots (many times cheaper than scaling the big atlas every frame). Turning or quickly growing pictures are drawn
+     the usual way. Q.draw = art.draw, Q.img = drawImage of a whole canvas; both read the canvas's own position. */
+  const Q=(()=>{const M=new Map();let px=0,ids=0;
+    function blit(c,id,paint,x,y,w,h,flip,alpha){const m=c.getTransform&&c.getTransform();if(!m)return false;const a=m.a,d=m.d;if(!(d>0)||!a||Math.abs(m.b)+Math.abs(m.c)>d*.006)return false;
+      const pw=Math.round(Math.abs(w*a)),ph=Math.round(h*d);if(!(pw*ph>1200)||pw*ph>2e6)return false;const fl=(a<0)!==!!flip,k=id+(fl?'-':'+')+pw+'x'+ph,now=tick;let e=M.get(k);if(!e)M.set(k,e={n:0,c:null,t:now});
+      if(!e.c){if(now-e.t>2)e.n=0;e.t=now;if(++e.n<3)return false;const s=e.c=document.createElement('canvas');s.width=pw;s.height=ph;const q=s.getContext('2d');if(fl){q.translate(pw,0);q.scale(-1,1)}paint(q,pw,ph);px+=pw*ph;
+        if(px>6e6||M.size>300)for(const[i,o]of[...M].sort((p,q)=>p[1].t-q[1].t)){if(o===e||px<=4e6&&M.size<=200)break;if(o.c){px-=o.c.width*o.c.height;o.c.width=o.c.height=0}M.delete(i)}}
+      e.t=now;const X=x+w/2,Y=y+h/2,ga=c.globalAlpha;if(alpha!=null)c.globalAlpha=ga*Math.max(0,Math.min(1,alpha));c.setTransform(1,0,0,1,0,0);c.drawImage(e.c,Math.round(m.a*X+m.c*Y+m.e-pw/2),Math.round(m.b*X+m.d*Y+m.f-ph/2));c.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);if(alpha!=null)c.globalAlpha=ga;return true}
+    return{clear(){M.clear();px=0},
+      img(c,im,x,y,w,h){if(!blit(c,im._q||(im._q='#'+ ++ids),(q,pw,ph)=>q.drawImage(im,0,0,pw,ph),x,y,w,h))c.drawImage(im,x,y,w,h)},
+      draw(c,n,x,y,w,o){o=o||{};const r=o.rot||0,sx=o.sx==null?1:o.sx,sy=o.sy==null?1:o.sy,s=art.size('music',n);if(o.alpha!=null&&o.alpha<=.003)return true;
+        if(r<.005&&r>-.005&&sx>0&&sy>0&&s[0]>1){const W=w*sx,H=(o.h||w*s[1]/s[0])*sy,ax=o.ax==null?.5:o.ax,ay=o.ay==null?.5:o.ay;if(blit(c,n,(q,pw,ph)=>art.draw(q,'music',n,pw/2,ph/2,pw,{h:ph}),x-W*(o.flip?1-ax:ax),y-H*ay,W,H,o.flip,o.alpha))return true}
+        return art.draw(c,'music',n,x,y,w,o)}}})();
+  const D=(n,x,y,w,o)=>Q.draw(ctx,n,x,y,w,o),INK='#1b1210',ratio=n=>{const[w,h]=art.size('music',n);return h/w};
   /* who: name, size, eyes in the head picture (400 wide), mouth place and size, where a hat sits */
   const WHO=[['bull',1.1,[[156,178],[244,178]],200,348,.92,96],['lion',1.12,[[150,146],[250,146]],200,274,.78,64],['giraffe',1.0,[[158,176],[242,176]],200,336,.72,92],['frog',1.04,[[114,96],[286,96]],200,302,1.12,112],
     ['elephant',1.02,[[156,150],[244,150]],228,268,.62,72],['hound',.94,[[156,142],[248,142]],200,296,.7,66],['bunny',.9,[[156,202],[244,202]],200,310,.62,128],['pig',.84,[[142,168],[258,168]],200,308,.62,104]];
@@ -146,7 +161,7 @@ init(stage,g){
   const tints=new Map();
   function tinted(name,color){const k=name+color;if(tints.has(k))return tints.get(k);const[w,h]=art.size('music',name),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(!x||w<2)return null;const put=()=>art.draw(x,'music',name,w/2,h/2,w);put();x.globalCompositeOperation='multiply';x.fillStyle=color;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';put();tints.set(k,c);return c}
   function layout(){const r=stage.getBoundingClientRect(),W=r.width||900,H=r.height||600,d=Math.min(devicePixelRatio||1,2),was=root.className;root.classList.toggle('mus-tall',H>W);root.classList.toggle('mus-low',H<=W&&H<440);root.classList.toggle('mus-slim',W<560);root.classList.toggle('mus-mid',H<=W&&H>=440&&W<1080);if(was!==root.className)again=tick+14;
-    if(Math.abs(cv.width-W*d)>1||Math.abs(cv.height-H*d)>1){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+    if(Math.abs(cv.width-W*d)>1||Math.abs(cv.height-H*d)>1){cv.width=Math.round(W*d);cv.height=Math.round(H*d);Q.clear()}
     const box=el=>{const q=el.getBoundingClientRect();return{l:q.left-r.left,t:q.top-r.top,w:q.width,h:q.height}},two=mode==='duet',tall=H>W;
     pads.forEach((p,i)=>singers[0][i].cell=box(p));pads2.forEach((p,i)=>singers[1][i].cell=two?box(p):null);const c0=singers[0][0].cell,m=box(msg),top=m.t+m.h,k=Math.min(c0.w*1.12,c0.h*.43);
     const band={t:top,b:c0.t+c0.h*(two?0:.02)},bh=Math.max(60,band.b-band.t),old=L,B=(n,x,y,w)=>({x,y,w,h:w*ratio(n)});
@@ -178,7 +193,7 @@ init(stage,g){
     if(s.hat){const[px,py]=P(200,s.hy),fw=s.hat==='daisy'?.34:s.hat==='fez'?.36:.56;D('hat-'+s.hat,px+(s.hat==='daisy'?K*.2:0),py+sq*30*u,K*fw,{ay:.92,rot:-.09+(s.hat==='daisy'?.4:0)+Math.sin(tick*.3)*op*.05})}
     c.restore();
     /* the stand with this singer's colour, then the hose arms and gloves over it */
-    const tn=tinted('stand',s.c);if(tn)c.drawImage(tn,x-sw/2,b-sh-2,sw,sh);D('medal',x,b-sh*.49,sw*.6);
+    const tn=tinted('stand',s.c);if(tn)Q.img(c,tn,x-sw/2,b-sh-2,sw,sh);D('medal',x,b-sh*.49,sw*.6);
     for(const q of[-1,1]){const j=q<0?0:1,nb=singers[s.two?1:0][s.i+q],tog=chordT>0&&!s.two&&nb&&nb.cell&&Math.abs(nb.cell.t-e.t)<4;s.arm[j]=lerp(s.arm[j],tog?2:op>.2||s.joy>0?1:0,.2);const A=s.arm[j],up=Math.min(1,A),ln=Math.max(0,A-1),sy=bTop+bh*.36,s0=x+q*bw*.33,wv=Math.sin(tick*.28+s.ph+q)*K*.05*up;
       const gx0=x+q*sw*.4,gy0=st+sh*.02-bob*.3,gx1=x+q*Math.min(K*.62,e.w*.56),gy1=bTop-K*.16+wv,gx2=x+q*e.w*.5,gy2=bTop+bh*.2+wv*.4,gx=lerp(lerp(gx0,gx1,up),gx2,ln),gy=lerp(lerp(gy0,gy1,up),gy2,ln),cx=(s0+gx)/2+q*K*.2,cy=Math.max(sy,gy)+K*.12*(1-ln);
       hose(s0,sy,cx,cy,gx,gy,K*.062);if(A>.5)D('glove',gx,gy-K*.05,K*.27,{flip:q<0,rot:q*(.25-ln*.9)+wv*.02});else D('fist',gx,gy,K*.2,{flip:q>0})}
@@ -192,7 +207,7 @@ init(stage,g){
   function drawBand(){const c=ctx,bt=beatNow(),dance=beatOn?1:.35;if(L.moon&&L.moonT>0){L.moonT--;const m=L.moon;c.fillStyle=INK;for(const q of[-1,1]){c.beginPath();c.ellipse(m.x+q*m.r*.3,m.y-m.r*.15,m.r*.1,q>0?m.r*.03:m.r*.17,0,0,7);c.fill()}D('mo-o',m.x,m.y+m.r*.35,m.r*.4)}
     if(L.owls){const o=L.owls,h=L.owlSp.step();if(laugh>0)laugh--;D('owlbox',o.x,o.y+(laugh>0?Math.sin(tick*.7)*3:0),o.w,{ay:1,sx:1+h,sy:1-h});const t=eyesOn||{x:L.W/2,y:L.H*.7},dx=t.x-o.x,dy=t.y-o.y+o.h*.6,dd=Math.hypot(dx,dy)||1,u=o.w/420,blinkO=(tick+60)%230<8||laugh>0;if(blinkO)D('owllids',o.x,o.y,o.w,{ay:1});else for(const[ex,ey]of[[118,124],[164,124],[266,136],[308,136]])pupil(o.x+(ex-210)*u,o.y-o.h+ey*u,27*u,dx/dd,dy/dd)}
     if(L.horn){const o=L.horn,h=L.hornSp.step(),j=horn>0?Math.sin(tick*.5)*.03:0;if(horn>0)horn--;D('horn',o.x,o.y,o.w,{ay:1,sx:1+h+j,sy:1-h-j})}
-    if(L.chick){const o=L.chick,h=L.chickSp.step(),u=o.w/300,ph=calm?0:performance.now()/60000*bpm*Math.PI*2,sw=Math.sin(ph)*(wingT>0||beatOn||performance.now()-lastPoke<4000?1:.35);if(wingT>0)wingT--;const y=o.y-Math.abs(Math.sin(ph/2))*o.h*.03*dance;{const t=tinted('stand','#b57c45');if(t)c.drawImage(t,o.x-o.w*.5,o.y-o.h*.03,o.w,o.w*.86)}D('chick',o.x,y,o.w,{ay:1,sx:1+h,sy:1-h,rot:bt*.03});const t=eyesOn||{x:L.W/2,y:L.H},dx=t.x-o.x,dy=t.y-y+o.h,dd=Math.hypot(dx,dy)||1;for(const ex of[128,174])pupil(o.x+(ex-150)*u,y-o.h+88*u,19*u,dx/dd,dy/dd);D('wing',o.x+78*u,y-o.h+216*u,o.w*.7,{ax:.06,ay:.5,rot:-.55+sw*.5})}
+    if(L.chick){const o=L.chick,h=L.chickSp.step(),u=o.w/300,ph=calm?0:performance.now()/60000*bpm*Math.PI*2,sw=Math.sin(ph)*(wingT>0||beatOn||performance.now()-lastPoke<4000?1:.35);if(wingT>0)wingT--;const y=o.y-Math.abs(Math.sin(ph/2))*o.h*.03*dance;{const t=tinted('stand','#b57c45');if(t)Q.img(c,t,o.x-o.w*.5,o.y-o.h*.03,o.w,o.w*.86)}D('chick',o.x,y,o.w,{ay:1,sx:1+h,sy:1-h,rot:bt*.03});const t=eyesOn||{x:L.W/2,y:L.H},dx=t.x-o.x,dy=t.y-y+o.h,dd=Math.hypot(dx,dy)||1;for(const ex of[128,174])pupil(o.x+(ex-150)*u,y-o.h+88*u,19*u,dx/dd,dy/dd);D('wing',o.x+78*u,y-o.h+216*u,o.w*.7,{ax:.06,ay:.5,rot:-.55+sw*.5})}
     if(L.kit){const o=L.kit,u=o.w,y=o.y,x=o.x,kk=drum.kick.step(),sn=drum.snare.step(),ha=drum.hat.step(),cy=drum.cym.step();drum.awake--;const sleepy=drum.awake<-600&&!beatOn;drum.armL*=.8;drum.armR*=.8;if(drum.cat>0)drum.cat--;
       const hb=y-u*.5-Math.abs(bt)*u*.02*dance,hw=u*.5;D('pole',x-u*.5,y,u*.1,{ay:1,h:u*.72});D('pole',x+u*.5,y,u*.1,{ay:1,h:u*.56});D('catbody',x,y-u*.16,u*.42,{ay:1});D('cat',x+bt*u*.012*dance,hb,hw,{ay:1,rot:bt*.05*dance+(sleepy?.12:0)});
       const t=eyesOn||{x,y:L.H},dx=t.x-x,dy=t.y-hb+hw*.5,dd=Math.hypot(dx,dy)||1,cu=hw/320;for(const ex of[118,202]){const px=x+(ex-160)*cu,py=hb-hw*ratio('cat')+142*cu;if(sleepy||tick%210<7||drum.cat>0){c.fillStyle='#4a403c';c.beginPath();c.ellipse(px,py-3*cu,33*cu,45*cu,0,0,7);c.fill();c.strokeStyle=INK;c.lineWidth=7*cu;c.beginPath();c.ellipse(px,py,24*cu,18*cu,0,drum.cat>0?Math.PI:0,drum.cat>0?Math.PI*2:Math.PI);c.stroke()}else pupil(px,py,30*cu,dx/dd,dy/dd)}
@@ -203,7 +218,7 @@ init(stage,g){
     if(L.rail){for(const r of[L.rail,L.rail2])if(r)D('rail',r.x,r.y+4,r.w,{h:9});SHELF.forEach((t,k)=>{const o=L.shelf[k];if(!o||t.out)return;t.pop=Math.min(1,(t.pop??1)+.07);const wob=!calm&&(tick+k*70)%420<30?Math.sin(tick*.6)*.12:0;D(t.name,o.x,o.y,o.w*t.pop,{ay:1,rot:wob})})}
     for(let i=egg.length-1;i>=0;i--){const q=egg[i];q.t++;q.vy+=.35;q.x+=q.vx;q.y+=q.vy;if(q.y>L.band.b&&q.vy>0){q.vy*=-.55;tone(700,.04,'sine',.06)}D('egg',q.x,q.y,L.k*.16,{rot:q.t*.12});if(q.t>150){fly('puff',q.x,q.y,4,22);egg.splice(i,1)}}}
   function drawCurtains(){const{W,H}=L;const cw=L.curt*2.1+shut*(W*.62-L.curt*2.1),sway=calm?0:Math.sin(tick*.02)*.02;D('curtain',-L.curt*.75*(1-shut),-4,cw,{ax:0,ay:0,h:H*1.03,sx:1+sway});D('curtain',W+L.curt*.75*(1-shut),-4,cw,{ax:0,ay:0,h:H*1.03,sx:-(1+sway)});}
-  function frame(){if(!ctx)return;tick++;if(tick===again)L=null;if(!L||tick%24===0){const r=stage.getBoundingClientRect();if(!L||Math.abs(r.width-L.W)>1||Math.abs(r.height-L.H)>1||L.two!==(mode==='duet')||tick%72===0&&Math.abs(pads[0].getBoundingClientRect().top-r.top-singers[0][0].cell.t)>2)layout()}
+  function frame(_,T){if(!real)return;ctx=T===lastT?nul:real;lastT=T;/* two steps in one displayed frame (slow tablet): the second only moves things, it draws nowhere */tick++;if(tick===again)L=null;if(!L||tick%24===0){const r=stage.getBoundingClientRect();if(!L||Math.abs(r.width-L.W)>1||Math.abs(r.height-L.H)>1||L.two!==(mode==='duet')||tick%72===0&&Math.abs(pads[0].getBoundingClientRect().top-r.top-singers[0][0].cell.t)>2)layout()}
     if(eyesOn&&--eyesOn.t<0)eyesOn=null;const c=ctx,{W,H,d}=L;c.setTransform(d,0,0,d,0,0);if(still)c.drawImage(still,0,0,W,H);
     /* who holds which key */
     for(const row of singers)for(const s of row)s.held=0;for(const v of onKey.values()){const s=singers[v[0]==='b'?1:0][+v.slice(1)];if(s&&!locked)s.held++}

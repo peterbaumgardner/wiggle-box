@@ -23,6 +23,7 @@ animals and high notes small ones: bull C, lion D, giraffe E, frog F, elephant G
   places the letters on the medals). Grid basics in the shared `css/app.css` (`.pads`, `.pad`). Test hook: `GAMES.music._debug` (N, SONG, SONGS, seq, pos, mode, locked, inst, tune, rec, band, bpm, throwAt(name, i), scene(point)).
 
 ## Done (covered by tests, `12-play-and-learn` › 11 Rainbow Piano)
+- **Dec 29 2026, speed (software canvas rig, not a real tablet):** drawing went from about 15 to 12 ms a frame. Upright pictures are scaled once and copied. When a slow tablet runs two steps in one frame, only one is drawn.
 - **Dec 29 2026 (looked at in `tools/shots`, jsdom smoke; no Playwright run):** the jazz band. 89 own pictures and a backdrop; no emoji
   left on screen. A mouth stays open while a finger holds its key (the note goes on softly), the neck stretches, the lamps follow.
   - The chicken conducts at the children's tempo: four even notes (or taps on the chicken) set the beat for the cat's drums too.

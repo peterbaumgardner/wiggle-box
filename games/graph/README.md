@@ -19,6 +19,7 @@
   generator). Styles in `graph.css`; pictures are placed in the "candy valley" section. Test hook: `GAMES.graph._debug` (q, target, stars, setQ, ride, FAM...).
 
 ## Done (covered by tests, `13-math-lab` › 17 Graph Rider)
+- **Dec 29 2026, speed (measured in `tools/shots`, not on a tablet):** kept pictures go on pixel for pixel, the chocolate river is two kept strips that slide, ride numbers change 15 times a second: about 23 to 8 ms a frame. When a slow tablet runs two steps for one picture, only one is painted.
 - **Dec 29 2026, candy coaster (seen in `tools/shots` pictures and the Node smoke test, not in a real browser or the Playwright suite):**
   - Art: `art-src/graph/make.py` draws every picture (four gummy bears x four moods, three wafer carts, star sweets, gingerbread
     boy, cupcake, ice-cream mountain, gumdrops, lollipops, clouds, sun, fish, duck, chocolate river, toys, icons), packed into

@@ -5,7 +5,9 @@ defineGame('geo',{
 init(stage,g){
   const K='geo',ic=(n,px=30)=>art.html(K,'i-'+n,px);
   const ui=labShell(stage,{label:'Geometry board',top:`${chips('m',[['poly',ic('free')+' Free'],['quest',ic('quest')+' Quest'],['circ',ic('circ')+' Circle'],['pyth',ic('pyth')+' Pythagoras'],['unit',ic('unit')+' Unit circle']],'poly')}<button class="opt geo-more" id="geomore" hidden aria-label="More for older kids">${ic('more',34)}</button><span class="sep"></span><span id="extra" class="pbar"></span>`,panel:'<div id="pn"></div>'});
-  const {cv,panel}=ui;let ctx=cv.getContext('2d'),dims=fitCanvas(cv),P,mode='poly',frame=0;
+  const {cv,panel}=ui;const real=cv.getContext('2d');let ctx=real,dims=fitCanvas(cv),P,mode='poly',frame=0;
+  /* a slow tablet runs the loop twice for one picture: the second time everything moves on, but nothing is painted (BLANK) */
+  const BLANK=new Proxy({globalAlpha:1},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:1}):()=>{},set:(t,k,v)=>(t[k]=v,true)});
   /* Pythagoras and the unit circle are for older children: hidden while a player under 9 is playing */
   /* guests too (age unknown): a 🎓 button shows them, for an older child or a grown-up */
   const young=players.youngest();
@@ -364,10 +366,10 @@ init(stage,g){
       stage.querySelector('#trip').textContent=`Whole-number triangles found: ${found.size}`}}}
   /* ---------- scenery: who and what is around the cloth, laid out for the screen it has ---------- */
   let props=[],line=[],sciss={x:0,y:0,hx:0,hy:0,held:0,sp:art.spring()},tape=0,tapeGo=0,rain=[0,0],pins=[],apples=[],beetleX=.6,beetleFly=0;const nFl=[0,1,2].map(()=>rint(0,2)),seedPos=[...Array(6)].map(()=>Math.random());
-  const back=()=>{const c=document.createElement('canvas');c.width=Math.max(1,dims.w*dims.d|0);c.height=Math.max(1,dims.h*dims.d|0);const x=c.getContext('2d');x.scale(dims.d,dims.d);return[c,x]};
+  const back=()=>{const c=document.createElement('canvas');c.width=Math.max(1,cv.width);c.height=Math.max(1,cv.height);const x=c.getContext('2d');x.scale(dims.d,dims.d);return[c,x]};
   const PIC={};for(const n of['sky','hills1','hills2']){const im=new Image();im.onload=()=>{W2.dirty=true;PIC[n].ok=true};im.src=`games/geo/art/bg-${n}.webp`;PIC[n]={im,ok:false}}
   function board(){const W=dims.w,H=dims.h,L=W>H*1.15,s=Math.max(2,Math.min((W-20)/(L?14:15.6),(H-20)/12)),cx=W/2,cy=L?H/2:H*.40;P={X:x=>cx+x*s,Y:y=>cy-y*s,IX:p=>(p-cx)/s,IY:p=>(cy-p)/s,s}}
-  function scenery(){W2.dirty=false;const W=dims.w,H=dims.h,L=W>H*1.15;let[c,x]=back();const cover=(im,y,h,ov=1)=>{const w=Math.max(W,h*im.width/im.height);x.drawImage(im,(W-w)/2,y,w,h)};
+  function scenery(){W2.dirty=false;W2.n=(W2.n||0)+1;const W=dims.w,H=dims.h,L=W>H*1.15;let[c,x]=back();const cover=(im,y,h,ov=1)=>{const w=Math.max(W,h*im.width/im.height);x.drawImage(im,(W-w)/2,y,w,h)};
     x.fillStyle='#8fb3d6';x.fillRect(0,0,W,H);if(PIC.sky.ok)cover(PIC.sky.im,0,Math.max(H,W*.643));
     if(W2.mood){const gr=x.createLinearGradient(0,0,0,H);if(W2.mood===1){gr.addColorStop(0,'rgba(120,70,140,.30)');gr.addColorStop(.6,'rgba(255,150,110,.42)');gr.addColorStop(1,'rgba(255,200,120,.35)')}else{gr.addColorStop(0,'rgba(24,26,78,.72)');gr.addColorStop(.7,'rgba(70,60,130,.45)');gr.addColorStop(1,'rgba(240,170,140,.35)')}x.fillStyle=gr;x.fillRect(0,0,W,H);
       if(W2.mood===2)for(let i=0;i<16;i++)art.draw(x,K,'star',(i*.137+seedPos[i%6]*.4)%1*W,(i*.211+.05)%.55*H,rint(8,20),{rot:i})}
@@ -419,13 +421,28 @@ init(stage,g){
     if(id==='snail'){tapeGo=tapeGo>0?0:200;noise(.3,1800,1,.06)}}
   function pencilRope(){const W=dims.w,n=24;ctx.beginPath();for(let i=0;i<=n;i++){const f=i/n,x=W*f,y=sagY(f);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineCap='round';ctx.strokeStyle='rgba(20,10,36,.35)';ctx.lineWidth=5;ctx.save();ctx.translate(2,4);ctx.stroke();ctx.restore();ctx.strokeStyle='#8a5a2c';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#f0d6a4';ctx.lineWidth=3;ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([])}
   function swatch(s,x,y,w,on){const h=w/2,p=[[-h,-h],[h,-h],[h,h],[-h,h]];ctx.save();ctx.translate(x,y);ctx.rotate(s.held?0:s.sp.x*.6+(calm?0:Math.sin(frame*.03+s.i)*.03));if(!s.held)ctx.translate(0,0);if(s.held)patch(p,s.i,{k:.72,pat:.62,lift:12});else patchKept(s,p,s.i,{k:.72,pat:.62});if(on){ctx.strokeStyle='#fff6d0';ctx.lineWidth=4;path(p);ctx.stroke()}if(!s.held)for(const d of[-1,1])A('peg',d*h*.62,-h+3,w*.15);ctx.restore()}
+  /* Everything behind the shapes (sky, hills, sun, clouds, trees, the washing line) is one kept picture. Its left and right
+     half take turns to be painted afresh, each 15 times a second (all of it drifts slowly), or both on every frame while
+     something in it was just touched. */
+  const lay=document.createElement('canvas'),layAt=[-99,-99],cloudX=q=>q.x+(calm?0:Math.sin(frame*.004+q.i*2)*dims.w*.03);let layKey='';
+  const blit=(c,x=0,y=0)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,x,y);ctx.setTransform(dims.d,0,0,dims.d,0,0)};
+  function scene(busy){const key=[W2.n,mode,fab].join();if(ctx!==BLANK){if(key!==layKey){layKey=key;lay.width=cv.width;lay.height=cv.height;layAt[0]=layAt[1]=-99}
+      for(const i of[0,1])if(busy||layAt[i]<0||frame-layAt[i]>3&&frame-layAt[1-i]>1){const main=ctx,m=Math.round(cv.width/2),x0=i?m:0,w=i?cv.width-m:m;ctx=lay.getContext('2d');ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(x0,0,w,cv.height);ctx.clip();paintBehind(x0,w);ctx.restore();ctx=main;layAt[i]=frame}}
+    blit(lay)}
+  function paintBehind(x0,w){const h=cv.height,W=dims.w,a=x0/dims.d,b=(x0+w)/dims.d,near=(x,r)=>x+r>a&&x-r<b,put=c=>{if(c){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,x0,0,w,h,x0,0,w,h)}ctx.setTransform(dims.d,0,0,dims.d,0,0)};put(W2.back);
+    for(const q of props){if(!/sun|cloud|tree|pine/.test(q.id)||!near(q.x,q.w*.75+W*.03))continue;const s=clamp(q.sp.x,-.3,.3),sw=calm?0:Math.sin(frame*.02+q.ph);
+      if(q.id==='sun')A('sun',q.x,q.y,q.w*(1+s),{rot:Math.sin((q.a||0)*2)*.2+(q.spin?q.a:0)});
+      else if(q.id==='cloud')A(q.n,cloudX(q),q.y,q.w,{sx:1+s,sy:1-s});
+      else if(q.id==='tree')A('tree',q.x,q.y,q.w,{ay:.97,rot:sw*.012,sx:1+s*.5,sy:1-s*.5});
+      else A('pine',q.x,q.y,q.w,{ay:.98,rot:sw*.014+(q.lean?Math.sin(q.lean*.5)*.12*q.lean/26:0)})}
+    put(W2.front);if(mode==='poly'||mode==='quest')pencilRope();if(mode==='poly')for(const s of line)if(near(s.x,s.w))swatch(s,s.x,s.y,s.w,s.i===fab)}
   function drawScene(behind){const W=dims.w,H=dims.h;
-    if(behind){if(W2.back)ctx.drawImage(W2.back,0,0,W,H);for(const q of props){if(!/sun|cloud|tree|pine/.test(q.id))continue;q.sp.step();const s=clamp(q.sp.x,-.3,.3),sw=calm?0:Math.sin(frame*.02+q.ph);
-        if(q.id==='sun'){if(q.spin>0)q.spin--;q.a=(q.a||0)+(q.spin?.09*q.spin/120+.002:calm?0:.0016);A('sun',q.x,q.y,q.w*(1+s),{rot:Math.sin(q.a*2)*.2+(q.spin?q.a:0)})}
-        else if(q.id==='cloud'){const x=q.x+(calm?0:Math.sin(frame*.004+q.i*2)*W*.03);A(q.n,x,q.y,q.w,{sx:1+s,sy:1-s});if(rain[q.i]>0){rain[q.i]--;if(frame%5===0)pups.add({x:x+(Math.random()-.5)*q.w*.7,y:q.y+q.h*.35,vy:3,g:.18,drag:1,life:62,size:14,key:K,name:'drop'});if(rain[q.i]===1){const f=props.filter(z=>z.id==='flower');f.forEach(z=>{z.grow=1.45;z.sp.kick(.3)});chime(4)}}}
-        else if(q.id==='tree')A('tree',q.x,q.y,q.w,{ay:.97,rot:sw*.012,sx:1+s*.5,sy:1-s*.5});
-        else{if(q.lean>0)q.lean--;A('pine',q.x,q.y,q.w,{ay:.98,rot:sw*.014+(q.lean?Math.sin(q.lean*.5)*.12*q.lean/26:0)})}}
-      if(W2.front)ctx.drawImage(W2.front,0,0,W,H);
+    if(behind){let busy=0;for(const q of props){if(!/sun|cloud|tree|pine/.test(q.id))continue;q.sp.step();if(Math.abs(q.sp.x)+Math.abs(q.sp.v)>.004||q.spin>0||q.lean>0)busy=1;
+        if(q.id==='sun'){if(q.spin>0)q.spin--;q.a=(q.a||0)+(q.spin?.09*q.spin/120+.002:calm?0:.0016)}
+        else if(q.id==='cloud'){const x=cloudX(q);if(rain[q.i]>0){rain[q.i]--;if(frame%5===0)pups.add({x:x+(Math.random()-.5)*q.w*.7,y:q.y+q.h*.35,vy:3,g:.18,drag:1,life:62,size:14,key:K,name:'drop'});if(rain[q.i]===1){const f=props.filter(z=>z.id==='flower');f.forEach(z=>{z.grow=1.45;z.sp.kick(.3)});chime(4)}}}
+        else if(q.id==='pine'&&q.lean>0)q.lean--}
+      if(mode==='poly')for(const s of line){s.sp.step();if(Math.abs(s.sp.x)+Math.abs(s.sp.v)>.004||s.held)busy=1}
+      scene(busy);
       for(const a of apples){a.t++;a.vy+=.4;a.x+=a.vx;a.y+=a.vy;if(a.y>a.g){a.y=a.g;a.vy*=-.45;a.vx*=.8;if(Math.abs(a.vy)>1.5)tone(700+Math.random()*300,.05,'sine',.05)}A(a.n,a.x,a.y,24,{rot:a.x*.06,alpha:Math.min(1,(520-a.t)/60)})}apples=apples.filter(a=>a.t<520);
       /* the button beetle strolls along the hill */
       if(!calm&&!beetleFly)beetleX+=.00035;if(beetleX>1.05)beetleX=-.05;const bw=clamp(W*.055,34,74);let by=H*(W>H*1.15?.835:.84)+Math.sin(beetleX*9)*6;if(beetleFly>0){beetleFly--;by-=Math.sin(beetleFly/150*PI)*H*.36;beetleX+=.0011}beetle={x:beetleX*W,y:by-bw*.35,r:bw*.7};who(beetleFly?'beetle-fly':'beetle',beetleX*W,by,bw,[[116,58,15],[166,58,15]],{lid:'#2c1d2e',rot:(beetleFly?.12:.03)*Math.sin(frame*(beetleFly?.8:.25))})}
@@ -457,21 +474,22 @@ init(stage,g){
     if(!fm.size&&performance.now()-look.t>2600){const a=frame*.008;look.x+=(W*(.5+.42*Math.sin(a))-look.x)*.03;look.y+=(H*(.45+.25*Math.sin(a*1.7))-look.y)*.03}
     if(flat&&toys.length===0&&!W2.seeded&&W>50){W2.seeded=true;firstToys()}
     drawScene(true);
-    if(flat){pencilRope();if(mode==='poly')for(const s of line){s.sp.step();swatch(s,s.x,s.y,s.w,s.i===fab)}}
     if(flat){drawScene(false);if(mode==='poly'){stepToys();for(const t of toys)if(!t.held&&(!t.grp||!mates(t).some(m=>m.held)))drawToy(t);for(const G of groups.values())if(!toys.some(t=>t.grp===G.id&&t.held))drawGroup(G)}drawPoly();
       if(mode==='poly'){for(const t of toys)if(t.held||t.grp&&mates(t).some(m=>m.held))drawToy(t);for(const G of groups.values())if(toys.some(t=>t.grp===G.id&&t.held))drawGroup(G);for(const s of line)if(s.held)swatch(s,s.x+s.dx,s.y+s.dy,s.w*1.1);drawSciss()}
       pups.draw(ctx);return}
     if(mode==='pyth')drawPyth();if(mode==='circ')drawCirc();if(mode==='unit')drawUnit();pups.draw(ctx)}
   function drawSciss(){if(!sciss.held){sciss.x+=(sciss.hx-sciss.x)*.12;sciss.y+=(sciss.hy-sciss.y)*.12}if(snipT>0)snipT--;const o=snipT>0?Math.abs(Math.sin(snipT*.5))*.36:sciss.held?.3:.12+(calm?0:Math.sin(frame*.05)*.05),w=sciss.w*(sciss.held?1.2:1);
     for(const f of[1,-1])A('sciss',sciss.x,sciss.y,w,{flip:f<0,rot:f*o,ay:.5})}
+  const shapeC=document.createElement('canvas');
   function drawPoly(){const W=dims.w,H=dims.h,ok=simple(poly),qk=mode==='quest'&&Q.c?Q.c[0]:null,showAng=mode==='poly'?young>=7:Q.lv>=3,showLen=mode==='poly'?young>=7:qk==='perim',k=clamp(P.s/42,.62,1.2);
       if(Q.glow>0)Q.glow=Math.max(0,Q.glow-.015);if(Q.pop>0)Q.pop=Math.max(0,Q.pop-.04);if(sew<1)sew=Math.min(1,sew+(calm?1:.016));
       const c0=ctr(poly),cxp=P.X(c0[0]),cyp=P.Y(c0[1]),held=new Set([...fm.values()].map(f=>f.data.i)),any=[...fm.values()].some(f=>f.data.body),bs=(mode==='quest'&&Q.pop>0?1+Math.sin(Q.pop*PI*3)*.08*Q.pop:1)*(any?1.03:1);
       ctx.save();if(bs!==1){ctx.translate(cxp,cyp);ctx.scale(bs,bs);ctx.translate(-cxp,-cyp)}
-      const nd=clothAt(poly,fab,{k,sewn:sew,lift:any?10:4,tint:!ok?'rgba(150,20,40,.38)':Q.glow>0&&mode==='quest'?`rgba(255,214,90,${Q.glow*.55})`:null});
+      /* a finished shape (cloth, yarn, marks, numbers) is kept as one picture until it changes */
+      let nd=null;const an=angles(poly),n=poly.length;function whole(){nd=clothAt(poly,fab,{k,sewn:sew,lift:any?10:4,tint:!ok?'rgba(150,20,40,.38)':Q.glow>0&&mode==='quest'?`rgba(255,214,90,${Q.glow*.55})`:null});
       /* the squares inside, quilted on so they can be counted */
       if(ok&&(young>=7||areaQ||qk==='area'||qk==='tri'||qk==='perim')){ctx.save();poly2(poly,null,null);ctx.clip();ctx.strokeStyle='rgba(255,250,236,.75)';ctx.lineWidth=2.2;ctx.setLineDash([6,4]);ctx.beginPath();for(let x=-14;x<=14;x++){ctx.moveTo(P.X(x),P.Y(9));ctx.lineTo(P.X(x),P.Y(-9))}for(let y=-9;y<=9;y++){ctx.moveTo(P.X(-14),P.Y(y));ctx.lineTo(P.X(14),P.Y(y))}ctx.stroke();ctx.setLineDash([]);ctx.restore()}
-      yarnLine(poly.map(p=>[P.X(p[0]),P.Y(p[1])]),yarn,10*k);const an=angles(poly),n=poly.length;
+      yarnLine(poly.map(p=>[P.X(p[0]),P.Y(p[1])]),yarn,10*k);
       const LS=[...new Set(poly.map((q,j)=>Math.round(dist(q,poly[(j+1)%n])*1000)/1000))].filter(v=>poly.filter((q,j)=>Math.abs(dist(q,poly[(j+1)%n])-v)<1e-3).length>1);
       poly.forEach((p,i)=>{const a=poly[(i+n-1)%n],b=poly[(i+1)%n],x=P.X(p[0]),y=P.Y(p[1]),m=dist(p,b),mx=(x+P.X(b[0]))/2,my=(y+P.Y(b[1]))/2;
         /* cross stitches on sides of the same length (one, two...), as a geometry book marks them */
@@ -479,7 +497,13 @@ init(stage,g){
         if(showLen){const ox=mx-cxp,oy=my-cyp,ol=Math.hypot(ox,oy)||1;label(fmt(m,2),mx+ox/ol*24*k,my+oy/ol*20*k,'#a8480f',13)}
         const ua=[a[0]-p[0],a[1]-p[1]],ub=[b[0]-p[0],b[1]-p[1]],la=Math.hypot(...ua)||1,lb=Math.hypot(...ub)||1,bis=[ua[0]/la+ub[0]/lb,ua[1]/la+ub[1]/lb],bl=Math.hypot(...bis)||1,inn=an[i]<180?1:-1;
         if(Math.abs(an[i]-90)<.5){const s=30*k,q=[[x+ua[0]/la*s,y-ua[1]/la*s],[x+ua[0]/la*s+ub[0]/lb*s,y-ua[1]/la*s-ub[1]/lb*s],[x+ub[0]/lb*s,y-ub[1]/lb*s]];stitch(q,'#fff3d8',3.6*k,[],true)}
-        if(showAng)label(Math.round(an[i])+'°',x+bis[0]/bl*54*k*inn,y-bis[1]/bl*54*k*inn,'#5d2f6b',13)});
+        if(showAng)label(Math.round(an[i])+'°',x+bis[0]/bl*54*k*inn,y-bis[1]/bl*54*k*inn,'#5d2f6b',13)})}
+      const key=sew<1||mode==='quest'&&Q.glow>0?'':[JSON.stringify(poly),fab,!!fabs[fab],yarn,any,ok,mode,qk,!!areaQ,showAng,showLen,W,H,dims.d].join('|');
+      if(!key||key!==shapeC.was||ctx===BLANK)whole();
+      else{const d=dims.d;if(shapeC.key!==key){const X=poly.map(p=>P.X(p[0])),Y=poly.map(p=>P.Y(p[1])),x0=shapeC.x=Math.floor(Math.max(-20,Math.min(...X)-90)*d),y0=shapeC.y=Math.floor(Math.max(-20,Math.min(...Y)-90)*d);shapeC.width=Math.ceil(Math.min(W+20,Math.max(...X)+90)*d)-x0;shapeC.height=Math.ceil(Math.min(H+20,Math.max(...Y)+90)*d)-y0;
+          const main=ctx;ctx=shapeC.getContext('2d');ctx.setTransform(d,0,0,d,-x0,-y0);whole();ctx=main;shapeC.key=key}
+        if(bs===1)blit(shapeC,shapeC.x,shapeC.y);else ctx.drawImage(shapeC,shapeC.x/d,shapeC.y/d,shapeC.width/d,shapeC.height/d)}
+      shapeC.was=key;
       poly.forEach((p,i)=>{const pop=Math.max(0,1-(frame-(popT[i]??-99))/10),hd=held.has(i);handle(P.X(p[0]),P.Y(p[1]),i+btnOff,((mode==='quest'?23:21)*Math.max(.82,k))+(hd?4:0)+pop*6,hd)});
       if(nd&&ok)A('needle',nd.x,nd.y,58*k,{ax:.02,rot:nd.a+PI+.35+Math.sin(frame*.6)*.25});ctx.restore();
       const low=Math.max(...poly.map(p=>P.Y(p[1])))+38*k;if(mode==='poly'&&!hideName())label(ok?nameOf(poly):'Tangled!',cxp,Math.min(low+2,H-20),ok?'#3a2036':'#a3123a',clamp(W/(W>H?52:36),16,23));
@@ -533,6 +557,6 @@ init(stage,g){
     if(mode==='circ'&&(k===' '||k==='Enter')){stage.querySelector('#unroll').click();return true}
     if(mode==='pyth'&&/^Arrow/.test(k)){if(k==='ArrowLeft'||k==='ArrowRight')tri.a=clamp(tri.a+(k==='ArrowRight'?1:-1),1,10);else tri.b=clamp(tri.b+(k==='ArrowUp'?1:-1),1,8);checkTrip();return true}
     if(mode==='poly'&&(k==='r'||k==='R')){const id='reg';stage.querySelector('#'+id).click();return true}return false});
-  g.loop(()=>{frame++;draw();if(mode==='circ'&&circ.roll===true&&frame%10===0)panelHTML()});
+  let lastT=-1;g.loop((dt,t)=>{ctx=t===lastT?BLANK:real;lastT=t;frame++;draw();ctx=real;if(mode==='circ'&&circ.roll===true&&frame%10===0)panelHTML()});
   GAMES.geo._debug={hideName,smartHint,sideInfo,Q,QL,questOK,questRound,questNext,jumble,made,setPoly(p){poly=p.map(q=>q.slice());panelHTML()},setMode,get poly(){return poly},tri,unit,circ,found,panelHTML,toPx:(x,y)=>[P.X(x),P.Y(y)],get mode(){return mode},nameOf,area,get toys(){return toys},get groups(){return[...groups.values()].map(G=>G.thing)},get props(){return props},stick,poke,cutOut,get fab(){return fab}};
 }});

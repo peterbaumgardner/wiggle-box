@@ -43,6 +43,7 @@ pull about by its buttons. Then a shape quest (make the shape the game asks for,
 - Styles in `geo.css`. Test hook: `GAMES.geo._debug` (setMode, poly, tri, unit, circ, nameOf, area).
 
 ## Done (covered by tests, `13-math-lab` › 16 Shape Lab)
+- **Dec 29 2026, speed (measured in `tools/shots`, not on a tablet):** the sky, trees, sun and washing line are one kept picture, half of it repainted every other frame, and a finished shape is kept until it changes: about 24 to 10 ms a frame. When a slow tablet runs two steps for one picture, only one is painted.
 - **Dec 29 2026 (jsdom smoke and rules tests, and looked at in `tools/shots` pictures; no real browser yet):** the felt world above:
   100 drawn pictures, no emoji on the board or buttons, opens in Free with scraps out, picture card (square + triangle = ?)
   from `js/challenges.js`, Keep / My makes, quilt bars and Life Savers title. The quest prompt hangs on a cloth banner with

@@ -10,7 +10,7 @@ init(stage,g){
   const RP={f:1.2,sp:2.2,sources:[],gap:false};
   const ST={n:1,f:220,on:false,osc:null,gain:null};
   const ui=labShell(stage,{label:'Wave lab',top:`${chips('wm',[['pend',ic('lantern',22)+' Pendulum'],['ripple',ic('frog',30)+' Ripples'],['string',ic('whale_sing',38)+' Sound string']],'pend')}<span class="sep"></span><span id="ex" class="pbar"></span>`,panel:'<div id="pn"></div>'});
-  const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
+  const {cv,panel}=ui,real=cv.getContext('2d'),nul=document.createElement('canvas').getContext('2d');let ctx=real,dims=fitCanvas(cv);
   const RED='#E8384F',BLUE='#2F6FE0',GRN='#1FA463',PUR='#9A5BFF',ORG='#FF8A2B';
   function ex(){const e=stage.querySelector('#ex');
     const gp=pickName(PLANETS,PD.g),dp=pickName(DRIPS,RP.f),np=pickName(NOTES,ST.f);
@@ -85,11 +85,25 @@ init(stage,g){
     heron:ONE(.3154,.226,.0423,'#fbf5e6'),heron_up:ONE(.3154,.226,.0423,'#fbf5e6'),crab:TWO(.4167,.5833,.278,.0625,'#d9542c'),crab_up:TWO(.4167,.5833,.278,.0625,'#d9542c'),frog:TWO(.352,.648,.2455,.068,'#8fb04c'),frog_jump:TWO(.352,.648,.2455,.068,'#8fb04c'),
     rain:TWO(.408,.6,.49,.0577,'#a9cdd2'),rain_on:TWO(.408,.6,.49,.0577,'#a9cdd2'),whale:ONE(.3786,.4588,.0429,'#2c558a'),whale_sing:ONE(.3786,.4588,.0429,'#2c558a'),whale_wow:ONE(.3786,.4588,.0429,'#2c558a'),plover:ONE(.3288,.418,.0685,'#fbf5e6'),plover_up:ONE(.3288,.418,.0685,'#fbf5e6'),spost:ONE(.5474,.1429,.0895,'#5b9c8e')};
   const look={x:0,y:0,till:-9};const seeds=new Map();
+  /* ---------- speed: a picture drawn upright at a steady size is scaled once, then copied dot for dot on whole screen dots
+     (many times cheaper than scaling the big atlas every frame). A size has to hold for a few frames before it is kept. */
+  const SC=new Map();let scPx=0;
+  function copy(n,pw,ph,flip){const id=n+(flip?'-':'+')+pw+'x'+ph;let e=SC.get(id);if(!e)SC.set(id,e={n:0,c:null,t:frame});if(!e.c&&frame-e.t>2)e.n=0;e.t=frame;if(e.c)return e.c;if(++e.n<3||pw*ph>1.2e6)return null;
+    e.c=document.createElement('canvas');e.c.width=pw;e.c.height=ph;const x=e.c.getContext('2d');if(flip){x.translate(pw,0);x.scale(-1,1)}art.draw(x,K,n,pw/2,ph/2,pw,{h:ph});scPx+=pw*ph;
+    if(scPx>5e6||SC.size>260)for(const[k,q]of[...SC].sort((a,b)=>a[1].t-b[1].t)){if(q===e||(scPx<=3.5e6&&SC.size<=160))break;if(q.c){scPx-=q.c.width*q.c.height;q.c.width=q.c.height=0}SC.delete(k)}
+    return e.c}
+  const dots=(c,X,Y)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,X,Y);ctx.setTransform(dims.d,0,0,dims.d,0,0)};
+  /* like art.draw(ctx,K,...), only for the plain page position (no ctx.translate around it) */
+  function pic(n,x,y,w,o={}){const s=art.size(K,n),d=dims.d,sx=o.sx==null?1:o.sx,sy=o.sy==null?1:o.sy;
+    if(!(o.rot>.004||o.rot<-.004)&&sx>0&&sy>0){const h=o.h||w*s[1]/s[0],pw=Math.round(w*sx*d),ph=Math.round(h*sy*d),c=pw>0&&ph>0&&copy(n,pw,ph,!!o.flip);
+      if(c){const ax=o.ax==null?.5:o.ax,ay=o.ay==null?.5:o.ay;if(o.alpha!=null)ctx.globalAlpha=Math.max(0,Math.min(1,o.alpha));dots(c,Math.round(x*d-pw*(o.flip?1-ax:ax)),Math.round(y*d-ph*ay));if(o.alpha!=null)ctx.globalAlpha=1;return true}}
+    return art.draw(ctx,K,n,x,y,w,o)}
   function sp(n,x,y,w,o={}){const s=art.size(K,n),h=w*s[1]/s[0],ax=o.ax==null?.5:o.ax,ay=o.ay==null?.5:o.ay,e=EYE[n];
-    if(!e){art.draw(ctx,K,n,x,y,w,o);return}
+    if(!e){pic(n,x,y,w,o);return}
+    const body=pic(n,x,y,w,o);
     const id=o.id||n;let sd=seeds.get(id);if(sd==null)seeds.set(id,sd=Math.random()*9);
     ctx.save();ctx.translate(x,y);if(o.alpha!=null)ctx.globalAlpha*=o.alpha;if(o.rot)ctx.rotate(o.rot);ctx.scale((o.flip?-1:1)*(o.sx==null?1:o.sx),o.sy==null?1:o.sy);
-    if(art.draw(ctx,K,n,-w*(ax-.5),-h*(ay-.5),w)){const shut=o.shut||((t+sd)%(3.4+sd*.25))<.13,seen=t<look.till;
+    if(body){const shut=o.shut||((t+sd)%(3.4+sd*.25))<.13,seen=t<look.till;
       const lx=seen?look.x-x:Math.cos(t*.5+sd)*90,ly=seen?look.y-y+h*(ay-.4):Math.sin(t*.37+sd*2)*60,a=Math.atan2(ly,lx)-(o.rot||0),m=Math.min(1,Math.hypot(lx,ly)/60);
       for(const[ex,ey,er]of e.e){const cx=(ex-ax)*w,cy=(ey-ay)*h,r=er*w;
         if(shut){ctx.fillStyle=e.lid;ctx.beginPath();ctx.arc(cx,cy,r*1.12,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=Math.max(1.5,r*.26);ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy-r*.25,r*.85,.35,Math.PI-.35);ctx.stroke()}
@@ -100,7 +114,9 @@ init(stage,g){
   const petals=(n,x,y,v=2)=>{for(let i=0;i<n;i++)puffs.add({key:K,name:pick(['petal0','petal1','petal0','leaf']),x:x==null?rnd(-40,dims.w):x+rnd(-20,20),y:y==null?rnd(-30,dims.h*.4):y+rnd(-20,20),vx:rnd(.6,v),vy:rnd(.3,1),g:.012,drag:.995,life:rnd(140,260),size:rnd(12,22)*unit(),vr:rnd(-.05,.05),rot:rnd(0,6)})};
   const starry=(x,y,n=5,nm='star')=>{for(let i=0;i<n;i++)puffs.add({key:K,name:nm==='note'?pick(['note0','note1']):nm,x,y,vx:rnd(-3,3),vy:rnd(-4,-1),g:.03,life:rnd(40,70),size:rnd(16,28)*unit(),vr:rnd(-.06,.06)})};
   /* one row of a sea strip (the pictures join up sideways); it slides and heaves */
-  function row(n,y,w,off,sy=1){const s=art.size(K,n),h=w*s[1]/s[0]*sy;for(let x=-(((off%w)+w)%w);x<dims.w;x+=w-1)art.draw(ctx,K,n,x+w/2,y+h/2,w,{h:h+1});return h}
+  function row(n,y,w,off,sy=1){const s=art.size(K,n),h=w*s[1]/s[0]*sy,d=dims.d,pw=Math.round(w*d),c=copy(n,pw,Math.round((h+1)*d));
+    if(c){const Y=Math.round(y*d-d/2);ctx.setTransform(1,0,0,1,0,0);for(let X=-Math.round((((off%(w-1))+w-1)%(w-1))*d);X<cv.width;X+=pw-1)ctx.drawImage(c,X,Y);ctx.setTransform(d,0,0,d,0,0);return h}
+    for(let x=-(((off%w)+w)%w);x<dims.w;x+=w-1)art.draw(ctx,K,n,x+w/2,y+h/2,w,{h:h+1});return h}
   /* ---------- still scenery, painted once to its own canvas ---------- */
   const still=document.createElement('canvas'),sc2=still.getContext('2d'),stat={key:'x'};
   const SKY={dawn:['#5f9fb0','#cfe0d0','#f8e3c0','#f0b08a'],day:['#2f6f98','#9cc8c8','#f3e6ca','#f3cf9c'],dusk:['#24476f','#7ba7ae','#f3cf9a','#e0713f'],night:['#0f1b38','#1c3866','#3f6f93','#a9c0b8'],moon:['#0d1428','#1f2d4d','#4b5a78','#aeb6ba'],mars:['#7c2f24','#c9623c','#eeb184','#f5dcb0'],jup:['#6a3f36','#c98a55','#f0cf98','#f7e8c4'],deep:['#0f1b38','#18305a','#2c5a86','#6f9fb0']};
@@ -114,7 +130,7 @@ init(stage,g){
     if(isNight()){c.fillStyle='#ecc05c';for(let i=0;i<34;i++){const r=rnd(.8,2.6);c.globalAlpha=rnd(.4,1);c.beginPath();c.arc(Math.random()*W,Math.random()*H*.45,r,0,7);c.fill()}c.globalAlpha=1}
     const hz=H*(mode==='string'?.66:.7),U=unit(),mw=Math.min(W*.62,560*U);art.draw(c,K,'mount',W*(wide()?.34:.42),hz+(mode==='string'?44:14)*U,mw,{ay:1});
     if(isNight()){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(18,34,72,.55)';c.fillRect(0,hz-mw*.52,W,H);c.globalCompositeOperation='source-over'}}
-  function backdrop(){paintStill();ctx.drawImage(still,0,0,dims.w,dims.h)}
+  function backdrop(){paintStill();dots(still,0,0)}
 
   /* ---------------------------------------------------------------- 1. pendulums: toys on ropes under a temple roof */
   const BOB={lantern:{w:100,r:44,cy:.45},bell:{w:104,r:46,cy:.5},monkey:{w:126,r:48,cy:.42},daruma:{w:98,r:44,cy:.52},octo:{w:132,r:50,cy:.42},teapot:{w:116,r:44,cy:.6},fish:{w:158,r:42,cy:.5}};
@@ -232,12 +248,12 @@ init(stage,g){
       for(const[k,val,col,lab]of[[0,pe,'#234a80','height'],[1,ke,'#d9542c','speed']]){const x=x0+k*bw*2.6;ctx.fillStyle=INK;ctx.beginPath();ctx.roundRect(x-3,y0-bh-3,bw+6,bh+6,7);ctx.fill();ctx.fillStyle=PAPER;ctx.fillRect(x,y0-bh,bw,bh);ctx.fillStyle=col;ctx.fillRect(x,y0-bh*clamp(val,0,1),bw,bh*clamp(val,0,1));ctx.fillStyle=night?PAPER:INK;ctx.font='900 12px Nunito,system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(lab,x+bw/2,y0+17)}}
     /* toys carried from the boat */
     for(const f of F.values())if(f.data.sp!=null&&Math.hypot(f.x-f.sx,f.y-f.sy)>=8)toy(SP[f.data.sp],{till:t+1,m:'joy',lit:true},f.x,f.y,Math.sin(t*8)*.1,1.1)}
-  function beam(G){const s=art.size(K,'beam'),w=G.b*s[0]/s[1];for(let x=0;x<dims.w;x+=w-1)art.draw(ctx,K,'beam',x+w/2,G.b/2,w,{h:G.b})}
+  function beam(G){const s=art.size(K,'beam'),w=G.b*s[0]/s[1],pw=Math.round(w*dims.d),c=copy('beam',pw,Math.round(G.b*dims.d));if(c){ctx.setTransform(1,0,0,1,0,0);for(let X=0;X<cv.width;X+=pw-1)ctx.drawImage(c,X,0);ctx.setTransform(dims.d,0,0,dims.d,0,0);return}for(let x=0;x<dims.w;x+=w-1)art.draw(ctx,K,'beam',x+w/2,G.b/2,w,{h:G.b})}
   /* the near sea and who stands in front of it */
   function front(G){const H=dims.h,U=unit(),night=isNight(),mv=calm?.25:1;row(night?'nsea_a':'sea_a',seaY()-18*U+Math.sin(t*1.2)*4,430*U,t*24*mv);
-    const d=drumAt(),h=heronAt(),c=crabAt();art.draw(ctx,K,'rock_a',dims.w-(wide()?130:90)*U,H-2*U,(wide()?330:230)*U,{ay:.72});
+    const d=drumAt(),h=heronAt(),c=crabAt();pic('rock_a',dims.w-(wide()?130:90)*U,H-2*U,(wide()?330:230)*U,{ay:.72});
     const up=t-heronT<1.4;if(wide())sp(up?'heron_up':'heron',h.x,h.y-(up?Math.abs(Math.sin((t-heronT)*7))*16*U:0),h.h*art.size(K,'heron')[0]/art.size(K,'heron')[1],{ay:1,rot:Math.sin(t*.9)*.02});
-    const k=Math.max(0,1-(t-drumT)*5);art.draw(ctx,K,k>.2?'drum_hit':'drum',d.x,d.y+58*U,122*U*(1+k*.16),{ay:1});
+    const k=Math.max(0,1-(t-drumT)*5);pic(k>.2?'drum_hit':'drum',d.x,d.y+58*U,122*U*(1+k*.16),{ay:1});
     if(!crabOn){const cu=t-crabT<1.2;sp(cu?'crab_up':'crab',c.x+Math.sin(t*.6)*16*U,c.y-(cu?Math.abs(Math.sin((t-crabT)*8))*22*U:0),84*U,{ay:1,id:'crab'})}
     if(!calm&&Math.random()<.02)petals(1);if(Math.random()<.0016)fishJump(rnd(.3,.75)*dims.w)
     /* the drum pulses on its beat */
@@ -253,7 +269,7 @@ init(stage,g){
     for(const[x,y]of(big?[[.2,.36],[.8,.45],[.66,.9]]:[[.4,.2],[.85,.6],[.4,.76]]))FL.push({n:'bud',x,y,hx:x,hy:y,w:78,rot:rnd(0,1),vr:.0006,open:Math.random()<.3?1:0});
     for(let i=0;i<4;i++){const x=rnd(.1,.9),y=rnd(.1,.9);FL.push({n:'leaf',x,y,hx:x,hy:y,w:rnd(34,50),rot:rnd(0,6),vr:rnd(-.004,.004),light:1})}
     FL.push({n:'turtle',x:big?.4:.5,y:big?.86:.48,hx:.5,hy:.6,w:132,rot:0,vr:0,swim:1,a:rnd(0,6)});
-    frogS={on:0,t0:-9,from:null,up:-9,held:null};KO=(big?['koi_a','koi_b','koi_c','koi_a','koi_b']:['koi_a','koi_b','koi_c']).map(n=>({n,x:rnd(.2,.8)*dims.w,y:rnd(.2,.8)*dims.h,a:rnd(0,6),v:1,ph:rnd(0,6),len:rnd(130,185),sc:0,ta:rnd(0,6)}));DF={x:.5,y:.3,held:null,flee:0,hx:.55,hy:.35}}
+    frogS={on:0,t0:-9,from:null,up:-9,held:null};KO=(big?['koi_a','koi_b','koi_c','koi_a','koi_b']:['koi_a','koi_b','koi_c']).map((n,i)=>({n,i,x:rnd(.2,.8)*dims.w,y:rnd(.2,.8)*dims.h,a:rnd(0,6),v:1,ph:rnd(0,6),len:rnd(130,185),sc:0,ta:rnd(0,6)}));DF={x:.5,y:.3,held:null,flee:0,hx:.55,hy:.35}}
   const ringAt=(x,y,a=1)=>{PU.push({x,y,t0:t,a});if(PU.length>9)PU.shift()};
   const spook=(x,y,r=190)=>{for(const k of KO){const d=Math.hypot(k.x-x,k.y-y);if(d<r*unit()){k.sc=1;k.ta=Math.atan2(k.y-y,k.x-x)+rnd(-.5,.5)}}};
   const flAt=(x,y)=>{for(let i=FL.length-1;i>=0;i--){const o=FL[i],r=o.w*unit()*.44;if(Math.hypot(x-o.x*dims.w,y-o.y*dims.h)<r)return i}return-1};
@@ -295,27 +311,37 @@ init(stage,g){
   const hAt=(x,y)=>{if(!vmap)return 0;const i=clamp(Math.round(y/rs),0,rh-1)*rw+clamp(Math.round(x/rs),0,rw-1);return clamp(vmap[i]*.55,-1,1)};
   const strokes=[...Array(46)].map(()=>[Math.random(),Math.random(),rnd(24,70)]).filter(s=>Math.abs(s[1]-.5)>.02&&Math.abs(s[1]-.65)>.02);
   /* a koi seen from above, bending from head to tail */
-  function koi(o,U){const a=art._A.get(K),r=a&&a.map[o.n];if(!r||!a.ok)return;const L=o.len*U,h=L*r[3]/r[2],N=14;ctx.save();ctx.translate(o.x,o.y);
+  /* (the bent fish is put together on its own small sheet, every other frame, then turned in one go) */
+  function koi(o,U){const a=art._A.get(K),r=a&&a.map[o.n];if(!r||!a.ok)return;const L=o.len*U,h=L*r[3]/r[2],N=14,m=h*.26,d=dims.d,pw=Math.ceil((L+2)*d),ph=Math.ceil((h+m*2)*d);if(!o.c)o.c=document.createElement('canvas');
+    if(o.c.width!==pw||o.c.height!==ph||(frame+o.i)%2===0){const c=o.c.getContext('2d');if(o.c.width!==pw||o.c.height!==ph){o.c.width=pw;o.c.height=ph}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,L+4,h+m*2+4);
+      for(let i=0;i<N;i++){const u=i/N,dy=Math.sin(o.ph-u*3.4)*h*.24*(u**1.6+.05);c.drawImage(a.img,r[0]+r[2]*u,r[1],r[2]/N,r[3],L*u,m+dy,L/N+.8,h)}}
+    ctx.save();ctx.translate(o.x,o.y);
     for(const pass of[0,1]){ctx.save();if(!pass){ctx.translate(5*U,9*U);ctx.globalAlpha=.16}ctx.rotate(o.a+Math.PI);if(!pass){ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(-L*.06,0,L*.4,h*.24,0,0,7);ctx.fill()}
-      else for(let i=0;i<N;i++){const u=i/N,dy=Math.sin(o.ph-u*3.4)*h*.24*(u**1.6+.05);ctx.drawImage(a.img,r[0]+r[2]*u,r[1],r[2]/N,r[3],-L/2+L*u,-h/2+dy,L/N+.8,h)}ctx.restore()}
+      else ctx.drawImage(o.c,-L/2,-h/2-m,pw/d,ph/d);ctx.restore()}
     ctx.restore()}
-  function drawRipple(){for(const s of RP.sources)if(s.t0==null)s.t0=t;stockPond();const W=dims.w,H=dims.h,U=unit(),mv=calm?.4:1;if(frame%2===0||!vmap||rw!==Math.ceil(W/rs))water();
-    ctx.imageSmoothingEnabled=true;ctx.drawImage(rbuf,0,0,W,H);ctx.strokeStyle='rgba(35,74,128,.28)';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();for(const[x,y,l]of strokes){const X=x*W,Y=y*H;ctx.moveTo(X,Y);ctx.quadraticCurveTo(X+l*.25,Y-6,X+l*.5,Y);ctx.quadraticCurveTo(X+l*.75,Y+6,X+l,Y)}ctx.stroke();ctx.lineCap='butt';
+  /* floating things turn very slowly: each keeps a turned copy, made again only when it has turned most of a screen dot */
+  function floater(o,n,x,y,w0,k){const d=dims.d,s=art.size(K,n),e=o.tc||(o.tc={c:document.createElement('canvas'),n:'',w:0,r:0}),h0=w0*s[1]/s[0],R=Math.hypot(w0,h0)/2;
+    if(e.n!==n||e.w!==w0||Math.abs(o.rot-e.r)*R*d>.9){e.n=n;e.w=w0;e.r=o.rot;const q=Math.ceil(R*2*d)+2,c=e.c.getContext('2d');if(e.c.width!==q)e.c.width=e.c.height=q;else{c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,q,q)}c.setTransform(d,0,0,d,0,0);art.draw(c,K,n,q/2/d,q/2/d,w0,{rot:o.rot})}
+    const q=e.c.width;if(Math.abs(k-1)*R*d<.8)dots(e.c,Math.round(x*d-q/2),Math.round(y*d-q/2));else ctx.drawImage(e.c,x-q/2/d*k,y-q/2/d*k,q/d*k,q/d*k)}
+  function drawRipple(){for(const s of RP.sources)if(s.t0==null)s.t0=t;stockPond();const W=dims.w,H=dims.h,U=unit(),mv=calm?.4:1;/* the water is worked out every other frame, so it is also spread out to full size only then (on the sheet the other scenes use for their sky) */
+    if(frame%2===0||!vmap||rw!==Math.ceil(W/rs)||stat.key!=='pond'||still.width!==cv.width||still.height!==cv.height){water();if(still.width!==cv.width||still.height!==cv.height){still.width=cv.width;still.height=cv.height}stat.key='pond';
+      const c=sc2;c.setTransform(dims.d,0,0,dims.d,0,0);c.imageSmoothingEnabled=true;c.drawImage(rbuf,0,0,W,H);c.strokeStyle='rgba(35,74,128,.28)';c.lineWidth=2;c.lineCap='round';c.beginPath();for(const[x,y,l]of strokes){const X=x*W,Y=y*H;c.moveTo(X,Y);c.quadraticCurveTo(X+l*.25,Y-6,X+l*.5,Y);c.quadraticCurveTo(X+l*.75,Y+6,X+l,Y)}c.stroke()}
+    dots(still,0,0);
     /* koi: wander, dart away from a splash, come to a finger that stays */
     const held=[...F.values()].find(f=>f.data.tr);
     for(const o of KO){let tx=o.ta;if(held&&o.sc<.2)tx=Math.atan2(held.y-o.y,held.x-o.x)+(Math.hypot(held.x-o.x,held.y-o.y)<90*U?1.4:0);else if(Math.random()<.01)o.ta+=rnd(-1.2,1.2);
       const m=60*U;if(o.x<m||o.x>W-m||o.y<m||o.y>H-m)o.ta=tx=Math.atan2(H/2-o.y+rnd(-60,60),W/2-o.x+rnd(-90,90));
       const da=Math.atan2(Math.sin(tx-o.a),Math.cos(tx-o.a));o.a+=clamp(da,-.045-o.sc*.1,.045+o.sc*.1);o.sc*=.975;o.v=(.75+o.sc*6)*mv*U;o.x+=Math.cos(o.a)*o.v;o.y+=Math.sin(o.a)*o.v;o.ph+=.09+o.sc*.35;koi(o,U)}
     /* rocks at the rim */
-    for(const[n,x,y,w]of wide()?[['rock_b',.02,.02,260],['rock_a',1,1,300],['rock_b',.0,1,240],['rock_a',.55,1.05,200]]:[['rock_b',0,1,190],['rock_a',1.02,1.02,210]])art.draw(ctx,K,n,x*W,y*H,w*U);
-    if(RP.gap){const y=.42*H,bw=74*U,sl=[.42*W,.58*W],g=1.6*rs+6;let segs=[[0,sl[0]-g],[sl[0]+g,sl[1]-g],[sl[1]+g,W]];for(const[a,b]of segs){const n=Math.max(1,Math.round((b-a)/bw)),w=(b-a)/n;for(let i=0;i<n;i++)art.draw(ctx,K,'bamboo',a+w*(i+.5),y,w+2,{h:34*U})}}
+    for(const[n,x,y,w]of wide()?[['rock_b',.02,.02,260],['rock_a',1,1,300],['rock_b',.0,1,240],['rock_a',.55,1.05,200]]:[['rock_b',0,1,190],['rock_a',1.02,1.02,210]])pic(n,x*W,y*H,w*U);
+    if(RP.gap){const y=.42*H,bw=74*U,sl=[.42*W,.58*W],g=1.6*rs+6;let segs=[[0,sl[0]-g],[sl[0]+g,sl[1]-g],[sl[1]+g,W]];for(const[a,b]of segs){const n=Math.max(1,Math.round((b-a)/bw)),w=(b-a)/n;for(let i=0;i<n;i++)pic('bamboo',a+w*(i+.5),y,w+2,{h:34*U})}}
     /* things that float ride the rings: up, down and a little along */
     const rain=t<rainT;for(const o of FL){const x=o.x*W,y=o.y*H,v=hAt(x,y),g=6,gx=hAt(x+g,y)-hAt(x-g,y),gy=hAt(x,y+g)-hAt(x,y-g);o.p=(o.p||0)*.92;o.b=(o.b||0)+(v-(o.b||0))*.35;
       if(o.swim){o.a+=Math.sin(t*.3)*.004;if(o.x<.08||o.x>.92||o.y<.12||o.y>.92)o.a=Math.atan2(.5-o.y,.5-o.x);o.x+=Math.cos(o.a)*.00035*mv;o.y+=Math.sin(o.a)*.00055*mv;o.rot=o.a+Math.sin(t*2)*.05}
       else{o.rot+=o.vr*mv;const m=o.light?.0011:.0005;o.x-=gx*m*2;o.y-=gy*m*2;if(!o.light){o.x+=(o.hx-o.x)*.01;o.y+=(o.hy-o.y)*.01}else{o.x=clamp(o.x,.03,.97);o.y=clamp(o.y,.04,.96)}}
-      const w=o.w*U*(1+o.b*.09+o.p*.12),n=o.n==='bud'&&o.open?'lotus':o.n;ctx.fillStyle='rgba(23,36,63,.2)';ctx.beginPath();ctx.ellipse(x+5*U,y+(8+o.b*5)*U,w*.44,w*.42,0,0,7);ctx.fill();art.draw(ctx,K,n,x+gx*8,y-o.b*7*U,n==='lotus'?w*1.35:w,{rot:o.rot})}
+      const bk=1+o.b*.09+o.p*.12,w=o.w*U*bk,n=o.n==='bud'&&o.open?'lotus':o.n;ctx.fillStyle='rgba(23,36,63,.2)';ctx.beginPath();ctx.ellipse(x+5*U,y+(8+o.b*5)*U,w*.44,w*.42,0,0,7);ctx.fill();floater(o,n,x+gx*8,y-o.b*7*U,o.w*U*(n==='lotus'?1.35:1),bk)}
     /* floating lanterns are the drips: they bob and send out the rings */
-    RP.sources.forEach((s,i)=>{const ph=Math.sin(-2*Math.PI*RP.f*t),x=s.x*W,y=s.y*H;ctx.fillStyle='rgba(255,226,140,.35)';ctx.beginPath();ctx.arc(x,y,40*U,0,7);ctx.fill();art.draw(ctx,K,'l'+((s.c==null?i:s.c)%6),x,y-ph*8*U,56*U,{sx:1+ph*.05,sy:1-ph*.05,ay:.56})});
+    RP.sources.forEach((s,i)=>{const ph=Math.sin(-2*Math.PI*RP.f*t),x=s.x*W,y=s.y*H;ctx.fillStyle='rgba(255,226,140,.35)';ctx.beginPath();ctx.arc(x,y,40*U,0,7);ctx.fill();pic('l'+((s.c==null?i:s.c)%6),x,y-ph*8*U,56*U,{sx:1+ph*.05,sy:1-ph*.05,ay:.56})});
     /* frog, and the dragonfly it can't leave alone */
     const fr=frogXY(),fj=frogS.from||frogS.held;sp(fj?'frog_jump':'frog',fr[0],fr[1],96*U*fr[2],{sy:fj?1:1+Math.sin(t*2.2)*.02-hAt(fr[0],fr[1])*.05,rot:hAt(fr[0]+8,fr[1])*.1});
     if(DF.held==null){const w=t*.7;DF.flee*=.97;const tx=DF.hx+Math.sin(w)*.16+Math.sin(w*2.3)*.04,ty=DF.hy+Math.cos(w*1.3)*.13-DF.flee*.3;DF.x+=(tx-DF.x)*.03;DF.y+=(clamp(ty,.06,.95)-DF.y)*.03;if(Math.random()<.002){DF.hx=rnd(.2,.8);DF.hy=rnd(.2,.7)}}
@@ -355,7 +381,7 @@ init(stage,g){
     const by=H*(wide()?.875:.86),wa=H*.045*Math.min(1,amp+.12),wf=(u,o)=>by+o+wa*(1-o/(H*.3))*Math.sin(n*Math.PI*u)*Math.cos(ph)*-1+Math.sin(u*9+t*1.4)*2.5*mv;
     for(const[o,c,l]of[[0,'#1b3563',6],[H*.032,'#3f78a8',0],[H*.052,'#1b3563',0],[H*.075,'#7fb0bf',0],[H*.092,'#1b3563',0]]){ctx.beginPath();ctx.moveTo(0,H+9);for(let i=0;i<=90;i++)ctx.lineTo(i/90*W,wf(i/90,o));ctx.lineTo(W,H+9);ctx.closePath();ctx.fillStyle=c;ctx.fill();if(l){ctx.strokeStyle=INK;ctx.lineWidth=l;ctx.stroke()}}
     ctx.fillStyle='#fbf5e6';ctx.strokeStyle=INK;ctx.lineWidth=2.5;for(let i=0;i<=44;i++){const u=i/44,fy=wf(u,0),up=clamp((by-fy)/Math.max(6,wa),0,1);if(up<.35)continue;ctx.beginPath();ctx.arc(u*W,fy+1,(3+8*up)*(.6+.55*Math.abs(Math.sin(i*2.4)))*U,0,7);ctx.stroke();ctx.fill()}
-    const bu=((t*.012*mv)%1.2)-.1,s1=wf(bu+.02,0)-wf(bu-.02,0);art.draw(ctx,K,'boat',bu*W,wf(bu,0)+10*U,190*U,{ay:.86,rot:Math.atan2(s1,W*.04)+Math.max(0,1-(t-(WD.boat||-9)))*.15*Math.sin(t*14)});
+    const bu=((t*.012*mv)%1.2)-.1,s1=wf(bu+.02,0)-wf(bu-.02,0);pic('boat',bu*W,wf(bu,0)+10*U,190*U,{ay:.86,rot:Math.atan2(s1,W*.04)+Math.max(0,1-(t-(WD.boat||-9)))*.15*Math.sin(t*14)});
     /* posts, string, still points */
     for(const s of[0,1]){const px=s?x1:x0,sh=(wide()?150:104)*U;sp('spost',px+(s?1:-1)*sh*.36,y-sh*.55,sh,{ay:0,flip:!!s,id:'post'+s})}
     const bow=(c,w,f)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(let k=0;k<=120;k++){const u=k/120;ctx.lineTo(x0+u*(x1-x0),y+f(u))}ctx.stroke()},still_=u=>A*amp*Math.sin(n*Math.PI*u)*Math.cos(ph);ctx.lineCap='round';ctx.lineJoin='round';
@@ -374,7 +400,7 @@ init(stage,g){
   const chalFit=()=>{chal.el.style.display=mode==='pend'?'':'none'};
   place();
   g.hint=()=>{const q=cv.getBoundingClientRect(),at=(x,y)=>({x:q.left+x,y:q.top+y});if(mode==='pend'&&!PD.many){const b=bobs()[0];return{from:at(b.x,b.y),to:at(b.px+dims.w*.16,b.y+dims.h*.08)}}if(mode==='string')return{from:at(dims.w*.45,strY()),to:at(dims.w*.45,strY()+strA())};return at(dims.w*.5,dims.h*.4)};
-  function resize(){dims=fitCanvas(cv);stat.key='';place()}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
+  function resize(){dims=fitCanvas(cv);stat.key='';SC.clear();scPx=0;place()}const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>ro.disconnect());
   release();ex();info();
   kbPointer(g,cv,{arrows:false});
   g.key(e=>{const k=e.key;if(/^[1-3]$/.test(k)){ui.top.querySelectorAll('[data-wm]')[+k-1].click();return true}
@@ -382,8 +408,8 @@ init(stage,g){
     if(mode==='pend'&&(k==='ArrowUp'||k==='ArrowDown')){PD.L=clamp(PD.L+(k==='ArrowUp'?-.05:.05),.2,3);PD.swings=0;info();return true}
     if(mode==='string'&&(k==='ArrowUp'||k==='ArrowDown')){ST.n=clamp(ST.n+(k==='ArrowUp'?1:-1),1,6);if(ST.on)setOsc();ex();info();return true}return false});ui.hint('Drag the orange ball and let go. Pull it farther out for a longer string!',4500);
   let last=performance.now();
-  g.loop(()=>{frame++;const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;beatTick();ctx.setTransform(dims.d,0,0,dims.d,0,0);
+  let lastT=-1;g.loop((_,T)=>{/* two steps in one displayed frame (slow tablet): the second only moves things, it draws nowhere */ctx=T===lastT?nul:real;lastT=T;frame++;const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;beatTick();ctx.setTransform(dims.d,0,0,dims.d,0,0);
     if(mode==='pend')drawPend(dt);if(mode==='ripple')drawRipple();if(mode==='string')drawString(dt);
-    puffs.draw(ctx)});
+    puffs.draw(ctx);ctx=real});
   GAMES.waves._debug={BT,BEATS,period,PD,RP,ST,setMode(m){stage.querySelector(`[data-wm="${m}"]`).click()},get t(){return t},get mode(){return mode},get dims(){return dims}};
 }});

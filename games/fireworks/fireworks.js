@@ -32,8 +32,8 @@ init(stage,g){
   const K='fireworks',pic=(n,px,cls)=>art.html(K,n,px,cls),calm=calmMotion(),R_=(a,b)=>a+Math.random()*(b-a);
   const asp=n=>{const z=art.size(K,n);return z[0]>1?z[1]/z[0]:1};
   const dr=(n,x,y,w,o)=>art.draw(ctx,K,n,x,y,w,o);
-  const imgs={};for(const n of['sky','pier']){const i=new Image();i.addEventListener('load',()=>{bgc=null});i.src=`games/fireworks/art/bg-${n}.webp`;imgs[n]=i}
-  let S=1,tall=false,base=1,pierY=1,bgc=null,lc=document.createElement('canvas'),lx=lc.getContext('2d'),beat=0,beats=[],mixC=[],mixS=null,rk={sp:art.spring(.2,.82),fly:0},drum={sp:art.spring(.2,.8)},moon={wink:0},owl={up:0},allLit=0,idleIn=260,procession=0,kite=null;
+  const imgs={};for(const n of['sky','pier']){const i=new Image();i.addEventListener('load',()=>{bgc=null;deck=null});i.src=`games/fireworks/art/bg-${n}.webp`;imgs[n]=i}
+  let deck=null,S=1,tall=false,base=1,pierY=1,bgc=null,lc=document.createElement('canvas'),lx=lc.getContext('2d'),beat=0,beats=[],mixC=[],mixS=null,rk={sp:art.spring(.2,.82),fly:0},drum={sp:art.spring(.2,.8)},moon={wink:0},owl={up:0},allLit=0,idleIn=260,procession=0,kite=null;
   const lamps=[],town=[],crowd=[],fly=[],lotus=[],fl=[],trail=[],bits=art.puffs(220),jumps=[],dims_=[];
   const boat={x:0,vx:.25,ph:0,joy:0,sp:art.spring(.16,.86),load:[],sail:R_(0,1)};
   const FLY={fish:['#FF6A3A','#FFD93D','#FFF6D0'],star:['#FFC823','#FF9A3D','#FFF6D0'],heart:['#FF3F6E','#FF9AC6','#FFF6D0'],flower:['#FF7FC8','#FFD93D','#FFF6D0'],cat:['#FFA03A','#FF5A5A','#FFF6D0'],dragon:['#3FE07A','#FFD93D','#FFF6D0'],butterfly:['#5AB8FF','#FF7FC8','#FFF6D0'],rabbit:['#F4E8FF','#FF9AC6','#FFF6D0']};
@@ -42,7 +42,7 @@ init(stage,g){
   const B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',PP={};
   const pixPts=k=>PP[k]||(PP[k]=(PIX[k]||'').match(/.../g).map(t=>[B64.indexOf(t[0])/31.5-1,B64.indexOf(t[1])/31.5-1,+t[2]]));
   const FOLK=shuffle(['bear','rabbit','fox','cat','frog','mouse','ele']),HOUR=pick([null,null,'rgba(20,10,90,.35)','rgba(255,90,60,.12)']);
-  function place(){S=clamp(Math.sqrt(W*H)/890,.5,1.6);tall=H>W*1.1;base=H-lake;pierY=H-(tall?.15:.135)*H;const T=S*(tall?1.4:1);bgc=null;lc.width=Math.max(1,Math.round(W));lc.height=Math.max(1,Math.round(H));
+  function place(){S=clamp(Math.sqrt(W*H)/890,.5,1.6);tall=H>W*1.1;base=H-lake;pierY=H-(tall?.15:.135)*H;const T=S*(tall?1.4:1);bgc=null;deck=null;lit=null;boxes=null;lc.width=Math.max(1,Math.round(W));lc.height=Math.max(1,Math.round(H));
     const old=town.slice();town.length=0;
     (tall?[['pine',.0,120],['temple',.2,250],['house1',.5,150],['bridge',.62,230],['pagoda',.86,150],['pine',.99,90]]
       :[['pine',.012,130],['temple',.135,300],['house0',.292,150],['house1',.385,150],['bridge',.55,330],['torii',.655,110],['pagoda',.76,185],['house0',.868,165],['house1',.955,150]]).forEach(([n,x,w],i)=>{const o=old[i]&&old[i].n===n?old[i]:{n,on:Math.random()<.78,sp:art.spring(.2,.84)};town.push(Object.assign(o,{x:x*W,w:w*T,y:base+(n==='torii'?26*S:n==='bridge'?10*S:4)}))});
@@ -51,7 +51,9 @@ init(stage,g){
     const xs=tall?[.31,.5,.69]:[.155,.238,.335,.45,.57,.685,.80];crowd.splice(xs.length);xs.forEach((x,i)=>{crowd[i]=Object.assign(crowd[i]||{k:FOLK[i%7],hi:0,sp:art.spring(.2,.82),ph:Math.random()*9,hold:null},{x:x*W,w:(tall?150:R_(108,128))*S})});
     if(!boat.x)boat.x=W*(tall?.42:.4);boat.w=(tall?330:250)*S;boat.y=lerp(base,pierY,tall?.74:.86)}
   /* the folk behind the counter of colours stand a little higher, so the pots never hide them */
-  function feet(x,m=20*S){const e=pickEl.hidden?null:(split&&x>W/2?pickEls[1]:pickEl);if(!e)return H+10*S;const r=e.getBoundingClientRect(),c=cv.getBoundingClientRect();return r.width&&x>r.left-c.left-m&&x<r.right-c.left+m?r.top-c.top+26*S:H+10*S}
+  function feet(x,m=20*S){if(!boxes||frame-boxes.at>30||frame<60){const c=cv.getBoundingClientRect();boxes=pickEls.map(e=>{const r=e.hidden?null:e.getBoundingClientRect();return r&&r.width?[r.left-c.left,r.right-c.left,r.top-c.top]:null});boxes.at=frame}
+    const r=pickEl.hidden?null:boxes[split&&x>W/2?1:0];return r&&x>r[0]-m&&x<r[1]+m?r[2]+26*S:H+10*S}
+  let boxes=null;
   const cheerAll=(n=60)=>{for(const c of crowd)g.later(()=>{c.hi=n+Math.random()*50;c.sp.kick(-.3)},Math.random()*260)};
   const addFly=(k,x,y,o={})=>{if(fly.length>(tall?7:11))fly.shift();const f=Object.assign({k,x,y,vx:0,vy:-.4,a:0,ph:Math.random()*9,w:(k[0]==='l'?84:118)*S*(tall?1.2:1),sp:art.spring(.18,.84)},o);fly.push(f);return f};
   const FK=['fish','star','heart','flower','cat','butterfly','rabbit'],SKYPIC={butterfly:'s-flower',rabbit:'s-cat'};
@@ -146,13 +148,21 @@ init(stage,g){
     if(--idleIn<0){idleIn=R_(240,560);const r=Math.random();if(r<.42)addFly(pick(FK),W*R_(.08,.92),base-10,{vy:-1});else if(r<.62){const c=pick(crowd);if(c){c.hi=90;c.sp.kick(-.3)}}else if(r<.78)leap(W*R_(.2,.8),lerp(base,pierY,.5));else if(r<.9){boat.joy=70}else procession=procession||1}}
 
   const lamp=(n,x,y,w,o)=>dr(n,x,y,w,o);
-  function drawTown(){for(const b of town){const o={ay:1,sx:1+b.sp.x*.5,sy:1-b.sp.x};dr(b.n,b.x,b.y,b.w,o);if(b.on&&/pagoda|temple|house/.test(b.n))dr(b.n+'-w',b.x,b.y,b.w,o);
+  /* a building that isn't wobbling is one ready picture (windows lit or not), placed pixel for pixel */
+  function still(b,lit2){const d=dims.d,h=b.w*asp(b.n),x=(b.x-b.w/2)*d,y=(b.y-h)*d,X=Math.floor(x),Y=Math.floor(y),id=[b.n,lit2,x,y,b.w].join();
+    if(b.id!==id){b.id=id;const c=b.cv||(b.cv=document.createElement('canvas'));c.width=Math.ceil(b.w*d)+2;c.height=Math.ceil(h*d)+2;const q=c.getContext('2d');q.setTransform(d,0,0,d,-X,-Y);art.draw(q,K,b.n,b.x,b.y,b.w,{ay:1});if(lit2)art.draw(q,K,b.n+'-w',b.x,b.y,b.w,{ay:1})}
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(b.cv,X,Y);ctx.setTransform(d,0,0,d,0,0)}
+  function drawTown(){for(const b of town){const w2=b.on&&/pagoda|temple|house/.test(b.n);if(Math.abs(b.sp.x)<.002)still(b,w2);else{const o={ay:1,sx:1+b.sp.x*.5,sy:1-b.sp.x};dr(b.n,b.x,b.y,b.w,o);if(w2)dr(b.n+'-w',b.x,b.y,b.w,o)}
       if(b.n==='bridge'&&procession)for(let k=0;k<6;k++){const t=(procession-1)*1.1-k*.07;if(t>0&&t<1){const x=b.x+(t-.5)*b.w*.9,y=b.y-b.w*asp('bridge')*(.24+.46*(1-(2*t-1)**2))-Math.abs(Math.sin(frame*.2+k))*3;const c=COLS[k%7][1];ctx.globalCompositeOperation='lighter';ctx.drawImage(sprite(c),x-14*S,y-30*S,28*S,28*S);ctx.globalCompositeOperation='source-over';dr('l-'+COLS[k%7][0],x,y-16*S,22*S)}}}
     const p=town.find(b=>b.n==='pagoda');if(p)dr(owl.up?'owl-up':'owl',p.x-p.w*.27,p.y-p.w*asp('pagoda')*.6,34*S*(tall?1.4:1),{ay:1,sy:1+Math.sin(frame*.05)*.03,rot:owl.up?Math.sin(frame*.15)*.1:0})}
-  /* the water shows the whole sky upside down in rippling bands */
-  function drawWater(){const d=dims.d,wh=H-base,n=22,bh=wh/n;ctx.save();ctx.setTransform(1,0,0,1,0,0);
-    for(let i=0;i<n;i++){const y=base+i*bh,sy=base-(i+1)*bh*1.5,wob=(Math.sin(frame*.05+i*.9)*(1.5+i*.42)+Math.sin(frame*.031+i*2.1)*2)*d*S;if(sy<0)break;ctx.save();ctx.translate(0,(y+bh)*d);ctx.scale(1,-1);ctx.drawImage(cv,0,sy*d,W*d,bh*1.5*d,wob-6*d,0,(W+12)*d,(bh+.6)*d);ctx.restore()}
-    ctx.restore();ctx.fillStyle='rgba(16,12,74,.40)';ctx.fillRect(0,base,W,wh);
+  /* the water shows the whole sky upside down in rippling bands. The sky is copied once, at half size and already
+     darkened, and the bands are cut from that copy (reading the big canvas for every band is very slow) */
+  const mir=document.createElement('canvas'),mx=mir.getContext('2d');let mirN=0;
+  function drawWater(){const d=dims.d,wh=H-base,n=22,bh=wh/n,mw=Math.max(1,Math.round(cv.width/2)),top=Math.max(0,base-bh*1.5*n),mh=Math.max(1,Math.ceil((base-top)*d/2));const fresh=mir.width!==mw||mir.height!==mh;if(fresh){mir.width=mw;mir.height=mh}
+    if(++mirN%2||fresh){mx.drawImage(cv,0,top*d,mw*2,mh*2,0,0,mw,mh);mx.fillStyle='rgba(16,12,74,.40)';mx.fillRect(0,0,mw,mh)}   /* every second picture is plenty for a rippling mirror */
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);let end=base;
+    for(let i=0;i<n;i++){const y=base+i*bh,sy=base-(i+1)*bh*1.5,wob=(Math.sin(frame*.05+i*.9)*(1.5+i*.42)+Math.sin(frame*.031+i*2.1)*2)*d*S;if(sy<-.01)break;if(deck&&y>deck.solid){end=H;break}end=y+bh;ctx.save();ctx.translate(0,(y+bh)*d);ctx.scale(1,-1);const a=Math.max(0,(sy-top)*d/2);ctx.drawImage(mir,0,a,mw,Math.min(mh-a,bh*.75*d),wob-6*d,0,(W+12)*d,(bh+.6)*d);ctx.restore()}
+    ctx.restore();if(end<H-.5){ctx.fillStyle='rgba(16,12,74,.40)';ctx.fillRect(0,end,W,H-end)}
     ctx.lineCap='round';for(let i=0;i<34;i++){const y=base+4+((i*37)%100)/100*(pierY-base),k=(y-base)/(pierY-base),x=((i*211.7+frame*(i%2?.18:-.14))%(W+160)+W+160)%(W+160)-80,w=(14+k*52)*(.6+.4*Math.sin(frame*.03+i));ctx.strokeStyle=i%3?'rgba(255,190,130,.20)':'rgba(190,170,255,.26)';ctx.lineWidth=1+k*1.6;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y+3*k+1,x+w,y);ctx.stroke()}
     for(const r of rip){ctx.strokeStyle=`rgba(255,226,180,${r.l*.6})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,(1-r.l)*70*S+4,(1-r.l)*20*S+2,0,0,7);ctx.stroke()}}
   function drawBoat(){const b=boat,sx=boat.sail*W;dr('sail',sx,base+20*S,108*S*(tall?1.3:1),{ay:1,rot:Math.sin(frame*.02)*.03});
@@ -161,7 +171,9 @@ init(stage,g){
     ctx.save();ctx.translate(b.x,b.y+Math.sin(b.ph)*3);ctx.rotate(Math.sin(b.ph*.8)*.03);
     b.load.forEach((q,i)=>{const w=66*S*(q.big?1.4:1);lamp(flyPic(q),(-.36+.1*i)*b.w,-b.w*.42-(i%2)*18*S,w,{rot:Math.sin(frame*.04+i)*.08})});
     dr(b.joy>0?'boatcat-joy':'boatcat',0,8*S,b.w,{ay:1,sx:1+b.sp.x,sy:1-b.sp.x});ctx.restore()}
-  function drawPier(){const i=imgs.pier;if(i.naturalWidth){const k=Math.max((H-pierY+18*S)/244,W/1600);ctx.drawImage(i,0,16,1600,244,(W-1600*k)/2,pierY-10*S,1600*k,244*k)}else{ctx.fillStyle='#140E36';ctx.fillRect(0,pierY,W,H-pierY)}
+  function drawPier(){const i=imgs.pier;if(i.naturalWidth){if(!deck){const k=Math.max((H-pierY+18*S)/244,W/1600),d=dims.d,y=Math.floor((pierY-10*S)*d);deck=document.createElement('canvas');deck.width=cv.width;deck.height=Math.max(1,cv.height-y);deck.y=y;deck.solid=pierY-10*S+12*k+2;   /* from here down the boards hide the water */
+      deck.getContext('2d').drawImage(i,0,16,1600,244,(W-1600*k)/2*d,(pierY-10*S)*d-y,1600*k*d,244*k*d)}
+      ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(deck,0,deck.y);ctx.setTransform(dims.d,0,0,dims.d,0,0)}else{ctx.fillStyle='#140E36';ctx.fillRect(0,pierY,W,H-pierY)}
     for(const c of crowd){const y=feet(c.x),s=c.sp.x,hop=Math.max(0,-s)*c.w*.5,n='p-'+c.k+(c.hi>0?'-hi':'');dr(n,c.x,y-hop+(c.hi>0?Math.abs(Math.sin(c.ph*3))*-6*S:0),c.w,{ay:1,sx:1+s*.5,sy:1-s*.5+Math.sin(c.ph)*.008,rot:Math.sin(c.ph*.7)*.02});if(c.hold)lamp(flyPic(c.hold),c.x+c.w*.42,y-c.w*1.18-hop,c.w*(c.hold.big?.95:.68),{rot:Math.sin(c.ph)*.1})}
     const ds=drum.sp.x,dw=drW();if(beat>.05){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=beat*.6;ctx.drawImage(sprite('#FFB45C'),drX()-dw,drY()-dw*1.6,dw*2,dw*2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}dr('taiko',drX(),drY(),dw,{ay:1,sx:1-ds*.6,sy:1+ds});
     /* the rocket the child fills: paper tube, up to four layers of powder, a shape on its nose */
@@ -170,7 +182,7 @@ init(stage,g){
       dr('rocket',0,0,w,{ay:1});if(mixS)dr('sh-'+mixS,0,-h*.6,w*.62);if(mixC.length||mixS){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.25*Math.sin(frame*.12);const c=mixC.length?COLS.find(k=>k[0]===mixC[mixC.length-1])[1]:'#FFE7A8';ctx.drawImage(sprite(c),-w*.9,-h*.95,w*1.8,h*.9);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}ctx.restore()}}
   function drawLamps(){/* the strings */
     ctx.strokeStyle='#1A1040';ctx.lineWidth=3*S;for(let s=0;s<2;s++){const q=lamps.filter(l=>l.side===s);if(!q.length)continue;const e=W*(tall?.40:.345)+10;ctx.beginPath();ctx.moveTo(s?W+4:-4,2);ctx.quadraticCurveTo(s?W-e/2:e/2,58*S,s?W-e:e,-4);ctx.stroke()}
-    for(const l of lamps){if(l.gone>0)continue;const s=l.sp.x;lamp(l.lit?'l-'+l.c:'l-off',l.x,l.y,l.w,{ay:0,rot:l.a+Math.sin(frame*.02+l.x)*.02,sx:1+s,sy:1-s});if(l.lit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.16+.05*Math.sin(frame*.07+l.x);const R=l.w*1.1;ctx.drawImage(sprite(COLS.find(c=>c[0]===l.c)[1]),l.x-R,l.y+l.w*.66-R,R*2,R*2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
+    for(const l of lamps){if(l.gone>0)continue;const s=l.sp.x;lamp(l.lit?'l-'+l.c:'l-off',l.x,l.y,l.w,{ay:0,rot:l.a+Math.sin(frame*.02+l.x)*.02,sx:1+s,sy:1-s});if(l.lit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.16+.05*Math.sin(frame*.07+l.x);const R=l.w*1.1;{const q=COLS.find(c=>c[0]===l.c)[1];wide(q,sprite(q),l.x,l.y+l.w*.66,R)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
     if(kite)for(let k=0;k<3;k++){const c=['carp-red','carp-blue','carp-gold'][k],w=(132-k*22)*S*(tall?1.25:1);dr(c,kite.x+Math.sin(kite.ph+k)*4,kite.y+k*42*S*(tall?1.2:1)+Math.sin(kite.ph*1.3+k*.8)*5,w,{ax:.06,rot:Math.sin(kite.ph+k*.9)*.1,sy:1+Math.sin(kite.ph*2+k)*.07,flip:!!kite.go})}
     if(kite&&!kite.go){ctx.strokeStyle='#120d33';ctx.lineWidth=5*S;ctx.beginPath();ctx.moveTo(kite.x-4,kite.y-34*S);ctx.lineTo(kite.x-6*S,base);ctx.stroke();ctx.fillStyle='#FFC65A';ctx.beginPath();ctx.arc(kite.x-4,kite.y-38*S,6*S,0,7);ctx.fill()}
     for(const f of fly){const s=f.sp.x;lamp(flyPic(f),f.x,f.y,f.w,{rot:f.a,sx:1+s,sy:1-s})}}
@@ -186,6 +198,13 @@ init(stage,g){
   function dotS(c){const k='.'+c;let s=sprites.get(k);if(s)return s;s=document.createElement('canvas');s.width=s.height=40;const x=s.getContext('2d'),gr=x.createRadialGradient(20,20,0,20,20,20);
     if(c==='dim'){gr.addColorStop(0,'rgba(9,6,44,.95)');gr.addColorStop(.6,'rgba(9,6,44,.7)');gr.addColorStop(1,'rgba(9,6,44,0)')}else{gr.addColorStop(0,'#fff');gr.addColorStop(.16,'#fff');gr.addColorStop(.3,c);gr.addColorStop(.52,c);gr.addColorStop(1,'rgba(0,0,0,0)')}
     x.fillStyle=gr;x.fillRect(0,0,40,40);sprites.set(k,s);return s}
+  /* a big soft glow kept at the size it is shown and placed on whole pixels: stretching a tiny picture over half the sky in
+     every frame is what made bursts slow. src: the small picture, r: its radius on the page */
+  const soft=new Map();let softPx=0;
+  function wide(key,src,x,y,r){const d=dims.d,n=Math.max(2,Math.round(r*d)*2),id=key+n;let c=soft.get(id);
+    if(n>900){const k=src.width/(r*2),a=Math.max(0,x-r),b=Math.max(0,y-r),e=Math.min(W,x+r),f=Math.min(base+1,y+r);if(e>a&&f>b)ctx.drawImage(src,(a-x+r)*k,(b-y+r)*k,(e-a)*k,(f-b)*k,a,b,e-a,f-b);return}
+    if(!c){if(softPx+n*n>7e6){soft.clear();softPx=0}softPx+=n*n;c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(src,0,0,n,n);soft.set(id,c)}
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,Math.round(x*d-n/2),Math.round(y*d-n/2));ctx.setTransform(d,0,0,d,0,0)}
   function shapePts(kind,n){const pts=[];
     const edge=(vs)=>{const per=[];let L=0;for(let i=0;i<vs.length;i++){const a=vs[i],b=vs[(i+1)%vs.length];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);per.push([a,b,l]);L+=l}
       for(let k=0;k<n;k++){let t=k/n*L;for(const [a,b,l] of per){if(t<=l){pts.push([a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l]);break}t-=l}}};
@@ -263,7 +282,7 @@ init(stage,g){
      launched on, so each child chooses their own next firework. One child: one strip for the whole sky. */
   const pickEl=stage.querySelector('.fw-pick'),split=players.active.length>=2,pickEls=[pickEl],pickCs=[null,null],pickSs=[null,null];
   if(split){const r=pickEl.cloneNode(false);pickEl.after(r);pickEls.push(r);pickEl.classList.add('fw-half','fw-l');r.classList.add('fw-half','fw-r')}
-  function drawPick(){pickEls.forEach((el,sd)=>{el.hidden=mode!=='colors'&&mode!=='shapes';if(el.hidden)return;const pc=pickCs[sd],ps=pickSs[sd];
+  function drawPick(){boxes=null;pickEls.forEach((el,sd)=>{el.hidden=mode!=='colors'&&mode!=='shapes';if(el.hidden)return;const pc=pickCs[sd],ps=pickSs[sd];
     const dice=`<button class="fw-sw fw-dice${(mode==='colors'?!pc:!ps)?' on':''}" data-v="" aria-label="Surprise">${pic('die',52)}</button>`;
     el.innerHTML=dice+(mode==='colors'?COLS.map(c=>`<button class="fw-sw${pc===c?' on':''}" data-v="${c[0]}" aria-label="${c[0]}">${pic('pot-'+c[0],58)}</button>`).join('')
       :SHAPES.map(sh=>`<button class="fw-sw fw-shp${ps===sh?' on':''}" data-v="${sh}" aria-label="${sh}">${pic('sh-'+sh,58)}</button>`).join(''))})}
@@ -338,24 +357,28 @@ init(stage,g){
   function backdrop(){bgc=document.createElement('canvas');bgc.width=cv.width;bgc.height=cv.height;const x=bgc.getContext('2d'),d=dims.d,i=imgs.sky;x.fillStyle='#1A1258';x.fillRect(0,0,bgc.width,bgc.height);if(i.naturalWidth){const k=Math.max(cv.width/1600,(base+8)*d/900);x.drawImage(i,(cv.width-1600*k)/2,(base+4)*d-900*k,1600*k,900*k);if(HOUR){x.fillStyle=HOUR;x.fillRect(0,0,bgc.width,base*d)}}else bgc.empty=1}
   /* the bright heads. Pictures in light, drawings and the child's own rocket (front) burn in front of the town and also in the water */
   function heads(front){const k=H>W?1.1:1;for(const p of sparks){if(!!p.front!==front||(p.glit&&Math.random()<.4))continue;const a=Math.min(1,Math.max(0,p.l)),z=p.r*(a*.5+.6)*(front?2.5*Math.max(.8,S):4)*k;ctx.globalAlpha=a;ctx.drawImage((front?dotS:sprite)(p.c),p.x-z,p.y-z,z*2,z*2);
-      if(front){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(.16+.1*Math.sin(frame*.3+p.x));ctx.drawImage(dotS(p.c),p.x-z*3,p.y-z*3,z*6,z*6);ctx.globalCompositeOperation='source-over'}
+      if(front){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(.16+.1*Math.sin(frame*.3+p.x));wide('.'+p.c,dotS(p.c),p.x,p.y,Math.round(z*3));ctx.globalCompositeOperation='source-over'}
       if(front&&p.y<base){const y=base+(base-p.y)/1.5;if(y<pierY){ctx.globalAlpha=a*.3;ctx.drawImage(sprite(p.c),p.x-z+Math.sin(frame*.1+y*.12)*4,y-z*.4,z*2,z*.8)}}}ctx.globalAlpha=1}
+  /* the box on the light canvas that holds any light (whole pixels), and when light was last added */
+  let lit=null,skipped=false,lastT=null;
+  function light(x,y,z){const w=lc.width,h=lc.height,a=clamp(Math.floor(x-z-1),0,w),b=clamp(Math.floor(y-z-1),0,h),c=clamp(Math.ceil(x+z+1),0,w),d=clamp(Math.ceil(y+z+1),0,h);if(c<=a||d<=b)return;
+    if(!lit)lit={x:a,y:b,r:c,b:d,t:frame};else{if(a<lit.x)lit.x=a;if(b<lit.y)lit.y=b;if(c>lit.r)lit.r=c;if(d>lit.b)lit.b=d;lit.t=frame}}
   function draw(){
     if(!bgc||(bgc.empty&&imgs.sky.naturalWidth))backdrop();
     /* sparks and their trails live on their own picture that slowly fades, laid over the sky as light */
-    lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='destination-out';lx.globalAlpha=1;lx.fillStyle='rgba(0,0,0,.2)';lx.fillRect(0,0,W,H);lx.globalCompositeOperation='lighter';
-    for(const r of rockets){const z=10*r.power*(H>W?1.2:1);lx.drawImage(sprite(r.col?r.col[1]:'#FFE7A8'),r.x-z,r.y-z,z*2,z*2)}
+    lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='destination-out';lx.globalAlpha=1;if(lit){if(frame-lit.t>45){lx.globalCompositeOperation='source-over';lx.clearRect(0,0,W,H);lit=null}else{lx.fillStyle=skipped?'rgba(0,0,0,.36)':'rgba(0,0,0,.2)';lx.fillRect(lit.x,lit.y,lit.r-lit.x,lit.b-lit.y)}}lx.globalCompositeOperation='lighter';
+    for(const r of rockets){const z=10*r.power*(H>W?1.2:1);light(r.x,r.y,z);lx.drawImage(sprite(r.col?r.col[1]:'#FFE7A8'),r.x-z,r.y-z,z*2,z*2)}
     lx.lineCap='round';for(const p of sparks){const a=Math.min(1,Math.max(0,p.l));if(p.glit&&Math.random()<.4)continue;
       if(p.front)continue;
-      if(p.px!=null){lx.globalAlpha=a*(p.trail?.8:.3);lx.strokeStyle=p.c;lx.lineWidth=p.r;lx.beginPath();lx.moveTo(p.px,p.py);lx.lineTo(p.x,p.y);lx.stroke()}}
+      if(p.px!=null){light(p.px,p.py,4);light(p.x,p.y,4);lx.globalAlpha=a*(p.trail?.8:.3);lx.strokeStyle=p.c;lx.lineWidth=p.r;lx.beginPath();lx.moveTo(p.px,p.py);lx.lineTo(p.x,p.y);lx.stroke()}}
     lx.globalAlpha=1;
-    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(bgc,0,0);ctx.setTransform(dims.d,0,0,dims.d,0,0);
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';{const h=tall?cv.height:Math.min(cv.height,Math.ceil((base+2)*dims.d));ctx.drawImage(bgc,0,0,cv.width,h,0,0,cv.width,h)}ctx.setTransform(dims.d,0,0,dims.d,0,0);
     for(const s of stars){ctx.fillStyle=`rgba(255,246,216,${.3+.6*Math.abs(Math.sin(frame*.02+s[2]))})`;ctx.fillRect(s[0],s[1],2,2)}
     const m=moonXY();dr(moon.wink?'moon-wink':'moon',m[0],m[1],m[2],{rot:Math.sin(frame*.01)*.02+(moon.wink?Math.sin(moon.wink*.3)*.08:0)});
     drawSky();
-    ctx.globalCompositeOperation='lighter';for(const f of fl){ctx.globalAlpha=f.l*.3;ctx.drawImage(sprite(f.c),f.x-f.s,f.y-f.s,f.s*2,f.s*2)}ctx.globalAlpha=1;
-    ctx.drawImage(lc,0,0,W,H);heads(false);ctx.globalCompositeOperation='source-over';
-    drawTown();drawWater();drawBoat();drawPier();drawLamps();bits.draw(ctx);for(const d of dims_){ctx.globalAlpha=Math.min(1,d.l*2.2)*.62;ctx.drawImage(dotS('dim'),d.x-d.s,d.y-d.s,d.s*2,d.s*2)}ctx.globalAlpha=1;heads(true);if(quizOn)for(const [x,y,c] of quizDots){const R=Math.min(W,H)*.055;ctx.drawImage(dotS(c),x-R,y-R,R*2,R*2)}drawTrail();
+    ctx.globalCompositeOperation='lighter';for(const f of fl){if(f.l<.05)continue;ctx.globalAlpha=f.l*.3;wide(f.c,sprite(f.c),f.x,f.y,f.s)}ctx.globalAlpha=1;
+    if(lit)ctx.drawImage(lc,lit.x,lit.y,lit.r-lit.x,lit.b-lit.y,lit.x,lit.y,lit.r-lit.x,lit.b-lit.y);heads(false);ctx.globalCompositeOperation='source-over';
+    drawTown();drawWater();drawBoat();drawPier();drawLamps();bits.draw(ctx);for(const d of dims_){ctx.globalAlpha=Math.min(1,d.l*2.2)*.62;wide('dim',dotS('dim'),d.x,d.y,d.s)}ctx.globalAlpha=1;heads(true);if(quizOn)for(const [x,y,c] of quizDots){const R=Math.min(W,H)*.055;ctx.drawImage(dotS(c),x-R,y-R,R*2,R*2)}drawTrail();
     /* the charging ring under each held finger */
     for(const f of charging.values()){if(!f.t0)continue;const h=Math.min(1,(performance.now()-f.t0)/1200);ctx.globalAlpha=.9;ctx.strokeStyle='#FFE7A8';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.arc(f.x,f.y,18+h*38,-Math.PI/2,-Math.PI/2+h*6.283);ctx.stroke();dr('spark',f.x,f.y,(30+h*90)*S,{rot:frame*.1})}
     ctx.globalAlpha=1}
@@ -370,16 +393,20 @@ init(stage,g){
   GAMES.fireworks._debug={get rockets(){return rockets},get sparks(){return sparks},get count(){return count},get mode(){return mode},get pat(){return pat},quiz,
     get fly(){return fly},get lamps(){return lamps},get crowd(){return crowd},boat,get mix(){return mixC},goldRain,addFly,
     get sky(){return skyStars.slice()},get show(){return showN},showAdd,get pick(){return{colour:pickCs[0]&&pickCs[0][0],shape:pickSs[0]}},get picks(){return[0,1].map(i=>({colour:pickCs[i]&&pickCs[i][0],shape:pickSs[i]}))},split,choose:(v,sd)=>choose(v,sd)};
-  g.loop(()=>{frame++;
+  /* a slow tablet runs two steps for one picture: draw once, let the smoke (bits) drift on for the other step */
+  const NOWHERE={globalAlpha:1};for(const k of['save','restore','translate','rotate','scale','drawImage','beginPath','arc','fill'])NOWHERE[k]=()=>{};
+  /* a quiet harbour (no light in the sky, no finger down) only sways: redrawn every second step, which nobody can see */
+  let half=false;const quiet=()=>!sparks.length&&!rockets.length&&!fm.size&&!trail.length&&!fl.length&&!jumps.length&&!lit&&!rk.fly&&beat<.02&&!(kite&&kite.go)&&fly.every(f=>Math.abs(f.vx)+Math.abs(f.vy)<1.5);
+  g.loop((dt,t)=>{frame++;
     for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.t+=.028;const e=1-(1-r.t)**2;const sx=r.x,sy=r.y;r.y=lerp(r.y0||H*.82,r.ty,e);r.x=lerp(r.x,r.tx,.06);
       sparks.push({x:sx,y:sy,vx:(Math.random()-.5),vy:1+Math.random(),l:.5,c:'#FFB45C',r:1.6});if(r.t>=1){rockets.splice(i,1);explode(r);
         if(mode==='count'&&count===10){tens++;if(tens>=1&&learn.level('math.count',6)>=1&&Math.random()<.6)g.later(()=>{if(mode==='count'&&!quizOn){count=0;quiz()}},3200)}}}
-    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.px=p.x;p.py=p.y;
+    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];if(!skipped||p.px==null){p.px=p.x;p.py=p.y}
       if(p.form>0){p.form--;p.x+=(p.tx-p.x)*.14;p.y+=(p.ty-p.y)*.14;if(p.form===0&&p.hold)p.form=-p.hold;else if(p.form===0){p.vx=(p.tx-p.x)*.1+(Math.random()-.5)*.4;p.vy=(Math.random()-.5)*.4}}
       else if(p.form<0){p.form++;p.x=p.tx+Math.sin(frame*.2+p.ty)*.6;p.y+=(p.ty-p.y)*.2;if(p.form===0){p.vx=(Math.random()-.5)*.5;p.vy=0}}
       else{p.vy+=p.grav??.035;const dr=p.drag??.985;p.vx*=dr;p.vy*=dr;p.x+=p.vx;p.y+=p.vy;p.l-=p.fade??.012}
       if(p.l<=0)sparks.splice(i,1)}
     if(sparks.length>4000)sparks.splice(0,sparks.length-4000);
     stepShoot();stepWorld();
-    draw()});
+    if((t==null||t!==lastT)&&!(half=!half&&quiet())){lastT=t;draw();skipped=false}else{skipped=true;bits.draw(NOWHERE)}});
 }});

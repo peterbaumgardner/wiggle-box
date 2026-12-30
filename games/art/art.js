@@ -6,7 +6,7 @@ defineGame('art',{
 init(stage,g){
   let mode='tree',frame=0;const pic=(n,px=30)=>art.html('art',n,px),calm=calmMotion();const S={sun:{a:137.5,n:600},spiro:{R:96,r:36,d:30,t:0},tree:{depth:5,ang:25,ratio:.72,seed:1},mand:{cx:-.6,cy:0,span:3.2,it:80,dirty:true,tap:null}};
   const ui=labShell(stage,{label:'Math art canvas',top:`${chips('am',[['quest',pic('i-quest')+' Quest'],['tree',pic('i-tree')+' Tree'],['spiro',pic('i-rose')+' Spirograph'],['sun',pic('i-sun')+' Sunflower'],['mand',pic('i-bug')+' Mandelbrot']],'tree')}<button class="opt art-more" id="artmore" hidden aria-label="More for older kids">${pic('i-cap')}</button><span class="sep"></span><span class="pbar" id="ex"></span>`,panel:'<div id="pn"></div>'});
-  const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
+  const {cv,panel}=ui,real=cv.getContext('2d'),nul=document.createElement('canvas').getContext('2d');let ctx=real,lastT=-1,dims=fitCanvas(cv);
   const ink=document.createElement('canvas');let ictx=ink.getContext('2d');
   const gcd=(a,b)=>b?gcd(b,a%b):a;
   function panelFor(infoOnly){const pn=panel.querySelector('#pn'),ex0=stage.querySelector('#ex'),ex={set innerHTML(v){if(!infoOnly)ex0.innerHTML=(Q.go&&Q.c?`<button class="pbtn art-big" id="qsay" aria-label="Say it again">${pic('i-say')}</button><button class="pbtn small" id="qskip">${pic('i-next',26)} Next</button><span class="sep"></span>`:'')+(Q.go&&(Q.c?.[0]==='guess'||Q.c?.[0]==='gold')?'':v)}};
@@ -120,11 +120,25 @@ init(stage,g){
   /* ============================================================ the window ============================================================
      A stone wall with three windows. Everything still is drawn once into off-screen canvases (build): stone, and the glass by day and
      by night. Panes are polygons, so each one can be tapped (it changes colour) and lights up under a finger. */
-  const D=(n,x,y,w,o)=>art.draw(ctx,'art',n,x,y,w,o),TAU=Math.PI*2,R0=(a,b)=>a+Math.random()*(b-a),hash=n=>{const x=Math.sin(n*127.1+S.tree.seed*31.7)*43758.5453;return x-Math.floor(x)};
+  /* ---------- speed ---------- a picture drawn upright at a size that holds still is scaled once and then copied dot for dot on
+     whole screen dots (many times cheaper than scaling the big atlas every frame). Turning or quickly growing pictures are drawn
+     the usual way. QK.draw = art.draw, QK.img = drawImage of a whole canvas; both read the canvas's own position. */
+  const QK=(()=>{const M=new Map();let px=0,ids=0;
+    function blit(c,id,paint,x,y,w,h,flip,alpha){const m=c.getTransform&&c.getTransform();if(!m)return false;const a=m.a,d=m.d;if(!(d>0)||!a||Math.abs(m.b)+Math.abs(m.c)>d*.006)return false;
+      const pw=Math.round(Math.abs(w*a)),ph=Math.round(h*d);if(!(pw*ph>1200)||pw*ph>2e6)return false;const fl=(a<0)!==!!flip,k=id+(fl?'-':'+')+pw+'x'+ph,now=frame;let e=M.get(k);if(!e)M.set(k,e={n:0,c:null,t:now});
+      if(!e.c){if(now-e.t>2)e.n=0;e.t=now;if(++e.n<3)return false;const s=e.c=document.createElement('canvas');s.width=pw;s.height=ph;const q=s.getContext('2d');if(fl){q.translate(pw,0);q.scale(-1,1)}paint(q,pw,ph);px+=pw*ph;
+        if(px>6e6||M.size>300)for(const[i,o]of[...M].sort((p,q)=>p[1].t-q[1].t)){if(o===e||px<=4e6&&M.size<=200)break;if(o.c){px-=o.c.width*o.c.height;o.c.width=o.c.height=0}M.delete(i)}}
+      e.t=now;const X=x+w/2,Y=y+h/2,ga=c.globalAlpha;if(alpha!=null)c.globalAlpha=ga*Math.max(0,Math.min(1,alpha));c.setTransform(1,0,0,1,0,0);c.drawImage(e.c,Math.round(m.a*X+m.c*Y+m.e-pw/2),Math.round(m.b*X+m.d*Y+m.f-ph/2));c.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);if(alpha!=null)c.globalAlpha=ga;return true}
+    return{clear(){M.clear();px=0},
+      img(c,im,x,y,w,h){if(!blit(c,im._q||(im._q='#'+ ++ids),(q,pw,ph)=>q.drawImage(im,0,0,pw,ph),x,y,w,h))c.drawImage(im,x,y,w,h)},
+      draw(c,n,x,y,w,o){o=o||{};const r=o.rot||0,sx=o.sx==null?1:o.sx,sy=o.sy==null?1:o.sy,s=art.size('art',n);if(o.alpha!=null&&o.alpha<=.003)return true;
+        if(r<.005&&r>-.005&&sx>0&&sy>0&&s[0]>1){const W=w*sx,H=(o.h||w*s[1]/s[0])*sy,ax=o.ax==null?.5:o.ax,ay=o.ay==null?.5:o.ay;if(blit(c,n,(q,pw,ph)=>art.draw(q,'art',n,pw/2,ph/2,pw,{h:ph}),x-W*(o.flip?1-ax:ax),y-H*ay,W,H,o.flip,o.alpha))return true}
+        return art.draw(c,'art',n,x,y,w,o)}}})();
+  const D=(n,x,y,w,o)=>QK.draw(ctx,n,x,y,w,o),TAU=Math.PI*2,R0=(a,b)=>a+Math.random()*(b-a),hash=n=>{const x=Math.sin(n*127.1+S.tree.seed*31.7)*43758.5453;return x-Math.floor(x)};
   const J={ruby:'#d3202f',rose:'#f0608a',orange:'#f06a1d',amber:'#f7a51c',gold:'#ffd23e',lime:'#8fcf3a',emerald:'#0f9d58',teal:'#12a5a6',sky:'#4aa8ee',cobalt:'#1f57d6',violet:'#7b3fd0',milk:'#f6f4ff'},JN=Object.keys(J);
   const mixc=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
   const A={app:0,night:Math.random()<.3?1:0,nightTo:0,eclipse:0,look:0};A.nightTo=A.night;let look={x:0,y:0,t:0};
-  const day=document.createElement('canvas'),dark=document.createElement('canvas'),wall=document.createElement('canvas'),small=document.createElement('canvas'),flowerC=document.createElement('canvas'),rose=document.createElement('canvas');
+  const day=document.createElement('canvas'),dark=document.createElement('canvas'),wall=document.createElement('canvas'),wallN=document.createElement('canvas'),floorC=document.createElement('canvas'),fanC=document.createElement('canvas'),headC=document.createElement('canvas'),small=document.createElement('canvas'),flowerC=document.createElement('canvas'),rose=document.createElement('canvas');
   const P=art.puffs(200);let N={},panes=[],flash=[];
   function plan(){const W=dims.w,H=dims.h,tall=H>W*1.05;N={W,H,tall};
     if(!tall){const fl=clamp(H*.17,52,130),b=H-fl,hw=Math.min(W*.29,H*.85),gap=Math.max(10,W*.016),sw=W/2-hw-gap*2-8;
@@ -175,9 +189,14 @@ init(stage,g){
     const y0=N.fl+clamp(N.u*.03,8,18)*1.9;N.y0=y0;let g2=c.createLinearGradient(0,y0,0,H);g2.addColorStop(0,'#4f455f');g2.addColorStop(1,'#7a6e88');c.fillStyle=g2;c.fillRect(0,y0,W,H-y0);c.strokeStyle='rgba(28,18,42,.55)';c.lineWidth=2.5;for(let i=-9;i<=9;i++){c.beginPath();c.moveTo(W/2+i*W*.085,y0);c.lineTo(W/2+i*W*.17,H);c.stroke()}for(const u of [.22,.55]){c.beginPath();c.moveTo(0,y0+(H-y0)*u);c.lineTo(W,y0+(H-y0)*u);c.stroke()}
     c.save();c.globalCompositeOperation='multiply';const tl=document.createElement('canvas');tl.width=tl.height=256;if(art.draw(tl.getContext('2d'),'art','tx-stone',128,128,256)){c.globalAlpha=.75;c.fillStyle=c.createPattern(tl,'repeat');c.fillRect(0,0,W,H)}c.restore();
     g2=c.createRadialGradient(W/2,H*.4,H*.3,W/2,H*.5,Math.max(W,H)*.72);g2.addColorStop(0,'rgba(24,12,44,0)');g2.addColorStop(1,'rgba(24,12,44,.62)');c.fillStyle=g2;c.fillRect(0,0,W,H);
+    /* the stone goes in front of the glass and everybody in it, with the windows cut out and their lead lip drawn on: nothing needs a
+       window-shaped clip while it moves. Two of them, for day and for night. */
+    const cn=sized(wallN,W,H);cn.drawImage(wall,0,0,W,H);cn.fillStyle='rgba(14,10,52,.42)';cn.fillRect(0,0,W,H);
+    for(const q of [c,cn]){q.globalCompositeOperation='destination-out';q.fillStyle='#000';allArches(q);q.fill();q.globalCompositeOperation='source-over';for(const w of N.win){q.beginPath();trace(q,w.pts);q.lineJoin='round';q.strokeStyle='#241c32';q.lineWidth=w.bw*.45;q.stroke()}}
     /* glass, twice */
     for(const [cv2,n] of [[day,false],[dark,true]]){const q=sized(cv2,W,H);for(const p of panes)paintPane(q,p,n);if(n){q.save();q.beginPath();trace(q,N.win[0].pts);q.clip();for(let i=0;i<9;i++)art.draw(q,'art','star',N.main.x+(hash(i)-.5)*N.main.w*.9,N.main.t+N.main.h*(.06+.4*hash(i+50)),N.u*(.03+.03*hash(i+9)),{rot:hash(i+3)});q.restore()}}
-    small.width=Math.max(8,Math.round(W/7));small.height=Math.max(8,Math.round(H/7));roseR=0;flowerKey='';home()}
+    small.width=Math.max(8,Math.round(W/7));small.height=Math.max(8,Math.round(H/7));roseR=0;flowerKey='';sized(floorC,W,Math.max(1,H-y0));floorOk=false;QK.clear();home()}
+  let floorOk=false;const sheet=c=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,0,0);ctx.setTransform(dims.d,0,0,dims.d,0,0)};
   /* tap a pane: the next jewel colour */
   const paneAt=(x,y)=>{for(let i=panes.length-1;i>=0;i--)if(inside(panes[i].p,x,y)&&inside(N.win[panes[i].w].pts,x,y))return panes[i];return null};
   const inWin=(x,y)=>N.win.some(w=>inside(w.pts,x,y));
@@ -320,15 +339,19 @@ init(stage,g){
     ctx.drawImage(ink,-R,-R,R*2,R*2);
     if(q.t<tmax){const gx=(q.R-q.r)*Math.cos(q.t)*sc,gy=(q.R-q.r)*Math.sin(q.t)*sc,p=Pt(q.t);D('cog',gx,gy,q.r*sc*2.08,{rot:-k*q.t,alpha:.93});ctx.lineCap='round';ctx.strokeStyle='#17151f';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(p[0]-R,p[1]-R);ctx.stroke();ctx.strokeStyle='#ffe08a';ctx.lineWidth=4;ctx.stroke();D('gem-gold',p[0]-R,p[1]-R,30)}ctx.restore()}
   /* ============================================================ the sunflower ============================================================ */
-  let flowerKey='';const flower=art.spring(.12,.88);
+  let flowerKey='',headKey='';const flower=art.spring(.12,.88);
   function drawSun(){const m=N.main,q=S.sun,R=Math.min(m.w*.27,m.h*.27);N.rr=R;N.rx=m.x;N.ry=m.t+m.h*.44;const c=R*.97/Math.sqrt(q.n),key=[q.a.toFixed(2),q.n,Math.round(R)].join();
     if(key!==flowerKey){flowerKey=key;const o=sized(flowerC,R*2.1,R*2.1),C0=R*1.05;o.clearRect(0,0,R*2.1,R*2.1);o.fillStyle='#2a1410';o.beginPath();o.arc(C0,C0,R*1.03,0,7);o.fill();const a=q.a*Math.PI/180,sz=Math.max(3.4,c*1.78),zone=[['emerald','teal','emerald'],['ruby','ruby','violet'],['amber','ruby','amber'],['gold','amber','gold']];
       for(let n=1;n<=q.n;n++){const r=c*Math.sqrt(n),t=n*a,z=Math.min(3,Math.floor(Math.sqrt(n/q.n)*4.2)),w=sz*(.82+.2*r/R);art.draw(o,'art','gem-'+zone[z][n%3],C0+r*Math.cos(t),C0+r*Math.sin(t),w,{rot:t})}}
     const s=flower.step(),e=A.app,sway=calm?0:Math.sin(frame*.02)*.03,bx=m.x,by=m.b-m.h*.06;
     ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+sway*200,(by+N.ry)/2,N.rx,N.ry);ctx.strokeStyle='#17151f';ctx.lineWidth=N.u*.056;ctx.stroke();ctx.strokeStyle='#0f9d58';ctx.lineWidth=N.u*.04;ctx.stroke();ctx.strokeStyle='#9be08a';ctx.lineWidth=N.u*.01;ctx.stroke();
     const lw=N.u*.3;D('bigleaf',bx,by-m.h*.1,lw,{ax:0,ay:.6,rot:-.35+sway*2});D('bigleaf',bx,by-m.h*.06,lw*.92,{ax:0,ay:.6,rot:-.3-sway*2,flip:true});
-    ctx.save();ctx.translate(N.rx,N.ry);ctx.rotate(sway);ctx.scale(e*(1+s),e*(1-s));for(const [k,ln,off] of [[20,.98,.5],[20,.86,0]])for(let i=0;i<k;i++)D('petal',0,0,R*.36,{ay:1+.9*(1-.05*(i%3)),h:R*ln*.92,rot:(i+off)/k*TAU+Math.sin(frame*.025+i)*.02});
-    ctx.strokeStyle='#17151f';ctx.lineWidth=N.u*.014;ctx.beginPath();ctx.arc(0,0,R*1.02,0,7);ctx.stroke();ctx.drawImage(flowerC,-R*1.05,-R*1.05,R*2.1,R*2.1);
+    /* the flower head has its own sheet, painted again every third frame while it only sways, every frame while it bounces or a finger changes it */
+    const fd=dims.d,hR=Math.ceil(R*1.8*fd),fx=Math.round(N.rx*fd)-hR,fy=Math.round(N.ry*fd)-hR,fk=[flowerKey,hR].join(),fresh=headC.width!==hR*2;if(fresh||frame%3===1||e<1||Math.abs(s)>.002||fk!==headKey){headKey=fk;const c=headC.getContext('2d');if(fresh)headC.width=headC.height=hR*2;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,hR*2,hR*2);
+      c.setTransform(fd,0,0,fd,hR,hR);c.rotate(sway);c.scale(e*(1+s),e*(1-s));for(const [k,ln,off] of [[20,.98,.5],[20,.86,0]])for(let i=0;i<k;i++)art.draw(c,'art','petal',0,0,R*.36,{ay:1+.9*(1-.05*(i%3)),h:R*ln*.92,rot:(i+off)/k*TAU+Math.sin(frame*.025+i)*.02});
+      c.strokeStyle='#17151f';c.lineWidth=N.u*.014;c.beginPath();c.arc(0,0,R*1.02,0,7);c.stroke();c.drawImage(flowerC,-R*1.05,-R*1.05,R*2.1,R*2.1)}
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(headC,fx,fy);ctx.setTransform(fd,0,0,fd,0,0);
+    ctx.save();ctx.translate(N.rx,N.ry);ctx.rotate(sway);ctx.scale(e*(1+s),e*(1-s));
     ctx.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const n=1+Math.floor(hash(Math.floor(frame/26+i*.6)*7+i)*q.n),r=c*Math.sqrt(n),t=n*q.a*Math.PI/180,u=((frame/26+i*.6)%1);D('halo',r*Math.cos(t),r*Math.sin(t),R*.3,{alpha:Math.sin(u*Math.PI)*.8})}ctx.globalCompositeOperation='source-over';ctx.restore()}
   /* ============================================================ Mandelbrot in jewel panes ============================================================ */
   const mcv=document.createElement('canvas');let mrow=0,mres=4;const mctx=mcv.getContext('2d',{willReadFrequently:true});
@@ -348,12 +371,15 @@ init(stage,g){
   function drawFolk(){const m=N.main,l=N.win[1],r=N.win[2],fr=frame;
     /* sun and moon: the one on duty is up, the other naps lower down in its cap */
     for(const [k,on] of [['sun',1-A.night],['moon',A.night]]){const s=C[k],up=on,hx=lerp(N.lowX,C.sun.hx,up),hy=lerp(N.lowY,C.sun.hy,up)+Math.sin(fr*.018+(k==='sun'?0:2))*3;if(s.x==null){s.x=hx;s.y=hy}if(A.eclipse>40&&k==='moon'&&!s.held){s.x=lerp(s.x,C.sun.x+Math.sin(fr*.03)*C.sun.r*.25,.15);s.y=lerp(s.y,C.sun.y,.15)}else if(!s.held){s.x=lerp(s.x,hx,.07);s.y=lerp(s.y,hy,.07)}s.k=lerp(s.k||(.5+up*.5),s.held||A.eclipse>40?.95:.5+up*.5,.08);if(s.wow>0)s.wow--}
-    ctx.save();allArches(ctx);ctx.clip();
+    ctx.save();
     /* fish in the brook under the peacock */
     const wt=l.b-l.h*.17;for(const q of C.fish){q.u+=q.d*.0011*(calm?.3:1);if(q.u>.92||q.u<.08)q.d*=-1,q.u=clamp(q.u,.08,.92);q.x=l.x-l.w/2+l.w*q.u;const j=q.jump?Math.sin(q.jump*Math.PI)*l.h*.2:0;if(q.jump){q.jump-=.022;if(q.jump<=0){q.jump=0;noise(.12,1800,1,.06);spark(q.x,wt,4,'cobalt')}}q.y=wt+(l.b-l.bw-wt)*q.y0-j;const sp=q.s.step();D('fish-'+q.n,q.x,q.y,Math.min(58,l.w*.26),{flip:q.d<0,rot:(j?-.5*(q.jump-.5)*-2:Math.sin(fr*.06+q.y0*9)*.08)*q.d,sx:1+sp,sy:1-sp});eye(q.x+q.d*Math.min(58,l.w*.26)*.31,q.y-3,3)}
     /* peacock */
     {const p=C.peacock,sp=p.s.step();if(p.mood>0)p.mood--;else if(Math.random()<.002)p.to=p.to>.6?.55:1;p.fan=lerp(p.fan,p.to,.09);const L=Math.min(l.w*.5,l.h*.44),n=11,bw=p.w,bh=bw*1.62,py=p.y-bh*.42;
-      for(const row of [0,1])for(let i=0;i<n-row;i++){const u=(i+row*.5)/(n-1)*2-1;D('plume-'+(row?p.plume:p.plume==='teal'?'teal':p.plume),p.x,py,L*(row?.27:.32),{ay:.985,h:L*(row?.78:1.03)*(.8+.2*p.fan),rot:u*1.62*p.fan+Math.sin(fr*.03+i)*.015*(1+p.mood*.05)})}
+      /* the tail has its own sheet: painted again every third frame while it only shivers, every frame while it opens or shuts */
+      const fd=dims.d,fw=Math.ceil(L*2.24*fd),fh=Math.ceil(L*1.6*fd),fresh=fanC.width!==fw||fanC.height!==fh;if(fresh||fr%3===0||Math.abs(p.to-p.fan)>.004||p.mood>0){const c=fanC.getContext('2d');if(fresh){fanC.width=fw;fanC.height=fh}c.setTransform(fd,0,0,fd,0,0);c.clearRect(0,0,L*2.3,L*1.7);
+        for(const row of [0,1])for(let i=0;i<n-row;i++){const u=(i+row*.5)/(n-1)*2-1;art.draw(c,'art','plume-'+(row?p.plume:p.plume==='teal'?'teal':p.plume),L*1.12,L*1.14,L*(row?.27:.32),{ay:.985,h:L*(row?.78:1.03)*(.8+.2*p.fan),rot:u*1.62*p.fan+Math.sin(fr*.03+i)*.015*(1+p.mood*.05)})}}
+      ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(fanC,Math.round((p.x-L*1.12)*fd),Math.round((py-L*1.14)*fd));ctx.setTransform(fd,0,0,fd,0,0);
       const hx=p.x+Math.sin(fr*.025)*1.5;D('crest',hx,p.y-bh*(.95+sp),bw*.62,{ay:.95,rot:Math.sin(fr*.04)*.06});D('peacock',p.x,p.y,bw,{ay:.985,sx:1-sp*.6,sy:1+sp+Math.sin(fr*.04)*.008});const ek=bw/260;for(const ex of [108,152])eye(p.x+(ex-130)*ek,p.y-bh*(1+sp)*(1-58/414),15*ek,{shut:fr%260<8})}
     /* fox and snail live on the hill */
     if(mode!=='mand'){const f=C.fox,sp=f.s.step(),e=.55;if(f.mood>0&&--f.mood===0)f.state='sit';if(f.state==='sit'&&Math.random()<.0006&&!A.nightTo)f.state='doze';if(f.state==='doze'){D('fox-doze',f.x,f.y,f.w*1.02,{ay:.96,sx:1-sp,sy:1+sp+Math.sin(fr*.03)*.02});if(fr%80===0)P.add({key:'art',name:'gem-cobalt',x:f.x-f.w*.3,y:f.y-f.w*.45,vx:.3,vy:-.7,life:70,size:7,grow:.1})}
@@ -381,8 +407,9 @@ init(stage,g){
       if(bee.loop){bee.loop-=.012;tx+=Math.cos(bee.loop*25)*60;ty+=Math.sin(bee.loop*25)*60;if(bee.loop<=0)bee.loop=0}const ox=bee.x;bee.x=lerp(bee.x,tx,.08);bee.y=lerp(bee.y,ty+Math.sin(fr*.4)*2,.08);if(Math.abs(bee.x-ox)>.25)bee.flip=bee.x<ox;D('bee',bee.x,bee.y,sz*.74,{flip:bee.flip,rot:Math.sin(fr*.3)*.05});eye(bee.x+(bee.flip?-1:1)*sz*.25,bee.y+sz*.08,4)}}
   function drawFloor(){const {W,H,y0}=N,fr=frame;
     /* the window's own colours fall on the floor: a tiny copy of the picture, laid down flat */
-    if(fr%3===0){const s=small.getContext('2d');s.clearRect(0,0,small.width,small.height);s.save();s.scale(small.width/W,small.height/H);allArches(s);s.clip();s.drawImage(cv,0,0,cv.width,cv.height,0,0,W,H);s.restore()}
-    ctx.save();ctx.beginPath();ctx.rect(0,y0,W,H-y0);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(.62-.2*A.night)*(.96+.04*Math.sin(fr*.03));ctx.imageSmoothingEnabled=true;const top=N.main.t,fh=(H-y0)*1.25,sl=(C.sun.x!=null?clamp((W/2-C.sun.x)/W,-.4,.4):0)*W*.16;ctx.transform(1,0,sl/fh,1,-sl*y0/fh,0);ctx.translate(0,y0);ctx.scale(1,-1);const sy=top/H*small.height,sh=(N.fl-top)/H*small.height;for(const [dx,a] of [[-3,.5],[3,.5]]){ctx.globalAlpha=(.62-.2*A.night)*a*1.2;ctx.drawImage(small,0,sy,small.width,sh,-W*.03+dx,-fh,W*1.06,fh)}ctx.restore();
+    if(fr%6===2||!floorOk){floorOk=true;const s=small.getContext('2d');s.clearRect(0,0,small.width,small.height);s.save();s.scale(small.width/W,small.height/H);allArches(s);s.clip();s.drawImage(cv,0,0,cv.width,cv.height,0,0,W,H);s.restore();
+      const c=floorC.getContext('2d'),d=dims.d;c.setTransform(d,0,0,d,0,-y0*d);c.globalAlpha=1;c.clearRect(0,y0,W+2,H-y0+2);c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;const top=N.main.t,fh=(H-y0)*1.25,sl=(C.sun.x!=null?clamp((W/2-C.sun.x)/W,-.4,.4):0)*W*.16;c.transform(1,0,sl/fh,1,-sl*y0/fh,0);c.translate(0,y0);c.scale(1,-1);const sy=top/H*small.height,sh=(N.fl-top)/H*small.height;for(const [dx,a] of [[-3,.5],[3,.5]]){c.globalAlpha=(.62-.2*A.night)*a*1.2;c.drawImage(small,0,sy,small.width,sh,-W*.03+dx,-fh,W*1.06,fh)}c.globalCompositeOperation='source-over'}
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(floorC,0,Math.round(y0*dims.d));ctx.globalCompositeOperation='source-over';ctx.setTransform(dims.d,0,0,dims.d,0,0);
     for(const q of grown){q.g=Math.min(1,q.g+(calm?1:.02));const s=q.s.step(),e=q.g*(1+Math.sin(q.g*Math.PI)*.2);D(q.n,q.x,q.y,q.h*170/300*e,{ay:.99,rot:Math.sin(fr*.03+q.ph)*.05+s*.5,sy:1+s})}
     const g2=C.garg,sp=g2.s.step();if(g2.mood>0&&--g2.mood===0){if(g2.m===2){g2.m=1;g2.mood=50;tone(160,.35,'triangle',.18,0,80)}else g2.m=0}const munch=g2.m===2?Math.abs(Math.sin(fr*.35))*.05:0;
     D(g2.m===2?'gargoyle-munch':g2.m===1?'gargoyle-bleh':'gargoyle',g2.x,g2.y,g2.w,{ay:.985,sx:1-sp+munch,sy:1+sp-munch});if(g2.m!==2){const k=g2.w/300;for(const ex of [112,188])eye(g2.x+(ex-150)*k,g2.y-g2.w*(1+sp)*(.985-110/300),16*k,{shut:(fr+130)%250<8})}
@@ -413,20 +440,17 @@ init(stage,g){
     if(mode==='mand'){const q=S.mand,sc=q.span*.08;if(k==='+'||k==='='){zoomAt(dims.w/2,dims.h/2,1.5);panelFor();return true}if(k==='-'||k==='_'){zoomAt(dims.w/2,dims.h/2,1/1.5);panelFor();return true}
       const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];if(d){q.cx+=d[0]*sc;q.cy+=d[1]*sc;q.dirty=true;return true}}
     if((k===' '||k==='Enter')&&mode==='sun'){stage.querySelector('#gold').click();return true}if((k===' '||k==='Enter')&&mode==='tree'){stage.querySelector('#grow').click();return true}return false});
-  g.loop(()=>{frame++;if(dims.w<60||dims.h<60)return;if(N.W!==dims.w||N.H!==dims.h)build();const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);
+  g.loop((_,T)=>{/* two steps in one displayed frame (slow tablet): the second only moves things, it draws nowhere */ctx=T===lastT?nul:real;lastT=T;frame++;if(dims.w<60||dims.h<60)return;if(N.W!==dims.w||N.H!==dims.h)build();const W=dims.w,H=dims.h;ctx.setTransform(dims.d,0,0,dims.d,0,0);
     if(look.t>0)look.t--;const f0=fm.values().next().value,tx=f0?f0.x:look.t>0?look.x:W/2+Math.sin(frame*.011)*W*.45,ty=f0?f0.y:look.t>0?look.y:H*.45+Math.cos(frame*.017)*H*.3;A.gx=lerp(A.gx??tx,tx,.15);A.gy=lerp(A.gy??ty,ty,.15);
     A.app=lerp(A.app,1,calm?1:.12);if(A.app>.995)A.app=1;A.night=lerp(A.night,A.nightTo,.035);if(Math.abs(A.night-A.nightTo)<.004)A.night=A.nightTo;
-    ctx.drawImage(wall,0,0,W,H);if(A.night>0){ctx.fillStyle=`rgba(14,10,52,${.42*A.night})`;ctx.fillRect(0,0,W,H)}
-    if(A.night<1)ctx.drawImage(day,0,0,W,H);if(A.night>0){ctx.globalAlpha=A.night;ctx.drawImage(dark,0,0,W,H);ctx.globalAlpha=1}
+    if(A.night<1)sheet(day);if(A.night>0){ctx.globalAlpha=A.night;sheet(dark);ctx.globalAlpha=1}
     if(flash.length){ctx.save();allArches(ctx);ctx.clip();ctx.globalCompositeOperation='lighter';for(const q of flash){q.t-=.03;if(q.t<=0||q.t>1)continue;ctx.fillStyle=`rgba(255,246,200,${q.t*.8})`;ctx.beginPath();trace(ctx,q.p.p);ctx.fill()}flash=flash.filter(q=>q.t>0);ctx.restore()}
     /* now and then a pane glints by itself */
     if(frame%50===0&&!calm&&panes.length)flash.push({p:pick(panes),t:.5});
     if(mode==='mand')drawMand();drawFolk();
-    if(mode!=='mand'){ctx.save();ctx.beginPath();trace(ctx,N.main.pts);ctx.clip();({sun:drawSun,spiro:drawSpiro,tree:drawTree})[mode]();ctx.restore()}
-    ctx.save();allArches(ctx);ctx.clip();drawSkyFolk();ctx.restore();drawFlyers();
+    if(mode!=='mand'){const m=N.main,d=dims.d,x0=Math.floor((m.x-m.w/2)*d)/d,y1=Math.floor(m.t*d)/d;ctx.save();ctx.beginPath();ctx.rect(x0,y1,Math.ceil(m.w*d)/d,Math.ceil(m.h*d)/d);ctx.clip();({sun:drawSun,spiro:drawSpiro,tree:drawTree})[mode]();ctx.restore()}
+    drawSkyFolk();if(A.night<1)sheet(wall);if(A.night>0){ctx.globalAlpha=A.night;sheet(wallN);ctx.globalAlpha=1}drawFlyers();
     if(A.eclipse>0){A.eclipse--;const u=Math.min(1,A.eclipse/60,(420-A.eclipse)/20);ctx.save();allArches(ctx);ctx.clip();ctx.globalAlpha=.75*u;ctx.globalCompositeOperation='hue';const e2=ctx.createLinearGradient(0,0,W,H*.6),sh=(frame*.006)%1;for(let i=0;i<=8;i++)e2.addColorStop(i/8,`hsl(${Math.round(((i/8+sh)%1)*360)},90%,55%)`);ctx.fillStyle=e2;ctx.fillRect(0,0,W,H);ctx.restore()}
-    /* the inner lip of the stone, over the edge of the glass */
-    for(const w of N.win){ctx.beginPath();trace(ctx,w.pts);ctx.lineJoin='round';ctx.strokeStyle='#241c32';ctx.lineWidth=w.bw*.45;ctx.stroke()}
     drawFloor();P.draw(ctx);
     const q=S[mode];if(mode==='sun')valTag([[`α = ${fmt(q.a,1)}°  (slide sideways)`,'#c01f33'],[`n = ${q.n} seeds  (slide up or down)`,'#1f4fb8']]);
     if(mode==='spiro')valTag([[`r = ${q.r}  gear size (sideways)`,'#1f4fb8'],[`d = ${q.d}  pen spot (up or down)`,'#0c6b3c']]);

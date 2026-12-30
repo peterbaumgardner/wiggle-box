@@ -50,7 +50,8 @@ const ic=(n,px)=>{const A=art._A.get('physics'),r=A&&A.map[n];if(!r)return'<span
       ${TOOLS.map(t=>`<button class="tool" data-t="${t[0]}"${t[0]==='add'?' aria-haspopup="menu"':''}><span class="ti">${ic(t[1],52)}</span>${t[2]}${t[0]==='add'?'<span class="caret">▾</span>':''}</button>`).join('')}<span class="sep"></span>
       <button class="tool" id="grav"><span class="ti">${ic('g-earth',46)}</span>Earth</button><button class="tool" id="slow"><span class="ti">${ic('i-slow',46)}</span>Slow-mo</button><button class="tool" id="pause"><span class="ti">${ic('i-pause',46)}</span>Freeze</button><button class="tool" id="see"><span class="ti">${ic('i-see',46)}</span>Forces</button><button class="tool" id="again"><span class="ti">${ic('i-again',46)}</span>Again</button><span class="sep"></span>
       <button class="tool scene" id="scenes" aria-haspopup="menu"><span class="ti">${ic('i-scene',46)}</span>Scenes<span class="caret">▾</span></button></div></div></div>`;
-  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),hintEl=stage.querySelector('#hint');
+  let ctx=null,lastT=-1;
+  const cv=stage.querySelector('canvas'),real=cv.getContext('2d'),nul=document.createElement('canvas').getContext('2d'),hintEl=stage.querySelector('#hint');ctx=real;
   const puzEl=stage.querySelector('#puz');
   /* little mode: with a child under 5 playing, only the big simple tools show (grab, add, ramp, boom, erase, again, scenes) */
   if(LITTLE){stage.querySelectorAll('.tool[data-t="pin"],.tool[data-t="shape"],.tool[data-t="erase"],#grav,#slow,#see,#pause,#scenes,.dock .sep').forEach(b=>b.hidden=true);stage.querySelector('.dock').classList.add('phx-little');stage.querySelector('.simwrap').classList.add('phx-lit')}
@@ -418,8 +419,22 @@ const ic=(n,px)=>{const A=art._A.get('physics'),r=A&&A.map[n];if(!r)return'<span
   /* ---------- drawing: the cardboard workshop ----------
      Every picture comes from art-src/physics (make.py). Toys are drawn 150 px per unit u with the body's centre in the
      middle, so T(name,x,y) needs no size. The wall is one picture shared with the page (physics.css) and lines up with it. */
-  const calm=calmMotion(),AS=.74,T=(n,x,y,o)=>art.draw(ctx,'physics',n,x,y,art.size('physics',n)[0]/(150*AS)*u*(o&&o.k||1),o);
-  const D=(n,x,y,w,o)=>art.draw(ctx,'physics',n,x,y,w,o);
+  /* ---------- speed ---------- a picture drawn upright at a size that holds still is scaled once and then copied dot for dot on
+     whole screen dots (many times cheaper than scaling the big atlas every frame). Turning or quickly growing pictures are drawn
+     the usual way. Q.draw = art.draw, Q.img = drawImage of a whole canvas; both read the canvas's own position. */
+  const Q=(()=>{const M=new Map();let px=0,ids=0;
+    function blit(c,id,paint,x,y,w,h,flip,alpha){const m=c.getTransform&&c.getTransform();if(!m)return false;const a=m.a,d=m.d;if(!(d>0)||!a||Math.abs(m.b)+Math.abs(m.c)>d*.006)return false;
+      const pw=Math.round(Math.abs(w*a)),ph=Math.round(h*d);if(!(pw*ph>1200)||pw*ph>2e6)return false;const fl=(a<0)!==!!flip,k=id+(fl?'-':'+')+pw+'x'+ph,now=frame;let e=M.get(k);if(!e)M.set(k,e={n:0,c:null,t:now});
+      if(!e.c){if(now-e.t>2)e.n=0;e.t=now;if(++e.n<3)return false;const s=e.c=document.createElement('canvas');s.width=pw;s.height=ph;const q=s.getContext('2d');if(fl){q.translate(pw,0);q.scale(-1,1)}paint(q,pw,ph);px+=pw*ph;
+        if(px>6e6||M.size>300)for(const[i,o]of[...M].sort((p,q)=>p[1].t-q[1].t)){if(o===e||px<=4e6&&M.size<=200)break;if(o.c){px-=o.c.width*o.c.height;o.c.width=o.c.height=0}M.delete(i)}}
+      e.t=now;const X=x+w/2,Y=y+h/2,ga=c.globalAlpha;if(alpha!=null)c.globalAlpha=ga*Math.max(0,Math.min(1,alpha));c.setTransform(1,0,0,1,0,0);c.drawImage(e.c,Math.round(m.a*X+m.c*Y+m.e-pw/2),Math.round(m.b*X+m.d*Y+m.f-ph/2));c.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);if(alpha!=null)c.globalAlpha=ga;return true}
+    return{clear(){M.clear();px=0},
+      img(c,im,x,y,w,h){if(!blit(c,im._q||(im._q='#'+ ++ids),(q,pw,ph)=>q.drawImage(im,0,0,pw,ph),x,y,w,h))c.drawImage(im,x,y,w,h)},
+      draw(c,n,x,y,w,o){o=o||{};const r=o.rot||0,sx=o.sx==null?1:o.sx,sy=o.sy==null?1:o.sy,s=art.size('physics',n);if(o.alpha!=null&&o.alpha<=.003)return true;
+        if(r<.005&&r>-.005&&sx>0&&sy>0&&s[0]>1){const W=w*sx,H=(o.h||w*s[1]/s[0])*sy,ax=o.ax==null?.5:o.ax,ay=o.ay==null?.5:o.ay;if(blit(c,n,(q,pw,ph)=>art.draw(q,'physics',n,pw/2,ph/2,pw,{h:ph}),x-W*(o.flip?1-ax:ax),y-H*ay,W,H,o.flip,o.alpha))return true}
+        return art.draw(c,'physics',n,x,y,w,o)}}})();
+  const calm=calmMotion(),AS=.74,T=(n,x,y,o)=>Q.draw(ctx,n,x,y,art.size('physics',n)[0]/(150*AS)*u*(o&&o.k||1),o);
+  const D=(n,x,y,w,o)=>Q.draw(ctx,n,x,y,w,o);
   const BG={};for(const n of ['wall','peg','bench']){const im=new Image();im.addEventListener('load',()=>{BG[n]=im;if(g.alive)drawBg()});im.src=`games/physics/art/bg-${n}.webp`}
   const INK='#2a2320',KRAFT='#cda06a',FONT="'CabinSketch','Baloo 2',system-ui,sans-serif";
   const bgc=document.createElement('canvas');let BH=44;
@@ -516,7 +531,7 @@ const ic=(n,px)=>{const A=art._A.get('physics'),r=A&&A.map[n];if(!r)return'<span
   /* evening and the lamp: laid over the room but behind the toys, so the toys stay bright */
   const bar=stage.closest('#game')?.querySelector('.gbar');g.onEnd(()=>{if(bar)bar.style.backgroundColor=''});
   function drawLight(){const R=room,n=R.view==='v-night'&&scenic()?.34:0;if(bar&&R.barN!==n){R.barN=n;bar.style.backgroundColor=n?'rgba(20,22,66,.34)':''}if(!scenic())return;R.dark=(R.dark||0)+(n-(R.dark||0))*.06;if(R.dark>.01){ctx.fillStyle=`rgba(20,22,66,${(R.dark*(R.lamp?.7:1)).toFixed(3)})`;ctx.fillRect(-20,-20,W+40,H+40);if(R.dark>.2)D('glow',R.win.x,R.win.y,R.win.w*1.7,{alpha:.35})}
-    if(R.lamp){const L=R.lp,f=1+(calm?0:Math.sin(frame*.11)*.02);D('glow',L.hx-L.w*.35,L.hy+L.w*.3,L.w*3.2*f,{alpha:.8})}
+    if(R.lamp){const L=R.lp,f=1+(calm?0:Math.sin(frame*.11)*.02);D('glow',L.hx-L.w*.35,L.hy+L.w*.3,L.w*3.2,{alpha:.8*f})}
     if(n&&!calm)for(let i=0;i<7;i++){const x=W*(.1+.12*i)+Math.sin(frame*.013+i*2)*40,y=H*(.35+.07*(i%4))+Math.cos(frame*.017+i)*26;D('glow',x,y,26+8*Math.sin(frame*.07+i*1.7))}}
   /* one step of the room: naps, idle surprises, the lamp hatching eggs, the cat batting at what rolls past */
   function roomStep(){const R=room,c=R.cat;if(!scenic()||paused)return;c.cool--;if(fmap.size){R.idle=0}else R.idle++;
@@ -639,7 +654,7 @@ const ic=(n,px)=>{const A=art._A.get('physics'),r=A&&A.map[n];if(!r)return'<span
      for the new size and the child's ramps come along, so the walls, the star and the ramps never end up off screen. */
   function resize(){const nd=fitCanvas(cv);if(Math.abs(nd.w-W)<2&&Math.abs(nd.h-H)<2&&nd.d===dims.d)return;
     const W0=W,H0=H,keep=puzzle&&Composite.allBodies(world).filter(b=>wbOf(b).kind==='ink'&&!wbOf(b).fixed).map(b=>wbOf(b).pts.map(p=>({x:(p.x+b.position.x)/W0,y:(p.y+b.position.y)/H0})));
-    dims=nd;W=nd.w;H=nd.h;if(keep)u=clamp(Math.min(W,H)/12,26,58);bounds();drawBg();
+    dims=nd;Q.clear();W=nd.w;H=nd.h;if(keep)u=clamp(Math.min(W,H)/12,26,58);bounds();drawBg();
     if(keep){const i=puzzle.i;startPuzzle(i);for(const r of keep)makeInk(r.map(p=>({x:p.x*W,y:p.y*H})),false,'#FFC83D')}}
   const ro=new ResizeObserver(resize);ro.observe(cv);g.onEnd(()=>{ro.disconnect();Events.off(engine);Engine.clear(engine)});
   scene('play');
@@ -651,7 +666,7 @@ const ic=(n,px)=>{const A=art._A.get('physics'),r=A&&A.map[n];if(!r)return'<span
     const id={g:'#grav',s:'#slow',f:'#pause'}[k];if(id){stage.querySelector(id).click();return true}
     if(k==='r'&&puzzle){stage.querySelector('#preset').click();return true}
     if(k==='enter'&&puzzle&&!puzzle.go){stage.querySelector('#pgo').click();return true}return false});
-  g.loop(dt=>{
+  g.loop((dt,T)=>{ctx=T===lastT?nul:real;lastT=T;   /* two steps in one displayed frame (slow tablet): the second only moves things, it draws nowhere */
     if(frame%6===0)ovUpdate();
     frame++;roomStep();sndBudget=3;if(eraseTick>0)eraseTick--;
     for(const b of Composite.allBodies(world)){const w=wbOf(b);if(w.ouch>0)w.ouch--;if(w.happy>0)w.happy--;if(w.sq>0)w.sq=w.sq<.01?0:w.sq*.84}

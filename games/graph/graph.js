@@ -31,7 +31,11 @@ init(stage,g){
       <div class="fx" id="gr-slopecard"${little?' hidden':''}><span class="tag">Steepness right here</span><div class="row" id="slope"><span class="num">—</span></div><p class="note">Steepness tells how fast the track goes up or down.</p></div>
       <div class="fx" id="gr-areacard"${graphYoung?' hidden':''}><span class="tag">Area under the ride</span><div class="row" id="area"><span class="num">—</span></div><p class="note">Area is the space between the track and the x-axis. Below the x-axis, it counts as minus.</p></div>
       `});
-  const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv),P;
+  const {cv,panel}=ui,real=cv.getContext('2d');let ctx=real,dims=fitCanvas(cv),P;
+  /* a slow tablet runs the loop twice for one picture: the second time everything moves on, but nothing is painted (BLANK) */
+  const BLANK=new Proxy({globalAlpha:1},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:1}):()=>{},set:(t,k,v)=>(t[k]=v,true)});
+  /* a kept picture goes on pixel for pixel, never stretched by a hair (stretching a full screen is the dear part of a frame) */
+  const blit=c=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,0,0);ctx.setTransform(dims.d,0,0,dims.d,0,0)};
   function setFam(k){fam=k;const F=FAM[k];q={};for(const [n,[,, ,v]] of Object.entries(F.p))q[n]=v;
     newLevel();ui.hint(fam==='line'&&target.m===0?FLAT:TIPG[k],3500,true)}
   const FLAT='The stars are all at the same height. Make the track flat, then slide it up or down!';
@@ -138,7 +142,7 @@ init(stage,g){
     if(y>gy){puff(x,Math.max(y,gy+8),'drop',8,{size:13*su});noise(.25,500,1,.14,0,220);if(Math.abs(x-duck.x*dims.w)<50*su){duck.sq.kick(.4);tone(620,.09,'square',.08,0,430);tone(620,.12,'square',.08,.13,400)}else{fish.t=1;fish.x=x/dims.w}return}
     let best=1e9,b=null;for(const p of track){const d=Math.hypot(p[0]-x,p[1]-y);if(d<best){best=d;b=p}}if(best<26){wob=1;squish();puff(b[0],b[1],'sp',9);return}
     puff(x,y,'sugar',3,{size:20*su,g:-.01});tone(900+Math.random()*500,.08,'sine',.06)}
-  function drawValley(){const W=dims.w,H=dims.h,go=calm?.3:1;ctx.drawImage(bgC,0,0,W,H);const F=FAM[fam];
+  function drawValley(){const W=dims.w,H=dims.h,go=calm?.3:1;blit(bgC);const F=FAM[fam];
     /* sugar-stick supports grow from the river bank up to the track */
     {const sw=clamp(P.s*.22,4,9);ctx.lineCap='butt';for(let x=Math.ceil(P.IX(0)/2)*2+1;x<=P.IX(W);x+=2){const y=P.Y(F.f(qv,x)),want=isFinite(y)&&y<gy?Math.max(-20,y):gy+4;let s=sup.get(x);if(!s)sup.set(x,s={y:gy,v:0});s.v=(s.v+(want-s.y)*.16)*.72;s.y+=s.v;if(s.y>gy-2)continue;const X=P.X(x);ctx.globalAlpha=.75;for(const[c,w,d]of[['rgba(150,30,100,.35)',sw+3,[]],['#ffffff',sw,[]],['#ff9cc6',sw,[8,10]]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(d);ctx.beginPath();ctx.moveTo(X,gy+10);ctx.lineTo(X,s.y);ctx.stroke()}}ctx.setLineDash([]);ctx.globalAlpha=1}
     {const[x,y]=sunAt(),k=sun.sq.step();sun.joy=Math.max(0,sun.joy-1);sun.spin=(sun.spin||0)*.98;sun.a+=(.003+sun.spin)*go;pic('sun',x,y,122*su,{rot:sun.a,sx:1+k,sy:1-k});const[a,b]=gaze(x,y,3*su);pic(sun.joy||joy?'sunz':'sunf',x+a,y+b,64*su)}
@@ -150,7 +154,10 @@ init(stage,g){
       else if(i.k==='gd'){const h=joy?Math.abs(Math.sin(frame*.14+i.x))*12*su:0,b=Math.sin(frame*.05+i.x)*.02;pic(gum[i.i],i.x,i.y-h,i.z,{ay:1,sx:1+k*.8+b,sy:1-k-b})}
       else if(i.k==='gi'){i.hop=Math.max(0,(i.hop||0)-1);i.eat=Math.max(0,(i.eat||0)-1);const j=i.joy||joy||idle%700>620,n=i.eat>20?'gi-eat':i.eat||j?'gi-joy':(frame%240<8?'gi-shut':'gi-idle'),h=(i.hop?Math.sin(i.hop/40*Math.PI)*46:joy?Math.abs(Math.sin(frame*.16))*20:0)*su;pic(n,i.x,i.y-h,i.z*(i.eat>20?1+Math.sin(frame*.7)*.03:1),{...o,rot:i.hop?i.hop/40*TAU*(calm?0:1):Math.sin(frame*(j?.2:.03))*(j?.08:.025)});if(i.eat===20)puff(i.x+i.z*.2,i.y-i.z*.8,'heart',2,{size:18*su})}
       else{const n=joy||i.joy>0?'cu-joy':ride&&!ride.done&&Math.abs(ride.x)<9?'cu-wow':'cu-idle';ctx.save();ctx.translate(i.x,i.y);ctx.rotate(Math.sin(frame*.035)*.025);pic(n,0,0,i.z,o);if(i.hat)pic(i.hat,0,-i.z*(1.0-k),i.z*.44,{ay:.72,rot:.12});ctx.restore()}}}
-  function river(){const W=dims.w,H=dims.h,go=calm?.3:1,w=400*su,h=150*su,t=frame*go;const run=(n,y,v)=>{for(let x=-((t*v)%w)-w;x<W+w;x+=w-.6)pic(n,x+w/2,y,w,{ay:0})};
+  /* a river wave is painted once as one long strip (only the part above the bottom edge), then just slides along */
+  const strips={};
+  function strip(n,y,w,h){const d=dims.d,key=[dims.w,dims.h,d,w,y].join(),o=strips[n]||(strips[n]={c:document.createElement('canvas')});if(o.key!==key){const c=o.c;c.width=Math.ceil((dims.w+w*2)*d)+4;c.height=Math.max(1,Math.ceil(Math.min(h,dims.h-y+1)*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);let ok=true;for(let i=0;i*(w-.6)<dims.w+w*2+4;i++)ok=art.draw(x,'graph',n,i*(w-.6)+w/2,0,w,{ay:0})&&ok;o.key=ok?key:''}return o.key?o.c:null}
+  function river(){const W=dims.w,H=dims.h,go=calm?.3:1,w=400*su,h=150*su,t=frame*go;const run=(n,y,v)=>{const s=strip(n,y,w,h),x=-((t*v)%w)-w,d=dims.d;if(!s)return;ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(s,Math.round(-x*d),0,cv.width,s.height,0,Math.round(y*d),cv.width,s.height);ctx.setTransform(d,0,0,d,0,0)};
     run('riv-a',gy-8*su,.35);fish.t--;if(fish.t<=0&&fish.t>-50){const p=-fish.t/50,x=fish.x*W+(p-.5)*90*su,y=gy+14*su-Math.sin(p*Math.PI)*76*su;pic('fish',x,y,54*su,{flip:true,rot:(p-.5)*2.2});if(fish.t===0||fish.t===-49)puff(x,gy+8,'drop',5,{size:11*su})}else if(fish.t<=-50){fish.t=rint(220,460);fish.x=.15+Math.random()*.65}
     duck.x+=.0003*go;if(duck.x>1.08)duck.x=-.08;const k=duck.sq.step();pic('duck',duck.x*W,gy+20*su+Math.sin(frame*.05)*3,62*su,{flip:true,ay:.86,rot:Math.sin(frame*.04)*.07,sx:1+k,sy:1-k});
     for(const t of toys)if(t.on==='river'&&!t.f)drawToy(t);run('riv-b',gy+16*su,.7);if(gy+150*su<H){ctx.fillStyle='#3f190b';ctx.fillRect(0,gy+140*su,W,H)}}
@@ -177,12 +184,12 @@ init(stage,g){
     const W=dims.w,H=dims.h,t=performance.now()/1000;ctx.setTransform(dims.d,0,0,dims.d,0,0);frame++;idle++;if(fing)fing.t--;joy=Math.max(0,joy-1);wob*=.93;
     P=plane(ctx,W,H,[-10.5,10.5],[-7,7],{pad:8,draw:false});const bs=[W,H,dims.d].join();if(bs!==bakeSig){bakeSig=bs;place();trackSig=''}
     const F=FAM[fam];if(!qv||qfam!==fam){qfam=fam;qv={...q}}else for(const k in q){const d=q[k]-qv[k];qv[k]=Math.abs(d)<.012||calm?q[k]:qv[k]+d*.3}trace();
-    drawValley();ctx.drawImage(gridC,0,0,W,H);
+    drawValley();blit(gridC);
     // area under the ridden part
     if(ride&&!ride.fun){ctx.globalAlpha=.2;for(let x=-10.5;x<Math.min(ride.x,10.5);x+=.05){const y=F.f(q,x);if(!isFinite(y))continue;ctx.fillStyle=y>=0?'#3aa4ee':'#ff4f98';ctx.fillRect(P.X(x),Math.min(P.Y(0),P.Y(y)),P.s*.05+1,Math.abs(P.Y(y)-P.Y(0)))}ctx.globalAlpha=1}
     river();
     // the track: a glossy yellow wafer rail
-railKey();ctx.drawImage(railC,0,0,W,H);
+    railKey();blit(railC);
     for(const y of toys)if(y.on==='track'&&!y.f)drawToy(y);
     if(ride&&!ride.done){const x=ride.x,y=F.f(q,x),sl=F.d(q,x);if(isFinite(y)&&Math.abs(y)<7.4&&!ride.fun){ctx.strokeStyle='#8d4fdc';ctx.lineWidth=4;ctx.setLineDash([9,8]);ctx.beginPath();ctx.moveTo(P.X(x-2.5),P.Y(y-2.5*sl));ctx.lineTo(P.X(x+2.5),P.Y(y+2.5*sl));ctx.stroke();ctx.setLineDash([])}}
     // star sweets
@@ -200,7 +207,8 @@ railKey();ctx.drawImage(railC,0,0,W,H);
         if(frame%3===0&&isFinite(y))puff(P.X(behind(x,230*u)),P.Y(F.f(q,behind(x,230*u)))-16*u,'sp',1,{vx:-1,vy:-1.2,g:.06,size:11*u})}
       let tx=x;if(ride.done)while(tx>-9&&!(P.Y(F.f(q,tx))>120*u&&P.Y(F.f(q,tx))<gy))tx-=.1;   /* the end of the track may be out of sight: they cheer at the last spot we can see */
       drawTrain(tx,!ride.done);
-      if(!ride.done&&isFinite(y)&&Math.abs(y)<7.4){panel.querySelector('#slope').innerHTML=`${V('slope','#8d4fdc')} = <span class="num" style="color:#8d4fdc">${fmt(sl,2)}</span> <span class="note">${sl>.05?'uphill ↗':sl<-.05?'downhill ↘':'flat →'}</span>`;
+      /* the numbers in the panel change 15 times a second, enough to read */
+      if(!ride.done&&(frame%4===0||ride.x>9.9)&&isFinite(y)&&Math.abs(y)<7.4){panel.querySelector('#slope').innerHTML=`${V('slope','#8d4fdc')} = <span class="num" style="color:#8d4fdc">${fmt(sl,2)}</span> <span class="note">${sl>.05?'uphill ↗':sl<-.05?'downhill ↘':'flat →'}</span>`;
         panel.querySelector('#area').innerHTML=`<span class="num" style="color:#125a9e">${fmt(area,1)}</span>&nbsp;squares`}
       /* the stars collected on this ride, in the corner; each one jumps when it is caught */
       if(!ride.fun){const z=34,w=26+stars.length*z;ctx.fillStyle='rgba(255,255,255,.93)';ctx.strokeStyle='#ff4f98';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(12,12,w,46,23);ctx.fill();ctx.stroke();stars.forEach((s,i)=>{const pt=s.pt||0;s.pt=pt*.88;pic(s.got?'st-got':'st-off',12+13+z*(i+.5),35,z*(1+pt*.6))})}}
@@ -226,6 +234,6 @@ railKey();ctx.drawImage(railC,0,0,W,H);
     if(k==='+'||k==='='||k==='-'||k==='_'){const m=MAIN[fam],st=F.p[m][2];q[m]=snapP(m,q[m]+(k==='-'||k==='_'?-st:st));ride=null;sync();return true}
     if(k===' '||k==='Enter'){stage.querySelector('#ride').click();return true}if(k.toLowerCase()==='n'){stage.querySelector('#new').click();return true}
     if(/^[1-5]$/.test(k)){ui.top.querySelectorAll('[data-fam]')[+k-1].click();return true}return false});
-  g.loop(()=>{step();draw()});
+  let lastT=-1;g.loop((dt,t)=>{ctx=t===lastT?BLANK:real;lastT=t;step();draw();ctx=real});
   GAMES.graph._debug={get q(){return q},get target(){return target},get stars(){return stars},setQ(o){Object.assign(q,o);sync()},ride(){stage.querySelector('#ride').click()},setFam,FAM,get lvl(){return lvl},get ride_(){return ride},get area(){return area},handles:()=>handles(),get P(){return P},get fam(){return fam}};
 }});

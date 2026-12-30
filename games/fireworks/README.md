@@ -29,6 +29,7 @@
   child through `learn.dataFor` (children together see everyone's stars).
 
 ## Done (covered by tests, `12-play-and-learn` › 13 Firework Sky)
+- Dec 29 2026, speed (seeded before/after pictures, smoke test): the lake mirrors one small copy of the sky, buildings, pier and big glows are kept as ready pictures, a quiet harbour is painted every second frame.
 - **Dec 29 2026, Lantern festival (looked at in tools/shots, jsdom smoke; no real browser yet):** new world, 75 pictures. Every
   third colour burst or so is a picture in light (dragon, fish, cat, flower, butterfly, rabbit). Paper lanterns: tap one on a string to
   light it (all lit = golden rain), pull it off and let it float; tap a floating one and it becomes its picture; two put

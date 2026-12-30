@@ -20,6 +20,7 @@
 - Test hook `_debug` (mode, turn, look, gaps (always 0 now), place, blocks, items, poke, addBlock, M).
 
 ## Done (covered by tests)
+- **Dec 29 2026, speed (software canvas rig, not a real tablet):** drawing went from about 13 to 9 ms a frame. Upright pictures are scaled once and copied. When a slow tablet runs two steps in one frame, only one is drawn.
 - **Dec 29 2026, "Wooden toy box" (looked at in tools/shots pictures and played by the Node smoke test; not in the Playwright
   suite):** the homes are holes in the wagons of a painted wooden train; the shapes are people with peg legs, faces and hats who
   look at the finger. A full train whistles and chugs off with everyone aboard, and the next one rolls in. Colours mode has

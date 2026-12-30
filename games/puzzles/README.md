@@ -17,6 +17,7 @@
   (`.pzl` in the shared `css/app.css`; new hint and animation styles in `puzzles.css`). Test hook: `GAMES.puzzles._debug` (H, LO, BI, SU, press, setMode, countSol).
 
 ## Done (covered by tests, `14-think-lab` › 22 Puzzle Box)
+- **Dec 29 2026, speed (software canvas rig, not a real tablet):** drawing went from about 15 to 7 ms a frame. Upright pictures are scaled once and copied; the torch glow flickers in brightness instead of size. When a slow tablet runs two steps in one frame, only one is drawn.
 - **Dec 29 2026, temple of the monkeys (seen in tools/shots pictures, not on a real tablet):** the game opens in **Play**, a carved sandstone hall
   with nothing to solve. Rings thread onto three golden poles in any order, animal tiles stack, fruit, idols and gems can be thrown.
   - **Pokeable:** three stone monkeys that wake up, a monkey on a vine (all vines swing), lion that pours sand, sand heap with buried treasure, two

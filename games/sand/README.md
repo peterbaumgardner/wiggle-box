@@ -34,6 +34,7 @@ star).
 - Test hook: `GAMES.sand._debug` (T, L, Q, found, scene, cols, rows, awakeChunks, exp, expGo(guess)...).
 
 ## Done (covered by tests, `16-science-labs` › 24 Element Box)
+- Dec 29 2026, speed (seeded before/after pictures, smoke test; rules of the grains untouched): sky and hills are one ready picture, repainted a layer a frame and only when the light changes (it used to stop the game every 1.5 s); only the part that glows is lit.
 - Dec 29 2026 (seen in tools/shots pictures and the smoke test; not in a real browser): **new world**. 182 pixel pictures
   (`art-src/sand/make.py`, `pix.py`): every element is a jar, every tool a pixel sign, dinos, four villagers, a digger,
   fish, birds, crab, boat, whale, balloon, saucer. Dithered sky with day and night, six backgrounds (sea, meadow, snow,

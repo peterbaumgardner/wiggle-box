@@ -183,14 +183,15 @@ init(stage,g){
   /* ================= the reef: one canvas behind the bubbles, over the whole screen (header too) =================
      prop  = lives on the sand and answers a poke.  fish = swims, flees a tap, follows a held finger, eats fruit.
      item  = came out of a bubble: sinks, stays as a toy, can be carried.  swim = an animal paddling in its swim ring. */
-  const cv=stage.querySelector('.bub-reef'),ctx=cv.getContext('2d'),calm=calmMotion();
+  const cv=stage.querySelector('.bub-reef'),screen=cv.getContext('2d'),calm=calmMotion();
   const bgImg=new Image();bgImg.addEventListener('load',()=>{bg=null});bgImg.src='games/bubbles/art/bg-reef.webp';
-  let W=1,H=1,D=1,ox=0,oy=0,S=1,sand=1,bg=null,tk=0,night=0,nightTo=0,sunny=0,idleIn=200;
+  let ctx=screen;   /* where the drawing functions draw: the screen, or for a moment a plant's own small picture */
+  let SW=stage.clientWidth,W=1,H=1,D=1,ox=0,oy=0,S=1,sand=1,bg=null,tk=0,night=0,nightTo=0,sunny=0,idleIn=200;
   const props=[],fish=[],items=[],bits=art.puffs(260),look={x:0,y:0,t:-999},flip=Math.random()<.5,mood=pick([null,null,'rgba(255,170,90,.13)','rgba(150,90,255,.12)','rgba(40,220,190,.12)']);
   const asp=n=>{const z=art.size(K,n);return z[0]>1?z[1]/z[0]:1};
   const R=(a,b)=>a+Math.random()*(b-a);
   function layout(){const r=stage.getBoundingClientRect(),h=stage.parentElement&&stage.parentElement.id==='game'?stage.parentElement.getBoundingClientRect():r;
-    ox=r.left-h.left;oy=r.top-h.top;W=Math.max(60,h.width||r.width);H=Math.max(60,h.height||r.height);D=Math.min(devicePixelRatio||1,2);
+    ox=r.left-h.left;oy=r.top-h.top;SW=stage.clientWidth;W=Math.max(60,h.width||r.width);H=Math.max(60,h.height||r.height);D=Math.min(devicePixelRatio||1,2);
     cv.style.left=-ox+'px';cv.style.top=-oy+'px';cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*D);cv.height=Math.round(H*D);
     S=clamp(Math.sqrt(W*H)/1012,.52,1.5);const tall=H>W*1.15;sand=H*(tall?.77:.8);bg=null;
     /* name, across, depth on the sand (0 back .. 1 front), width, what it does */
@@ -232,7 +233,7 @@ init(stage,g){
   function tinted(n,c){const id=n+c;if(tints.has(id))return tints.get(id);const z=art.size(K,n);if(z[0]<2)return null;const c2=document.createElement('canvas');c2.width=z[0];c2.height=z[1];const x=c2.getContext('2d');art.draw(x,K,n,z[0]/2,z[1]/2,z[0]);
     x.globalCompositeOperation='color';x.globalAlpha=.86;x.fillStyle=c;x.fillRect(0,0,z[0],z[1]);x.globalAlpha=1;x.globalCompositeOperation='destination-in';art.draw(x,K,n,z[0]/2,z[1]/2,z[0]);if(tints.size>40)tints.clear();tints.set(id,c2);return c2}
   /* a picture bent into a swimming wave: thin upright slices, the tail swings most */
-  function wavy(n,w,amp,sp,tint,up){const at=art._A&&art._A.get(K),r=at&&at.map[n];if(!r||!at.ok)return;const src=tint&&tinted(n,tint),im=src||at.img,X=src?0:r[0],Y=src?0:r[1],h=w*r[3]/r[2],N=up?12:w<70?4:8;
+  function wavy(n,w,amp,sp,tint,up){const at=art._A&&art._A.get(K),r=at&&at.map[n];if(!r||!at.ok)return;const src=tint&&tinted(n,tint),im=src||at.img,X=src?0:r[0],Y=src?0:r[1],h=w*r[3]/r[2],N=up?12:w<70?4:w<170?6:8;
     /* each slice is slanted to meet the next one, so the bend is smooth */
     if(up){const L=r[3]/N,l=h/N,q=i=>Math.sin(tk*sp-i*3.6/N)*amp*(1-i/N)**.8*(1-i/N);for(let i=0;i<N;i++){const a=q(i),b=q(i+1);ctx.save();ctx.transform(1,0,(b-a)/l,1,a,-h+i*l);ctx.drawImage(im,X,Y+i*L,r[2],Math.min(L+1,r[3]-i*L),-w/2,0,w,l+.8);ctx.restore()}return}
     const L=r[2]/N,l=w/N,q=i=>Math.sin(tk*sp+i*3.4/N)*amp*(1-i/N)**1.3;for(let i=0;i<N;i++){const a=q(i),b=q(i+1);ctx.save();ctx.transform(1,(b-a)/l,0,1,-w/2+i*l,a);ctx.drawImage(im,X+i*L,Y,Math.min(L+.8,r[2]-i*L),r[3],0,-h/2,l+.6,h);ctx.restore()}}
@@ -367,11 +368,19 @@ init(stage,g){
     if(t.up){ctx.globalCompositeOperation='lighter';art.draw(ctx,K,'glow',t.x,t.y,sz*(2.6+Math.sin(tk*.04)*.2));ctx.globalCompositeOperation='source-over'}
     const o={rot:(t.rot||0)+(t.roll||0)*6.283,sx:1+st,sy:1-st},eat=1-Math.min(.35,t.bites*.016),c=t.tint&&tinted(t.n,t.tint);
     if(c){ctx.save();ctx.translate(t.x,t.y);ctx.rotate(o.rot);ctx.scale(o.sx,o.sy);const h=sz*asp(t.n);ctx.drawImage(c,-sz/2,-h/2,sz,h);ctx.restore()}else art.draw(ctx,K,t.n,t.x,t.y,sz*eat,o)}
-  function drawProp(p){p.sp.step();if(p.shut>0)p.shut--;if(p.open>0)p.open--;if(p.out>0)p.out--;if(p.shake>0)p.shake--;if(p.spin>0)p.spin--;if(p.chew>0)p.chew--;
+  /* Plants and corals: each has its own small picture, bent again every second frame (weed) or fourth (corals, which hardly
+     move) in turns, and laid down pixel for pixel in between. Anything a child just poked is drawn directly, every frame. */
+  function drawProp(p,i){p.sp.step();if(p.shut>0)p.shut--;if(p.open>0)p.open--;if(p.out>0)p.out--;if(p.shake>0)p.shake--;if(p.spin>0)p.spin--;if(p.chew>0)p.chew--;
     let n=p.n;if(p.act==='anem'&&p.shut>0)n='anem-shut';if(p.act==='clam'&&p.open>0)n='clam-open';if(p.act==='chest'&&p.open>0)n='chest-open';
-    const st=p.sp.x+Math.sin(tk*.02+p.ph)*.008,h=p.w*asp(n);
+    const weed=/kelp|grass/.test(n),bends=weed||/fan|anem-open|stag/.test(n);
+    if(p.shake>0||p.spin>0||p.chew>0||p.act==='eel'||Math.abs(p.sp.x)>.006||Math.abs(p.sp.v)>.004){p.id='';paintProp(p,n,bends);return}
+    if(ctx!==screen)return;const every=weed?2:bends?4:8,id=n+Math.floor((tk+i)/every)+'|'+p.w+'|'+p.x+'|'+p.y;
+    if(p.id!==id){const h=p.w*asp(n),m=bends?p.w*(weed?.18:.06):p.w*.04,x=Math.floor((p.x-p.w*.5-m)*D)-2,y=Math.floor((p.y-h*1.02)*D)-2,w=Math.ceil((p.w+m*2)*D)+4,v=Math.ceil((h*1.02+p.w*.06)*D)+4,c=p.cv||(p.cv=document.createElement('canvas')),q=c.getContext('2d');
+      p.id=id;p.X=x;p.Y=y;if(c.width!==w||c.height!==v){c.width=w;c.height=v}else{q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,v)}q.setTransform(D,0,0,D,-x,-y);ctx=q;paintProp(p,n,bends);ctx=screen}
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(p.cv,p.X,p.Y);ctx.setTransform(D,0,0,D,0,0)}
+  function paintProp(p,n,bends){const st=p.sp.x+Math.sin(tk*.02+p.ph)*.008,h=p.w*asp(n);
     if(!/kelp|grass/.test(n)){ctx.globalAlpha=.22;ctx.fillStyle='#14306e';ctx.beginPath();ctx.ellipse(p.x+p.w*.02,p.y-p.w*.03,p.w*.52,p.w*.08,0,0,7);ctx.fill();ctx.globalAlpha=1}
-    if(/kelp|grass|fan|anem-open|stag/.test(n)){ctx.save();ctx.translate(p.x,p.y);ctx.scale((p.m?-1:1)*(1+st),1-st);wavy(n,p.w,p.w*(/kelp/.test(n)?.14:/grass/.test(n)?.16:/anem/.test(n)?.05:.035)*(p.shake>0?1.8:1),p.shake>0?.16:.032,null,true);ctx.restore();return}
+    if(bends){ctx.save();ctx.translate(p.x,p.y);ctx.scale((p.m?-1:1)*(1+st),1-st);wavy(n,p.w,p.w*(/kelp/.test(n)?.14:/grass/.test(n)?.16:/anem/.test(n)?.05:.035)*(p.shake>0?1.8:1),p.shake>0?.16:.032,null,true);ctx.restore();return}
     const o={ay:1,sx:1+st,sy:1-st,flip:p.m};if(p.spin){o.rot=Math.sin(p.spin*.1)*p.spin/60*3;if(p.act==='spin'){o.ay=.5;art.draw(ctx,K,n,p.x,p.y-h/2-Math.sin(p.spin/60*3.14)*60*S,p.w,{rot:p.spin/60*6.283});return}}
     art.draw(ctx,K,n,p.x,p.y,p.w,o);
     if(p.act==='eel'){const pk=p.out>0?Math.min(1,(200-p.out)/16,p.out/16):Math.max(0,Math.sin(tk*.008+p.ph)-.35)*.55,ew=p.w*.62;if(pk>.02){ctx.save();ctx.beginPath();ctx.ellipse(p.x,p.y-h*.51,p.w*.215,p.w*.215,0,0,7);if(p.out>0)ctx.rect(p.x,p.y-h*1.4,p.w*2,h*1.4);ctx.clip();ctx.translate(p.x+p.w*(-.12+.24*pk),p.y-h*.5+p.w*(.3-.26*pk));art.draw(ctx,K,'eel',0,0,ew);eyes('eel',ew,p.x,p.y-h*.5,1,tk%260<8);ctx.restore()}}}
@@ -383,6 +392,10 @@ init(stage,g){
     if(r<.2){const p=f('chest');if(p){p.open=70;for(let k=0;k<3;k++)g.later(()=>puff(p.x,p.y-p.w*.6,5,1.2),k*110)}}else if(r<.4){const p=f('clam');if(p){p.open=80;puff(p.x,p.y-p.w*.4,4)}}
     else if(r<.55)crab.joy=70;else if(r<.72&&!fish.some(q=>q.n==='ray')){const s=Math.random()<.5;addFish(night>.4?'angler':'ray',{x:s?-150:W+150,y:H*R(.3,.6),leaves:1,life:0,face:s?1:-1,outx:s?W+400:-400})}
     else{const p=f('puff');if(p)puff(p.x,p.y-p.w,7,1.2)}}
+  /* A quiet reef (no finger for a while, nothing falling or fleeing) is painted every second frame; everything still moves
+     and counts in the other one, only the pictures go nowhere. The bubbles in front are not part of this. */
+  const NOWHERE={globalAlpha:1};for(const k of['save','restore','translate','rotate','scale','transform','setTransform','drawImage','beginPath','ellipse','arc','rect','fill','stroke','clip','fillRect'])NOWHERE[k]=()=>{};
+  let half=false;const quiet=()=>!blowing.size&&tk>90&&tk-look.t>90&&bits.n<14&&!fish.some(f=>f.flee>0||f.held||f.meet||f.roll||Math.abs(f.vx)>5*S)&&!items.some(t=>t.held||t.roll||!t.swim&&!t.rest)&&!props.some(p=>p.spin>0||p.shake>0||p.chew>0||Math.abs(p.sp.x)>.02);
   function drawReef(){tk++;idle();
     if(!bg){bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const x=bg.getContext('2d'),iw=bgImg.naturalWidth||0;
       if(iw){const k=Math.max(cv.width/1600,sand*D/800,(cv.height-sand*D)/200),w=1600*k;x.drawImage(bgImg,(cv.width-w)/2,sand*D-800*k,w,1000*k);if(mood){x.fillStyle=mood;x.fillRect(0,0,cv.width,cv.height)}}else{x.fillStyle='#2ba6cf';x.fillRect(0,0,cv.width,cv.height);bg.empty=1}}
@@ -404,7 +417,7 @@ init(stage,g){
   /* a bubble is placed the moment it exists, not one frame later (it used to flash in the top-left corner) */
   function place(b){b.el.style.transform=`translate(${b.x+Math.sin(b.ph)*b.amp}px,${b.y}px)`}
   function frame(t){
-    const dt=Math.min((t-last)/1000,.05);last=t;spawnIn-=dt;const W=stage.clientWidth;drawReef();
+    const dt=Math.min((t-last)/1000,.05);last=t;spawnIn-=dt;const W=SW;half=!half&&quiet();ctx=half?NOWHERE:screen;drawReef();ctx=screen;
     if(spawnIn<=0&&bubs.length<8){spawn();spawnIn=.9+Math.random()*.6}
     growBlows();
     /* bubbles nudge each other apart and bounce off the sides */

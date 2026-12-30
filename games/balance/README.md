@@ -27,6 +27,7 @@ and a seesaw mode that teaches torque (weight × distance).
 - **Art:** `art-src/balance/make.py` draws everything (54 pictures and the jungle); pack with `python3 tools/art/pack.py balance --quality 80`.
 
 ## Done (covered by tests, `10-atoms-balance-bridge` › 02 Balance Scale)
+- **Dec 29 2026, speed (measured in `tools/shots`, not on a tablet):** the wall and swaying plants are one kept picture, repainted in turns, and the tree stump is kept at its size: about 17 to 11 ms a frame. When a slow tablet runs two steps for one picture, only one is painted.
 - **Dec 28 2026, just hard enough (checked in jsdom: smoke, logic and a scripted probe that moves the staircase up and down; not yet in the Playwright suite):** `learn.level('math.algebra')` (up after three levels solved with no tip, down after two with tips) sets how many coins hide in a box. On the ten fixed levels a child the game has seen struggle gets the same puzzle with smaller boxes (x at most 2 at level 0, 3 at 1, 4 at 2), and a child at level 4 or more gets one more coin per box (pans stay at 20 coins or fewer). Made-up levels after ten grow only as fast as the staircase allows. The level number still only goes up. Test hook `_debug.fixed = true` keeps the levels as written (the Playwright level test uses it).
 - **Dec 28 2026 look, feel and voice (checked in jsdom: smoke, logic and a scripted play of all ten levels, a two-finger
   drag and all six seesaw levels; not yet in the Playwright suite):**

@@ -38,6 +38,7 @@ find the GCD and LCM of pairs.
   (setMode, dead, tree, pair, PAIRS, crowned, AR, POOLS, arrRound).
 
 ## Done (covered by tests, `14-think-lab` › 21 Prime Garden)
+- **Dec 29 2026, speed (measured in `tools/shots`, not on a tablet):** the glasshouse and the soil with its planting holes are kept pictures: about 18 to 10 ms a frame. When a slow tablet runs two steps for one picture, only one is painted.
 - **Dec 29 2026 (jsdom smoke and rules tests, and looked at in `tools/shots` pictures; no real browser yet):** the glasshouse and the
   free garden above; seven engraved flower kinds and a crossbred one, seed packets, snail in a top hat, mole, watering-can
   bird, cactus, flytrap. The sieve fills the screen (twenty or ten across, no scrollbar; only a small phone scrolls, five

@@ -30,6 +30,7 @@ was inside comes out alive and stays to play with. The simplest game in the box,
 - The jar is kept with `learn.firsts('bubbles.jar.<mode>')` (per child; with two children together it shows what both have).
 
 ## Done (covered by tests, `12-play-and-learn` › 07 Bubble Pop)
+- Dec 29 2026, speed (seeded before/after pictures, smoke test): plants and corals are kept as ready pictures, a quiet reef is painted every second frame, no page measuring per frame.
 - **Dec 29 2026, Coral reef (looked at in tools/shots, jsdom smoke; no real browser yet):** new world and all new pictures: 91
   airbrushed ones (6 reef fish, 7 colour fish, 2 schools, turtle, seahorse, jelly, ray, angler, all 20 animals and all 26
   letter pictures, anemone, clam, chest, crab with a brush, diver's helmet with an eel, corals, weed).

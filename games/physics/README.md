@@ -26,6 +26,7 @@ things; draw ramps; switch gravity; solve ramp puzzles.
 - Test hook: `GAMES.physics._debug` (engine, world, spawn, scene, startPuzzle, LEVELS, tool...).
 
 ## Done (covered by tests, `15-laser-physics`)
+- **Dec 29 2026, speed (software canvas rig, not a real tablet):** drawing went from about 13 to 10 ms a frame. Upright pictures are scaled once and copied; the lamp glow pulses in brightness instead of size. When a slow tablet runs two steps in one frame, only one is drawn.
 - **Dec 29 2026, the Cardboard workshop (seen in tools/shots pictures on desktop, tablet and phone sizes; jsdom smoke run; not in the Playwright suite):**
   - Art: 170 pictures of our own, all drawn by `art-src/physics/make.py` + `make_scene.py`, packed in `art/atlas.webp`; `art/bg-wall|bg-peg|bg-bench|bg-front.webp`; `tile.webp`. Every body has a card picture (5 balls, 5 crates, 3 bricks, 3 triangles, 3 cars, 2 rockets, 4 balloons, 3 jellies, 2 eggs, castle blocks, dominoes), picked at random. Bloop is a split-pin puppet in three outfits who stands up by himself (a soft lift on the head, `forces()`).
   - Things to poke (grab tool, empty space, `pokeRoom`): window (day, rain, night, snow), cuckoo clock, three paper planes that fly a lap, bunting that plays notes, sun doodle, marker jar, glue, tape-dispenser snail, wind-up mouse, desk lamp, the cat, and five pegboard tools that come off into the hand as real bodies and hang up again when dropped on their peg.

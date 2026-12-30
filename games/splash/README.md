@@ -25,6 +25,7 @@ what floats and what sinks. Under the hood it's a real particle fluid with buoya
 - Test hook: `GAMES.splash._debug` (tankGet, tankPut, sim, perf, scene, TOYS, tool, springs, addToy, items, poke, SOAP, FOAM).
 
 ## Done (covered by tests)
+- Dec 29 2026, speed (node hash of the water step, seeded before/after pictures, smoke test): the water step gives the same numbers, faster; water, toys and room are redrawn only where and when they change, once per displayed frame.
 - **Dec 29 2026, "Bath time" (looked at in tools/shots pictures and played by the Node smoke test; not in the Playwright suite):**
   the game is a tub in a mint-tiled bathroom. The twelve toys are glossy vinyl characters with faces: they look at the finger,
   blink, get dizzy when bumped, gasp when they fall. The bath opens full of them, a different set each visit, with four kinds

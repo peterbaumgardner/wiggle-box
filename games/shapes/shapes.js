@@ -113,12 +113,27 @@ init(stage,g){
   var HATS=['hat-cap','hat-bobble','hat-crown','hat-top','hat-leaf','hat-bow'];
   var hatQ=[];function nextHat(){if(!hatQ.length)hatQ=shuffle([...HATS,'','']);return hatQ.pop()}
   var frame=0,coming=false,M=null,eng=null,W=600,H=500,G={},BL=[],ITEMS=[],bodies=new Map(),statB=[],ST=null,lastF=null,smokeT=0,whistle=0,sigUp=false,millV=.012,sunV=.002,clockV=0,dogS={x:0,v:0,bark:0,look:1},mouseT=0,train={x:0,v:0,go:'',spin:0,cols:[]};
-  const box=stage.querySelector('.shapes'),cv=stage.querySelector('.sh-cv'),ctx=cv.getContext('2d'),tableEl=stage.querySelector('.sh-table'),PF=art.puffs(260),TINT=new Map();
+  const box=stage.querySelector('.shapes'),cv=stage.querySelector('.sh-cv'),real=cv.getContext('2d'),nul=document.createElement('canvas').getContext('2d'),tableEl=stage.querySelector('.sh-table'),PF=art.puffs(260),TINT=new Map();
+  let ctx=real,lastT=-1;
+  /* ---------- speed ---------- a picture drawn upright at a size that holds still is scaled once and then copied dot for dot on
+     whole screen dots (many times cheaper than scaling the big atlas every frame). Turning or quickly growing pictures are drawn
+     the usual way. Q.draw = art.draw, Q.img = drawImage of a whole canvas; both read the canvas's own position. */
+  const Q=(()=>{const M=new Map();let px=0,ids=0;
+    function blit(c,id,paint,x,y,w,h,flip,alpha){const m=c.getTransform&&c.getTransform();if(!m)return false;const a=m.a,d=m.d;if(!(d>0)||!a||Math.abs(m.b)+Math.abs(m.c)>d*.006)return false;
+      const pw=Math.round(Math.abs(w*a)),ph=Math.round(h*d);if(!(pw*ph>1200)||pw*ph>2e6)return false;const fl=(a<0)!==!!flip,k=id+(fl?'-':'+')+pw+'x'+ph,now=frame;let e=M.get(k);if(!e)M.set(k,e={n:0,c:null,t:now});
+      if(!e.c){if(now-e.t>2)e.n=0;e.t=now;if(++e.n<3)return false;const s=e.c=document.createElement('canvas');s.width=pw;s.height=ph;const q=s.getContext('2d');if(fl){q.translate(pw,0);q.scale(-1,1)}paint(q,pw,ph);px+=pw*ph;
+        if(px>6e6||M.size>300)for(const[i,o]of[...M].sort((p,q)=>p[1].t-q[1].t)){if(o===e||px<=4e6&&M.size<=200)break;if(o.c){px-=o.c.width*o.c.height;o.c.width=o.c.height=0}M.delete(i)}}
+      e.t=now;const X=x+w/2,Y=y+h/2,ga=c.globalAlpha;if(alpha!=null)c.globalAlpha=ga*Math.max(0,Math.min(1,alpha));c.setTransform(1,0,0,1,0,0);c.drawImage(e.c,Math.round(m.a*X+m.c*Y+m.e-pw/2),Math.round(m.b*X+m.d*Y+m.f-ph/2));c.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);if(alpha!=null)c.globalAlpha=ga;return true}
+    return{clear(){M.clear();px=0},
+      img(c,im,x,y,w,h){if(!blit(c,im._q||(im._q='#'+ ++ids),(q,pw,ph)=>q.drawImage(im,0,0,pw,ph),x,y,w,h))c.drawImage(im,x,y,w,h)},
+      draw(c,n,x,y,w,o){o=o||{};const r=o.rot||0,sx=o.sx==null?1:o.sx,sy=o.sy==null?1:o.sy,s=art.size(AK,n);if(o.alpha!=null&&o.alpha<=.003)return true;
+        if(r<.005&&r>-.005&&sx>0&&sy>0&&s[0]>1){const W=w*sx,H=(o.h||w*s[1]/s[0])*sy,ax=o.ax==null?.5:o.ax,ay=o.ay==null?.5:o.ay;if(blit(c,n,(q,pw,ph)=>art.draw(q,AK,n,pw/2,ph/2,pw,{h:ph}),x-W*(o.flip?1-ax:ax),y-H*ay,W,H,o.flip,o.alpha))return true}
+        return art.draw(c,AK,n,x,y,w,o)}}})();
   /* grey wood -> painted wood, once per picture and colour */
   function tint(n,col){const id=n+col;let c=TINT.get(id);if(c!==undefined)return c;const a=art._A.get(AK);if(!a||!a.ok||!a.map[n])return null;const s=art.size(AK,n);c=document.createElement('canvas');c.width=s[0];c.height=s[1];const x=c.getContext('2d');
     x.fillStyle=col;x.fillRect(0,0,s[0],s[1]);x.globalCompositeOperation='hard-light';art.draw(x,AK,n,s[0]/2,s[1]/2,s[0]);x.globalCompositeOperation='destination-in';art.draw(x,AK,n,s[0]/2,s[1]/2,s[0]);TINT.set(id,c);return c}
-  function put(c,im,x,y,w,o={}){if(!im)return;const h=w*im.height/im.width;c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);c.scale((o.flip?-1:1)*(o.sx||1),o.sy||1);if(o.alpha!=null)c.globalAlpha*=o.alpha;c.drawImage(im,-w*(o.ax==null?.5:o.ax),-h*(o.ay==null?.5:o.ay),w,h);c.restore()}
-  const D=(c,n,x,y,w,o)=>art.draw(c,AK,n,x,y,w,o);
+  function put(c,im,x,y,w,o={}){if(!im)return;const h=w*im.height/im.width;c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);c.scale((o.flip?-1:1)*(o.sx||1),o.sy||1);if(o.alpha!=null)c.globalAlpha*=o.alpha;Q.img(c,im,-w*(o.ax==null?.5:o.ax),-h*(o.ay==null?.5:o.ay),w,h);c.restore()}
+  const D=(c,n,x,y,w,o)=>c===ctx?Q.draw(c,n,x,y,w,o):art.draw(c,AK,n,x,y,w,o);
   /* where the face sits on each shape: [x, y, eye width] on the 100 x 100 plan; and where each shape ends below and above */
   const FACE={circle:[50,46,.5],square:[50,46,.5],triangle:[50,63,.4],star:[50,53,.36],heart:[50,38,.5],diamond:[50,47,.42],oval:[50,46,.5],rectangle:[50,46,.46],hexagon:[50,46,.5],pentagon:[50,50,.46],moon:[27,50,.24]};
   const FOOT={circle:[6,94],square:[8,92],triangle:[6,90],star:[7,92],heart:[6,88],diamond:[4,96],oval:[18,82],rectangle:[24,76],hexagon:[10,90],pentagon:[6,90],moon:[6,94]},LEG=15;
@@ -250,7 +265,7 @@ init(stage,g){
   let ORDER=null;const shuffle0=()=>ORDER||(ORDER=shuffle(['fir','oak','station','mill','signal']));
 
   /* ---------- every frame ---------- */
-  function tickWorld(){frame++;if(!G.hs)return;
+  function tickWorld(_,T){/* two steps in one displayed frame (slow tablet): the second only moves things, it draws nowhere */ctx=T===lastT?nul:real;lastT=T;frame++;if(!G.hs)return;
     /* the train */
     if(train.go==='out'){train.v=Math.min(train.v+.22,W*.016);train.x-=train.v;if(frame%9===0)puffUp(1);if(frame%16===0)noise(.09,500,1.4,.1)}
     else if(train.go==='in'){train.v=Math.max(1.2,train.x*.075);train.x-=train.v;if(frame%12===0){puffUp(1);noise(.08,450,1.4,.08)}if(train.x<=1.2){train.x=0;train.go='';train.v=0;holesEl.querySelectorAll('.hole[data-f="0"]').forEach(h=>delete h.dataset.f);thud();SPE.kick(.12)}}
@@ -275,7 +290,7 @@ init(stage,g){
     if(p._mt>0&&--p._mt===0)p._mood='';const m=p._mood||'',bl=(frame+p._ph)%200<7,L=gaze(x,y,p._ph);
     c.save();c.translate(x,y);if(o.legs){const wk=o.walk&&Math.floor(frame/6)%2;D(c,wk?'legs2':'legs',0,(ft[1]-50-4)*k,s*.44,{ay:0,h:(LEG+4.5)*k,flip:wk&&Math.floor(frame/12)%2})}
     c.translate(0,(ft[1]-50)*k);c.scale(1+q,1-q);c.translate(0,-(ft[1]-50)*k);c.rotate(ang*Math.PI/180);
-    if(im)c.drawImage(im,-s*268/480,-s*268/480,s*268/240,s*276/240);
+    if(im)Q.img(c,im,-s*268/480,-s*268/480,s*268/240,s*276/240);
     const fx=(f[0]-50)*k,fy=(f[1]-50)*k,e=f[2]*s;D(c,'f-cheeks',fx,fy+e*.17,e*1.28);D(c,m==='laugh'?'f-joy':bl?'f-blink':'f-eyes',fx+(m==='laugh'||bl?0:L[0]*e*.05),fy+(m==='laugh'||bl?0:L[1]*e*.05),e);
     D(c,m==='laugh'?'f-laugh':m==='oh'?'f-oh':'f-smile',fx,fy+e*.3,e*(m==='oh'?.24:.44));
     if(p._hat&&!turn&&!o.nohat){const hx=n==='heart'?-20*k:n==='moon'?8*k:0,hy=(ft[0]-50+(n==='heart'?1:n==='star'||n==='triangle'||n==='diamond'||n==='pentagon'?7:3))*k,hw=s*(p._hat==='hat-leaf'?.26:n==='star'||n==='moon'?.32:.42);D(c,p._hat,hx,hy,hw,{ay:.86,rot:hx?-.24:.07+q*.4})}
@@ -290,7 +305,7 @@ init(stage,g){
       if(!h.classList.contains('sh-clue')){const s=S*h._sc*.94,sw=s*268/240,sh=s*276/240,pl=h.classList.contains('sh-glow'),ph=1+Math.sin(frame*.2)*.03;c.save();c.translate(X,Y);c.rotate(h._ang*Math.PI/180);
         if(pl){const gl=tint('s-'+h._shape,'#FFF3B0');if(gl){c.globalAlpha=.9;c.drawImage(gl,-sw*.575*ph,-sw*.575*ph,sw*1.15*ph,sh*1.15*ph);c.globalAlpha=1}}
         const hi=art.size(AK,'h-'+h._shape);c.translate(0,0);D(c,'h-'+h._shape,0,(hi[1]/hi[0]*sw-sw)/2,sw);
-        if(look==='outline'&&!h.dataset.f){const cv2=tint('s-'+h._shape,col);if(cv2)c.drawImage(cv2,-sw*.462,-sw*.462,sw*.924,sh*.9)}c.restore()}
+        if(look==='outline'&&!h.dataset.f){const cv2=tint('s-'+h._shape,col);if(cv2)Q.img(c,cv2,-sw*.462,-sw*.462,sw*.924,sh*.9)}c.restore()}
       const p=h.querySelector('.piece');if(p)person(c,p,X,Y+hopY(p),S*h._sc*.93,{rot:h._ang,nohat:h._ang})}
     c.restore()}
   const hopY=p=>p._cheer!=null&&frame>p._cheer&&frame<p._cheer+170?-Math.abs(Math.sin((frame-p._cheer)*.13))*G.hs*.09:0;
@@ -315,7 +330,7 @@ init(stage,g){
       if(!b.held&&b.y>G.floor-k.h*u*.62){c.fillStyle='rgba(60,28,6,.22)';c.beginPath();c.ellipse(b.x+4,G.floor+3,w*.54,u*.09,0,0,7);c.fill()}
       const a=b.a+(b.kind==='boat'&&b.act>0?Math.sin(frame*.16)*.12:0),im=b.made?null:tint(k.p,b.col),co=Math.cos(a),si=Math.sin(a),off=-(b.off||0);c.save();c.translate(b.x-si*off,b.y+co*off);c.rotate(a);c.scale((1+q)*(b.made&&b.face===-1?-1:1),1-q);
       if(b.made){if(b.kind==='house'&&b.act>0){const u2=Math.min(1,b.act/12,(130-b.act)/12);D(c,'mouse',w*.1,-k.h*u*.36-u2*u*.26,u*.44);D(c,'f-eyes',w*.1,-k.h*u*.36-u2*u*.26,u*.24)}D(c,k.p,0,0,dw);if(b.kind==='snail'||b.kind==='car'){const X=b.kind==='snail'?w*.38:w*.06,Y=b.kind==='snail'?-u*.02:-u*.32;D(c,(frame+b.ph)%190<7?'f-blink':'f-eyes',X,Y,u*.36)}else if(b.kind==='ice'||b.kind==='rocket'||b.kind==='tree'){const Y=b.kind==='ice'?-u*.38:b.kind==='tree'?u*.36:u*.24;D(c,'f-cheeks',0,Y+u*.07,u*.52);D(c,b.sp.x>.05?'f-joy':(frame+b.ph)%190<7?'f-blink':'f-eyes',0,Y,u*.42);D(c,'f-smile',0,Y+u*.13,u*.2)}}
-      else if(im)c.drawImage(im,-dw/2,-dw*im.height/im.width/2+dw*.022,dw,dw*im.height/im.width);c.restore()};
+      else if(im)Q.img(c,im,-dw/2,-dw*im.height/im.width/2+dw*.022,dw,dw*im.height/im.width);c.restore()};
     for(const b of BL)if(!b.held)drawB(b);
     dog(c);
     /* people */

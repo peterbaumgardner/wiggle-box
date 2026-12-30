@@ -17,7 +17,9 @@ init(stage,g){
     panel:`<div id="tqbank" class="keep" hidden></div><div class="fx big hot" id="eqc"><span class="tag">The scale says</span><div class="row" id="eq"></div><div class="row note" id="how"></div></div>
       <div class="fx"><span class="tag">Your steps</span><div id="steps"></div></div>
       <div class="fx" id="rule"><span class="tag">The secret</span><div class="row">Whatever you do to one side, do to the other side too.</div></div>`});
-  const {cv,panel}=ui,ctx=cv.getContext('2d');let dims=fitCanvas(cv);
+  const {cv,panel}=ui,real=cv.getContext('2d');let ctx=real,dims=fitCanvas(cv);
+  /* a slow tablet runs the loop twice for one picture: the second time everything moves on, but nothing is painted (BLANK) */
+  const BLANK=new Proxy({globalAlpha:1},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:1}):()=>{},set:(t,k,v)=>(t[k]=v,true)});
   const xC='#7d4fa0';
   const sideStr=s=>{const p=[];if(s.b)p.push(s.b===1?V('x',xC):`<span class="num">${s.b}</span>${V('x',xC)}`);if(s.u||!s.b)p.push(`<span class="num">${s.u}</span>`);return p.join(' + ')};
   const weight=s=>s.b*x+s.u;
@@ -129,10 +131,14 @@ init(stage,g){
   const EYE={monkey:MK,monkey_joy:MK,monkey_eek:TWO(.42,.58,.327,.07,'#c58e55'),monkey_eat:MK,sloth:SL,sloth_joy:SL,sloth_eek:TWO(.419,.581,.3,.0563,'#7d6a52'),ele:EL,ele_up:EL,ele_achoo:EL,toucan:TC,toucan_fly:TC,tort:ONE(.16,.382,.0433,'#b9b06a'),tort_shy:ONE(.26,.673,.03,'#23201c'),frog:FR,frog_up:FR,
     pine:TWO(.398,.602,.614,.0741,'#e2a63a'),coco:TWO(.38,.62,.467,.0761,'#8a5230'),melon:TWO(.352,.535,.522,.0599,'#2f6b4c'),banana:{e:[[.38,.437,.055],[.51,.447,.055]],lid:'#f6cd4e'},crate:TWO(.408,.592,.532,.0583,'#1d0f28'),stump:TWO(.491,.5576,.4727,.0273,'#23201c'),rock:TWO(.423,.564,.575,.046,'#7f8f8c'),snake:ONE(.44,.364,.0933,'#a3b85a'),snake_sing:ONE(.44,.364,.0933,'#a3b85a')};
   const look={x:0,y:0,till:-9},seeds=new Map(),DARK='#23201c';let T=0;
+  /* a big picture that stands still, kept at the size it is shown (o.keep) */
+  const keeps={};
+  function kept(n,w,h){const a=Math.round(w*dims.d),b=Math.round(h*dims.d),k=keeps[n];if(k&&k.width===a&&k.height===b)return k;if(a<1||b<1)return null;const c=document.createElement('canvas');c.width=a;c.height=b;if(!art.draw(c.getContext('2d'),K,n,0,0,a,{h:b,ax:0,ay:0}))return null;return keeps[n]=c}
   function sp(n,x,y,w,o={}){const s=art.size(K,n),h=o.h||w*s[1]/s[0],ax=o.ax==null?.5:o.ax,ay=o.ay==null?.5:o.ay,e=EYE[n];if(!e){art.draw(ctx,K,n,x,y,w,o);return h}
     const id=o.id||n;let sd=seeds.get(id);if(sd==null)seeds.set(id,sd=Math.random()*9);
+    const c=o.keep&&!o.rot&&kept(n,w,h);if(c){const d=dims.d;ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,Math.round((x-w*ax)*d),Math.round((y-h*ay)*d));ctx.setTransform(d,0,0,d,0,0)}
     ctx.save();ctx.translate(x,y);if(o.alpha!=null)ctx.globalAlpha*=o.alpha;if(o.rot)ctx.rotate(o.rot);ctx.scale((o.flip?-1:1)*(o.sx==null?1:o.sx),o.sy==null?1:o.sy);
-    if(art.draw(ctx,K,n,-w*(ax-.5),-h*(ay-.5),w,o.h?{h}:null)){const shut=o.shut||((T+sd)%(3.2+sd*.25))<.13,seen=T<look.till,tx=o.look?o.look[0]:look.x,ty=o.look?o.look[1]:look.y,
+    if(c||art.draw(ctx,K,n,-w*(ax-.5),-h*(ay-.5),w,o.h?{h}:null)){const shut=o.shut||((T+sd)%(3.2+sd*.25))<.13,seen=T<look.till,tx=o.look?o.look[0]:look.x,ty=o.look?o.look[1]:look.y,
       lx=o.look||seen?tx-x:Math.cos(T*.5+sd)*90,ly=o.look||seen?ty-(y-h*(ay-.4)):Math.sin(T*.37+sd*2)*60,a=Math.atan2(ly,lx)-(o.rot||0),m=Math.min(1,Math.hypot(lx,ly)/60);
       for(const[ex,ey,er]of e.e){const cx=(ex-ax)*w,cy=(ey-ay)*h,r=er*w;
         if(shut){ctx.fillStyle=e.lid;ctx.beginPath();ctx.arc(cx,cy,r*1.14,0,7);ctx.fill();ctx.strokeStyle=DARK;ctx.lineWidth=Math.max(1.5,r*.26);ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy-r*.25,r*.85,.35,Math.PI-.35);ctx.stroke();ctx.lineCap='butt'}
@@ -199,10 +205,18 @@ init(stage,g){
     if(WALL.naturalWidth){const horizon=wide()?.79:.62,k2=Math.max(W/1400,H*horizon/624,H*(1-horizon)/196),x=(W-1400*k2)*.72;c.drawImage(WALL,x,H*horizon-624*k2,1400*k2,820*k2);}
     c.fillStyle='rgba(18,48,44,.16)';c.beginPath();c.ellipse(W/2,G.ground+4,G.arm*.62,13*G.U,0,0,7);c.fill()}
   const wob=(t0,s=1)=>{const a=T-(t0||-99);return a<1.6?Math.sin(a*15)*(1-a/1.6)*.1*s:0};
-  function around(front){const G=geo(),{W,H,U}=G,sw=calm?.3:1;
-    if(!front){const v=wide()?1.05:.8;sp('vines',70*U*v,-6,190*U*v,{ay:0,rot:Math.sin(T*.7)*.03*sw+wob(poke.vl,2)});sp('vines',W-60*U*v,-6,190*U*v,{ay:0,flip:true,rot:Math.sin(T*.6+2)*.03*sw+wob(poke.vr,2)});
-      const gy=wide()?H*.985:H*.74;sp('bush',W*(wide()?.05:.04),gy,(wide()?450:245)*U,{ay:1,rot:Math.sin(T*.8)*.012*sw+wob(poke.bl),sx:1+wob(poke.bl)});sp('bush',W*(wide()?.955:.97),gy,(wide()?500:245)*U,{ay:1,flip:true,rot:Math.sin(T*.7+1)*.012*sw+wob(poke.br),sx:1+wob(poke.br)});sp('hibi',W*(wide()?.13:.12),gy-(wide()?90:20)*U,58*U,{rot:Math.sin(T*.5)*.1+wob(poke.bl,3)});sp('hibi',W*(wide()?.86:.9),gy-(wide()?96:24)*U,50*U,{rot:Math.sin(T*.4)*.1+wob(poke.br,3)});
-      if(mode==='torque')sp('fern',W*.25,H+12*U,300*U,{ay:1,rot:wob(poke.fe)})}
+  /* the wall and the plants that sway in front of it are one kept picture. Its left and right part take turns to be painted
+     afresh, each 15 times a second (the plants sway slowly), or on every frame while a finger has just rustled that side */
+  const lay=document.createElement('canvas'),layAt=[-99,-99];let layKey='';
+  function backdrop(){const key=stat.key+mode,busy=[['vl','bl','fe'],['vr','br']].map(a=>a.some(k=>T-(poke[k]||-99)<1.65)),mid=Math.round(cv.width*.6);
+    if(ctx!==BLANK){if(key!==layKey){layKey=key;lay.width=cv.width;lay.height=cv.height;layAt[0]=-99;layAt[1]=-99}
+      for(const i of[0,1])if(busy[i]||layAt[i]<0||frame-layAt[i]>3&&frame-layAt[1-i]>1){const main=ctx,x=i?mid:0,w=i?cv.width-mid:mid;ctx=lay.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(still,x,0,w,cv.height,x,0,w,cv.height);ctx.setTransform(dims.d,0,0,dims.d,0,0);greenery(i);ctx=main;layAt[i]=frame}}
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(lay,0,0);ctx.setTransform(dims.d,0,0,dims.d,0,0)}
+  function greenery(right){const G=geo(),{W,H,U}=G,sw=calm?.3:1;
+    {const v=wide()?1.05:.8;if(!right)sp('vines',70*U*v,-6,190*U*v,{ay:0,rot:Math.sin(T*.7)*.03*sw+wob(poke.vl,2)});if(right)sp('vines',W-60*U*v,-6,190*U*v,{ay:0,flip:true,rot:Math.sin(T*.6+2)*.03*sw+wob(poke.vr,2)});
+      const gy=wide()?H*.985:H*.74;if(!right)sp('bush',W*(wide()?.05:.04),gy,(wide()?450:245)*U,{ay:1,rot:Math.sin(T*.8)*.012*sw+wob(poke.bl),sx:1+wob(poke.bl)});if(right)sp('bush',W*(wide()?.955:.97),gy,(wide()?500:245)*U,{ay:1,flip:true,rot:Math.sin(T*.7+1)*.012*sw+wob(poke.br),sx:1+wob(poke.br)});if(!right)sp('hibi',W*(wide()?.13:.12),gy-(wide()?90:20)*U,58*U,{rot:Math.sin(T*.5)*.1+wob(poke.bl,3)});if(right)sp('hibi',W*(wide()?.86:.9),gy-(wide()?96:24)*U,50*U,{rot:Math.sin(T*.4)*.1+wob(poke.br,3)});
+      if(mode==='torque'&&!right)sp('fern',W*.25,H+12*U,300*U,{ay:1,rot:wob(poke.fe)})}}
+  function around(front){const{W,H,U}=geo();
     for(const b of FLY){if(front!==(b.s>4.5))continue;b.b*=.96;if(Math.random()<.006){b.hx=rnd(.06,.94);b.hy=rnd(.08,.6)}b.x+=(b.hx-b.x)*(.008+b.b*.05)+Math.sin(T*3+b.s)*.0008;b.y+=(b.hy-b.y)*(.008+b.b*.05)+Math.cos(T*4+b.s)*.0014;sp(b.n,b.x*W,b.y*H,44*U,{sx:.35+.65*Math.abs(Math.sin(T*(8+b.b*14)+b.s)),rot:Math.sin(T+b.s)*.3})}}
   function pokeWorld(x,y){const G=geo(),{W,H,U}=G,hit=(px,py,r)=>Math.hypot(x-px,y-py)<r;
     for(const b of FLY)if(hit(b.x*W,b.y*H,36*U)){b.b=1;b.hx=rnd(.06,.94);b.hy=rnd(.08,.5);tone(1500,.1,'sine',.06,0,2200);stars(x,y,2);return}
@@ -223,7 +237,7 @@ init(stage,g){
     sp(snakeF?'snake_sing':'snake',S.x0+s*n+s*.7,S.y-4*S.U+Math.sin(T*3-n*.8)*3*S.U,74*S.U,{flip:true,id:'snake'})}
   /* the bough, its ropes and baskets. fill(side) draws what is in a basket, between its back and its front */
   function scale(fill,ang){const G=geo(),{cx,cy,arm,U,pw}=G,t=now(),stH=(G.ground-cy)+30*U,stW=Math.min(stH*.8,G.W*(wide()?.24:.42));
-    sp('stump',cx,G.ground+8,stW,{h:stH,ay:1,look:null,rot:wob(poke.st,.3)});
+    sp('stump',cx,G.ground+8,stW,{h:stH,ay:1,look:null,rot:wob(poke.st,.3),keep:1});
     const ga=clamp(1-(t-glowT)/900,0,1);if(ga>0&&!calm){ctx.strokeStyle=`rgba(246,232,200,${ga*.8})`;ctx.lineWidth=12*ga+2;ctx.beginPath();ctx.arc(cx,cy,30+(1-ga)*arm*.9,0,7);ctx.stroke()}
     const P2={};for(const s of['L','R']){const q=P2[s]=panAt(s),sg=s==='L'?-1:1,ex=cx+sg*arm*Math.cos(tilt),ey=cy+sg*arm*Math.sin(tilt),rt=t-speakT,reading=rt<0?'':rt<readL?'L':rt<readR?'R':'';
       ctx.fillStyle='rgba(18,48,44,.15)';ctx.beginPath();ctx.ellipse(q.x,G.ground+6,pw*.4,9*U,0,0,7);ctx.fill();
@@ -234,7 +248,7 @@ init(stage,g){
     ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);art.draw(ctx,K,'bough',0,-8*U,arm*2+90*U,{h:(arm*2+90*U)*.2*(wide()?.8:1)});ctx.restore();
     for(const s of['L','R']){const q=P2[s],a=ang?tilt*.5:0;fill(s);sp('bas_front',q.x,q.y-6*U,pw*1.02,{ay:.1,rot:a,h:pw*(wide()?.4:.44)})}}
   /* ---------- the screen in each mode ---------- */
-  function draw(){const W=dims.w,H=dims.h,t=now();T=t/1000;ctx.setTransform(dims.d,0,0,dims.d,0,0);paintStill();ctx.drawImage(still,0,0,W,H);around(false);const G=geo(),U=G.U;
+  function draw(){const W=dims.w,H=dims.h,t=now();T=t/1000;ctx.setTransform(dims.d,0,0,dims.d,0,0);paintStill();backdrop();around(false);const G=geo(),U=G.U;
     if(mode==='play'){stock();movePlay();const l=sum('L'),r=sum('R'),diff=r-l,target=.27*Math.tanh(diff/5);tiltV+=(target-tilt)*.07;tiltV*=.86;tilt+=tiltV;if(Math.abs(tilt)>.31){tilt=Math.sign(tilt)*.31;tiltV*=-.4}drawSnake();
       scale(s=>{PL.filter(p=>p.st==='in'&&p.side===s).sort((a,b)=>(b.by||0)-(a.by||0)).forEach(p=>drawOne(p))},true);
       for(const s of['L','R']){const q=panAt(s),v=s==='L'?l:r;ctx.save();ctx.translate(q.x,q.y+G.pw*(wide()?.2:.23));ctx.rotate(tilt*.5-.03);const w=(wide()?74:58)*U*(v>=99?1.4:v>9?1.15:1),h=(wide()?38:30)*U;ctx.fillStyle='#54301f';ctx.beginPath();ctx.roundRect(-w/2-3,-h/2-3,w+6,h+6,9);ctx.fill();ctx.fillStyle='#fdf6e4';ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,7);ctx.fill();text(kg(v)+' kg',0,2,h*.72);ctx.restore()}
@@ -325,6 +339,6 @@ init(stage,g){
     if(mode==='alg'){const m={q:['L','b'],w:['L','u'],o:['R','b'],p:['R','u']}[k];if(m){take(...m);return true}if(k==='s'||k==='/'){const b=stage.querySelector('#split');if(!b.hidden){b.click();return true}}}
     if(mode==='torque'&&/^[1-5]$/.test(k)){if(tq.solved)return true;hang(+k);return true}
     if(k==='0'||mode!=='torque'&&(k==='1'||k==='2')){ui.top.querySelector(`[data-mode="${['play','alg','torque'][+k]}"]`).click();return true}return false});
-  g.loop(()=>{frame++;draw()});
+  let lastT=-1;g.loop((dt,t)=>{ctx=t===lastT?BLANK:real;lastT=t;frame++;draw();ctx=real});
   GAMES.balance._debug={get L(){return L},get R(){return R},get x(){return x},take,split,get solved(){return solved},setMode,get tq(){return tq},get items(){return items},geomTq,get li(){return li},get holds(){return holds.size},set fixed(v){fixedLv=!!v},get mode(){return mode},get play(){return PL},get tilt(){return tilt},panAt};
 }});
