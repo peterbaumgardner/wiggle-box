@@ -39,7 +39,7 @@ pre{margin:0;padding:16px;background:var(--bg);border-radius:12px;font:15px/1.6 
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
 </style></head><body>
 <header class="band"><div class="in"><h1>Wiggle Box voice scripts</h1>
-<p>Everything the games say, word for word: ${need.reduce((s,b)=>s+b.lines,0).toLocaleString('en-US')} lines in ${need.length} blocks, ${chars.toLocaleString('en-US')} characters. The last ${data.length-need.length} blocks are optional sticker book extras.</p>
+<p>Everything the games say, word for word: ${need.reduce((s,b)=>s+b.lines,0).toLocaleString('en-US')} lines in ${need.length} blocks, ${chars.toLocaleString('en-US')} characters. Blocks ${data.filter(b=>b.extra).map(b=>b.n).join(' and ')} are optional sticker book extras.</p>
 <div id="grid" role="navigation" aria-label="Blocks"></div></div></header>
 <main class="band"><div class="in">
 <h2>How to record it</h2>

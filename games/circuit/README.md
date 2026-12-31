@@ -55,6 +55,7 @@ Each finger is tracked and keeps its own wire-in-progress, so two children can w
 - The tool (and item) a finger started with stays with that finger, so a second child picking another tool mid-stroke no longer changes the first child's line (fingers keep option, Dec 26 2026).
 
 ## History (audit)
+- **Dec 31 2026, sound check:** dragging across the board with the meter chosen threw an error; the meter places nothing now. Checked in simulated play (`tools/voice-timing`) and by speech recognition, not by ear.
 - Dec 28, 2026: the screen only splits into halves when two or more children play, so one child's tap-tap works anywhere again.
 - Dec 28, 2026 (re-score bug 4): the per-half waiting dots leaked: a tap next to *any* waiting dot finished it, whichever half it was on (circuit.js `up`). Now a tap only looks at its own half's dot.
 - Dec 28, 2026: medals as pictures, happy bulb faces, glowing wires, and the board kept between visits.
@@ -96,4 +97,4 @@ Upgrades, most learning first:
 - What things at home use circuits?
 
 ---
-_Checked against the code on 2026-12-29._
+_Checked against the code on 2026-12-31._

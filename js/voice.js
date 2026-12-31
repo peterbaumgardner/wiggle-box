@@ -56,12 +56,16 @@ const voice=(()=>{
     if(opts.soft){if(now-lastAsk<.3)return;const n=asks;setTimeout(()=>{if(asks===n)ask(r)},160);return}
     if(!opts.lead){lastAsk=now;asks++}ask(r)}
   const due=now=>!!goal&&now-goal.at>1;                         /* a goal that has waited its turn goes before a new reaction */
+  const stem=r=>r.p[0].s.split(' ').slice(0,3).join(' ');
   const covers=(q,r)=>q&&r.p.every(x=>q.p.some(y=>y.id===x.id));
   function ask(r){const now=T();
     if(r.o.now){if(cur&&cur.key===r.key&&(cur.start==null||now-cur.start<.4))return;next=null;fade();play(r);return}
     if(covers(cur,r)||covers(next,r)||goal&&goal.key===r.key)return;
     const again=said.get(r.key);if(again!=null&&now-again<(r.kind==='name'||r.kind==='goal'&&r.key!==lastGoal?2.5:r.kind==='goal'?8:5))return;
     r.until=r.at+WAIT[r.kind];
+    /* the same question about something else ("Can you find the letter S?", now "... G?"): the old one is wrong from this
+       moment on, so it stops at once instead of talking about a letter that is gone */
+    if(cur&&cur.kind==='goal'&&r.kind==='goal'&&cur.key!==r.key&&stem(cur)===stem(r)){fade();goal=next=null;play(r);return}
     /* "Patterns!" and "What color comes next?" in one breath: the name first, then the question, whichever was asked first */
     if(cur&&cur.start==null&&cur.kind==='goal'&&r.kind!=='goal'&&now-cur.at<.1){goal=goal||cur;play(r);return}
     if(!cur){if(now>=lastEnd+GAP[r.kind]-.05&&!(due(now)&&r.kind!=='goal')){play(r);return}}
@@ -104,6 +108,8 @@ const voice=(()=>{
       const batch=all.slice(i,i+6);i+=6;Promise.all(batch.map(id=>fetch(DIR+id+'.mp3').catch(()=>{}))).then(()=>setTimeout(step,250))};
     setTimeout(step,8000)}
   addEventListener('load',()=>{prime('home');warm()});
+  /* another mode, set or level: whatever was being said is about something that is no longer there */
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#stage button');if(t&&(t.dataset.mode||t.dataset.m||t.dataset.set||/^(next|prev|nx|pv|skip|qskip)$/.test(t.id))&&!t.disabled)stop()},true);
 
   return{speak,stop,busy,prime,has:t=>{const p=parts(t);return p.length>0&&p.every(x=>x.id)},sentences,keyOf,warm,get count(){return Object.keys(clips).length}};
 })();

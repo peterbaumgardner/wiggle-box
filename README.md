@@ -121,6 +121,9 @@ node tools/voice-install.mjs
 
 **After changing what a game says:** `node tools/voice-blocks.mjs` adds a block with only the new lines, then record that
 block the same way. With the Kokoro voice: `python3 tools/make-voice.py --plan` and the steps at the top of that file.
+Then `python3 tools/check-voice.py kokoro-takes MODELS` listens to every clip with two speech recognisers and lists the ones
+that don't match their words (`--again` in make-voice records those another way). It can't judge single letter sounds
+(sss, buh): a person has to listen to those.
 
 ## Everyday commands
 

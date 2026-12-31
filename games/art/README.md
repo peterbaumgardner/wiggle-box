@@ -50,6 +50,7 @@ Opens in free play on the tree, in a stained-glass window. The Quest waits as a 
 Fingers are tracked (two-finger pinch/twist), but each mode has one picture: fingers act on it together.
 
 ## History (audit)
+- **Dec 31 2026, sound check:** dragging a toy away and back passed "not a number" to the sound and the picture; fixed where the finger's last place is read. Stars with more than 20 points and trees with more than 64 tips now have a line. Checked in simulated play (`tools/voice-timing`) and by speech recognition, not by ear.
 - **Dec 30 2026, voice:** the "guess the points" answer is said in fewer lines. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28 2026: the helping hand on "One more level: how many tips?" pointed at the first button, and the buttons are shuffled, so it was often a wrong number; it now points at the right answer (double the tips now).
 - Dec 28, 2026: the age this game plans for now comes from `players.youngest()`. Guests count as little kids (age 4) unless the grown-ups switch "Guests play as big kids" on, so a guest no longer gets the full tools by accident.
@@ -89,4 +90,4 @@ Upgrades, most learning first:
 - What would you change to make your own pattern?
 
 ---
-_Checked against the code on 2026-12-30._
+_Checked against the code on 2026-12-31._

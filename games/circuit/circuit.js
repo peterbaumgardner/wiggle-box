@@ -104,7 +104,7 @@ init(stage,g){/* a tapped dot waiting for its neighbour: one per half of the scr
   /* ---------- input ---------- */
   const nodeAt=(x,y)=>{const i=Math.round((x-ox)/sp),j=Math.round((y-oy)/sp);if(i<0||j<0||i>=NX||j>=NY)return null;return Math.hypot(x-(ox+i*sp),y-(oy+j*sp))<sp*.32?[i,j]:null};
   const edgeAt=(x,y)=>{let best=null,bd=sp*.3;for(const k of edges.keys()){const[[ax,ay],[bx,by]]=ends(k),mx=ox+(ax+bx)/2*sp,my=oy+(ay+by)/2*sp,d=Math.hypot(x-mx,y-my);if(d<bd){bd=d;best=k}}return best};
-  function place(a,b){learn.played('circuit','think.cause');const dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)+Math.abs(dy)!==1)return;const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),k=key(x,y,dx?'h':'v');
+  function place(a,b){if(!KIND[tool])return;learn.played('circuit','think.cause');const dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)+Math.abs(dy)!==1)return;const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),k=key(x,y,dx?'h':'v');
     const c={kind:tool};life(c).sq.kick(.34);if(tool==='bat'){c.V=3;c.flip=(dx<0||dy<0)}if(tool==='res')c.R=10;if(tool==='sw')c.on=true;edges.set(k,c);if(tool!=='wire'){sel=k}tone(tool==='wire'?300:500,.06,'triangle');solve()}
   const touch=fingers(cv,{/* the tool stays with the finger that started the stroke (two children, one screen) */
     keep:{get:()=>tool,set:v=>{tool=v}},down(f){const n=nodeAt(f.x,f.y),e=edgeAt(f.x,f.y);f.data.n=n;idle=0;if(tool!=='erase'&&grabPet(f)){f.data.n=null;return}if(n)wireCol=(wireCol+1)%WIRES.length;

@@ -375,7 +375,6 @@ Tap the matching letter.
 Finish the word!
 Wonderful!
 Great!
-Tap any letter!
 # waves
 A longer string swings slower, so you can tune a pendulum to a beat.
 A longer string swings slower.

@@ -17,6 +17,8 @@ if (unusedSkips.length) console.warn('voice-skip.txt lists lines that are no lon
 const TITLES = Object.fromEntries([...readFileSync(join(root, 'games/registry.js'), 'utf8').matchAll(/key:\s*'(\w+)',[^\n]*?title:\s*'([^']+)'/g)].map(m => [m[1], m[2]])); TITLES.home = 'Home, island and rewards';
 
 const fresh = process.argv.includes('--fresh') || !existsSync(jsonFile), old = fresh ? [] : JSON.parse(readFileSync(jsonFile, 'utf8')).blocks;
+/* a line that is written differently now keeps its place, so a recording made from the older script still fits */
+for (const b of old) for (const l of b.lines) { const now = byKey.get(l[0]); if (now && now.say !== l[1]) { console.log(`${b.file}: "${l[1]}" is now "${now.say}"`); l[1] = now.say } }
 const taken = new Set(old.flatMap(b => b.lines.map(l => l[0]))), left = lines.filter(l => !taken.has(l.key)), blocks = [...old];
 const cost = l => l.say.length + GAP.length, take = f => { const r = []; for (let i = 0; i < left.length;) if (f(left[i])) r.push(...left.splice(i, 1)); else i++; return r };
 const put = (list, title, extra) => blocks.push({ n: blocks.length + 1, title, extra: !!extra, lines: list.map(l => [l.key, l.say]) });

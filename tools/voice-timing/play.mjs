@@ -104,6 +104,12 @@ if (SCRIPT) { win.__clips = Object.fromEntries(SCRIPT.map((l, i) => [l.key, 'x' 
 /* every request for a line, wherever it comes from */
 win.__asked = (t, o, r) => { const st = new Error().stack.split('\n').slice(3).find(l => !/js\/(learn|voice|sound|ui)\.js|evalmachine|play\.mjs/.test(l)) || ''; asked.push({ at: now, text: String(t).replace(/<[^>]+>/g, ''), from: (st.match(/((?:games|js)\/[\w/.-]+:\d+)/) || [])[1] || '', now: !!(o && o.now), goal: !!(o && o.goal) }) };
 run('{const s=voice.speak;voice.speak=(t,o)=>{if(t&&soundOn)__asked(t,o);return s(t,o)}}');
+/* every other sound: wrong numbers (a sound that would be silent, endless or an error), and taps on a button that make no sound at all */
+const fx = [], odd = new Map(); win.__fx = (kind, a) => { const [f, d, t, v] = kind === 'tone' ? a : [a[1], a[0], 'x', a[3]]; fx.push(now); const from = (new Error().stack.split('\n').slice(2).find(l => /games\/|js\//.test(l) && !/js\/sound\.js/.test(l)) || '').match(/((?:games|js)\/[\w/.-]+:\d+)/)?.[1] || 'js/sound.js';
+  const f2 = a[5], bad = !(f > 0) || !isFinite(f) ? 'pitch ' + f : d !== undefined && !(d > 0 && d < 6) ? 'length ' + d : kind === 'tone' && t !== undefined && !['sine', 'triangle', 'square', 'sawtooth'].includes(t) ? 'wave ' + t : v !== undefined && !(v > 0 && v <= 1) ? 'loudness ' + v : f2 !== undefined && !(f2 > 0) ? 'glide to ' + f2 : a[4] !== undefined && !(a[4] >= 0 && a[4] < 20) ? 'delay ' + a[4] : kind === 'tone' && (f < 30 || f > 9000) ? 'pitch ' + Math.round(f) : '';
+  if (bad) odd.set(from + ' ' + kind + ' ' + bad, 1) };
+run('{const t=tone,n=noise;tone=(...a)=>{__fx("tone",a);return t(...a)};noise=(...a)=>{__fx("noise",a);return n(...a)}}');
+const mute = new Map();
 const tick = () => new Promise(r => setImmediate(r));
 async function frame() { now += 1000 / 60; for (let n = 0; n < 400; n++) { let due = null, id; for (const [i, t] of timers) if (t.t <= now && (!due || t.t < due.t)) { due = t; id = i } if (!due) break; if (due.every) due.t += due.every; else timers.delete(id); try { due.f(...due.a) } catch (e) { errors.push('timer: ' + e.stack.slice(0, 500)) } for (let i = 0; i < 4; i++) await null }
   const q = rafs; rafs = new Map(); for (const f of q.values()) try { f(now) } catch (e) { errors.push('raf: ' + e.stack.slice(0, 500)) } await tick() }
@@ -116,12 +122,12 @@ for (let i = 0; i < 600 && run('WiggleBox.ready') !== key; i++) await frame();
 if (run('WiggleBox.ready') !== key) { console.error(key, 'never became ready', errors.slice(0, 2)); process.exit(1) }
 dbg("ready");
 const stage = doc.querySelector('#stage'), ev = (el, t, x, y, id) => { try { el.dispatchEvent(new win.PointerEvent(t, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: id, pointerType: 'touch', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1 })) } catch (e) { errors.push(e.stack.slice(0, 500)) } };
-const click = el => { const r = rectOf(el), x = r.left + r.width / 2, y = r.top + r.height / 2; ev(el, 'pointerdown', x, y, 1); ev(el, 'pointerup', x, y, 1); try { el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y })) } catch (e) { errors.push(e.stack.slice(0, 500)) } };
+const switches = [], click = el => { if (el.dataset && (el.dataset.mode || el.dataset.m || el.dataset.set) || /^(next|prev|nx|pv|skip|qskip)$/.test(el.id) || el.id === 'abc-voice') switches.push(now); const r = rectOf(el), x = r.left + r.width / 2, y = r.top + r.height / 2; ev(el, 'pointerdown', x, y, 1); ev(el, 'pointerup', x, y, 1); try { el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y })) } catch (e) { errors.push(e.stack.slice(0, 500)) } };
 const start = now; let nextAct = now + 2500, n = 0; setTimeout(() => { console.error(key, 'too slow, stopped at', Math.round((now - start) / 1000), 's of play'); process.exit(1) }, 110000).unref();
 while (now - start < SECS * 1000) {
   if (now >= nextAct) { n++; const r = rnd(), cvs = [...stage.querySelectorAll('canvas')].filter(c => !c.closest('[hidden]')), cv = cvs[Math.floor(rnd() * cvs.length)] || stage;
     const x = 40 + rnd() * (W - 80), y = 80 + rnd() * (H - 120), btn = [...stage.querySelectorAll('button,[role=button],.piece,.bub,[data-hint]')].filter(b => !b.disabled && b.isConnected && !b.closest('[hidden]') && !/^#?(back|home)$/.test(b.id));
-    if (r < .45 && btn.length) click(btn[Math.floor(rnd() * btn.length)]);
+    if (r < .45 && btn.length) { const b = btn[Math.floor(rnd() * btn.length)], name = (b.id ? '#' + b.id : '.' + String(b.className.baseVal ?? b.className).split(' ').join('.')) + JSON.stringify({ ...b.dataset }).slice(0, 60), n0 = fx.length, a0 = asked.length; click(b); await step(20); const m = mute.get(name) || [0, 0]; m[fx.length === n0 && asked.length === a0 ? 0 : 1]++; mute.set(name, m) }
     else if (r < .8) { ev(cv, 'pointerdown', x, y, 1); await step(3); ev(cv, 'pointerup', x, y, 1); try { cv.dispatchEvent(new win.MouseEvent('click', { bubbles: true, clientX: x, clientY: y })) } catch (e) {} }
     else { let px = x, py = y; ev(cv, 'pointerdown', px, py, 1); for (let i = 0; i < 16; i++) { px += (rnd() - .5) * 60; py += (rnd() - .4) * 60; ev(cv, 'pointermove', px, py, 1); await step(1) } ev(cv, 'pointerup', px, py, 1) }
     nextAct = now + PACE * (.4 + rnd() * 1.2) }
@@ -135,8 +141,8 @@ for (const r of robot) { const a = asked.filter(a => a.at <= r.at + 1 && !a.got.
 const all = [...clips, ...robot].filter(c => c.end - c.at > 5).sort((a, b) => a.at - b.at);
 let overlap = 0; for (let i = 1; i < all.length; i++) for (let j = Math.max(0, i - 6); j < i; j++) if (all[j].end - all[i].at > 90) { overlap++; break }
 const heard = asked.filter(a => a.got.some(c => c.end - c.at > 5) || a.robot), first = a => a.robot ? a.robot.at : a.got[0].at, end = a => a.robot ? a.robot.end : Math.max(...a.got.map(c => c.end));
-/* chopped: stopped in the middle of a word; tapped: the same, but because the child asked for another line; gave way: ended early, at the end of a sentence */
-const taps = asked.filter(a => a.now).map(a => a.at), midword = a => a.robot ? a.robot.cut > 60 : a.got.some(c => c.cut > 60 && c.end - c.at > 5), byTap = a => !a.robot && a.got.filter(c => c.cut > 60 && c.end - c.at > 5).every(c => taps.some(t => Math.abs(t - c.end) < 160));
+/* chopped: stopped in the middle of a word; tapped: the same, but because the child asked for another line, switched mode, or the question changed to another letter; gave way: ended early, at the end of a sentence */
+const stem = t => t.split(' ').slice(0, 3).join(' '), taps = [...asked.filter(a => a.now || asked.some(b => b !== a && b.at < a.at && a.at - b.at < 6000 && stem(b.text) === stem(a.text) && b.text !== a.text)).map(a => a.at), ...switches], midword = a => a.robot ? a.robot.cut > 60 : a.got.some(c => c.cut > 60 && c.end - c.at > 5), byTap = a => !a.robot && a.got.filter(c => c.cut > 60 && c.end - c.at > 5).every(c => taps.some(t => Math.abs(t - c.end) < 160));
 const tapped = heard.filter(a => midword(a) && byTap(a)), cut = heard.filter(a => midword(a) && !byTap(a)), gave = heard.filter(a => !a.robot && !midword(a) && a.got.filter(c => c.end - c.at > 5).length < a.ids.filter(Boolean).length);
 const DO = /^(let'?s|tap|drag|draw|make|find|use|hit|pop|knock|match|pick|put|give|pour|count|hang|try|catch|drop|build|turn|press|push|pull|hold|move|place|fill|mix|add|copy|choose|spell|help|now|next|get|go|join|rub|swipe|flick|set|start|split|paint|colou?r|play|can you) /i, isGoal = a => /\?\W*$/.test(a.text) || a.goal || DO.test(a.parts[a.parts.length - 1] || ''), react = heard.filter(a => !isGoal(a)), goals = heard.filter(isGoal);
 const wait = a => first(a) - a.at, late = react.map(wait), srt = [...late].sort((x, y) => x - y), pc = q => srt.length ? Math.round(srt[Math.min(srt.length - 1, Math.floor(q * srt.length))]) : 0;
@@ -148,5 +154,6 @@ const out = { game: key, asked: asked.length, heard: heard.length, chopped: cut.
 if (args.includes('--log')) for (const a of asked) { const h = heard.includes(a); console.log(`${((a.at - opened) / 1000).toFixed(2).padStart(6)}s ${h ? '+' + String(Math.round(first(a) - a.at)).padStart(5) + 'ms' : '  silent'} ${cut.includes(a) ? 'CUT ' : tapped.includes(a) ? 'TAP ' : lost.includes(a) ? 'LOST' : gave.includes(a) ? 'GAVE' : '    '}${a.robot ? 'ROBOT ' : ''}${h && !a.robot && a.ids.some(i => !i) ? 'PART ' : ''}${JSON.stringify(a.text.slice(0, 110))}  ${a.from}`) }
 if (args.includes('--errors') || args.includes('--log')) for (const e of [...new Set(errors)].slice(0, 5)) console.log('ERR', e.slice(0, 500));
 if (args.includes('--missing')) for (const t of new Set(asked.filter(a => a.ids.some(i => !i)).map(a => a.text + '   << ' + a.from))) console.log('MISSING', key, t);
+if (args.includes('--sounds')) { for (const o of odd.keys()) console.log('ODD', key, o); for (const [n, m] of mute) if (!m[1]) console.log('MUTE', key, n, m[0]) }
 console.log(JSON.stringify(out));
 process.exit(0);

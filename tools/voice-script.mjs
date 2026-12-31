@@ -60,14 +60,14 @@ export function buildScript() {
   const { LETTERS, ANIMALS } = data, cap = s => s[0].toUpperCase() + s.slice(1);
   const W20 = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
   const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-  const word = n => n <= 20 ? W20[n] : n === 100 ? 'one hundred' : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + W20[n % 10] : '');
+  const word = n => n <= 20 ? W20[n] : n === 100 ? 'one hundred' : n > 100 ? String(n) : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + W20[n % 10] : '');
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const say = (g, list) => inGame(g, () => list.forEach(add));
 
   for (const m of read('games/registry.js').matchAll(/key:\s*'(\w+)',[^\n]*?title:\s*'([^']+)'/g)) if (existsSync(join(root, 'games', m[1]))) say('home', [m[2] + '!']);
   say('home', ['New sticker!']);
   /* numbers on their own: 0 to 20 everywhere, 21 to 100 in the number games */
-  for (const n of range(0, 100)) for (const g of n <= 20 ? ['bubbles', 'paint', 'feed', 'trace', 'fireworks', 'balance', 'chance', 'forge', 'primes', 'puzzles'] : ['forge', 'primes', 'puzzles']) say(g, [cap(word(n)) + '!']);
+  for (const n of range(0, 100)) for (const g of n <= 20 ? ['bubbles', 'paint', 'feed', 'trace', 'fireworks', 'balance', 'chance', 'forge', 'primes', 'puzzles'] : ['forge', 'primes', 'puzzles', 'art']) say(g, [cap(word(n)) + '!']);
   /* letters: the name, the sound, the picture word */
   for (const [L, w] of LETTERS) { for (const g of ['bubbles', 'trace', 'words']) say(g, [`${L}.`]);
     for (const g of ['bubbles', 'trace', 'words']) say(g, [`Can you find the letter ${L}?`]);
@@ -78,7 +78,7 @@ export function buildScript() {
   for (const n of range(1, 9)) say('bubbles', [`Can you find ${word(n)}?`]);
   for (const [, a] of ANIMALS) { say('bubbles', [a + '!']); say('trace', [a + '.']); say('paint', [a + '.']) }
   /* learn.sayN('... {n} ...', n): only the numbers that game can reach */
-  const N = { 'Grow the tree until it has {n} tips!': [2, 4, 8, 16, 32, 64], 'The tree has {n} tips!': [2, 4, 8, 16, 32, 64], 'Make a star with {n} points!': [3, 4, 5, 6, 8, 10, 12],
+  const N = { 'Grow the tree until it has {n} tips!': [2, 4, 8, 16, 32, 64], 'The tree has {n} tips!': [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048], 'Make a star with {n} points!': [3, 4, 5, 6, 8, 10, 12],
     'This star has {n} points!': range(2, 20), 'Each box hides {n} coins!': range(1, 10), 'Split both sides into {n} groups.': range(2, 6), 'Can you find {n}?': range(1, 9),
     'Horse {n}! Now roll the dice.': range(1, 18), 'Horse {n} wins!': range(1, 18), 'A new puzzle! The light needs {n} bounces to reach the crystal.': range(2, 6), 'Yes! {n} notes!': range(2, 12) };
   const horses = [...new Set([...read('games/chance/chance.js').match(/RL=\[.*?\];/)[0].matchAll(/h:\[([\d,]+)\]/g)].flatMap(m => m[1].split(',').map(Number)))];

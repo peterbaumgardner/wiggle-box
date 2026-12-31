@@ -58,6 +58,7 @@
 Tap-based on one shared word: it's a take-turns game.
 
 ## History
+- **Dec 31 2026, sound check:** the sounding-out steps wait up to 1.3 s for the sound before. Recordings: the sounds for a, e, i, f, l, m, n, r, s, v, z and x were wrong (the letter's name instead of its sound); all recorded again. Checked in simulated play (`tools/voice-timing`) and by speech recognition, not by ear.
 - **Dec 30 2026, voice:** "Cat. Can you spell it?", "What else rhymes?", "They rhyme!". When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 28: clips queued behind the 420 ms slot lighting (Dec 26 re-score, words.js:64), so sounds ran seconds behind the
   glow and the next word's prompt piled on: fixed (voice-paced `sayOut`, next round chained after it). The talk question
@@ -99,4 +100,4 @@ Upgrades, most learning first:
 - Where have you seen this thing?
 
 ---
-_Checked against the code on 2026-12-30._
+_Checked against the code on 2026-12-31._

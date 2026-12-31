@@ -52,6 +52,7 @@ animals and high notes small ones: bull C, lion D, giraffe E, frog F, elephant G
 Yes: every finger plays; 👫 Duet gives each child their own keyboard.
 
 ## History (audit)
+- **Dec 31 2026, sound check:** the kitty voice glides up to the note instead of away from it, so tunes are in tune; Copy me waits (up to 3 s) for the voice before it plays its tune. Checked in simulated play (`tools/voice-timing`) and by speech recognition, not by ear.
 - **Dec 30 2026, voice:** shorter mode lines. When lines start, wait or give way is decided in `js/voice.js` for every game. Measured with `tools/voice-timing` (simulated play), not heard.
 - Dec 29, 2026: the night sky, jelly keys and Pip the bird were replaced by the jazz band.
 - Dec 28, 2026: the song title and "Bravo" lines were built from the song's name (device voice); they are now recorded literals.
@@ -95,4 +96,4 @@ Upgrades, most learning first:
 - What song should we learn next?
 
 ---
-_Checked against the code on 2026-12-30._
+_Checked against the code on 2026-12-31._

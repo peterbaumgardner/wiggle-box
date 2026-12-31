@@ -98,7 +98,7 @@ init(stage,g){
       g.later(()=>{if(Q.on)qRound()},2600)},1600)}
   /* the count is said when it changes and holds still */
   let sayT=0,lastSaid='';function sayCount(){const my=++sayT;g.later(()=>{if(my!==sayT)return;const t=mode==='tree'?'t'+tipsOf():mode==='spiro'?'s'+pointsOf():'';if(!t||t===lastSaid)return;lastSaid=t;
-    if(mode==='tree')tipsOf()===1?say('The tree has one tip!'):learn.sayN('The tree has {n} tips!',tipsOf());else if(pointsOf()>1)learn.sayN('This star has {n} points!',pointsOf())},700)}
+    if(mode==='tree')tipsOf()===1?say('The tree has one tip!'):learn.sayN('The tree has {n} tips!',tipsOf());else if(pointsOf()>20)say('This star has lots of points! '+learn.num(pointsOf()));else if(pointsOf()>1)learn.sayN('This star has {n} points!',pointsOf())},700)}
   function setMode(m,fromQuest){if(!fromQuest)Q.go=false;if(m!==mode)A.app=0;learn.played('art','math.patterns');mode=m;if(m==='spiro'){S.spiro.t=0;ictx.clearRect(0,0,ink.width,ink.height)}if(m==='mand')S.mand.dirty=true;panelFor();card();showVals=0;if(fromQuest){showVals=0;return}ui.hint({sun:'Slide sideways to turn each seed. Slide up for more seeds. Or press Golden angle!',spiro:'Drag sideways to change the gear. Drag up or down to move the pen.',tree:'Drag sideways to spread the branches. Drag up or down to make them longer.',mand:'Tap to zoom in. Drag to look around. Pinch or scroll to zoom.'}[m],4500,true)}
   /* a star for two right guesses in a row: one could be luck (1 in 3) */
   let guessRun=0;
@@ -112,6 +112,7 @@ init(stage,g){
     f.data.lx=f.x;f.data.ly=f.y;if(!f.data.tip&&!f.data.pane&&!f.data.poke)showVals=90},
     move(f){look={x:f.x,y:f.y,t:90};if(dragToy(f))return;if(mode==='mand'){const tf=twoFinger(fm);if(tf){if(!tf.start){zoomAt(tf.cx,tf.cy,tf.scale);const q=S.mand,sc=q.span/Math.min(dims.w,dims.h);q.cx-=tf.dx*sc;q.cy+=tf.dy*sc}f.data.mv=99;return}
         const q=S.mand,sc=q.span/Math.min(dims.w,dims.h),dx=f.vx,dy=f.vy;f.data.mv+=Math.abs(dx)+Math.abs(dy);if(f.data.mv>8){q.cx-=(f.x-(f.data.lx??f.sx))*sc;q.cy+=(f.y-(f.data.ly??f.sy))*sc;q.dirty=true}f.data.lx=f.x;f.data.ly=f.y;return}
+      if(f.data.lx==null){f.data.lx=f.x;f.data.ly=f.y}   /* this finger came down on a toy that is gone now */
       const dx=f.x-f.data.lx,dy=f.y-f.data.ly;f.data.lx=f.x;f.data.ly=f.y;showVals=90;
       if(mode==='sun'){const q=S.sun;q.a=clamp(q.a+dx*.02,0,360);q.n=clamp(Math.round(q.n-dy*3),20,1500);sunUI();if(Q.go&&Q.c?.[0]==='gold')qCheck();else{goldCheck();if(Q.c?.[0]==='gold')qCheck()}tk(300+q.a*2)}
       if(mode==='spiro'){const q=S.spiro,or=q.r,od=q.d;q.r=clamp(Math.round(q.r+dx*.15),8,q.R-4);q.d=clamp(Math.round(q.d-dy*.3),0,120);if(q.r!==or||q.d!==od){q.t=0;ictx.clearRect(0,0,ink.width,ink.height);panelFor(true);tk(200+q.r*8);sayCount()}}

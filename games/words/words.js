@@ -115,7 +115,7 @@ init(stage,g){
       The next slot waits for the voice, so the clips never pile up behind the lights (they used to queue on a fixed 420 ms clock). */
     const snd=decodable(w),sl=[...slots.children];let i=0;
     const step=()=>{if(i>=sl.length){g.later(then,120);return}const s=sl[i],ch=w[i];s.classList.add('read');
-      learn.say(snd&&SOUND[ch]?SOUND[ch]:ch.toUpperCase()+'.',{now:true});tone(523+i*130,.15,'sine',.1);g.later(()=>s.classList.remove('read'),380);i++;after(420,800,step)};
+      learn.say(snd&&SOUND[ch]?SOUND[ch]:ch.toUpperCase()+'.',{now:true});tone(523+i*130,.15,'sine',.1);g.later(()=>s.classList.remove('read'),380);i++;after(420,1300,step)};
     after(0,800,step)}
   function tap(t){
     if(mode==='free')return;

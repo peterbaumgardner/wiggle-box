@@ -42,7 +42,7 @@ init(stage,g){
     if(inst==='bell'){tone(f*2,1.3,'sine',.16);tone(f*5.4,.35,'sine',.03,.005);tone(f*4,.6,'sine',.03,.005)}
     else if(inst==='flute'){tone(f*2,d*1.1,'sine',.17,.01);tone(f*4,d*.5,'sine',.015,.03);noise(.08,f*4,4,.03)}
     else if(inst==='guitar'){tone(f,1,'triangle',.2,0,f*.995);tone(f*2,.4,'triangle',.06,.002);tone(f*3,.12,'triangle',.04,.002)}
-    else if(inst==='kitty'){tone(f*2,.38,'sine',.17,0,f*1.45);tone(f*3,.2,'triangle',.03,.01,f*2.2)}
+    else if(inst==='kitty'){tone(f*1.6,.38,'sine',.17,0,f*2);tone(f*2.4,.2,'triangle',.03,.01,f*3)}
     else{tone(f,d,'triangle',.22);tone(f*2,d*.6,'sine',.06)}}
   function note(i,d=.55,two){learn.played('music','create.music');voiceNote(N[i][2],d);sing(i,two);if(rec)rec.push([i,performance.now()-recT])}
   /* the singer sings it and a coloured note floats up */
@@ -53,14 +53,15 @@ init(stage,g){
     lane.innerHTML=mode==='song'?SONG.slice(pos,pos+5).map((i,k)=>`<i style="left:${6.25+i*12.5}%;bottom:${k*20}%;--c:${N[i][3]};opacity:${1-k*.17}"></i>`).join(''):''}
   /* timers that belong to a mode (Copy me's tune, a song's replay): a mode switch clears only these, not the helping hand or the recorder */
   const modeT=new Set();const ml=(fn,ms)=>{const t=g.later(()=>{modeT.delete(t);fn()},ms);modeT.add(t);return t};const clearMode=()=>{modeT.forEach(clearTimeout);modeT.clear()};
-  function playSeq(){locked=true;msg.textContent='Listen…';seq.forEach((i,k)=>ml(()=>{note(i);flash(i,350)},600+k*600));
+  function playSeq(waited=0){locked=true;if(voice.busy()&&waited<3000){ml(()=>playSeq(waited+100),100);return}   /* never play the tune under the voice */
+    msg.textContent='Listen…';seq.forEach((i,k)=>ml(()=>{note(i);flash(i,350)},600+k*600));
     ml(()=>{locked=false;ui=0;msg.textContent='Your turn!'},600+seq.length*600)}
   function setMode(m){if(m==='free')runN=0;mode=m;pos=0;wins=0;setNext();duetEl.hidden=m!=='duet';stage.querySelector('.music').classList.toggle('mus-two',m==='duet');songsEl.hidden=m!=='song';
     if(m==='duet'){msg.textContent='One keyboard each! Play a tune, then echo it back.';locked=false;say('One keyboard each! Play a tune, and your friend can echo it back.')}
     if(m==='free'){msg.textContent='Tap the colors to make music!';locked=false;say('Play anything you like!')}
     if(m==='song'){msg.textContent='Tap the color with the dashed ring.';say('Tap the glowing color to play the song!');locked=false}
     /* the tune starts longer for a child who already remembers well (learn.level think.memory: 2 to 5 notes) */
-    if(m==='copy'){seq=[...Array(2+learn.level('think.memory',3))].map(()=>rint(0,7));say('Listen, then copy me!');ml(playSeq,900)}}
+    if(m==='copy'){seq=[...Array(2+learn.level('think.memory',3))].map(()=>rint(0,7));say('Listen, then copy me!');ml(()=>playSeq(),900)}}
   stage.querySelectorAll('.chip[data-m]').forEach(c=>c.addEventListener('click',()=>{stage.querySelectorAll('.chip[data-m]').forEach(x=>x.classList.toggle('on',x===c));clearMode();pads.concat(pads2).forEach(p=>p.classList.remove('lit','echo'));setMode(c.dataset.m);if(beatOn)beatT=0}));
   stage.querySelectorAll('.chip[data-inst]').forEach(c=>c.addEventListener('click',()=>{inst=c.dataset.inst;stage.querySelectorAll('.chip[data-inst]').forEach(x=>x.classList.toggle('on',x===c));voiceNote(392,.5)}));
   songsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
@@ -79,10 +80,10 @@ init(stage,g){
     if(mode==='song'&&i===SONG[pos]){pos++;const c=center(p);burst(c.x,c.y-40,12,[N[i][3],'#fff'],5,'star');
       if(pos===SONG.length){pos=0;locked=true;msg.textContent='You played the whole song!';ml(()=>{const r=p.getBoundingClientRect();win(stage,r.left,r.top,null,true);say('Bravo! You played the whole song!');learn.saw('music','think.memory',songKey)},500);ml(()=>{locked=false;msg.textContent='Play it again!';setNext()},3000)}
       else if(pos===7||pos===14||pos===28)msg.textContent='Great! Keep going…';setNext()}
-    if(mode==='copy'){if(i===seq[ui]){ui++;if(ui===seq.length){locked=true;wins++;msg.textContent=`Yes! ${seq.length} notes!`;tone(1047,.2,'sine',.1,.3);learn.sayN('Yes! {n} notes!',seq.length);learn.tried('music','think.memory',true,seq.length);
+    if(mode==='copy'){if(i===seq[ui]){ui++;if(ui===seq.length){locked=true;wins++;msg.textContent=`Yes! ${seq.length} notes!`;tone(1047,.2,'sine',.1,.3);if(seq.length<=12)learn.sayN('Yes! {n} notes!',seq.length);learn.tried('music','think.memory',true,seq.length);
         if(wins%3===0){ml(()=>{cheer();addStar();party();say('Wow! You remembered them all!')},400)}
-        seq.push(rint(0,7));ml(playSeq,1500)}}
-      else{locked=true;buzz();shakeEl(msg);msg.textContent='Oops! Listen again.';say('Oops! Listen again.');learn.tried('music','think.memory',false,seq.length);ml(playSeq,1500)}}}
+        seq.push(rint(0,7));ml(()=>playSeq(),1500)}}
+      else{locked=true;buzz();shakeEl(msg);msg.textContent='Oops! Listen again.';say('Oops! Listen again.');learn.tried('music','think.memory',false,seq.length);ml(()=>playSeq(),1500)}}}
 
   /* ---------- the band (drawn on .mus-cv from art-src/music/) ----------
      Low notes are big animals, high notes small ones. Each singer: head, body, hose arms (thick curves), pie-cut eyes that

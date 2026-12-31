@@ -9,7 +9,7 @@ function audio(){
 }
 document.addEventListener('pointerdown',audio,{capture:true});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-let master=null,voices=0;const lastHit=new Map();
+let master=null,voices=0,lastSound=-1e9;const lastHit=new Map();
 /* Master chain: gentle lowpass -> soft compressor -> quiet room reverb -> output. Keeps everything warm, never shrill. */
 function out(){const a=audio();if(!a)return null;if(!master){
   const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.5;
@@ -21,7 +21,7 @@ function out(){const a=audio();if(!a)return null;if(!master){
 /* Skip a sound if the same kind of sound just played (stops machine-gun clicks when many things collide at once). */
 function tooSoon(key,ms){const now=performance.now(),l=lastHit.get(key)||0;if(now-l<ms)return true;lastHit.set(key,now);if(lastHit.size>300)lastHit.clear();return false}
 function tone(f,d=.18,type='sine',vol=.2,when=0,f2){
-  if(!soundOn||voices>24) return; const a=audio(); if(!a) return;
+  if(!(f>0&&f<20000)||!soundOn||voices>24) return; const a=audio(); if(!a) return;lastSound=performance.now();
   if(when<.01&&tooSoon('t'+Math.round(Math.log2(Math.max(20,f))*12),35)) return;
   if(type==='square'||type==='sawtooth'){type='triangle';vol*=1.3}
   vol=Math.min(vol,.3);
@@ -32,7 +32,7 @@ function tone(f,d=.18,type='sine',vol=.2,when=0,f2){
 }
 let noiseBuf=null;
 function noise(d=.2,f=1200,q=1,vol=.2,when=0,f2,type='bandpass'){
-  if(!soundOn||voices>24) return; const a=audio(); if(!a) return;
+  if(!(f>0)||!soundOn||voices>24) return; const a=audio(); if(!a) return;lastSound=performance.now();
   if(when<.01&&tooSoon('n'+Math.round(Math.log2(Math.max(20,f))*4),45)) return;
   vol=Math.min(vol,.3);
   if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1}
@@ -60,7 +60,9 @@ const squish=()=>{tone(300,.12,'sine',.12,0,180);noise(.1,900,2,.05)};
 /* Spoken words: every game's narration goes through learn.say (js/learn.js), which speaks only when a grown-up has
    left Spoken words on in the grown-ups view (hold the ⭐ counter on the home screen for two seconds). On by default;
    the voice itself is js/voice.js (recorded clips, the device's voice for anything not recorded). */
-function say(t,opts){if(typeof learn==='object')learn.say(t,opts)}
+function say(t,opts){lastSound=performance.now();if(typeof learn==='object')learn.say(t,opts)}
+/* every button answers a tap: if a game made no sound of its own for it, it gets the soft click */
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('button,[role=button]'))return;const t0=performance.now();setTimeout(()=>{if(lastSound<t0-60)sfxClick()},40)});
 /* Long sounds (like Wave Lab's string) register here so the sound button and a hidden tab can silence them. */
 const soundHooks=new Set();
 /* A hidden tab or a sleeping tablet should not keep making noise; wake the audio again when the child comes back. */
